@@ -1,6 +1,8 @@
 and_or
 case
 case2
+caseconstrain
+caseempty
 casenew
 collapse
 comments
@@ -18,9 +20,13 @@ iter
 let_superpose_if_case
 letlet
 letstar
+listhead
+logicprog
 multicall
+nestedcons
 specializecyclic
 string
 superpose_nested
+superpose_primes
 test_string_comments
 twostage

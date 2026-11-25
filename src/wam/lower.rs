@@ -9,8 +9,6 @@ use scryer_prolog::Term;
 use crate::atom::Numeric;
 use crate::parser::Expr;
 
-/// Functor encoding a MeTTa list whose head is not a plain symbol, e.g. `(1 2 3)` or `($f $x)`.
-pub(super) const TUPLE: &str = "$tuple";
 /// Functor encoding a MeTTa string literal: `'$str'(Atom)`.
 pub(super) const STR: &str = "$str";
 
@@ -75,23 +73,21 @@ impl<'d> Lowerer<'d> {
             Expr::Number(Numeric::Int(i)) => Ok(Term::Integer(i.clone())),
             Expr::Number(_) => Err("decimal numbers are not supported yet".into()),
             Expr::Str(s) => Ok(Term::Compound(STR.into(), vec![Term::Atom(s.clone())])),
-            Expr::List(items) => match items.split_first() {
-                None => Ok(Term::Atom("()".into())),
-                Some((Expr::Symbol(h), rest)) if !h.starts_with('$') => {
-                    let args = rest
-                        .iter()
-                        .map(|a| self.pattern(a))
-                        .collect::<Result<Vec<_>, _>>()?;
-                    Ok(Term::Compound(h.clone(), args))
+            Expr::List(items) => {
+                if let [Expr::Symbol(c), h, t] = &items[..]
+                    && c == "cons"
+                {
+                    return Ok(Term::Compound(
+                        "[|]".into(),
+                        vec![self.pattern(h)?, self.pattern(t)?],
+                    ));
                 }
-                Some(_) => {
-                    let args = items
-                        .iter()
-                        .map(|a| self.pattern(a))
-                        .collect::<Result<Vec<_>, _>>()?;
-                    Ok(Term::Compound(TUPLE.into(), args))
-                }
-            },
+                let args = items
+                    .iter()
+                    .map(|a| self.pattern(a))
+                    .collect::<Result<Vec<_>, _>>()?;
+                Ok(Term::List(args))
+            }
         }
     }
 
@@ -118,8 +114,18 @@ impl<'d> Lowerer<'d> {
             if self.defs.contains(h) {
                 args.push(out.clone());
                 goals.push(Term::Compound(h.clone(), args));
+            } else if h == "cons" && args.len() == 2 {
+                let t = args.pop().expect("two args");
+                let hd = args.pop().expect("two args");
+                goals.push(unify(
+                    out.clone(),
+                    Term::Compound("[|]".into(), vec![hd, t]),
+                ));
             } else {
-                goals.push(unify(out.clone(), Term::Compound(h.clone(), args)));
+                let mut items = Vec::with_capacity(args.len() + 1);
+                items.push(Term::Atom(h.clone()));
+                items.append(&mut args);
+                goals.push(unify(out.clone(), Term::List(items)));
             }
             return Ok(());
         }
@@ -132,7 +138,7 @@ impl<'d> Lowerer<'d> {
                 self.body(a, &v, goals)?;
                 args.push(v);
             }
-            goals.push(unify(out.clone(), Term::Compound(TUPLE.into(), args)));
+            goals.push(unify(out.clone(), Term::List(args)));
             return Ok(());
         }
         if matches!(e, Expr::Symbol(s) if s == "Empty") {
@@ -420,8 +426,19 @@ impl<'d> Lowerer<'d> {
     ) -> Result<bool, String> {
         match rest {
             [scrut, Expr::List(arms)] => {
-                let sv = self.fresh();
-                self.body(scrut, &sv, goals)?;
+                let (sv, tv, all, cands) = (self.fresh(), self.fresh(), self.fresh(), self.fresh());
+                let mut inner = Vec::new();
+                self.body(scrut, &tv, &mut inner)?;
+                goals.push(Term::Compound(
+                    "findall".into(),
+                    vec![tv, conjunction(inner), all.clone()],
+                ));
+                goals.push(if_then_else(
+                    Term::Compound("==".into(), vec![all.clone(), Term::List(vec![])]),
+                    unify(cands.clone(), Term::List(vec![atom("Empty")])),
+                    unify(cands.clone(), all),
+                ));
+                goals.push(Term::Compound("member".into(), vec![sv.clone(), cands]));
                 let mut acc = atom("fail");
                 for arm in arms.iter().rev() {
                     let Expr::List(pair) = arm else {
@@ -478,37 +495,11 @@ impl<'d> Lowerer<'d> {
         match rest {
             [e] => {
                 let tv = self.fresh();
-                let list = self.fresh();
                 let mut inner = Vec::new();
                 self.body(e, &tv, &mut inner)?;
                 goals.push(Term::Compound(
                     "findall".into(),
-                    vec![tv, conjunction(inner), list.clone()],
-                ));
-                let (head, tail, full) = (self.fresh(), self.fresh(), self.fresh());
-                let one = |t: Term| Term::List(vec![t]);
-                let append =
-                    |x: Term, y: Term, z: Term| Term::Compound("append".into(), vec![x, y, z]);
-                goals.push(if_then_else(
-                    Term::Compound("==".into(), vec![list.clone(), Term::Atom("[]".into())]),
-                    unify(out.clone(), atom("()")),
-                    if_then_else(
-                        Term::Compound(
-                            ",".into(),
-                            vec![
-                                append(one(head.clone()), tail, list.clone()),
-                                Term::Compound("atom".into(), vec![head]),
-                            ],
-                        ),
-                        Term::Compound("=..".into(), vec![out.clone(), list.clone()]),
-                        Term::Compound(
-                            ",".into(),
-                            vec![
-                                append(one(atom(TUPLE)), list, full.clone()),
-                                Term::Compound("=..".into(), vec![out.clone(), full]),
-                            ],
-                        ),
-                    ),
+                    vec![tv, conjunction(inner), out.clone()],
                 ));
                 Ok(true)
             }

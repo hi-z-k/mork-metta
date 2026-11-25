@@ -1,6 +1,6 @@
 # Golden status: wam
 
-Total 103 | PASS 26 | FAIL 55 | TIMEOUT 1 | CRASH 21
+Total 103 | PASS 32 | FAIL 48 | TIMEOUT 1 | CRASH 22
 
 and_or: PASS
 atomops: FAIL exp `[true]` act `[false]`
@@ -9,8 +9,8 @@ callquoteevalreduce: CRASH Error: Compound("error", [Atom("instantiation_error")
 callquoteevalreduce2: FAIL exp `[true]` act `[false]`
 case: PASS
 case2: PASS
-caseconstrain: FAIL exp `[true]` act `[]`
-caseempty: FAIL exp `[true]` act `[]`
+caseconstrain: PASS
+caseempty: PASS
 casenew: PASS
 chain: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
 collapse: PASS
@@ -34,8 +34,8 @@ functionremoval: FAIL exp `[true]` act `[false]`
 functionremovalspec: FAIL exp `[true]` act `[false]`
 functiontypes: FAIL exp `[true]` act `[false]`
 he_math: CRASH Error: decimal numbers are not supported yet 
-holbenchmark: CRASH Error: Compound("error", [Compound("type_error", [Atom("evaluable"), Compound("/", [Atom("$tuple"), Integer(2)])]), Compound("/", [Atom("is"), Integer(2)])]) 
-holfunctions_intrinsicop: FAIL exp `[true]` act `[]`
+holbenchmark: CRASH Error: Compound("error", [Compound("type_error", [Atom("evaluable"), Compound("/", [Atom("+"), Integer(0)])]), Compound("/", [Atom("is"), Integer(2)])]) 
+holfunctions_intrinsicop: CRASH Error: Compound("error", [Compound("existence_error", [Atom("procedure"), Compound("/", [Atom("eq"), Integer(2)])]), Compound("/", [Atom("eq"), Integer(2)])]) 
 hyperpose_primes: TIMEOUT
 identity: PASS
 if: PASS
@@ -49,11 +49,11 @@ invertpeanoplus: FAIL exp `[true]` act `[]`
 iter: PASS
 lambda: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
 let_superpose_if_case: PASS
-letext: CRASH Error: Compound("error", [Compound("type_error", [Atom("evaluable"), Compound("/", [Atom("=="), Integer(2)])]), Compound("/", [Atom("is"), Integer(2)])]) 
+letext: CRASH Error: Compound("error", [Compound("type_error", [Atom("evaluable"), Compound("/", [Atom("if"), Integer(0)])]), Compound("/", [Atom("is"), Integer(2)])]) 
 letlet: PASS
 letstar: PASS
-listhead: FAIL exp `[true]` act `[]`
-logicprog: FAIL exp `[true]` act `[false]`
+listhead: PASS
+logicprog: PASS
 logicprogset: FAIL exp `[true]` act `[]`
 matchnested: FAIL exp `[true]` act `[false]`
 matchnested2: FAIL exp `[true]` act `[false]`
@@ -66,11 +66,11 @@ matespacefast: FAIL exp `[true]` act `[false]`
 math: CRASH Error: decimal numbers are not supported yet 
 meta_types: FAIL exp `[true]` act `[false]`
 metta4_prog: FAIL exp `[true]` act `[false]`
-mettaset: FAIL exp `[(), (), (), (), (), (), (), ()]` act `[(add-atom &self (cons set (1 a))), (add-atom &self (cons set (1 b))), (add-atom &self (cons set (1 c))), (add-atom &self (cons set (2 d))), (add-atom &self (cons set (2 e))), (add-atom &self (cons se`
+mettaset: FAIL exp `[(), (), (), (), (), (), (), ()]` act `[(add-atom &self (set 1 a)), (add-atom &self (set 1 b)), (add-atom &self (set 1 c)), (add-atom &self (set 2 d)), (add-atom &self (set 2 e)), (add-atom &self (set 2 f)), (add-atom &self (set 3 a)), (ad`
 multicall: PASS
 multiset_operations: FAIL exp `[true]` act `[false]`
 myinterpreter: FAIL exp `[true]` act `[false]`
-nestedcons: FAIL exp `[true]` act `[]`
+nestedcons: PASS
 once: FAIL exp `[(), ()]` act `[(add-atom &self (bar (match &self (foo $_) $_)))]`
 parametric_types: FAIL exp `[True]` act `[(not false)]`
 parse: FAIL exp `[true]` act `[false]`
@@ -89,7 +89,7 @@ smartdispatch: FAIL exp `[true]` act `[false]`
 spacefunction: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
 spaces: FAIL exp `[true]` act `[false]`
 spaces2: FAIL exp `[true]` act `[false]`
-specialize: CRASH Error: Compound("error", [Compound("type_error", [Atom("evaluable"), Compound("/", [Atom("$tuple"), Integer(2)])]), Compound("/", [Atom("is"), Integer(2)])]) 
+specialize: CRASH Error: Compound("error", [Compound("type_error", [Atom("evaluable"), Compound("/", [List([]), Integer(0)])]), Compound("/", [Atom("is"), Integer(2)])]) 
 specializecyclic: PASS
 specializefunctiontypes: FAIL exp `[true]` act `[false]`
 state: FAIL exp `[()]` act `[(bind! state (new-state rest))]`
@@ -97,7 +97,7 @@ streamops: FAIL exp `[true]` act `[false]`
 string: PASS
 supercollapse: FAIL exp `[true]` act `[false]`
 superpose_nested: PASS
-superpose_primes: FAIL exp `[true]` act `[false]`
+superpose_primes: PASS
 test_alpha_unique_atom: FAIL exp `[true]` act `[false]`
 test_string_comments: PASS
 tests: FAIL exp `[true]` act `[false]`

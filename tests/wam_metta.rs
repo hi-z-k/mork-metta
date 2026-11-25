@@ -55,8 +55,8 @@ fn wrap_calls_nested_definition() {
 }
 
 #[test]
-fn inert_constructor_returns_list() {
-    assert_eq!(run(DEFS, "(cons 1 ())"), vec!["(cons 1 ())"]);
+fn cons_builds_list_cell() {
+    assert_eq!(run(DEFS, "(cons 1 ())"), vec!["(1)"]);
 }
 
 #[test]
@@ -151,19 +151,13 @@ fn case_default() {
 #[test]
 fn superpose_two() {
     let src = "!(superpose (1 2))";
-    assert_eq!(
-        mork_metta::wam::run_source(src).unwrap(),
-        vec!["[1, 2]"]
-    );
+    assert_eq!(mork_metta::wam::run_source(src).unwrap(), vec!["[1, 2]"]);
 }
 
 #[test]
 fn collapse_basic() {
     let src = "!(collapse (superpose (1 2)))";
-    assert_eq!(
-        mork_metta::wam::run_source(src).unwrap(),
-        vec!["[(1 2)]"]
-    );
+    assert_eq!(mork_metta::wam::run_source(src).unwrap(), vec!["[(1 2)]"]);
 }
 
 #[test]
@@ -175,10 +169,7 @@ fn once_first() {
 #[test]
 fn quote_data() {
     let src = "!(quote (foo 1))";
-    assert_eq!(
-        mork_metta::wam::run_source(src).unwrap(),
-        vec!["[(foo 1)]"]
-    );
+    assert_eq!(mork_metta::wam::run_source(src).unwrap(), vec!["[(foo 1)]"]);
 }
 
 #[test]
