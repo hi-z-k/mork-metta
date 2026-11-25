@@ -75,6 +75,10 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("superpose", |l, h, r, o, g| l.b_superpose(h, r, o, g)),
     ("collapse", |l, h, r, o, g| l.b_collapse(h, r, o, g)),
     ("once", |l, h, r, o, g| l.b_once(h, r, o, g)),
+    ("=", |l, h, r, o, g| l.b_eq(h, r, o, g)),
+    ("progn", |l, h, r, o, g| l.b_progn(h, r, o, g)),
+    ("prog1", |l, h, r, o, g| l.b_progn(h, r, o, g)),
+    ("#+", |l, h, r, o, g| l.b_clp(h, r, o, g)),
     ("foldall", |l, h, r, o, g| l.b_foldall(h, r, o, g)),
     ("forall", |l, h, r, o, g| l.b_foldall(h, r, o, g)),
     ("cons-atom", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
@@ -94,6 +98,7 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("msort", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("size-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("member", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
+    ("is-member", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
     ("unique-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("alpha-unique-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("union-atom", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
@@ -608,7 +613,14 @@ impl<'d> Lowerer<'d> {
                 goals.push(if_then_else(
                     unify(lv.clone(), Term::List(vec![av.clone()])),
                     atom("true"),
-                    unify(av.clone(), lv),
+                    if_then_else(
+                        Term::Compound(
+                            "list_to_set".into(),
+                            vec![lv.clone(), Term::List(vec![av.clone()])],
+                        ),
+                        atom("true"),
+                        unify(av.clone(), lv),
+                    ),
                 ));
                 self.body(b, &bv, goals)?;
                 goals.push(if_then_else(
@@ -865,6 +877,72 @@ impl<'d> Lowerer<'d> {
         }
     }
 
+    /// `(= a b)` as an expression: unify the evaluated sides, answer `True` or `False`.
+    fn b_eq(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let [a, b] = rest else {
+            return Ok(false);
+        };
+        let (av, bv) = (self.fresh(), self.fresh());
+        self.body(a, &av, goals)?;
+        self.body(b, &bv, goals)?;
+        goals.push(if_then_else(
+            unify(av, bv),
+            unify(out.clone(), atom("True")),
+            unify(out.clone(), atom("False")),
+        ));
+        Ok(true)
+    }
+
+    /// `(#+ a b)`: relational addition through library(clpz).
+    fn b_clp(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let [a, b] = rest else {
+            return Ok(false);
+        };
+        let (av, bv) = (self.fresh(), self.fresh());
+        self.body(a, &av, goals)?;
+        self.body(b, &bv, goals)?;
+        goals.push(Term::Compound(
+            "#=".into(),
+            vec![out.clone(), Term::Compound("+".into(), vec![av, bv])],
+        ));
+        Ok(true)
+    }
+
+    /// `(progn a b ..)` returns the last result, `(prog1 a b ..)` the first; all run in order.
+    fn b_progn(
+        &mut self,
+        h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        if rest.is_empty() {
+            return Ok(false);
+        }
+        let keep = if h == "prog1" { 0 } else { rest.len() - 1 };
+        for (i, e) in rest.iter().enumerate() {
+            if i == keep {
+                self.body(e, out, goals)?;
+            } else {
+                let tmp = self.fresh();
+                self.body(e, &tmp, goals)?;
+            }
+        }
+        Ok(true)
+    }
+
     fn b_once(
         &mut self,
         _h: &str,
@@ -992,6 +1070,11 @@ impl<'d> Lowerer<'d> {
         self.quoted(e)
     }
 
+    /// Goals that bind the numbers of the last `fact` (floats cannot be written as terms).
+    pub fn take_deferred(&mut self) -> Vec<Term> {
+        std::mem::take(&mut self.deferred)
+    }
+
     /// `(match space pattern template)`: every stored atom unifying with `pattern`.
     fn b_match(
         &mut self,
@@ -1005,8 +1088,17 @@ impl<'d> Lowerer<'d> {
         };
         let sv = self.fresh();
         self.body(space, &sv, goals)?;
-        let p = self.quoted(pat)?;
-        goals.push(Term::Compound("space_match_".into(), vec![sv, p]));
+        let pats: Vec<&Expr> = match pat {
+            Expr::List(items) if matches!(items.first(), Some(Expr::Symbol(c)) if c == ",") => {
+                items.iter().skip(1).collect()
+            }
+            other => vec![other],
+        };
+        for pat in pats {
+            let p = self.quoted(pat)?;
+            goals.append(&mut self.deferred);
+            goals.push(Term::Compound("space_match_".into(), vec![sv.clone(), p]));
+        }
         self.body(tmpl, out, goals)?;
         Ok(true)
     }
@@ -1025,6 +1117,7 @@ impl<'d> Lowerer<'d> {
         let sv = self.fresh();
         self.body(space, &sv, goals)?;
         let a = self.quoted(atom_e)?;
+        goals.append(&mut self.deferred);
         let name = format!("space_{}_", h.trim_end_matches("-atom"));
         goals.push(Term::Compound(name, vec![sv, a, out.clone()]));
         Ok(true)

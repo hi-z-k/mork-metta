@@ -35,6 +35,7 @@ pub struct Wam {
     /// Names that run-time `add-atom` defines; top-level queries see them, loaded bodies do not.
     dynamic: Vec<(String, usize)>,
     queries: usize,
+    clp: bool,
 }
 
 impl Wam {
@@ -52,6 +53,7 @@ impl Wam {
             defs: HashMap::new(),
             dynamic: Vec::new(),
             queries: 0,
+            clp: false,
         }
     }
 
@@ -60,6 +62,12 @@ impl Wam {
     /// # Errors
     /// Returns a `WamError` if parsing, lowering, or Prolog compilation fails.
     pub fn load(&mut self, src: &str) -> Result<(), WamError> {
+        if src.contains("#+") && !self.clp {
+            self.clp = true;
+            for answer in self.machine.run_query("use_module(library(clpz)).") {
+                drop(answer);
+            }
+        }
         let forms = parse_forms(src)?;
         let defs: Vec<Expr> = forms
             .iter()
@@ -115,6 +123,29 @@ impl Wam {
             {
                 let mut lowerer = Lowerer::new(&self.defs);
                 let term = lowerer.fact(e)?;
+                asserts.append(&mut lowerer.take_deferred());
+                asserts.push(Term::Compound(
+                    "assertz".into(),
+                    vec![Term::Compound(
+                        "$space".into(),
+                        vec![Term::Atom("&self".into()), term],
+                    )],
+                ));
+            }
+        }
+
+        // A `match &self (= ..)` query reads equations as data: expose them as facts.
+        let mut wants_eqs = false;
+        for form in &forms {
+            if let TopForm::Runnable(e) | TopForm::Definition(e) = form {
+                wants_eqs |= matches_equations(e);
+            }
+        }
+        if wants_eqs {
+            for def in &defs {
+                let mut lowerer = Lowerer::new(&self.defs);
+                let term = lowerer.fact(def)?;
+                asserts.append(&mut lowerer.take_deferred());
                 asserts.push(Term::Compound(
                     "assertz".into(),
                     vec![Term::Compound(
@@ -128,6 +159,7 @@ impl Wam {
         for def in &dyn_defs {
             let mut lowerer = Lowerer::new(&self.defs);
             let term = lowerer.fact(def)?;
+            asserts.append(&mut lowerer.take_deferred());
             asserts.push(Term::Compound(
                 "space_add_".into(),
                 vec![Term::Atom("&self".into()), term, Term::Var("_".into())],
@@ -158,6 +190,18 @@ impl Wam {
                             Term::Var("Out".into()),
                         ],
                     ),
+                ],
+            ));
+        }
+        // A user `match-types/4` adds to the standard library one: `Atom` matches any type.
+        if self.defs.get("match-types").is_some_and(|a| a.contains(&4)) {
+            let v = |n: &str| Term::Var(n.into());
+            let args = vec![v("A"), v("B"), v("T"), v("E"), v("O")];
+            clauses.push(Term::Compound(
+                ":-".into(),
+                vec![
+                    Term::Compound("match-types".into(), args.clone()),
+                    Term::Compound("std_match_types_".into(), args),
                 ],
             ));
         }
@@ -278,6 +322,19 @@ fn equation_key(e: &Expr) -> Option<(String, usize)> {
         return Some((name.clone(), head.len() - 1));
     }
     None
+}
+
+/// True if `e` contains `(match &self (= ..) ..)`.
+fn matches_equations(e: &Expr) -> bool {
+    let Expr::List(items) = e else { return false };
+    if let [Expr::Symbol(m), Expr::Symbol(sp), Expr::List(pat), ..] = &items[..]
+        && m == "match"
+        && sp == "&self"
+        && matches!(pat.first(), Some(Expr::Symbol(eq)) if eq == "=")
+    {
+        return true;
+    }
+    items.iter().any(matches_equations)
 }
 
 /// Finds `(add-atom|remove-atom &self (= (f ..) _))` anywhere inside `e`.

@@ -1,6 +1,6 @@
 # Golden status: wam
 
-Total 103 | PASS 74 | FAIL 20 | TIMEOUT 8 | CRASH 1
+Total 103 | PASS 82 | FAIL 11 | TIMEOUT 9 | CRASH 1
 
 and_or: PASS
 atomops: PASS
@@ -19,7 +19,7 @@ constanthead: PASS
 curry: PASS
 cut: FAIL exp `[(), ()]` act `[()]`
 empty: PASS
-eval: FAIL exp `[true]` act `[false]`
+eval: PASS
 factorial: PASS
 fib: PASS
 fibsmart: PASS
@@ -27,9 +27,9 @@ foldall: PASS
 foldallmatch: PASS
 foldallspacecount: PASS
 forall: PASS
-functionhead: FAIL exp `[true]` act `[false]`
+functionhead: PASS
 functionhead2: PASS
-functionhead3: FAIL exp `[true]` act `[false]`
+functionhead3: PASS
 functionremoval: PASS
 functionremovalspec: PASS
 functiontypes: FAIL exp `[true]` act `[false]`
@@ -44,7 +44,7 @@ if3: PASS
 if4: PASS
 ifcasenondet: PASS
 ifsimple: PASS
-invertfunction: FAIL exp `[true]` act `[false]`
+invertfunction: PASS
 invertpeanoplus: TIMEOUT
 iter: PASS
 lambda: PASS
@@ -56,16 +56,16 @@ listhead: PASS
 logicprog: PASS
 logicprogset: PASS
 matchnested: PASS
-matchnested2: FAIL exp `[true]` act `[false]`
+matchnested2: PASS
 matchsingle: PASS
-matchtypes: FAIL exp `["Matched!", "Matched!"]` act `["Matched!"]`
+matchtypes: PASS
 matespace: TIMEOUT
 matespace2: TIMEOUT
 matespace_small: FAIL exp `[true]` act `[false]`
 matespacefast: TIMEOUT
 math: PASS
 meta_types: FAIL exp `[true]` act `[false]`
-metta4_prog: FAIL exp `[true]` act `[false]`
+metta4_prog: PASS
 mettaset: PASS
 multicall: PASS
 multiset_operations: PASS
@@ -76,9 +76,9 @@ parametric_types: FAIL exp `[True]` act `[true]`
 parse: PASS
 partialdef: PASS
 peano: TIMEOUT
-permutations: FAIL exp `[true]` act `[false]`
+permutations: TIMEOUT
 plntest: PASS
-plntestdirect: FAIL exp `[true]` act `[false]`
+plntestdirect: PASS
 python: FAIL exp `[true]` act `[false]`
 recursive_types: FAIL exp `[true]` act `[false]`
 recursive_types2: PASS

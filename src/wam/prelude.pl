@@ -168,6 +168,7 @@ avariant_in_(X,[Y|Ys]) :- ( variant_(X,Y) -> true ; avariant_in_(X,Ys) ).
 size_atom_p(L,N) :- length(L,N).
 member_p(X,L,'True') :- member(X,L).
 member_p(X,L,'False') :- \+ member(X,L).
+is_member_p(X,L,R) :- member_p(X,L,R).
 
 % Rules added or removed at run time: '$rule'(Name, ArgPatterns, Body).
 :- dynamic('$rule'/3).
@@ -203,3 +204,5 @@ pexpr_([str(A)|Ts], '$str'(A), Ts) :- !.
 pexpr_(['('|Ts], L, R) :- pitems_(Ts, L, R).
 pitems_([')'|R], [], R) :- !.
 pitems_(Ts, [X|Xs], R) :- pexpr_(Ts, X, T1), pitems_(T1, Xs, R).
+
+std_match_types_(A,B,T,_,O) :- ( (A == B ; A == 'Atom' ; B == 'Atom' ; A == '%Undefined%' ; B == '%Undefined%') -> eval_p(T,O) ; fail ).

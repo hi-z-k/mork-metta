@@ -14,6 +14,7 @@ comments
 constanthead
 curry
 empty
+eval
 factorial
 fib
 fibsmart
@@ -21,7 +22,9 @@ foldall
 foldallmatch
 foldallspacecount
 forall
+functionhead
 functionhead2
+functionhead3
 functionremoval
 functionremovalspec
 he_math
@@ -33,6 +36,7 @@ if3
 if4
 ifcasenondet
 ifsimple
+invertfunction
 iter
 lambda
 let_superpose_if_case
@@ -43,8 +47,11 @@ listhead
 logicprog
 logicprogset
 matchnested
+matchnested2
 matchsingle
+matchtypes
 math
+metta4_prog
 mettaset
 multicall
 multiset_operations
@@ -53,6 +60,7 @@ nestedcons
 parse
 partialdef
 plntest
+plntestdirect
 recursive_types2
 repr
 selfprog
