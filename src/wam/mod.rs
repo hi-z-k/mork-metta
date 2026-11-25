@@ -36,6 +36,7 @@ pub struct Wam {
     dynamic: Vec<(String, usize)>,
     queries: usize,
     clp: bool,
+    sigs: lower::Sigs,
 }
 
 impl Wam {
@@ -54,6 +55,7 @@ impl Wam {
             dynamic: Vec::new(),
             queries: 0,
             clp: false,
+            sigs: HashMap::new(),
         }
     }
 
@@ -69,6 +71,20 @@ impl Wam {
             }
         }
         let forms = parse_forms(src)?;
+        for form in &forms {
+            if let TopForm::Definition(Expr::List(p)) = form
+                && let [Expr::Symbol(c), Expr::Symbol(name), Expr::List(t)] = &p[..]
+                && c == ":"
+                && let [Expr::Symbol(arrow), params @ .., _] = &t[..]
+                && arrow == "->"
+            {
+                let q = params
+                    .iter()
+                    .map(|a| matches!(a, Expr::Symbol(s) if s == "Atom" || s == "Expression"))
+                    .collect();
+                self.sigs.entry(name.clone()).or_insert(q);
+            }
+        }
         let defs: Vec<Expr> = forms
             .iter()
             .filter_map(|form| match form {
@@ -121,7 +137,7 @@ impl Wam {
             if let TopForm::Definition(e) = form
                 && !is_equation(e)
             {
-                let mut lowerer = Lowerer::new(&self.defs);
+                let mut lowerer = Lowerer::new(&self.defs).with_sigs(&self.sigs);
                 let term = lowerer.fact(e)?;
                 asserts.append(&mut lowerer.take_deferred());
                 asserts.push(Term::Compound(
@@ -134,6 +150,27 @@ impl Wam {
             }
         }
 
+        // A call that passes a symbol for an `Atom`-typed argument specializes the function:
+        // `(: f_Spec_[g] sig)` is added for each signature of `f`.
+        let mut spec = Vec::new();
+        for form in &forms {
+            if let TopForm::Runnable(e) = form {
+                collect_specializations(e, &self.sigs, &forms, &mut spec);
+            }
+        }
+        for fact in &spec {
+            let mut lowerer = Lowerer::new(&self.defs).with_sigs(&self.sigs);
+            let term = lowerer.fact(fact)?;
+            asserts.append(&mut lowerer.take_deferred());
+            asserts.push(Term::Compound(
+                "assertz".into(),
+                vec![Term::Compound(
+                    "$space".into(),
+                    vec![Term::Atom("&self".into()), term],
+                )],
+            ));
+        }
+
         // A `match &self (= ..)` query reads equations as data: expose them as facts.
         let mut wants_eqs = false;
         for form in &forms {
@@ -143,7 +180,7 @@ impl Wam {
         }
         if wants_eqs {
             for def in &defs {
-                let mut lowerer = Lowerer::new(&self.defs);
+                let mut lowerer = Lowerer::new(&self.defs).with_sigs(&self.sigs);
                 let term = lowerer.fact(def)?;
                 asserts.append(&mut lowerer.take_deferred());
                 asserts.push(Term::Compound(
@@ -157,7 +194,7 @@ impl Wam {
         }
 
         for def in &dyn_defs {
-            let mut lowerer = Lowerer::new(&self.defs);
+            let mut lowerer = Lowerer::new(&self.defs).with_sigs(&self.sigs);
             let term = lowerer.fact(def)?;
             asserts.append(&mut lowerer.take_deferred());
             asserts.push(Term::Compound(
@@ -168,7 +205,7 @@ impl Wam {
 
         let mut rules = Vec::with_capacity(defs.len());
         for def in &defs {
-            let mut lowerer = Lowerer::new(&self.defs);
+            let mut lowerer = Lowerer::new(&self.defs).with_sigs(&self.sigs);
             rules.push(lowerer.rule(def)?);
         }
         rules.sort_by(|a, b| a.0.cmp(&b.0));
@@ -237,7 +274,7 @@ impl Wam {
                 e.push(*n);
             }
         }
-        let mut lowerer = Lowerer::new(&all);
+        let mut lowerer = Lowerer::new(&all).with_sigs(&self.sigs);
         let mut goals = Vec::new();
         lowerer.body(e, &res, &mut goals)?;
 
@@ -364,8 +401,6 @@ fn is_equation(e: &Expr) -> bool {
 pub fn show(e: &Expr) -> String {
     match e {
         Expr::Symbol(s) => match s.as_str() {
-            "True" => "true".into(),
-            "False" => "false".into(),
             other => other.into(),
         },
         Expr::Number(n) => n.to_string(),
@@ -394,4 +429,35 @@ pub fn run_source(src: &str) -> Result<Vec<String>, WamError> {
         }
     }
     Ok(lines)
+}
+
+/// Finds calls `(f .. sym ..)` where `sym` fills an `Atom`-typed slot of `f`, and builds the
+/// `(: f_Spec_[sym] sig)` facts for every declared signature of `f`.
+fn collect_specializations(e: &Expr, sigs: &lower::Sigs, forms: &[TopForm], out: &mut Vec<Expr>) {
+    let Expr::List(items) = e else { return };
+    if let Some((Expr::Symbol(f), args)) = items.split_first()
+        && let Some(q) = sigs.get(f)
+    {
+        for (a, &quoted) in args.iter().zip(q) {
+            if let (true, Expr::Symbol(sym)) = (quoted, a) {
+                for form in forms {
+                    if let TopForm::Definition(Expr::List(p)) = form
+                        && let [Expr::Symbol(c), Expr::Symbol(n), sig] = &p[..]
+                        && c == ":"
+                        && n == f
+                    {
+                        let name = Expr::Symbol(format!("{f}_Spec_[{sym}]"));
+                        let fact =
+                            Expr::List(vec![Expr::Symbol(":".into()), name, sig.clone()].into());
+                        if !out.contains(&fact) {
+                            out.push(fact);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for i in items.iter() {
+        collect_specializations(i, sigs, forms, out);
+    }
 }

@@ -1,6 +1,6 @@
 # Golden status: wam
 
-Total 103 | PASS 82 | FAIL 11 | TIMEOUT 9 | CRASH 1
+Total 103 | PASS 87 | FAIL 6 | TIMEOUT 9 | CRASH 1
 
 and_or: PASS
 atomops: PASS
@@ -32,7 +32,7 @@ functionhead2: PASS
 functionhead3: PASS
 functionremoval: PASS
 functionremovalspec: PASS
-functiontypes: FAIL exp `[true]` act `[false]`
+functiontypes: PASS
 he_math: PASS
 holbenchmark: TIMEOUT
 holfunctions_intrinsicop: PASS
@@ -64,7 +64,7 @@ matespace2: TIMEOUT
 matespace_small: FAIL exp `[true]` act `[false]`
 matespacefast: TIMEOUT
 math: PASS
-meta_types: FAIL exp `[true]` act `[false]`
+meta_types: PASS
 metta4_prog: PASS
 mettaset: PASS
 multicall: PASS
@@ -72,7 +72,7 @@ multiset_operations: PASS
 myinterpreter: PASS
 nestedcons: PASS
 once: FAIL exp `[(), ()]` act `[()]`
-parametric_types: FAIL exp `[True]` act `[true]`
+parametric_types: PASS
 parse: PASS
 partialdef: PASS
 peano: TIMEOUT
@@ -80,7 +80,7 @@ permutations: TIMEOUT
 plntest: PASS
 plntestdirect: PASS
 python: FAIL exp `[true]` act `[false]`
-recursive_types: FAIL exp `[true]` act `[false]`
+recursive_types: PASS
 recursive_types2: PASS
 repr: PASS
 scale: TIMEOUT
@@ -91,7 +91,7 @@ spaces: PASS
 spaces2: PASS
 specialize: CRASH Error: Compound("error", [Compound("type_error", [Atom("evaluable"), Compound("/", [List([]), Integer(0)])]), Compound("/", [Atom("is"), Integer(2)])]) 
 specializecyclic: PASS
-specializefunctiontypes: FAIL exp `[(repra (g 42))]` act `[(repra 42)]`
+specializefunctiontypes: PASS
 state: PASS
 streamops: PASS
 string: PASS

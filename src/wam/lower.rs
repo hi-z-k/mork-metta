@@ -20,7 +20,14 @@ pub struct Lowerer<'d> {
     deferred: Vec<Term>,
     /// True while lowering quoted data: patterns are not evaluated.
     quoting: bool,
+    /// Per function, which argument positions are typed `Atom` or `Expression` (passed unevaluated).
+    sigs: Option<&'d Sigs>,
+    /// Parameters of the rule being lowered that hold unevaluated atoms.
+    atom_vars: Vec<String>,
 }
+
+/// Argument positions typed `Atom` or `Expression`, per function name.
+pub type Sigs = HashMap<String, Vec<bool>>;
 
 /// Lowers one builtin form. `Ok(true)`: handled. `Ok(false)`: shape does not match; use the generic call path.
 type Builtin = fn(&mut Lowerer<'_>, &str, &[Expr], &Term, &mut Vec<Term>) -> Result<bool, String>;
@@ -98,6 +105,8 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("msort", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("size-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("member", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
+    ("get-type", |l, h, r, o, g| l.b_prelude_q(h, r, o, g)),
+    ("get-metatype", |l, h, r, o, g| l.b_prelude_q(h, r, o, g)),
     ("is-member", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
     ("unique-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("alpha-unique-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
@@ -131,7 +140,16 @@ impl<'d> Lowerer<'d> {
             next: 0,
             deferred: Vec::new(),
             quoting: false,
+            sigs: None,
+            atom_vars: Vec::new(),
         }
+    }
+
+    /// Makes calls respect `(: f (-> ..))` signatures.
+    #[must_use]
+    pub fn with_sigs(mut self, sigs: &'d Sigs) -> Self {
+        self.sigs = Some(sigs);
+        self
     }
 
     fn fresh(&mut self) -> Term {
@@ -211,9 +229,19 @@ impl<'d> Lowerer<'d> {
                 return Ok(());
             }
             let mut args = Vec::with_capacity(rest.len() + 1);
-            for a in rest {
+            let quoted_pos = self.sigs.and_then(|s| s.get(h.as_str())).cloned();
+            for (i, a) in rest.iter().enumerate() {
                 let v = self.fresh();
-                self.body(a, &v, goals)?;
+                if quoted_pos
+                    .as_ref()
+                    .is_some_and(|q| q.get(i).copied().unwrap_or(false))
+                {
+                    let t = self.quoted(a)?;
+                    goals.append(&mut self.deferred);
+                    goals.push(unify(v.clone(), t));
+                } else {
+                    self.body(a, &v, goals)?;
+                }
                 args.push(v);
             }
             if self
@@ -272,7 +300,11 @@ impl<'d> Lowerer<'d> {
                 self.body(a, &v, goals)?;
                 args.push(v);
             }
-            if items.len() > 1 && matches!(items.first(), Some(Expr::Symbol(_) | Expr::List(_))) {
+            if matches!(items.first(), Some(Expr::Symbol(v)) if self.atom_vars.contains(v)) {
+                goals.push(unify(out.clone(), Term::List(args)));
+            } else if items.len() > 1
+                && matches!(items.first(), Some(Expr::Symbol(_) | Expr::List(_)))
+            {
                 // A variable or lambda in head position is called at run time.
                 goals.push(Term::Compound(
                     "apply_p".into(),
@@ -324,6 +356,19 @@ impl<'d> Lowerer<'d> {
                 super::show(def)
             ));
         };
+        self.atom_vars = self
+            .sigs
+            .and_then(|s| s.get(name.as_str()))
+            .map(|q| {
+                pats.iter()
+                    .zip(q)
+                    .filter_map(|(p, &quoted)| match p {
+                        Expr::Symbol(v) if quoted && v.starts_with('$') => Some(v.clone()),
+                        _ => None,
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
         let mut args = pats
             .iter()
             .map(|p| self.pattern(p))
@@ -490,6 +535,22 @@ impl<'d> Lowerer<'d> {
         Ok(true)
     }
 
+    /// Like `b_prelude`, but the argument is data and stays unevaluated.
+    fn b_prelude_q(
+        &mut self,
+        h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let [a] = rest else { return Ok(false) };
+        let t = self.quoted(a)?;
+        goals.append(&mut self.deferred);
+        let name = format!("{}_p", h.replace('-', "_"));
+        goals.push(Term::Compound(name, vec![t, out.clone()]));
+        Ok(true)
+    }
+
     /// Stream set operations: collect each nondeterministic argument, apply the atom op, enumerate.
     fn b_stream(
         &mut self,
@@ -625,8 +686,8 @@ impl<'d> Lowerer<'d> {
                 self.body(b, &bv, goals)?;
                 goals.push(if_then_else(
                     Term::Compound("==".into(), vec![av, bv]),
-                    unify(out.clone(), atom("True")),
-                    unify(out.clone(), atom("False")),
+                    unify(out.clone(), atom("true")),
+                    unify(out.clone(), atom("false")),
                 ));
                 Ok(true)
             }

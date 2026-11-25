@@ -206,3 +206,47 @@ pitems_([')'|R], [], R) :- !.
 pitems_(Ts, [X|Xs], R) :- pexpr_(Ts, X, T1), pitems_(T1, Xs, R).
 
 std_match_types_(A,B,T,_,O) :- ( (A == B ; A == 'Atom' ; B == 'Atom' ; A == '%Undefined%' ; B == '%Undefined%') -> eval_p(T,O) ; fail ).
+
+% Types: `(: name type)` facts live in &self; builtin function types are listed here.
+builtin_type_(not, ['->','Bool','Bool']).
+builtin_type_(and, ['->','Bool','Bool','Bool']).
+builtin_type_(or, ['->','Bool','Bool','Bool']).
+builtin_type_(+, ['->','Number','Number','Number']).
+builtin_type_(-, ['->','Number','Number','Number']).
+builtin_type_(*, ['->','Number','Number','Number']).
+builtin_type_(<, ['->','Number','Number','Bool']).
+builtin_type_(>, ['->','Number','Number','Bool']).
+
+get_type_p(X, T) :- gt_(X, T).
+
+gt_(X, '%Undefined%') :- var(X), !.
+gt_(X, 'Number') :- number(X), !.
+gt_('$str'(_), 'String') :- !.
+gt_(X, 'Bool') :- atom(X), memberchk(X, ['True','False',true,false]), !.
+gt_(X, T) :- atom(X), X \== [], !,
+    findall(Ty, ( space_match_('&self', [':', X, Ty]) ; builtin_type_(X, Ty) ), Tys),
+    ( Tys == [] -> T = '%Undefined%' ; member(T, Tys) ).
+gt_([H|As], T) :- !,
+    findall(HT, gt_(H, HT), HTs),
+    member(HT, HTs),
+    (   HT = ['->'|Sig], atom(H), append(Ps, [R], Sig)
+    ->  length(Ps, N), length(As, N), gt_args_(Ps, As), T = R
+    ;   gt_tuple_(As, ATs), T = [HT|ATs]
+    ).
+gt_([], '()').
+
+gt_args_([], []).
+gt_args_([P|Ps], [A|As]) :- gt_(A, AT), gt_arg_ok_(P, AT), gt_args_(Ps, As).
+gt_arg_ok_(P, _) :- nonvar(P), memberchk(P, ['Atom','Expression','%Undefined%']), !.
+gt_arg_ok_(_, AT) :- AT == '%Undefined%', !.
+gt_arg_ok_(P, AT) :- P = AT.
+
+gt_tuple_([], []).
+gt_tuple_([A|As], [T|Ts]) :- gt_(A, T), gt_tuple_(As, Ts).
+
+get_metatype_p(X, 'Variable') :- var(X), !.
+get_metatype_p(X, 'Grounded') :- number(X), !.
+get_metatype_p('$str'(_), 'Grounded') :- !.
+get_metatype_p(X, 'Grounded') :- atom(X), memberchk(X, ['True','False',true,false,+,-,*,/,<,>,<=,>=,==,and,or,not]), !.
+get_metatype_p(X, 'Expression') :- ( X == [] ; X = [_|_] ), !.
+get_metatype_p(_, 'Symbol').

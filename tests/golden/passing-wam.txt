@@ -27,6 +27,7 @@ functionhead2
 functionhead3
 functionremoval
 functionremovalspec
+functiontypes
 he_math
 holfunctions_intrinsicop
 identity
@@ -51,16 +52,19 @@ matchnested2
 matchsingle
 matchtypes
 math
+meta_types
 metta4_prog
 mettaset
 multicall
 multiset_operations
 myinterpreter
 nestedcons
+parametric_types
 parse
 partialdef
 plntest
 plntestdirect
+recursive_types
 recursive_types2
 repr
 selfprog
@@ -69,6 +73,7 @@ spacefunction
 spaces
 spaces2
 specializecyclic
+specializefunctiontypes
 state
 streamops
 string
