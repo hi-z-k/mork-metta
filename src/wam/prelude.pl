@@ -1,4 +1,5 @@
 :- use_module(library(charsio)).
+:- use_module(library(between)).
 % MeTTa prelude: Prolog helpers loaded once by Wam::new.
 
 min_atom_p([X|Xs], M) :- foldl(min_atom_step_, Xs, X, M).
@@ -97,26 +98,24 @@ call_f_(F, X, O) :- apply_p([F, X], O).
 :- dynamic('$nspaces'/1).
 
 space_resolve_(X, V) :- ( atom(X), '$bind'(X, V0) -> V = V0 ; V = X ).
-% Ground atoms are also indexed by a key atom: '$spg'(Key, Space); non-ground atoms sit in '$spv'/2.
-:- dynamic('$spg'/2).
-:- dynamic('$spv'/2).
-sp_key_(S, A, K) :- write_term_to_chars(S-A, [quoted(true)], Cs), atom_chars(K, Cs).
-space_put_(S, A) :-
-    (   ground(A) -> sp_key_(S, A, K), assertz('$spg'(K, S))
-    ;   assertz('$spv'(S, A)) ),
-    assertz('$space'(S, A)).
+% Atoms live in the native store ('$sp_*' builtins), bucketed by head-symbol key.
+sp_key_(A, K) :- ( A = [H|_], atom(H) -> K = H ; K = '$v' ).
+sp_bucket_(S, K, A) :- '$sp_nb'(S, K, N), N > 0, N1 is N - 1, between(0, N1, I), '$sp_bget'(S, K, I, A).
+sp_all_(S, A) :- '$sp_nall'(S, N), N > 0, N1 is N - 1, between(0, N1, I), '$sp_aget'(S, I, A).
+space_put_(S, A) :- sp_key_(A, K), '$sp_add'(S, K, A).
 space_add_(S0, A, []) :- space_resolve_(S0, S), rule_add_(S, A), space_put_(S, A).
 space_remove_(S0, A, []) :-
     space_resolve_(S0, S), rule_remove_(S, A),
-    (   retract('$space'(S, A))
-    ->  (   ground(A) -> sp_key_(S, A, K), ( retract('$spg'(K, S)) -> true ; retract('$spv'(S, _)) -> true ; true )
-        ;   ( retract('$spv'(S, A)) -> true ; true ) )
+    sp_key_(A, K), '$sp_nb'(S, K, N), N1 is N - 1,
+    (   N > 0, between(0, N1, I), '$sp_bget'(S, K, I, A0), A0 = A
+    ->  '$sp_bdel'(S, K, I)
     ;   true ).
 space_match_(S0, P) :-
     space_resolve_(S0, S),
-    (   ground(P) -> sp_key_(S, P, K), ( '$spg'(K, S) ; '$spv'(S, A0), A0 = P )
-    ;   '$space'(S, P) ).
-space_atoms_(S0, A) :- space_resolve_(S0, S), '$space'(S, A).
+    sp_key_(P, K),
+    (   K == '$v' -> sp_all_(S, A), A = P
+    ;   ( sp_bucket_(S, K, A) ; sp_bucket_(S, '$v', A) ), A = P ).
+space_atoms_(S0, A) :- space_resolve_(S0, S), sp_all_(S, A).
 new_space_(S) :-
     ( retract('$nspaces'(N0)) -> true ; N0 = 0 ),
     N is N0 + 1, assertz('$nspaces'(N)),
