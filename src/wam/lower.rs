@@ -89,6 +89,8 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("quote", |l, h, r, o, g| l.b_quote(h, r, o, g)),
     ("append", |l, h, r, o, g| l.b_append(h, r, o, g)),
     ("msort", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
+    ("size-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
+    ("member", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
     ("unique-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("alpha-unique-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("union-atom", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
@@ -553,8 +555,19 @@ impl<'d> Lowerer<'d> {
     ) -> Result<bool, String> {
         match rest {
             [a, b] => {
-                let (av, bv) = (self.fresh(), self.fresh());
-                self.body(a, &av, goals)?;
+                let (tv, lv, av, bv) = (self.fresh(), self.fresh(), self.fresh(), self.fresh());
+                let mut inner = Vec::new();
+                self.body(a, &tv, &mut inner)?;
+                // A nondeterministic left side is compared as the list of all its results.
+                goals.push(Term::Compound(
+                    "findall".into(),
+                    vec![tv, conjunction(inner), lv.clone()],
+                ));
+                goals.push(if_then_else(
+                    unify(lv.clone(), Term::List(vec![av.clone()])),
+                    atom("true"),
+                    unify(av.clone(), lv),
+                ));
                 self.body(b, &bv, goals)?;
                 goals.push(if_then_else(
                     Term::Compound("==".into(), vec![av, bv]),

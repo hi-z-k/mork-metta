@@ -163,3 +163,7 @@ alpha_unique_atom_p(L,U) :- auniq_(L,[],U).
 auniq_([],_,[]).
 auniq_([X|Xs],Seen,U) :- ( avariant_in_(X,Seen) -> U=U1 ; U=[X|U1] ), auniq_(Xs,[X|Seen],U1).
 avariant_in_(X,[Y|Ys]) :- ( variant_(X,Y) -> true ; avariant_in_(X,Ys) ).
+
+size_atom_p(L,N) :- length(L,N).
+member_p(X,L,'True') :- member(X,L).
+member_p(X,L,'False') :- \+ member(X,L).
