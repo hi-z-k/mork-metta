@@ -1,107 +1,107 @@
 # Golden status: wam
 
-Total 103 | PASS 7 | FAIL 14 | TIMEOUT 1 | CRASH 81
+Total 103 | PASS 21 | FAIL 60 | TIMEOUT 1 | CRASH 21
 
-and_or: FAIL exp `[true]` act `[false]`
-atomops: CRASH Error: expression head must be a plain symbol: (1 2 3) 
-booleansolver: CRASH Error: expression head must be a plain symbol: ($x $y) 
-callquoteevalreduce: CRASH Error: expression head must be a plain symbol: ((within (fib 5)) (call-within (call (fib 5))) (quote-within (quote (fib 5))) (eval-within (eval (fib 5))) (reduce-within (reduce (fib 5)))) 
+and_or: PASS
+atomops: FAIL exp `[true]` act `[false]`
+booleansolver: FAIL exp `[true]` act `[false]`
+callquoteevalreduce: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
 callquoteevalreduce2: FAIL exp `[true]` act `[false]`
-case: CRASH Error: expression head must be a plain symbol: ((4 42) ($otherpattern 44) ($otherother $45)) 
-case2: CRASH Error: expression head must be a plain symbol: (($stmt (superpose (what what2)))) 
-caseconstrain: CRASH Error: expression head must be a plain symbol: (1 2 3) 
-caseempty: CRASH Error: expression head must be a plain symbol: ((1 2) (Empty 42)) 
-casenew: CRASH Error: expression head must be a plain symbol: ((wu1) (wu2)) 
+case: PASS
+case2: FAIL exp `[true]` act `[false]`
+caseconstrain: FAIL exp `[true]` act `[]`
+caseempty: FAIL exp `[true]` act `[]`
+casenew: PASS
 chain: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
-collapse: CRASH Error: expression head must be a plain symbol: (1 2 3) 
+collapse: PASS
 comments: PASS
 constanthead: PASS
-curry: CRASH Error: expression head must be a plain symbol: ($A) 
-cut: CRASH Error: definition must be (= (f ..) body): (foo 1) 
-empty: FAIL exp `[true]` act `[false]`
-eval: CRASH Error: expression head must be a plain symbol: ($result) 
+curry: CRASH Error: Compound("error", [Compound("existence_error", [Atom("procedure"), Compound("/", [Atom("f"), Integer(2)])]), Compound("/", [Atom("f"), Integer(2)])]) 
+cut: FAIL exp `[(), ()]` act `[(add-atom &self (bar (match &self (foo $_) $_)))]`
+empty: PASS
+eval: CRASH Error: decimal numbers are not supported yet 
 factorial: PASS
 fib: PASS
 fibsmart: CRASH Error: integer out of range 
-foldall: CRASH Error: expression head must be a plain symbol: ($x $y) 
-foldallmatch: CRASH Error: definition must be (= (f ..) body): (kb 1) 
-foldallspacecount: CRASH Error: definition must be (= (f ..) body): (foo 1) 
-forall: CRASH Error: expression head must be a plain symbol: ($x) 
-functionhead: CRASH Error: expression head must be a plain symbol: (42) 
-functionhead2: CRASH Error: expression head must be a plain symbol: ((living $X) (being $X)) 
-functionhead3: CRASH Error: expression head must be a plain symbol: (1 2 3) 
-functionremoval: CRASH Error: expression head must be a plain symbol: ($g 1) 
-functionremovalspec: CRASH Error: expression head must be a plain symbol: ($g 1) 
-functiontypes: CRASH Error: definition must be (= (f ..) body): (: wu1 (-> Number Expression Expression)) 
+foldall: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
+foldallmatch: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
+foldallspacecount: FAIL exp `[true]` act `[false]`
+forall: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
+functionhead: FAIL exp `[true]` act `[]`
+functionhead2: FAIL exp `[true]` act `[false]`
+functionhead3: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
+functionremoval: FAIL exp `[true]` act `[false]`
+functionremovalspec: FAIL exp `[true]` act `[false]`
+functiontypes: FAIL exp `[true]` act `[false]`
 he_math: CRASH Error: decimal numbers are not supported yet 
-holbenchmark: CRASH Error: expression head must be a plain symbol: ($f $x) 
-holfunctions_intrinsicop: CRASH Error: expression head must be a plain symbol: ($f $x) 
-hyperpose_primes: CRASH Error: expression head must be a plain symbol: (3 1 2) 
+holbenchmark: CRASH Error: Compound("error", [Compound("type_error", [Atom("evaluable"), Compound("/", [Atom("$tuple"), Integer(2)])]), Compound("/", [Atom("is"), Integer(2)])]) 
+holfunctions_intrinsicop: FAIL exp `[true]` act `[]`
+hyperpose_primes: TIMEOUT
 identity: PASS
-if: CRASH Error: expression head must be a plain symbol: (3 4) 
-if2: CRASH Error: expression head must be a plain symbol: (() (+ 1 1)) 
+if: PASS
+if2: PASS
 if3: FAIL exp `[true]` act `[false]`
 if4: PASS
-ifcasenondet: CRASH Error: expression head must be a plain symbol: ((true a) (false b)) 
+ifcasenondet: FAIL exp `[true]` act `[false]`
 ifsimple: FAIL exp `[true]` act `[false]`
-invertfunction: CRASH Error: expression head must be a plain symbol: ($X) 
-invertpeanoplus: TIMEOUT
-iter: CRASH Error: expression head must be a plain symbol: (($X $N) ($Next (+ $N 1))) 
-lambda: CRASH Error: definition must be (= (f ..) body): (: apply (-> Expression %Undefined% %Undefined%)) 
-let_superpose_if_case: CRASH Error: expression head must be a plain symbol: (2 3 4 5) 
-letext: CRASH Error: expression head must be a plain symbol: ($x (42 (if (== $x 2) 43 44))) 
-letlet: CRASH Error: expression head must be a plain symbol: ((($f1 $c1 3) (1 2 $d1))) 
-letstar: CRASH Error: expression head must be a plain symbol: (($x 1) ($y 2)) 
-listhead: CRASH Error: expression head must be a plain symbol: (1 2 3 4 5 6) 
-logicprog: CRASH Error: expression head must be a plain symbol: ((later-in-alphabet d $1) $1) 
+invertfunction: FAIL exp `[true]` act `[]`
+invertpeanoplus: FAIL exp `[true]` act `[]`
+iter: PASS
+lambda: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
+let_superpose_if_case: FAIL exp `[true]` act `[false]`
+letext: CRASH Error: Compound("error", [Compound("type_error", [Atom("evaluable"), Compound("/", [Atom("=="), Integer(2)])]), Compound("/", [Atom("is"), Integer(2)])]) 
+letlet: PASS
+letstar: PASS
+listhead: FAIL exp `[true]` act `[]`
+logicprog: FAIL exp `[true]` act `[false]`
 logicprogset: FAIL exp `[true]` act `[false]`
-matchnested: CRASH Error: expression head must be a plain symbol: ((add-atom &self (friend tim tom)) (add-atom &self (friend tom tam)) (add-atom &self (friend sim som)) (add-atom &self (friend som sam))) 
-matchnested2: CRASH Error: expression head must be a plain symbol: ((add-atom &self (friend tim tom)) (add-atom &self (friend tom tam)) (add-atom &self (friend sim som)) (add-atom &self (friend som sam))) 
-matchsingle: CRASH Error: definition must be (= (f ..) body): (a b) 
-matchtypes: CRASH Error: strings are not supported yet 
-matespace: CRASH Error: expression head must be a plain symbol: (($t ((add-atom-no-duplicate &self (num (M $t))) (add-atom-no-duplicate &self (num (W $t)))))) 
-matespace2: CRASH Error: expression head must be a plain symbol: (($t ((add-atom-no-duplicate &self (num (M $t))) (add-atom-no-duplicate &self (num (W $t)))))) 
-matespace_small: CRASH Error: expression head must be a plain symbol: (($t ((add-atom-no-duplicate &self (num (M $t))) (add-atom-no-duplicate &self (num (W $t)))))) 
-matespacefast: CRASH Error: expression head must be a plain symbol: (($_1 (add-atom &self (num (M $t)))) ($_2 (add-atom &self (num (W $t)))) ($_3 (add-atom &self (num (C $t))))) 
+matchnested: FAIL exp `[true]` act `[false]`
+matchnested2: FAIL exp `[true]` act `[false]`
+matchsingle: FAIL exp `[true]` act `[false]`
+matchtypes: FAIL exp `["Matched!", "Matched!"]` act `["Matched!"]`
+matespace: FAIL exp `[true]` act `[false]`
+matespace2: FAIL exp `[true]` act `[false]`
+matespace_small: FAIL exp `[true]` act `[false]`
+matespacefast: FAIL exp `[true]` act `[false]`
 math: CRASH Error: decimal numbers are not supported yet 
 meta_types: FAIL exp `[true]` act `[false]`
 metta4_prog: FAIL exp `[true]` act `[false]`
-mettaset: CRASH Error: expression head must be a plain symbol: ((1 (superpose (a b c))) (2 (superpose (d e f))) (3 (superpose (a b)))) 
-multicall: CRASH Error: expression head must be a plain symbol: (3 -1) 
+mettaset: FAIL exp `[(), (), (), (), (), (), (), ()]` act `[(add-atom &self (cons set (1 a))), (add-atom &self (cons set (1 b))), (add-atom &self (cons set (1 c))), (add-atom &self (cons set (2 d))), (add-atom &self (cons set (2 e))), (add-atom &self (cons se`
+multicall: PASS
 multiset_operations: FAIL exp `[true]` act `[false]`
-myinterpreter: CRASH Error: definition must be (= (f ..) body): (: myinterpreter (-> Expression %Undefined%)) 
+myinterpreter: FAIL exp `[true]` act `[false]`
 nestedcons: FAIL exp `[true]` act `[]`
-once: CRASH Error: definition must be (= (f ..) body): (foo 1) 
-parametric_types: CRASH Error: definition must be (= (f ..) body): (: apply (-> (-> $tx $ty) $tx $ty)) 
-parse: CRASH Error: strings are not supported yet 
-partialdef: CRASH Error: expression head must be a plain symbol: ($f1 ($f2 $arg)) 
-peano: CRASH Error: expression head must be a plain symbol: (($x (add-atom-no-duplicate &self (num (S $x))))) 
-permutations: CRASH Error: definition must be (= (f ..) body): (1 != 2) 
-plntest: CRASH Error: definition must be (= (f ..) body): (: smallest-intersection-probability (-> Number Number Number)) 
-plntestdirect: CRASH Error: definition must be (= (f ..) body): (: smallest-intersection-probability (-> Number Number Number)) 
-python: CRASH Error: expression head must be a plain symbol: (($obj (make-object)) ($temp (set-attribute $obj foo (math.pi)))) 
-recursive_types: CRASH Error: definition must be (= (f ..) body): (: blacksmith (-> Metal Sword)) 
-recursive_types2: CRASH Error: definition must be (= (f ..) body): (: Z Nat) 
-repr: CRASH Error: strings are not supported yet 
-scale: CRASH Error: expression head must be a plain symbol: (($K10 (% $K 10)) ($t (add-atom &self (r $K $K10)))) 
-selfprog: CRASH Error: strings are not supported yet 
-smartdispatch: CRASH Error: expression head must be a plain symbol: ($f $x) 
+once: FAIL exp `[(), ()]` act `[(add-atom &self (bar (match &self (foo $_) $_)))]`
+parametric_types: FAIL exp `[True]` act `[(not false)]`
+parse: FAIL exp `[true]` act `[false]`
+partialdef: CRASH Error: Compound("error", [Compound("existence_error", [Atom("procedure"), Compound("/", [Atom("mp"), Integer(3)])]), Compound("/", [Atom("mp"), Integer(3)])]) 
+peano: FAIL exp `[true]` act `[false]`
+permutations: CRASH Error: CompilationError(ExceededMaxArity) 
+plntest: CRASH Error: decimal numbers are not supported yet 
+plntestdirect: CRASH Error: decimal numbers are not supported yet 
+python: CRASH Error: decimal numbers are not supported yet 
+recursive_types: FAIL exp `[true]` act `[false]`
+recursive_types2: FAIL exp `[true]` act `[false]`
+repr: FAIL exp `[true]` act `[false]`
+scale: FAIL exp `[true]` act `[false]`
+selfprog: FAIL exp `[()]` act `[(remove-atom &self (= OK OK))]`
+smartdispatch: FAIL exp `[true]` act `[false]`
 spacefunction: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
-spaces: CRASH Error: expression head must be a plain symbol: (($t1 (add-atom &self (foo a))) ($t2 (add-atom &self (foo b)))) 
-spaces2: CRASH Error: definition must be (= (f ..) body): (foo 1) 
-specialize: CRASH Error: expression head must be a plain symbol: ($f $x) 
-specializecyclic: CRASH Error: expression head must be a plain symbol: ($f nevercalled 42) 
-specializefunctiontypes: CRASH Error: definition must be (= (f ..) body): (: f (-> Atom Number Atom)) 
+spaces: FAIL exp `[true]` act `[false]`
+spaces2: FAIL exp `[true]` act `[false]`
+specialize: CRASH Error: Compound("error", [Compound("type_error", [Atom("evaluable"), Compound("/", [Atom("$tuple"), Integer(2)])]), Compound("/", [Atom("is"), Integer(2)])]) 
+specializecyclic: PASS
+specializefunctiontypes: FAIL exp `[true]` act `[false]`
 state: FAIL exp `[()]` act `[(bind! state (new-state rest))]`
 streamops: FAIL exp `[true]` act `[false]`
-string: CRASH Error: strings are not supported yet 
-supercollapse: CRASH Error: expression head must be a plain symbol: ((superpose $Ev1) (superpose $Ev2)) 
-superpose_nested: CRASH Error: expression head must be a plain symbol: ((collapse (superpose ((superpose (a b c)) (superpose (x y z))))) (collapse (superpose (a b c))) (collapse (superpose ((superpose (a b c))))) (collapse (
-superpose_primes: CRASH Error: expression head must be a plain symbol: ((prime? 53537257) (prime? 53781811) (prime? 54218443) (prime? 54734431)) 
-test_alpha_unique_atom: CRASH Error: expression head must be a plain symbol: ((link $x human) (link $y human) (link $z human)) 
-test_string_comments: CRASH Error: strings are not supported yet 
-tests: CRASH Error: expression head must be a plain symbol: (12 (+ $X 4)) 
-torch: CRASH Error: expression head must be a plain symbol: (($A (tensor ((1 2 3) (4 5 6)))) ($B (tensor ((7 8 9 10) (11 12 13 14) (15 16 17 18)))) ($C (mul $A $B)) ($S (shape $C)) ($L (tensor2list $C))) 
+string: PASS
+supercollapse: FAIL exp `[true]` act `[false]`
+superpose_nested: FAIL exp `[true]` act `[false]`
+superpose_primes: FAIL exp `[true]` act `[false]`
+test_alpha_unique_atom: FAIL exp `[true]` act `[false]`
+test_string_comments: PASS
+tests: FAIL exp `[true]` act `[false]`
+torch: FAIL exp `[true]` act `[false]`
 translatepredicate: FAIL exp `[true]` act `[false]`
 twostage: PASS
 xor: FAIL exp `[true]` act `[false]`
