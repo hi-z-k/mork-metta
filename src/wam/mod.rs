@@ -59,9 +59,9 @@ impl Wam {
     pub fn load(&mut self, src: &str) -> Result<(), WamError> {
         let forms = parse_forms(src)?;
         let defs: Vec<Expr> = forms
-            .into_iter()
+            .iter()
             .filter_map(|form| match form {
-                TopForm::Definition(e) if is_equation(&e) => Some(e),
+                TopForm::Definition(e) if is_equation(e) => Some(e.clone()),
                 _ => None,
             })
             .collect();
@@ -80,6 +80,24 @@ impl Wam {
             }
         }
 
+        // Top-level atoms that are not equations are facts of `&self`.
+        let mut asserts = Vec::new();
+        for form in &forms {
+            if let TopForm::Definition(e) = form
+                && !is_equation(e)
+            {
+                let mut lowerer = Lowerer::new(&self.defs);
+                let term = lowerer.fact(e)?;
+                asserts.push(Term::Compound(
+                    "assertz".into(),
+                    vec![Term::Compound(
+                        "$space".into(),
+                        vec![Term::Atom("&self".into()), term],
+                    )],
+                ));
+            }
+        }
+
         let mut rules = Vec::with_capacity(defs.len());
         for def in &defs {
             let mut lowerer = Lowerer::new(&self.defs);
@@ -89,6 +107,19 @@ impl Wam {
 
         let clauses: Vec<Term> = rules.into_iter().map(|(_, c)| c).collect();
         self.machine.add_clauses(clauses)?;
+        if !asserts.is_empty() {
+            self.queries += 1;
+            let name = format!("$q{}", self.queries);
+            self.machine.add_clauses(vec![Term::Compound(
+                ":-".into(),
+                vec![Term::Atom(name.clone()), conjunction(asserts)],
+            )])?;
+            for item in self.machine.run_query(&format!("'{name}'.")) {
+                if let Ok(LeafAnswer::Exception(t)) = item {
+                    return Err(WamError(format!("{t:?}")));
+                }
+            }
+        }
         Ok(())
     }
 
@@ -163,8 +194,12 @@ fn back(t: &Term) -> Result<Expr, WamError> {
             }
             Ok(Expr::List(items.into()))
         }
+        // A list of one-character atoms comes back as a Prolog string.
+        Term::String(s) => Ok(Expr::List(
+            s.chars().map(|c| Expr::Symbol(c.to_string())).collect::<Vec<_>>().into(),
+        )),
         Term::Var(_) => Ok(Expr::Symbol("$_".into())),
-        _ => Err(WamError("unsupported answer term".into())),
+        other => Err(WamError(format!("unsupported answer term {other:?}"))),
     }
 }
 

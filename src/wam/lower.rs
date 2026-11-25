@@ -74,8 +74,18 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("superpose", |l, h, r, o, g| l.b_superpose(h, r, o, g)),
     ("collapse", |l, h, r, o, g| l.b_collapse(h, r, o, g)),
     ("once", |l, h, r, o, g| l.b_once(h, r, o, g)),
+    ("cut", |l, h, r, o, g| l.b_cut(h, r, o, g)),
     ("quote", |l, h, r, o, g| l.b_quote(h, r, o, g)),
     ("append", |l, h, r, o, g| l.b_append(h, r, o, g)),
+    ("msort", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
+    ("match", |l, h, r, o, g| l.b_match(h, r, o, g)),
+    ("add-atom", |l, h, r, o, g| l.b_space_pat(h, r, o, g)),
+    ("remove-atom", |l, h, r, o, g| l.b_space_pat(h, r, o, g)),
+    ("get-atoms", |l, h, r, o, g| l.b_space_atoms(h, r, o, g)),
+    ("new-space", |l, h, r, o, g| l.b_new_space(h, r, o, g)),
+    ("bind!", |l, h, r, o, g| l.b_bind(h, r, o, g)),
+    ("get-state", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
+    ("change-state!", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
     ("empty", |l, h, r, o, g| l.b_empty(h, r, o, g)),
     ("Empty", |l, h, r, o, g| l.b_empty(h, r, o, g)),
 ];
@@ -404,7 +414,7 @@ impl<'d> Lowerer<'d> {
         let [a] = rest else { return Ok(false) };
         let av = self.fresh();
         self.body(a, &av, goals)?;
-        let name = format!("{}_p", h.replace('-', "_"));
+        let name = format!("{}_p", h.replace('-', "_").replace('!', ""));
         goals.push(Term::Compound(name, vec![av, out.clone()]));
         Ok(true)
     }
@@ -421,7 +431,7 @@ impl<'d> Lowerer<'d> {
         let (av, bv) = (self.fresh(), self.fresh());
         self.body(a, &av, goals)?;
         self.body(b, &bv, goals)?;
-        let name = format!("{}_p", h.replace('-', "_"));
+        let name = format!("{}_p", h.replace('-', "_").replace('!', ""));
         goals.push(Term::Compound(name, vec![av, bv, out.clone()]));
         Ok(true)
     }
@@ -759,6 +769,22 @@ impl<'d> Lowerer<'d> {
         }
     }
 
+    /// `(cut)` prunes the choice points of the enclosing clause and returns `()`.
+    fn b_cut(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        if !rest.is_empty() {
+            return Ok(false);
+        }
+        goals.push(Term::Atom("!".into()));
+        goals.push(unify(out.clone(), Term::List(Vec::new())));
+        Ok(true)
+    }
+
     /// `(|-> (params) body)` is data: the body keeps its calls until the lambda is applied.
     fn b_lambda(
         &mut self,
@@ -795,6 +821,102 @@ impl<'d> Lowerer<'d> {
             }
             _ => Ok(false),
         }
+    }
+
+    /// Lowers `e` as quoted data: calls inside it stay data.
+    fn quoted(&mut self, e: &Expr) -> Result<Term, String> {
+        let was = std::mem::replace(&mut self.quoting, true);
+        let p = self.pattern(e);
+        self.quoting = was;
+        p
+    }
+
+    /// Lowers a top-level fact to a data term.
+    ///
+    /// # Errors
+    /// Returns a message when the fact cannot be lowered.
+    pub fn fact(&mut self, e: &Expr) -> Result<Term, String> {
+        self.quoted(e)
+    }
+
+    /// `(match space pattern template)`: every stored atom unifying with `pattern`.
+    fn b_match(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let [space, pat, tmpl] = rest else { return Ok(false) };
+        let sv = self.fresh();
+        self.body(space, &sv, goals)?;
+        let p = self.quoted(pat)?;
+        goals.push(Term::Compound("space_match_".into(), vec![sv, p]));
+        self.body(tmpl, out, goals)?;
+        Ok(true)
+    }
+
+    /// `(add-atom space atom)` and `(remove-atom space atom)`: the atom is data.
+    fn b_space_pat(
+        &mut self,
+        h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let [space, atom_e] = rest else { return Ok(false) };
+        let sv = self.fresh();
+        self.body(space, &sv, goals)?;
+        let a = self.quoted(atom_e)?;
+        let name = format!("space_{}_", h.trim_end_matches("-atom"));
+        goals.push(Term::Compound(name, vec![sv, a, out.clone()]));
+        Ok(true)
+    }
+
+    /// `(get-atoms space)`: each stored atom.
+    fn b_space_atoms(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let [space] = rest else { return Ok(false) };
+        let sv = self.fresh();
+        self.body(space, &sv, goals)?;
+        goals.push(Term::Compound("space_atoms_".into(), vec![sv, out.clone()]));
+        Ok(true)
+    }
+
+    /// `(new-space)`: a fresh space name.
+    fn b_new_space(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        if !rest.is_empty() {
+            return Ok(false);
+        }
+        goals.push(Term::Compound("new_space_".into(), vec![out.clone()]));
+        Ok(true)
+    }
+
+    /// `(bind! name value)`: the name is not evaluated.
+    fn b_bind(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let [name, value] = rest else { return Ok(false) };
+        let n = self.quoted(name)?;
+        let v = self.fresh();
+        self.body(value, &v, goals)?;
+        goals.push(Term::Compound("bind_".into(), vec![n, v, out.clone()]));
+        Ok(true)
     }
 
     fn b_append(

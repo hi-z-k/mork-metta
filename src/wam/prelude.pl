@@ -88,3 +88,45 @@ call_f_(F, X, O) :- F = [H|_], atom(H), H \== partial, H \== '|->', !,
 call_f_(F, X, O) :- apply_p([F, X], O).
 
 
+
+% Spaces and state. '$space'(Name, Atom) holds atoms; '$bind'(Name, Value) holds bind! tokens.
+:- dynamic('$space'/2).
+:- dynamic('$bind'/2).
+:- dynamic('$nspaces'/1).
+
+space_resolve_(X, V) :- ( atom(X), '$bind'(X, V0) -> V = V0 ; V = X ).
+space_add_(S0, A, []) :- space_resolve_(S0, S), assertz('$space'(S, A)).
+space_remove_(S0, A, []) :- space_resolve_(S0, S), ( retract('$space'(S, A)) -> true ; true ).
+space_match_(S0, P) :- space_resolve_(S0, S), '$space'(S, P).
+space_atoms_(S0, A) :- space_resolve_(S0, S), '$space'(S, A).
+new_space_(S) :-
+    ( retract('$nspaces'(N0)) -> true ; N0 = 0 ),
+    N is N0 + 1, assertz('$nspaces'(N)),
+    number_chars(N, Cs), atom_chars(A, Cs), atom_concat('&space', A, S).
+bind_(N, V0, []) :-
+    ( V0 = ['new-state', X] -> V = ['State', X] ; V = V0 ),
+    retractall('$bind'(N, _)), assertz('$bind'(N, V)).
+get_state_p(S0, V) :- space_resolve_(S0, ['State', V]).
+change_state_p(S0, New, O) :-
+    O = ['State', New],
+    ( atom(S0), '$bind'(S0, _) -> retractall('$bind'(S0, _)), assertz('$bind'(S0, O)) ; true ).
+
+msort_p(L, O) :- msort_ins_(L, [], O).
+msort_ins_([], Acc, Acc).
+msort_ins_([X|Xs], Acc, O) :- msort_put_(Acc, X, Acc1), msort_ins_(Xs, Acc1, O).
+msort_put_([], X, [X]).
+msort_put_([Y|Ys], X, O) :-
+    msort_cmp_(Ord, X, Y),
+    ( Ord == (<) -> O = [X,Y|Ys] ; O = [Y|Zs], msort_put_(Ys, X, Zs) ).
+% Expressions sort before atoms, shorter before longer, then item by item.
+msort_cmp_(O, A, B) :- msort_list_(A), msort_list_(B), !,
+    length(A, LA), length(B, LB),
+    ( LA < LB -> O = (<) ; LA > LB -> O = (>) ; msort_items_(A, B, O) ).
+msort_cmp_(<, A, _) :- msort_list_(A), !.
+msort_cmp_(>, _, B) :- msort_list_(B), !.
+msort_cmp_(O, A, B) :- compare(O, A, B).
+msort_list_(L) :- nonvar(L), ( L = [] ; L = [_|_] ).
+msort_items_([], [], =).
+msort_items_([X|Xs], [Y|Ys], O) :-
+    msort_cmp_(O0, X, Y),
+    ( O0 == (=) -> msort_items_(Xs, Ys, O) ; O = O0 ).

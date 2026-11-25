@@ -1,11 +1,11 @@
 # Golden status: wam
 
-Total 103 | PASS 47 | FAIL 49 | TIMEOUT 4 | CRASH 3
+Total 103 | PASS 54 | FAIL 40 | TIMEOUT 8 | CRASH 1
 
 and_or: PASS
 atomops: FAIL exp `[true]` act `[false]`
 booleansolver: FAIL exp `[true]` act `[]`
-callquoteevalreduce: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
+callquoteevalreduce: FAIL exp `[true]` act `[false]`
 callquoteevalreduce2: FAIL exp `[true]` act `[false]`
 case: PASS
 case2: PASS
@@ -17,21 +17,21 @@ collapse: PASS
 comments: PASS
 constanthead: PASS
 curry: PASS
-cut: FAIL exp `[(), ()]` act `[(add-atom &self (bar (match &self (foo $_) $_)))]`
+cut: FAIL exp `[(), ()]` act `[()]`
 empty: PASS
-eval: FAIL exp `[true]` act `[false]`
+eval: FAIL exp `[true]` act `[]`
 factorial: PASS
 fib: PASS
 fibsmart: PASS
 foldall: FAIL exp `[true]` act `[false, false]`
-foldallmatch: FAIL exp `[true]` act `[false]`
-foldallspacecount: FAIL exp `[true]` act `[false]`
+foldallmatch: FAIL exp `[true]` act `[false, false]`
+foldallspacecount: FAIL exp `[true]` act `[false, false, false]`
 forall: FAIL exp `[true]` act `[false, false]`
 functionhead: FAIL exp `[true]` act `[]`
-functionhead2: FAIL exp `[true]` act `[false]`
+functionhead2: PASS
 functionhead3: FAIL exp `[true]` act `[false]`
-functionremoval: FAIL exp `[()]` act `[(remove-atom &self (= ($_ 1) 42)), (remove-atom &self (= 42 42))]`
-functionremovalspec: FAIL exp `[()]` act `[(remove-atom &self (= ($_ 1) ($_ 1))), (remove-atom &self (= ($_ 2) ($_ 1)))]`
+functionremoval: FAIL exp `[true]` act `[false]`
+functionremovalspec: FAIL exp `[true]` act `[false, true]`
 functiontypes: FAIL exp `[true]` act `[false]`
 he_math: PASS
 holbenchmark: TIMEOUT
@@ -55,44 +55,44 @@ letstar: PASS
 listhead: PASS
 logicprog: PASS
 logicprogset: FAIL exp `[true]` act `[]`
-matchnested: FAIL exp `[true]` act `[false]`
+matchnested: PASS
 matchnested2: FAIL exp `[true]` act `[false]`
-matchsingle: FAIL exp `[true]` act `[false]`
+matchsingle: PASS
 matchtypes: FAIL exp `["Matched!", "Matched!"]` act `["Matched!"]`
-matespace: FAIL exp `[true]` act `[false]`
-matespace2: FAIL exp `[true]` act `[false]`
+matespace: TIMEOUT
+matespace2: TIMEOUT
 matespace_small: FAIL exp `[true]` act `[false]`
 matespacefast: TIMEOUT
 math: PASS
 meta_types: FAIL exp `[true]` act `[false]`
 metta4_prog: FAIL exp `[true]` act `[false]`
-mettaset: FAIL exp `[(), (), (), (), (), (), (), ()]` act `[(add-atom &self (set 1 a)), (add-atom &self (set 1 b)), (add-atom &self (set 1 c)), (add-atom &self (set 2 d)), (add-atom &self (set 2 e)), (add-atom &self (set 2 f)), (add-atom &self (set 3 a)), (ad`
+mettaset: PASS
 multicall: PASS
 multiset_operations: FAIL exp `[true]` act `[false]`
 myinterpreter: PASS
 nestedcons: PASS
-once: FAIL exp `[(), ()]` act `[(add-atom &self (bar (match &self (foo $_) $_)))]`
+once: FAIL exp `[(), ()]` act `[()]`
 parametric_types: FAIL exp `[True]` act `[true]`
 parse: FAIL exp `[true]` act `[false]`
 partialdef: PASS
-peano: FAIL exp `[true]` act `[false]`
-permutations: CRASH Error: CompilationError(ExceededMaxArity) 
+peano: TIMEOUT
+permutations: FAIL exp `[true]` act `[false]`
 plntest: PASS
 plntestdirect: FAIL exp `[true]` act `[false]`
 python: FAIL exp `[true]` act `[false]`
 recursive_types: FAIL exp `[true]` act `[false]`
 recursive_types2: FAIL exp `[true]` act `[false]`
 repr: FAIL exp `[true]` act `[false]`
-scale: FAIL exp `[true]` act `[false]`
-selfprog: FAIL exp `[()]` act `[(remove-atom &self (= OK OK))]`
+scale: TIMEOUT
+selfprog: FAIL exp `[true]` act `[false]`
 smartdispatch: PASS
-spacefunction: FAIL exp `[()]` act `[(add-atom &self (= (f $_ $_) (+ $_ $_)))]`
-spaces: FAIL exp `[true]` act `[false]`
-spaces2: FAIL exp `[true]` act `[false]`
+spacefunction: FAIL exp `[true]` act `[false]`
+spaces: PASS
+spaces2: PASS
 specialize: CRASH Error: Compound("error", [Compound("type_error", [Atom("evaluable"), Compound("/", [List([]), Integer(0)])]), Compound("/", [Atom("is"), Integer(2)])]) 
 specializecyclic: PASS
 specializefunctiontypes: FAIL exp `[(repra (g 42))]` act `[(repra 42)]`
-state: FAIL exp `[()]` act `[(bind! state (new-state rest))]`
+state: PASS
 streamops: FAIL exp `[true]` act `[false]`
 string: PASS
 supercollapse: PASS
