@@ -63,6 +63,48 @@ impl<'d> Lowerer<'d> {
             && let Some((Expr::Symbol(h), rest)) = items.split_first()
             && !h.starts_with('$')
         {
+            match (h.as_str(), rest) {
+                ("if", [c, t, f]) => {
+                    let cv = self.fresh();
+                    self.body(c, &cv, goals)?;
+                    let mut then_goals = Vec::new();
+                    self.body(t, out, &mut then_goals)?;
+                    let mut else_goals = Vec::new();
+                    self.body(f, out, &mut else_goals)?;
+                    goals.push(if_then_else(
+                        Term::Compound("==".into(), vec![cv, atom("True")]),
+                        conjunction(then_goals),
+                        conjunction(else_goals),
+                    ));
+                    return Ok(());
+                }
+                ("+" | "-" | "*", [a, b]) => {
+                    let (av, bv) = (self.fresh(), self.fresh());
+                    self.body(a, &av, goals)?;
+                    self.body(b, &bv, goals)?;
+                    goals.push(Term::Compound(
+                        "is".into(),
+                        vec![out.clone(), Term::Compound(h.clone(), vec![av, bv])],
+                    ));
+                    return Ok(());
+                }
+                ("<" | ">" | "<=" | ">=" | "==", [a, b]) => {
+                    let (av, bv) = (self.fresh(), self.fresh());
+                    self.body(a, &av, goals)?;
+                    self.body(b, &bv, goals)?;
+                    let op = match h.as_str() {
+                        "<=" => "=<",
+                        other => other,
+                    };
+                    goals.push(if_then_else(
+                        Term::Compound(op.into(), vec![av, bv]),
+                        unify(out.clone(), atom("True")),
+                        unify(out.clone(), atom("False")),
+                    ));
+                    return Ok(());
+                }
+                _ => {}
+            }
             let mut args = Vec::with_capacity(rest.len() + 1);
             for a in rest {
                 let v = self.fresh();
@@ -117,6 +159,18 @@ impl<'d> Lowerer<'d> {
 
 fn unify(a: Term, b: Term) -> Term {
     Term::Compound("=".into(), vec![a, b])
+}
+
+fn atom(s: &str) -> Term {
+    Term::Atom(s.into())
+}
+
+/// `( Cond -> Then ; Else )`
+fn if_then_else(cond: Term, then: Term, els: Term) -> Term {
+    Term::Compound(
+        ";".into(),
+        vec![Term::Compound("->".into(), vec![cond, then]), els],
+    )
 }
 
 pub(super) fn conjunction(mut goals: Vec<Term>) -> Term {
@@ -176,5 +230,29 @@ mod tests {
             ],
         );
         assert_eq!(clause, expected);
+    }
+
+    #[test]
+    fn lowers_if_to_if_then_else() {
+        let forms = parse_forms("(= (p $x) (if (< $x 2) $x 0))").unwrap();
+        let TopForm::Definition(def) = &forms[0] else {
+            panic!("expected definition");
+        };
+        let defs = HashSet::new();
+        let (_, clause) = Lowerer::new(&defs).rule(def).unwrap();
+        let text = format!("{clause:?}");
+        assert!(text.contains("\"->\""), "{text}");
+        assert!(text.contains("\"==\""), "{text}");
+    }
+
+    #[test]
+    fn lowers_addition_to_is() {
+        let forms = parse_forms("(= (p $x) (+ $x 1))").unwrap();
+        let TopForm::Definition(def) = &forms[0] else {
+            panic!("expected definition");
+        };
+        let defs = HashSet::new();
+        let (_, clause) = Lowerer::new(&defs).rule(def).unwrap();
+        assert!(format!("{clause:?}").contains("\"is\""));
     }
 }

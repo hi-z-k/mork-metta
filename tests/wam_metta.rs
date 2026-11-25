@@ -68,3 +68,22 @@ fn pick_b_returns_two() {
 fn pick_a_returns_one() {
     assert_eq!(run(DEFS, "(pick a)"), vec!["1"]);
 }
+
+#[test]
+fn fib_10() {
+    let src = "(= (fib $n) (if (< $n 2) $n (+ (fib (- $n 1)) (fib (- $n 2)))))";
+    assert_eq!(run(src, "(fib 10)"), vec!["55"]);
+}
+
+#[test]
+fn factorial_5() {
+    let src = "(= (fact $n) (if (== $n 0) 1 (* $n (fact (- $n 1)))))";
+    assert_eq!(run(src, "(fact 5)"), vec!["120"]);
+}
+
+#[test]
+fn if_false_branch() {
+    let src = "(= (p $x) (if (> $x 5) big small))";
+    assert_eq!(run(src, "(p 1)"), vec!["small"]);
+    assert_eq!(run(src, "(p 9)"), vec!["big"]);
+}
