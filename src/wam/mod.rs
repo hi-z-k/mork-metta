@@ -39,8 +39,13 @@ impl Wam {
     /// Creates an empty WAM-backed MeTTa machine.
     #[must_use]
     pub fn new() -> Self {
+        let mut machine = MachineBuilder::default().build();
+        // `append/3` and friends are used by lowered `collapse`.
+        for answer in machine.run_query("use_module(library(lists)).") {
+            drop(answer);
+        }
         Self {
-            machine: MachineBuilder::default().build(),
+            machine,
             defs: HashSet::new(),
             queries: 0,
         }

@@ -125,6 +125,28 @@ impl<'d> Lowerer<'d> {
                     ));
                     return Ok(());
                 }
+                ("if", [c, t]) => {
+                    let cv = self.fresh();
+                    self.body(c, &cv, goals)?;
+                    let mut then_goals = Vec::new();
+                    self.body(t, out, &mut then_goals)?;
+                    goals.push(if_then_else(
+                        Term::Compound("==".into(), vec![cv, atom("True")]),
+                        conjunction(then_goals),
+                        atom("fail"),
+                    ));
+                    return Ok(());
+                }
+                ("is-var", [a]) => {
+                    let av = self.fresh();
+                    self.body(a, &av, goals)?;
+                    goals.push(if_then_else(
+                        Term::Compound("var".into(), vec![av]),
+                        unify(out.clone(), atom("True")),
+                        unify(out.clone(), atom("False")),
+                    ));
+                    return Ok(());
+                }
                 ("and" | "or", [a, b]) => {
                     let (av, bv) = (self.fresh(), self.fresh());
                     self.body(a, &av, goals)?;
@@ -213,15 +235,28 @@ impl<'d> Lowerer<'d> {
                         "findall".into(),
                         vec![tv, conjunction(inner), list.clone()],
                     ));
+                    let (head, tail, full) = (self.fresh(), self.fresh(), self.fresh());
+                    let one = |t: Term| Term::List(vec![t]);
+                    let append = |x: Term, y: Term, z: Term| Term::Compound("append".into(), vec![x, y, z]);
                     goals.push(if_then_else(
                         Term::Compound("==".into(), vec![list.clone(), Term::Atom("[]".into())]),
                         unify(out.clone(), atom("()")),
-                        Term::Compound(
-                            "=..".into(),
-                            vec![
-                                out.clone(),
-                                Term::Compound(".".into(), vec![atom(TUPLE), list]),
-                            ],
+                        if_then_else(
+                            Term::Compound(
+                                ",".into(),
+                                vec![
+                                    append(one(head.clone()), tail, list.clone()),
+                                    Term::Compound("atom".into(), vec![head]),
+                                ],
+                            ),
+                            Term::Compound("=..".into(), vec![out.clone(), list.clone()]),
+                            Term::Compound(
+                                ",".into(),
+                                vec![
+                                    append(one(atom(TUPLE)), list, full.clone()),
+                                    Term::Compound("=..".into(), vec![out.clone(), full]),
+                                ],
+                            ),
                         ),
                     ));
                     return Ok(());

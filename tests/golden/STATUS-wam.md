@@ -1,14 +1,14 @@
 # Golden status: wam
 
-Total 103 | PASS 21 | FAIL 60 | TIMEOUT 1 | CRASH 21
+Total 103 | PASS 26 | FAIL 55 | TIMEOUT 1 | CRASH 21
 
 and_or: PASS
 atomops: FAIL exp `[true]` act `[false]`
-booleansolver: FAIL exp `[true]` act `[false]`
+booleansolver: FAIL exp `[true]` act `[]`
 callquoteevalreduce: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
 callquoteevalreduce2: FAIL exp `[true]` act `[false]`
 case: PASS
-case2: FAIL exp `[true]` act `[false]`
+case2: PASS
 caseconstrain: FAIL exp `[true]` act `[]`
 caseempty: FAIL exp `[true]` act `[]`
 casenew: PASS
@@ -40,21 +40,21 @@ hyperpose_primes: TIMEOUT
 identity: PASS
 if: PASS
 if2: PASS
-if3: FAIL exp `[true]` act `[false]`
+if3: PASS
 if4: PASS
 ifcasenondet: FAIL exp `[true]` act `[false]`
-ifsimple: FAIL exp `[true]` act `[false]`
+ifsimple: PASS
 invertfunction: FAIL exp `[true]` act `[]`
 invertpeanoplus: FAIL exp `[true]` act `[]`
 iter: PASS
 lambda: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
-let_superpose_if_case: FAIL exp `[true]` act `[false]`
+let_superpose_if_case: PASS
 letext: CRASH Error: Compound("error", [Compound("type_error", [Atom("evaluable"), Compound("/", [Atom("=="), Integer(2)])]), Compound("/", [Atom("is"), Integer(2)])]) 
 letlet: PASS
 letstar: PASS
 listhead: FAIL exp `[true]` act `[]`
 logicprog: FAIL exp `[true]` act `[false]`
-logicprogset: FAIL exp `[true]` act `[false]`
+logicprogset: FAIL exp `[true]` act `[]`
 matchnested: FAIL exp `[true]` act `[false]`
 matchnested2: FAIL exp `[true]` act `[false]`
 matchsingle: FAIL exp `[true]` act `[false]`
@@ -96,7 +96,7 @@ state: FAIL exp `[()]` act `[(bind! state (new-state rest))]`
 streamops: FAIL exp `[true]` act `[false]`
 string: PASS
 supercollapse: FAIL exp `[true]` act `[false]`
-superpose_nested: FAIL exp `[true]` act `[false]`
+superpose_nested: PASS
 superpose_primes: FAIL exp `[true]` act `[false]`
 test_alpha_unique_atom: FAIL exp `[true]` act `[false]`
 test_string_comments: PASS
