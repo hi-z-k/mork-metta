@@ -136,6 +136,12 @@ fn back(t: &Term) -> Result<Expr, WamError> {
     match t {
         Term::Atom(s) if s == "[]" => Ok(Expr::List(Vec::new().into())),
         Term::Atom(s) => Ok(Expr::Symbol(s.clone())),
+        Term::Float(f) => {
+            let text = format!("{f:?}");
+            text.parse::<dashu::Decimal>()
+                .map(|d| Expr::Number(Numeric::Dec(d)))
+                .map_err(|_| WamError(format!("bad float {text}")))
+        }
         Term::Integer(i) => Ok(Expr::Number(Numeric::Int(i.clone()))),
         Term::Compound(h, args) if h == STR => match &args[..] {
             [Term::Atom(s)] => Ok(Expr::Str(s.clone())),

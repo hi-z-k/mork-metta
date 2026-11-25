@@ -1,6 +1,6 @@
 # Golden status: wam
 
-Total 103 | PASS 36 | FAIL 45 | TIMEOUT 2 | CRASH 20
+Total 103 | PASS 40 | FAIL 48 | TIMEOUT 2 | CRASH 13
 
 and_or: PASS
 atomops: FAIL exp `[true]` act `[false]`
@@ -19,10 +19,10 @@ constanthead: PASS
 curry: CRASH Error: Compound("error", [Compound("existence_error", [Atom("procedure"), Compound("/", [Atom("f"), Integer(2)])]), Compound("/", [Atom("f"), Integer(2)])]) 
 cut: FAIL exp `[(), ()]` act `[(add-atom &self (bar (match &self (foo $_) $_)))]`
 empty: PASS
-eval: CRASH Error: decimal numbers are not supported yet 
+eval: FAIL exp `[true]` act `[false]`
 factorial: PASS
 fib: PASS
-fibsmart: CRASH Error: integer out of range 
+fibsmart: PASS
 foldall: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
 foldallmatch: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
 foldallspacecount: FAIL exp `[true]` act `[false]`
@@ -33,7 +33,7 @@ functionhead3: FAIL exp `[true]` act `[false]`
 functionremoval: FAIL exp `[true]` act `[false]`
 functionremovalspec: FAIL exp `[true]` act `[false]`
 functiontypes: FAIL exp `[true]` act `[false]`
-he_math: CRASH Error: decimal numbers are not supported yet 
+he_math: PASS
 holbenchmark: CRASH Error: Compound("error", [Compound("type_error", [Atom("evaluable"), Compound("/", [Atom("+"), Integer(0)])]), Compound("/", [Atom("is"), Integer(2)])]) 
 holfunctions_intrinsicop: CRASH Error: Compound("error", [Compound("existence_error", [Atom("procedure"), Compound("/", [Atom("eq"), Integer(2)])]), Compound("/", [Atom("eq"), Integer(2)])]) 
 hyperpose_primes: TIMEOUT
@@ -63,7 +63,7 @@ matespace: FAIL exp `[true]` act `[false]`
 matespace2: FAIL exp `[true]` act `[false]`
 matespace_small: FAIL exp `[true]` act `[false]`
 matespacefast: FAIL exp `[true]` act `[false]`
-math: CRASH Error: decimal numbers are not supported yet 
+math: PASS
 meta_types: FAIL exp `[true]` act `[false]`
 metta4_prog: FAIL exp `[true]` act `[false]`
 mettaset: FAIL exp `[(), (), (), (), (), (), (), ()]` act `[(add-atom &self (set 1 a)), (add-atom &self (set 1 b)), (add-atom &self (set 1 c)), (add-atom &self (set 2 d)), (add-atom &self (set 2 e)), (add-atom &self (set 2 f)), (add-atom &self (set 3 a)), (ad`
@@ -77,9 +77,9 @@ parse: FAIL exp `[true]` act `[false]`
 partialdef: CRASH Error: Compound("error", [Compound("existence_error", [Atom("procedure"), Compound("/", [Atom("mp"), Integer(3)])]), Compound("/", [Atom("mp"), Integer(3)])]) 
 peano: FAIL exp `[true]` act `[false]`
 permutations: CRASH Error: CompilationError(ExceededMaxArity) 
-plntest: CRASH Error: decimal numbers are not supported yet 
-plntestdirect: CRASH Error: decimal numbers are not supported yet 
-python: CRASH Error: decimal numbers are not supported yet 
+plntest: PASS
+plntestdirect: FAIL exp `[true]` act `[false]`
+python: FAIL exp `[true]` act `[false]`
 recursive_types: FAIL exp `[true]` act `[false]`
 recursive_types2: FAIL exp `[true]` act `[false]`
 repr: FAIL exp `[true]` act `[false]`

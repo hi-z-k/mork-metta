@@ -28,6 +28,27 @@ type Builtin = fn(&mut Lowerer<'_>, &str, &[Expr], &Term, &mut Vec<Term>) -> Res
 /// One row per builtin head name.
 const BUILTINS: &[(&str, Builtin)] = &[
     ("if", |l, h, r, o, g| l.b_if(h, r, o, g)),
+    ("pow-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
+    ("sqrt-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
+    ("abs-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
+    ("log-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
+    ("trunc-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
+    ("ceil-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
+    ("floor-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
+    ("round-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
+    ("sin-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
+    ("asin-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
+    ("cos-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
+    ("acos-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
+    ("tan-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
+    ("atan-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
+    ("isnan-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
+    ("isinf-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
+    ("min-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
+    ("max-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
+    ("min", |l, h, r, o, g| l.b_arith(h, r, o, g)),
+    ("max", |l, h, r, o, g| l.b_arith(h, r, o, g)),
+    ("/", |l, h, r, o, g| l.b_arith(h, r, o, g)),
     ("+", |l, h, r, o, g| l.b_arith(h, r, o, g)),
     ("-", |l, h, r, o, g| l.b_arith(h, r, o, g)),
     ("*", |l, h, r, o, g| l.b_arith(h, r, o, g)),
@@ -80,8 +101,15 @@ impl<'d> Lowerer<'d> {
                 Some(name) => Ok(Term::Var(format!("V_{name}"))),
                 None => Ok(Term::Atom(s.clone())),
             },
-            Expr::Number(Numeric::Int(i)) => Ok(Term::Integer(i.clone())),
-            Expr::Number(_) => Err("decimal numbers are not supported yet".into()),
+            Expr::Number(Numeric::Int(i)) if i64::try_from(i).is_ok() => {
+                Ok(Term::Integer(i.clone()))
+            }
+            Expr::Number(n) => {
+                let v = self.fresh();
+                let goal = number_goal(&v, n);
+                self.deferred.push(goal);
+                Ok(v)
+            }
             Expr::Str(s) => Ok(Term::Compound(STR.into(), vec![Term::Atom(s.clone())])),
             Expr::List(items) => {
                 if !self.quoting
@@ -170,6 +198,12 @@ impl<'d> Lowerer<'d> {
             goals.push(atom("fail"));
             return Ok(());
         }
+        if let Expr::Number(n) = e
+            && !matches!(n, Numeric::Int(i) if i64::try_from(i).is_ok())
+        {
+            goals.push(number_goal(out, n));
+            return Ok(());
+        }
         let p = self.pattern(e)?;
         goals.push(unify(out.clone(), p));
         Ok(())
@@ -252,6 +286,92 @@ impl<'d> Lowerer<'d> {
             }
             _ => Ok(false),
         }
+    }
+
+    /// `*-math` builtins: evaluate the arguments, then run one Prolog arithmetic function.
+    fn b_math(
+        &mut self,
+        h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let func = match (h, rest.len()) {
+            ("pow-math", 2) => "^",
+            ("sqrt-math", 1) => "sqrt",
+            ("abs-math", 1) => "abs",
+            ("trunc-math", 1) => "truncate",
+            ("ceil-math", 1) => "ceiling",
+            ("floor-math", 1) => "floor",
+            ("round-math", 1) => "round",
+            ("sin-math", 1) => "sin",
+            ("asin-math", 1) => "asin",
+            ("cos-math", 1) => "cos",
+            ("acos-math", 1) => "acos",
+            ("tan-math", 1) => "tan",
+            ("atan-math", 1) => "atan",
+            ("log-math", 2) | ("isnan-math", 1) | ("isinf-math", 1) => h,
+            _ => return Ok(false),
+        };
+        let mut vs = Vec::with_capacity(rest.len());
+        for a in rest {
+            let v = self.fresh();
+            self.body(a, &v, goals)?;
+            vs.push(v);
+        }
+        let expr = match (func, &vs[..]) {
+            ("log-math", [base, x]) => Term::Compound(
+                "/".into(),
+                vec![
+                    Term::Compound("log".into(), vec![x.clone()]),
+                    Term::Compound("log".into(), vec![base.clone()]),
+                ],
+            ),
+            ("isnan-math", [x]) | ("isinf-math", [x]) => {
+                let test = if func == "isnan-math" {
+                    Term::Compound("=\\=".into(), vec![x.clone(), x.clone()])
+                } else {
+                    let big = self.fresh();
+                    let codes = "1.7976931348623157e308"
+                        .chars()
+                        .map(|c| Term::Integer(u32::from(c).into()))
+                        .collect();
+                    goals.push(Term::Compound(
+                        "number_codes".into(),
+                        vec![big.clone(), Term::List(codes)],
+                    ));
+                    Term::Compound(
+                        ">".into(),
+                        vec![Term::Compound("abs".into(), vec![x.clone()]), big],
+                    )
+                };
+                goals.push(if_then_else(
+                    test,
+                    unify(out.clone(), atom("True")),
+                    unify(out.clone(), atom("False")),
+                ));
+                return Ok(true);
+            }
+            _ => Term::Compound(func.to_string(), vs),
+        };
+        goals.push(Term::Compound("is".into(), vec![out.clone(), expr]));
+        Ok(true)
+    }
+
+    /// One-argument builtin implemented in `prelude.pl` as `<name>_p(Arg, Out)`.
+    fn b_prelude(
+        &mut self,
+        h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let [a] = rest else { return Ok(false) };
+        let av = self.fresh();
+        self.body(a, &av, goals)?;
+        let name = format!("{}_p", h.replace('-', "_"));
+        goals.push(Term::Compound(name, vec![av, out.clone()]));
+        Ok(true)
     }
 
     fn b_arith(
@@ -725,4 +845,22 @@ mod tests {
         let (_, clause) = Lowerer::new(&defs).rule(def).unwrap();
         assert!(format!("{clause:?}").contains("\"is\""));
     }
+}
+
+/// Goal that binds `v` to the number `n` by parsing its text (floats and big integers
+/// cannot cross the fork's term bridge directly).
+fn number_goal(v: &Term, n: &Numeric) -> Term {
+    let mut text = n.to_string();
+    if matches!(n, Numeric::Dec(_)) && !text.contains('.') {
+        // Prolog reads `3` as an integer; a decimal must stay a float.
+        match text.find(['e', 'E']) {
+            Some(at) => text.insert_str(at, ".0"),
+            None => text.push_str(".0"),
+        }
+    }
+    let codes = text
+        .chars()
+        .map(|c| Term::Integer(u32::from(c).into()))
+        .collect();
+    Term::Compound("number_codes".into(), vec![v.clone(), Term::List(codes)])
 }

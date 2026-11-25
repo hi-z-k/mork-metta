@@ -10,6 +10,8 @@ constanthead
 empty
 factorial
 fib
+fibsmart
+he_math
 identity
 if
 if2
@@ -24,8 +26,10 @@ letlet
 letstar
 listhead
 logicprog
+math
 multicall
 nestedcons
+plntest
 specializecyclic
 string
 supercollapse
