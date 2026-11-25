@@ -1,0 +1,70 @@
+#![cfg(feature = "wam")]
+
+use mork_metta::atom::Numeric;
+use mork_metta::parser::{Expr, TopForm, parse_forms};
+use mork_metta::wam::Wam;
+
+const DEFS: &str = "\
+(= (id $x) $x)
+(= (second (cons $a (cons $b $L))) $b)
+(= (wrap $x) (box (id $x)))
+(= (pick a) 1)
+(= (pick b) 2)
+";
+
+fn show(e: &Expr) -> String {
+    match e {
+        Expr::Symbol(s) => s.clone(),
+        Expr::Number(Numeric::Int(i)) => i.to_string(),
+        Expr::List(items) => {
+            let parts: Vec<String> = items.iter().map(show).collect();
+            format!("({})", parts.join(" "))
+        }
+        other => panic!("unexpected expr in test: {other:?}"),
+    }
+}
+
+fn run(src_defs: &str, query: &str) -> Vec<String> {
+    let mut wam = Wam::new();
+    wam.load(src_defs).unwrap();
+    let forms = parse_forms(&format!("!{query}")).unwrap();
+    let TopForm::Runnable(e) = &forms[0] else {
+        panic!("expected runnable form, got {:?}", forms[0]);
+    };
+    wam.eval(e).unwrap().iter().map(show).collect()
+}
+
+#[test]
+fn id_returns_argument() {
+    assert_eq!(run(DEFS, "(id 5)"), vec!["5"]);
+}
+
+#[test]
+fn second_extracts_second_element() {
+    assert_eq!(run(DEFS, "(second (cons 1 (cons 2 ())))"), vec!["2"]);
+}
+
+#[test]
+fn second_no_match_is_empty() {
+    assert_eq!(run(DEFS, "(second (cons 1 ()))"), Vec::<String>::new());
+}
+
+#[test]
+fn wrap_calls_nested_definition() {
+    assert_eq!(run(DEFS, "(wrap 7)"), vec!["(box 7)"]);
+}
+
+#[test]
+fn inert_constructor_returns_list() {
+    assert_eq!(run(DEFS, "(cons 1 ())"), vec!["(cons 1 ())"]);
+}
+
+#[test]
+fn pick_b_returns_two() {
+    assert_eq!(run(DEFS, "(pick b)"), vec!["2"]);
+}
+
+#[test]
+fn pick_a_returns_one() {
+    assert_eq!(run(DEFS, "(pick a)"), vec!["1"]);
+}

@@ -1,0 +1,145 @@
+//! MeTTa on the WAM: definitions compile through Scryer Prolog's code generator.
+mod lower;
+
+use std::collections::HashSet;
+use std::fmt;
+
+use scryer_prolog::{LeafAnswer, Machine, MachineBuilder, Term};
+
+use crate::atom::Numeric;
+use crate::parser::{Expr, TopForm, parse_forms};
+use lower::{Lowerer, conjunction};
+
+/// Error from loading or evaluating MeTTa on the WAM.
+#[derive(Debug)]
+pub struct WamError(pub String);
+
+impl fmt::Display for WamError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for WamError {}
+
+impl From<String> for WamError {
+    fn from(s: String) -> Self {
+        Self(s)
+    }
+}
+
+/// A MeTTa program running on an embedded Scryer machine.
+pub struct Wam {
+    machine: Machine,
+    defs: HashSet<String>,
+    queries: usize,
+}
+
+impl Wam {
+    /// Creates an empty WAM-backed MeTTa machine.
+    #[must_use]
+    pub fn new() -> Self {
+        Self {
+            machine: MachineBuilder::default().build(),
+            defs: HashSet::new(),
+            queries: 0,
+        }
+    }
+
+    /// Parses and compiles MeTTa `(= (f ..) body)` definitions onto the WAM.
+    ///
+    /// # Errors
+    /// Returns a `WamError` if parsing, lowering, or Prolog compilation fails.
+    pub fn load(&mut self, src: &str) -> Result<(), WamError> {
+        let forms = parse_forms(src)?;
+        let defs: Vec<Expr> = forms
+            .into_iter()
+            .filter_map(|form| match form {
+                TopForm::Definition(e) => Some(e),
+                TopForm::Runnable(_) => None,
+            })
+            .collect();
+
+        for def in &defs {
+            if let Expr::List(parts) = def
+                && let [Expr::Symbol(eq), Expr::List(head), _] = &parts[..]
+                && eq == "="
+                && let Some(Expr::Symbol(name)) = head.first()
+            {
+                self.defs.insert(name.clone());
+            }
+        }
+
+        let mut rules = Vec::with_capacity(defs.len());
+        for def in &defs {
+            let mut lowerer = Lowerer::new(&self.defs);
+            rules.push(lowerer.rule(def)?);
+        }
+        rules.sort_by(|a, b| a.0.cmp(&b.0));
+
+        let clauses: Vec<Term> = rules.into_iter().map(|(_, c)| c).collect();
+        self.machine.add_clauses(clauses)?;
+        Ok(())
+    }
+
+    /// Evaluates a MeTTa expression on the WAM and returns all solution expressions.
+    ///
+    /// # Errors
+    /// Returns a `WamError` if lowering, compiling, or running the query fails.
+    pub fn eval(&mut self, e: &Expr) -> Result<Vec<Expr>, WamError> {
+        self.queries += 1;
+        let name = format!("$q{}", self.queries);
+        let res = Term::Var("Res".into());
+        let mut lowerer = Lowerer::new(&self.defs);
+        let mut goals = Vec::new();
+        lowerer.body(e, &res, &mut goals)?;
+
+        let clause = Term::Compound(
+            ":-".into(),
+            vec![Term::Compound(name.clone(), vec![res]), conjunction(goals)],
+        );
+        self.machine.add_clauses(vec![clause])?;
+
+        let query = format!("'{name}'(Res).");
+        let mut results = Vec::new();
+        for item in self.machine.run_query(&query) {
+            match item {
+                Ok(LeafAnswer::LeafAnswer { bindings, .. }) => {
+                    let term = bindings
+                        .get("Res")
+                        .ok_or_else(|| WamError("Res unbound".into()))?;
+                    results.push(back(term)?);
+                }
+                Ok(LeafAnswer::True) => return Err(WamError("Res unbound".into())),
+                Ok(LeafAnswer::False) => {}
+                Ok(LeafAnswer::Exception(t)) => return Err(WamError(format!("{t:?}"))),
+                Err(e) => return Err(WamError(format!("{e:?}"))),
+            }
+        }
+        Ok(results)
+    }
+}
+
+impl Default for Wam {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+fn back(t: &Term) -> Result<Expr, WamError> {
+    match t {
+        Term::Atom(s) if s == "()" => Ok(Expr::List(Vec::new().into())),
+        Term::Atom(s) => Ok(Expr::Symbol(s.clone())),
+        Term::Integer(i) => Ok(Expr::Number(Numeric::Int(i.clone()))),
+        Term::Compound(h, args) => {
+            let mut items = Vec::with_capacity(1 + args.len());
+            items.push(Expr::Symbol(h.clone()));
+            for arg in args {
+                items.push(back(arg)?);
+            }
+            Ok(Expr::List(items.into()))
+        }
+        Term::Var(_) => Ok(Expr::Symbol("$_".into())),
+        _ => Err(WamError("unsupported answer term".into())),
+    }
+}
