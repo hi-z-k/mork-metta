@@ -125,6 +125,122 @@ impl<'d> Lowerer<'d> {
                     ));
                     return Ok(());
                 }
+                ("and" | "or", [a, b]) => {
+                    let (av, bv) = (self.fresh(), self.fresh());
+                    self.body(a, &av, goals)?;
+                    self.body(b, &bv, goals)?;
+                    let joiner = if h == "and" { "," } else { ";" };
+                    goals.push(if_then_else(
+                        Term::Compound(joiner.into(), vec![truthy(&av), truthy(&bv)]),
+                        unify(out.clone(), atom("True")),
+                        unify(out.clone(), atom("False")),
+                    ));
+                    return Ok(());
+                }
+                ("not", [a]) => {
+                    let av = self.fresh();
+                    self.body(a, &av, goals)?;
+                    goals.push(if_then_else(
+                        truthy(&av),
+                        unify(out.clone(), atom("False")),
+                        unify(out.clone(), atom("True")),
+                    ));
+                    return Ok(());
+                }
+                ("let", [pat, val, body]) => {
+                    let vv = self.fresh();
+                    self.body(val, &vv, goals)?;
+                    let p = self.pattern(pat)?;
+                    goals.push(unify(vv, p));
+                    self.body(body, out, goals)?;
+                    return Ok(());
+                }
+                ("let*", [Expr::List(bindings), body]) => {
+                    for b in bindings.iter() {
+                        let Expr::List(pair) = b else {
+                            return Err(format!("let* binding must be a pair: {}", super::show(b)));
+                        };
+                        let [pat, val] = &pair[..] else {
+                            return Err(format!("let* binding must be a pair: {}", super::show(b)));
+                        };
+                        let vv = self.fresh();
+                        self.body(val, &vv, goals)?;
+                        let p = self.pattern(pat)?;
+                        goals.push(unify(vv, p));
+                    }
+                    self.body(body, out, goals)?;
+                    return Ok(());
+                }
+                ("case", [scrut, Expr::List(arms)]) => {
+                    let sv = self.fresh();
+                    self.body(scrut, &sv, goals)?;
+                    let mut acc = atom("fail");
+                    for arm in arms.iter().rev() {
+                        let Expr::List(pair) = arm else {
+                            return Err(format!("case arm must be a pair: {}", super::show(arm)));
+                        };
+                        let [pat, res] = &pair[..] else {
+                            return Err(format!("case arm must be a pair: {}", super::show(arm)));
+                        };
+                        let p = self.pattern(pat)?;
+                        let mut arm_goals = Vec::new();
+                        self.body(res, out, &mut arm_goals)?;
+                        acc = if_then_else(unify(sv.clone(), p), conjunction(arm_goals), acc);
+                    }
+                    goals.push(acc);
+                    return Ok(());
+                }
+                ("superpose", [Expr::List(alts)]) => {
+                    let mut acc: Option<Term> = None;
+                    for alt in alts.iter().rev() {
+                        let mut alt_goals = Vec::new();
+                        self.body(alt, out, &mut alt_goals)?;
+                        let g = conjunction(alt_goals);
+                        acc = Some(match acc {
+                            None => g,
+                            Some(rest_goal) => Term::Compound(";".into(), vec![g, rest_goal]),
+                        });
+                    }
+                    goals.push(acc.unwrap_or_else(|| atom("fail")));
+                    return Ok(());
+                }
+                ("collapse", [e]) => {
+                    let tv = self.fresh();
+                    let list = self.fresh();
+                    let mut inner = Vec::new();
+                    self.body(e, &tv, &mut inner)?;
+                    goals.push(Term::Compound(
+                        "findall".into(),
+                        vec![tv, conjunction(inner), list.clone()],
+                    ));
+                    goals.push(if_then_else(
+                        Term::Compound("==".into(), vec![list.clone(), Term::Atom("[]".into())]),
+                        unify(out.clone(), atom("()")),
+                        Term::Compound(
+                            "=..".into(),
+                            vec![
+                                out.clone(),
+                                Term::Compound(".".into(), vec![atom(TUPLE), list]),
+                            ],
+                        ),
+                    ));
+                    return Ok(());
+                }
+                ("once", [e]) => {
+                    let mut inner = Vec::new();
+                    self.body(e, out, &mut inner)?;
+                    goals.push(Term::Compound("once".into(), vec![conjunction(inner)]));
+                    return Ok(());
+                }
+                ("quote", [x]) => {
+                    let p = self.pattern(x)?;
+                    goals.push(unify(out.clone(), p));
+                    return Ok(());
+                }
+                ("empty", []) => {
+                    goals.push(atom("fail"));
+                    return Ok(());
+                }
                 _ => {}
             }
             let mut args = Vec::with_capacity(rest.len() + 1);
@@ -151,6 +267,10 @@ impl<'d> Lowerer<'d> {
                 args.push(v);
             }
             goals.push(unify(out.clone(), Term::Compound(TUPLE.into(), args)));
+            return Ok(());
+        }
+        if matches!(e, Expr::Symbol(s) if s == "Empty") {
+            goals.push(atom("fail"));
             return Ok(());
         }
         let p = self.pattern(e)?;
@@ -197,6 +317,17 @@ fn unify(a: Term, b: Term) -> Term {
 
 fn atom(s: &str) -> Term {
     Term::Atom(s.into())
+}
+
+/// `( X == 'True' ; X == true )` — MeTTa booleans may be written either way.
+fn truthy(x: &Term) -> Term {
+    Term::Compound(
+        ";".into(),
+        vec![
+            Term::Compound("==".into(), vec![x.clone(), atom("True")]),
+            Term::Compound("==".into(), vec![x.clone(), atom("true")]),
+        ],
+    )
 }
 
 /// `( Cond -> Then ; Else )`
