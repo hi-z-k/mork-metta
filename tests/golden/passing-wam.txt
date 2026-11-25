@@ -15,9 +15,11 @@ if
 if2
 if3
 if4
+ifcasenondet
 ifsimple
 iter
 let_superpose_if_case
+letext
 letlet
 letstar
 listhead
@@ -26,7 +28,9 @@ multicall
 nestedcons
 specializecyclic
 string
+supercollapse
 superpose_nested
 superpose_primes
 test_string_comments
+tests
 twostage

@@ -1,6 +1,6 @@
 # Golden status: wam
 
-Total 103 | PASS 32 | FAIL 48 | TIMEOUT 1 | CRASH 22
+Total 103 | PASS 36 | FAIL 45 | TIMEOUT 2 | CRASH 20
 
 and_or: PASS
 atomops: FAIL exp `[true]` act `[false]`
@@ -29,7 +29,7 @@ foldallspacecount: FAIL exp `[true]` act `[false]`
 forall: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
 functionhead: FAIL exp `[true]` act `[]`
 functionhead2: FAIL exp `[true]` act `[false]`
-functionhead3: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
+functionhead3: FAIL exp `[true]` act `[false]`
 functionremoval: FAIL exp `[true]` act `[false]`
 functionremovalspec: FAIL exp `[true]` act `[false]`
 functiontypes: FAIL exp `[true]` act `[false]`
@@ -42,14 +42,14 @@ if: PASS
 if2: PASS
 if3: PASS
 if4: PASS
-ifcasenondet: FAIL exp `[true]` act `[false]`
+ifcasenondet: PASS
 ifsimple: PASS
 invertfunction: FAIL exp `[true]` act `[]`
-invertpeanoplus: FAIL exp `[true]` act `[]`
+invertpeanoplus: TIMEOUT
 iter: PASS
 lambda: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
 let_superpose_if_case: PASS
-letext: CRASH Error: Compound("error", [Compound("type_error", [Atom("evaluable"), Compound("/", [Atom("if"), Integer(0)])]), Compound("/", [Atom("is"), Integer(2)])]) 
+letext: PASS
 letlet: PASS
 letstar: PASS
 listhead: PASS
@@ -95,12 +95,12 @@ specializefunctiontypes: FAIL exp `[true]` act `[false]`
 state: FAIL exp `[()]` act `[(bind! state (new-state rest))]`
 streamops: FAIL exp `[true]` act `[false]`
 string: PASS
-supercollapse: FAIL exp `[true]` act `[false]`
+supercollapse: PASS
 superpose_nested: PASS
 superpose_primes: PASS
 test_alpha_unique_atom: FAIL exp `[true]` act `[false]`
 test_string_comments: PASS
-tests: FAIL exp `[true]` act `[false]`
+tests: PASS
 torch: FAIL exp `[true]` act `[false]`
 translatepredicate: FAIL exp `[true]` act `[false]`
 twostage: PASS

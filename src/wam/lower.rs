@@ -16,6 +16,10 @@ pub(super) const STR: &str = "$str";
 pub struct Lowerer<'d> {
     defs: &'d HashSet<String>,
     next: usize,
+    /// Goals for calls found inside patterns; run after the pattern is unified.
+    deferred: Vec<Term>,
+    /// True while lowering quoted data: patterns are not evaluated.
+    quoting: bool,
 }
 
 /// Lowers one builtin form. `Ok(true)`: handled. `Ok(false)`: shape does not match; use the generic call path.
@@ -44,6 +48,7 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("collapse", |l, h, r, o, g| l.b_collapse(h, r, o, g)),
     ("once", |l, h, r, o, g| l.b_once(h, r, o, g)),
     ("quote", |l, h, r, o, g| l.b_quote(h, r, o, g)),
+    ("append", |l, h, r, o, g| l.b_append(h, r, o, g)),
     ("empty", |l, h, r, o, g| l.b_empty(h, r, o, g)),
     ("Empty", |l, h, r, o, g| l.b_empty(h, r, o, g)),
 ];
@@ -52,7 +57,12 @@ impl<'d> Lowerer<'d> {
     /// Creates a lowerer that treats names in `defs` as function calls.
     #[must_use]
     pub fn new(defs: &'d HashSet<String>) -> Self {
-        Self { defs, next: 0 }
+        Self {
+            defs,
+            next: 0,
+            deferred: Vec::new(),
+            quoting: false,
+        }
     }
 
     fn fresh(&mut self) -> Term {
@@ -74,6 +84,21 @@ impl<'d> Lowerer<'d> {
             Expr::Number(_) => Err("decimal numbers are not supported yet".into()),
             Expr::Str(s) => Ok(Term::Compound(STR.into(), vec![Term::Atom(s.clone())])),
             Expr::List(items) => {
+                if !self.quoting
+                    && let Some(Expr::Symbol(h)) = items.first()
+                    && !h.starts_with('$')
+                    && (self.defs.contains(h)
+                        || (h != "quote"
+                            && h != "empty"
+                            && h != "Empty"
+                            && BUILTINS.iter().any(|(n, _)| *n == h.as_str())))
+                {
+                    let v = self.fresh();
+                    let mut local = Vec::new();
+                    self.body(e, &v, &mut local)?;
+                    self.deferred.append(&mut local);
+                    return Ok(v);
+                }
                 if let [Expr::Symbol(c), h, t] = &items[..]
                     && c == "cons"
                 {
@@ -182,7 +207,7 @@ impl<'d> Lowerer<'d> {
             .collect::<Result<Vec<_>, _>>()?;
         let out = Term::Var("Out".into());
         args.push(out.clone());
-        let mut goals = Vec::new();
+        let mut goals = std::mem::take(&mut self.deferred);
         self.body(body, &out, &mut goals)?;
         let clause = Term::Compound(
             ":-".into(),
@@ -382,6 +407,7 @@ impl<'d> Lowerer<'d> {
                 self.body(val, &vv, goals)?;
                 let p = self.pattern(pat)?;
                 goals.push(unify(vv, p));
+                goals.append(&mut self.deferred);
                 self.body(body, out, goals)?;
                 Ok(true)
             }
@@ -409,6 +435,7 @@ impl<'d> Lowerer<'d> {
                     self.body(val, &vv, goals)?;
                     let p = self.pattern(pat)?;
                     goals.push(unify(vv, p));
+                    goals.append(&mut self.deferred);
                 }
                 self.body(body, out, goals)?;
                 Ok(true)
@@ -448,7 +475,7 @@ impl<'d> Lowerer<'d> {
                         return Err(format!("case arm must be a pair: {}", super::show(arm)));
                     };
                     let p = self.pattern(pat)?;
-                    let mut arm_goals = Vec::new();
+                    let mut arm_goals = std::mem::take(&mut self.deferred);
                     self.body(res, out, &mut arm_goals)?;
                     acc = if_then_else(unify(sv.clone(), p), conjunction(arm_goals), acc);
                 }
@@ -479,6 +506,12 @@ impl<'d> Lowerer<'d> {
                     });
                 }
                 goals.push(acc.unwrap_or_else(|| atom("fail")));
+                Ok(true)
+            }
+            [e] => {
+                let lv = self.fresh();
+                self.body(e, &lv, goals)?;
+                goals.push(Term::Compound("member".into(), vec![out.clone(), lv]));
                 Ok(true)
             }
             _ => Ok(false),
@@ -534,8 +567,32 @@ impl<'d> Lowerer<'d> {
     ) -> Result<bool, String> {
         match rest {
             [x] => {
-                let p = self.pattern(x)?;
-                goals.push(unify(out.clone(), p));
+                let was = std::mem::replace(&mut self.quoting, true);
+                let p = self.pattern(x);
+                self.quoting = was;
+                goals.push(unify(out.clone(), p?));
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
+    }
+
+    fn b_append(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        match rest {
+            [a, b] => {
+                let (av, bv) = (self.fresh(), self.fresh());
+                self.body(a, &av, goals)?;
+                self.body(b, &bv, goals)?;
+                goals.push(Term::Compound(
+                    "append".into(),
+                    vec![av, bv, out.clone()],
+                ));
                 Ok(true)
             }
             _ => Ok(false),
