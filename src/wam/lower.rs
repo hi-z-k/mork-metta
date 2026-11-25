@@ -48,6 +48,7 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("chain", |l, h, r, o, g| l.b_chain(h, r, o, g)),
     ("eval", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("repr", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
+    ("parse", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("map-atom", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
     ("maplist", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
     ("min-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
@@ -87,6 +88,8 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("second-from-pair", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("cut", |l, h, r, o, g| l.b_cut(h, r, o, g)),
     ("quote", |l, h, r, o, g| l.b_quote(h, r, o, g)),
+    ("call", |l, h, r, o, g| l.b_same(h, r, o, g)),
+    ("reduce", |l, h, r, o, g| l.b_same(h, r, o, g)),
     ("append", |l, h, r, o, g| l.b_append(h, r, o, g)),
     ("msort", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("size-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
@@ -94,7 +97,9 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("unique-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("alpha-unique-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("union-atom", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
-    ("intersection-atom", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
+    ("intersection-atom", |l, h, r, o, g| {
+        l.b_prelude2(h, r, o, g)
+    }),
     ("subtraction-atom", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
     ("unique", |l, h, r, o, g| l.b_stream(h, r, o, g)),
     ("union", |l, h, r, o, g| l.b_stream(h, r, o, g)),
@@ -206,7 +211,12 @@ impl<'d> Lowerer<'d> {
                 self.body(a, &v, goals)?;
                 args.push(v);
             }
-            if self.defs.get(h).and_then(|a| a.iter().min()).is_some_and(|&n| args.len() < n) {
+            if self
+                .defs
+                .get(h)
+                .and_then(|a| a.iter().min())
+                .is_some_and(|&n| args.len() < n)
+            {
                 // Under-saturated call: a partial application value.
                 goals.push(unify(
                     out.clone(),
@@ -259,7 +269,10 @@ impl<'d> Lowerer<'d> {
             }
             if items.len() > 1 && matches!(items.first(), Some(Expr::Symbol(_) | Expr::List(_))) {
                 // A variable or lambda in head position is called at run time.
-                goals.push(Term::Compound("apply_p".into(), vec![Term::List(args), out.clone()]));
+                goals.push(Term::Compound(
+                    "apply_p".into(),
+                    vec![Term::List(args), out.clone()],
+                ));
             } else {
                 goals.push(unify(out.clone(), Term::List(args)));
             }
@@ -319,6 +332,33 @@ impl<'d> Lowerer<'d> {
             vec![Term::Compound(name.clone(), args), conjunction(goals)],
         );
         Ok((name.clone(), clause))
+    }
+
+    /// `(call e)` and `(reduce e)` evaluate `e` and return its value.
+    fn b_same(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        match rest {
+            [e] => {
+                if let Expr::List(items) = e
+                    && let Some(Expr::Symbol(f)) = items.first()
+                    && !self.defs.contains_key(f)
+                    && !BUILTINS.iter().any(|(n, _)| n == f)
+                {
+                    // Unknown head: it may be added at run time, so look it up then.
+                    let q = self.quoted(e)?;
+                    goals.push(Term::Compound("eval_p".into(), vec![q, out.clone()]));
+                } else {
+                    self.body(e, out, goals)?;
+                }
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
     }
 
     fn b_if(
@@ -503,7 +543,9 @@ impl<'d> Lowerer<'d> {
         out: &Term,
         goals: &mut Vec<Term>,
     ) -> Result<bool, String> {
-        let [value, var, body] = rest else { return Ok(false) };
+        let [value, var, body] = rest else {
+            return Ok(false);
+        };
         let swapped = [var.clone(), value.clone(), body.clone()];
         self.b_let("let", &swapped, out, goals)
     }
@@ -865,7 +907,10 @@ impl<'d> Lowerer<'d> {
         if let Some(init) = init {
             let iv = self.fresh();
             self.body(init, &iv, goals)?;
-            goals.push(Term::Compound("foldall_".into(), vec![fv, all, iv, out.clone()]));
+            goals.push(Term::Compound(
+                "foldall_".into(),
+                vec![fv, all, iv, out.clone()],
+            ));
         } else {
             goals.push(Term::Compound("forall_".into(), vec![fv, all, out.clone()]));
         }
@@ -896,14 +941,19 @@ impl<'d> Lowerer<'d> {
         out: &Term,
         goals: &mut Vec<Term>,
     ) -> Result<bool, String> {
-        let [params, body] = rest else { return Ok(false) };
+        let [params, body] = rest else {
+            return Ok(false);
+        };
         let was = std::mem::replace(&mut self.quoting, true);
         let lowered = self
             .pattern(params)
             .and_then(|p| self.pattern(body).map(|b| (p, b)));
         self.quoting = was;
         let (p, b) = lowered?;
-        goals.push(unify(out.clone(), Term::List(vec![Term::Atom(h.to_string()), p, b])));
+        goals.push(unify(
+            out.clone(),
+            Term::List(vec![Term::Atom(h.to_string()), p, b]),
+        ));
         Ok(true)
     }
 
@@ -950,7 +1000,9 @@ impl<'d> Lowerer<'d> {
         out: &Term,
         goals: &mut Vec<Term>,
     ) -> Result<bool, String> {
-        let [space, pat, tmpl] = rest else { return Ok(false) };
+        let [space, pat, tmpl] = rest else {
+            return Ok(false);
+        };
         let sv = self.fresh();
         self.body(space, &sv, goals)?;
         let p = self.quoted(pat)?;
@@ -967,7 +1019,9 @@ impl<'d> Lowerer<'d> {
         out: &Term,
         goals: &mut Vec<Term>,
     ) -> Result<bool, String> {
-        let [space, atom_e] = rest else { return Ok(false) };
+        let [space, atom_e] = rest else {
+            return Ok(false);
+        };
         let sv = self.fresh();
         self.body(space, &sv, goals)?;
         let a = self.quoted(atom_e)?;
@@ -1014,7 +1068,9 @@ impl<'d> Lowerer<'d> {
         out: &Term,
         goals: &mut Vec<Term>,
     ) -> Result<bool, String> {
-        let [name, value] = rest else { return Ok(false) };
+        let [name, value] = rest else {
+            return Ok(false);
+        };
         let n = self.quoted(name)?;
         let v = self.fresh();
         self.body(value, &v, goals)?;
@@ -1034,10 +1090,7 @@ impl<'d> Lowerer<'d> {
                 let (av, bv) = (self.fresh(), self.fresh());
                 self.body(a, &av, goals)?;
                 self.body(b, &bv, goals)?;
-                goals.push(Term::Compound(
-                    "append".into(),
-                    vec![av, bv, out.clone()],
-                ));
+                goals.push(Term::Compound("append".into(), vec![av, bv, out.clone()]));
                 Ok(true)
             }
             _ => Ok(false),

@@ -73,8 +73,9 @@ repr_p(V, '$str'(A)) :- repr_cs_(V, Cs), atom_chars(A, Cs).
 repr_cs_(V, "$_") :- var(V), !.
 repr_cs_(V, Cs) :- number(V), !, number_chars(V, Cs).
 repr_cs_('$str'(A), Cs) :- !, atom_chars(A, Inner), append(["\"", Inner, "\""], Cs).
+repr_cs_([], "()") :- !.
 repr_cs_(A, Cs) :- atom(A), !, atom_chars(A, Cs).
-repr_cs_(L, Cs) :- (L = [] ; L = [_|_]), !, repr_items_(L, Parts), append(Parts, Body), append(["(", Body, ")"], Cs).
+repr_cs_(L, Cs) :- L = [_|_], !, repr_items_(L, Parts), append(Parts, Body), append(["(", Body, ")"], Cs).
 repr_cs_(_, "?").
 repr_items_([], []).
 repr_items_([X], [Cs]) :- !, repr_cs_(X, Cs).
@@ -179,3 +180,26 @@ dyn_apply_(N, As, O) :-
     findall(P-B, '$rule'(N,P,B), Rs),
     ( member(P-_, Rs), \+ \+ P = As -> member(P1-B1, Rs), P1 = As, eval_p(B1, O)
     ; O = [N|As] ).
+
+% parse_p(+Str, -Expr): read MeTTa text into a value.
+parse_p('$str'(A), O) :- atom_chars(A, Cs), ptoks_(Cs, Ts), pexpr_(Ts, O, []).
+ptoks_([], []).
+ptoks_([C|Cs], Ts) :- ( C = ' ' ; C = '\n' ; C = '\t' ), !, ptoks_(Cs, Ts).
+ptoks_(['('|Cs], ['('|Ts]) :- !, ptoks_(Cs, Ts).
+ptoks_([')'|Cs], [')'|Ts]) :- !, ptoks_(Cs, Ts).
+ptoks_(['"'|Cs], [str(A)|Ts]) :- !, pstr_(Cs, Inner, Rest), atom_chars(A, Inner), ptoks_(Rest, Ts).
+ptoks_(Cs, [sym(V)|Ts]) :- psym_(Cs, Sym, Rest), Sym \== [], patom_(Sym, V), ptoks_(Rest, Ts).
+pstr_([], [], []).
+pstr_(['\\', C|Cs], [C|Is], R) :- !, pstr_(Cs, Is, R).
+pstr_(['"'|Cs], [], Cs) :- !.
+pstr_([C|Cs], [C|Is], R) :- pstr_(Cs, Is, R).
+psym_([C|Cs], [], [C|Cs]) :- ( C = ' ' ; C = '\n' ; C = '\t' ; C = '(' ; C = ')' ), !.
+psym_([C|Cs], [C|S], R) :- !, psym_(Cs, S, R).
+psym_([], [], []).
+patom_(Cs, N) :- catch(number_chars(N, Cs), _, fail), !.
+patom_(Cs, A) :- atom_chars(A, Cs).
+pexpr_([sym(V)|Ts], V, Ts) :- !.
+pexpr_([str(A)|Ts], '$str'(A), Ts) :- !.
+pexpr_(['('|Ts], L, R) :- pitems_(Ts, L, R).
+pitems_([')'|R], [], R) :- !.
+pitems_(Ts, [X|Xs], R) :- pexpr_(Ts, X, T1), pitems_(T1, Xs, R).

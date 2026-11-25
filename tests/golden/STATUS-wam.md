@@ -1,12 +1,12 @@
 # Golden status: wam
 
-Total 103 | PASS 70 | FAIL 24 | TIMEOUT 8 | CRASH 1
+Total 103 | PASS 74 | FAIL 20 | TIMEOUT 8 | CRASH 1
 
 and_or: PASS
 atomops: PASS
 booleansolver: PASS
-callquoteevalreduce: FAIL exp `[true]` act `[false]`
-callquoteevalreduce2: FAIL exp `[true]` act `[false]`
+callquoteevalreduce: PASS
+callquoteevalreduce2: PASS
 case: PASS
 case2: PASS
 caseconstrain: PASS
@@ -73,7 +73,7 @@ myinterpreter: PASS
 nestedcons: PASS
 once: FAIL exp `[(), ()]` act `[()]`
 parametric_types: FAIL exp `[True]` act `[true]`
-parse: FAIL exp `[true]` act `[false]`
+parse: PASS
 partialdef: PASS
 peano: TIMEOUT
 permutations: FAIL exp `[true]` act `[false]`
@@ -82,7 +82,7 @@ plntestdirect: FAIL exp `[true]` act `[false]`
 python: FAIL exp `[true]` act `[false]`
 recursive_types: FAIL exp `[true]` act `[false]`
 recursive_types2: PASS
-repr: FAIL exp `[true]` act `[false]`
+repr: PASS
 scale: TIMEOUT
 selfprog: PASS
 smartdispatch: PASS

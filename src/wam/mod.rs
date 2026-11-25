@@ -32,6 +32,8 @@ impl From<String> for WamError {
 pub struct Wam {
     machine: Machine,
     defs: HashMap<String, Vec<usize>>,
+    /// Names that run-time `add-atom` defines; top-level queries see them, loaded bodies do not.
+    dynamic: Vec<(String, usize)>,
     queries: usize,
 }
 
@@ -48,6 +50,7 @@ impl Wam {
         Self {
             machine,
             defs: HashMap::new(),
+            dynamic: Vec::new(),
             queries: 0,
         }
     }
@@ -73,15 +76,23 @@ impl Wam {
                 collect_dynamic(e, &mut dynamic);
             }
         }
-        for (name, n) in &dynamic {
-            let e = self.defs.entry(name.clone()).or_default();
-            if !e.contains(n) {
-                e.push(*n);
+        for k in &dynamic {
+            if !self.dynamic.contains(k) {
+                self.dynamic.push(k.clone());
             }
         }
         let is_dynamic = |e: &Expr| equation_key(e).is_some_and(|k| dynamic.contains(&k));
-        let (dyn_defs, defs): (Vec<Expr>, Vec<Expr>) = defs.into_iter().partition(|e| is_dynamic(e));
+        let (dyn_defs, defs): (Vec<Expr>, Vec<Expr>) =
+            defs.into_iter().partition(|e| is_dynamic(e));
 
+        for def in &dyn_defs {
+            if let Some((name, n)) = equation_key(def) {
+                let e = self.defs.entry(name).or_default();
+                if !e.contains(&n) {
+                    e.push(n);
+                }
+            }
+        }
         for def in &defs {
             if let Expr::List(parts) = def
                 && let [Expr::Symbol(eq), Expr::List(head), _] = &parts[..]
@@ -141,7 +152,11 @@ impl Wam {
                     Term::Compound(name.clone(), head),
                     Term::Compound(
                         "dyn_apply_".into(),
-                        vec![Term::Atom(name.clone()), Term::List(vars), Term::Var("Out".into())],
+                        vec![
+                            Term::Atom(name.clone()),
+                            Term::List(vars),
+                            Term::Var("Out".into()),
+                        ],
                     ),
                 ],
             ));
@@ -171,7 +186,14 @@ impl Wam {
         self.queries += 1;
         let name = format!("$q{}", self.queries);
         let res = Term::Var("Res".into());
-        let mut lowerer = Lowerer::new(&self.defs);
+        let mut all = self.defs.clone();
+        for (name, n) in &self.dynamic {
+            let e = all.entry(name.clone()).or_default();
+            if !e.contains(n) {
+                e.push(*n);
+            }
+        }
+        let mut lowerer = Lowerer::new(&all);
         let mut goals = Vec::new();
         lowerer.body(e, &res, &mut goals)?;
 
@@ -236,7 +258,10 @@ fn back(t: &Term) -> Result<Expr, WamError> {
         }
         // A list of one-character atoms comes back as a Prolog string.
         Term::String(s) => Ok(Expr::List(
-            s.chars().map(|c| Expr::Symbol(c.to_string())).collect::<Vec<_>>().into(),
+            s.chars()
+                .map(|c| Expr::Symbol(c.to_string()))
+                .collect::<Vec<_>>()
+                .into(),
         )),
         Term::Var(_) => Ok(Expr::Symbol("$_".into())),
         other => Err(WamError(format!("unsupported answer term {other:?}"))),
