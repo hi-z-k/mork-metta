@@ -76,10 +76,28 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("once", |l, h, r, o, g| l.b_once(h, r, o, g)),
     ("foldall", |l, h, r, o, g| l.b_foldall(h, r, o, g)),
     ("forall", |l, h, r, o, g| l.b_foldall(h, r, o, g)),
+    ("cons-atom", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
+    ("car-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
+    ("cdr-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
+    ("index-atom", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
+    ("id", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
+    ("=alpha", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
+    ("xor", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
+    ("first-from-pair", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
+    ("second-from-pair", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("cut", |l, h, r, o, g| l.b_cut(h, r, o, g)),
     ("quote", |l, h, r, o, g| l.b_quote(h, r, o, g)),
     ("append", |l, h, r, o, g| l.b_append(h, r, o, g)),
     ("msort", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
+    ("unique-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
+    ("alpha-unique-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
+    ("union-atom", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
+    ("intersection-atom", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
+    ("subtraction-atom", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
+    ("unique", |l, h, r, o, g| l.b_stream(h, r, o, g)),
+    ("union", |l, h, r, o, g| l.b_stream(h, r, o, g)),
+    ("intersection", |l, h, r, o, g| l.b_stream(h, r, o, g)),
+    ("subtraction", |l, h, r, o, g| l.b_stream(h, r, o, g)),
     ("match", |l, h, r, o, g| l.b_match(h, r, o, g)),
     ("add-atom", |l, h, r, o, g| l.b_space_pat(h, r, o, g)),
     ("remove-atom", |l, h, r, o, g| l.b_space_pat(h, r, o, g)),
@@ -425,6 +443,39 @@ impl<'d> Lowerer<'d> {
         Ok(true)
     }
 
+    /// Stream set operations: collect each nondeterministic argument, apply the atom op, enumerate.
+    fn b_stream(
+        &mut self,
+        h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        if rest.is_empty() || rest.len() > 2 {
+            return Ok(false);
+        }
+        if (h == "unique") != (rest.len() == 1) {
+            return Ok(false);
+        }
+        let mut lists = Vec::new();
+        for e in rest {
+            let (tv, lv) = (self.fresh(), self.fresh());
+            let mut inner = Vec::new();
+            self.body(e, &tv, &mut inner)?;
+            goals.push(Term::Compound(
+                "findall".into(),
+                vec![tv, conjunction(inner), lv.clone()],
+            ));
+            lists.push(lv);
+        }
+        let res = self.fresh();
+        let name = format!("{h}_atom_p");
+        lists.push(res.clone());
+        goals.push(Term::Compound(name, lists));
+        goals.push(Term::Compound("member".into(), vec![out.clone(), res]));
+        Ok(true)
+    }
+
     /// Two evaluated arguments passed to the prelude predicate `<name>_p/3`.
     fn b_prelude2(
         &mut self,
@@ -576,7 +627,9 @@ impl<'d> Lowerer<'d> {
             [a, b] => {
                 let (av, bv) = (self.fresh(), self.fresh());
                 self.body(a, &av, goals)?;
+                goals.push(Term::Compound("bool_enum_".into(), vec![av.clone()]));
                 self.body(b, &bv, goals)?;
+                goals.push(Term::Compound("bool_enum_".into(), vec![bv.clone()]));
                 let joiner = if h == "and" { "," } else { ";" };
                 goals.push(if_then_else(
                     Term::Compound(joiner.into(), vec![truthy(&av), truthy(&bv)]),

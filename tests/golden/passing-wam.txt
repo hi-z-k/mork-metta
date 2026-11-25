@@ -1,4 +1,5 @@
 and_or
+atomops
 case
 case2
 caseconstrain
@@ -40,6 +41,7 @@ matchsingle
 math
 mettaset
 multicall
+multiset_operations
 myinterpreter
 nestedcons
 partialdef
@@ -50,10 +52,13 @@ spaces
 spaces2
 specializecyclic
 state
+streamops
 string
 supercollapse
 superpose_nested
 superpose_primes
+test_alpha_unique_atom
 test_string_comments
 tests
 twostage
+xor

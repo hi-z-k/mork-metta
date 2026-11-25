@@ -134,3 +134,32 @@ foldall_(_, [], A, A).
 foldall_(F, [X|Xs], A, O) :- apply_p([F,A,X], A1), foldall_(F, Xs, A1, O).
 forall_(_, [], 'True').
 forall_(P, [X|Xs], O) :- apply_p([P,X], R), ( R == 'True' -> forall_(P, Xs, O) ; O = 'False' ).
+cons_atom_p(H, T, [H|T]).
+car_atom_p([H|_], H).
+cdr_atom_p([_|T], T).
+index_atom_p(L, I, X) :- nth0(I, L, X).
+id_p(X, X).
+'=alpha_p'(A, B, O) :- ( variant_(A, B) -> O = 'True' ; O = 'False' ).
+variant_(A, B) :- \+ \+ ( copy_term(A, A1), copy_term(B, B1), term_variables(A1, VA), term_variables(B1, VB), numvars_(VA, 0), numvars_(VB, 0), A1 == B1 ).
+numvars_([], _).
+numvars_(['$VAR'(N)|Vs], N) :- N1 is N+1, numvars_(Vs, N1).
+xor_p(A, B, O) :- ( A == B -> O = 'False' ; O = 'True' ).
+first_from_pair_p([X|_], X).
+second_from_pair_p([_,X|_], X).
+bool_enum_(X) :- ( var(X) -> member(X, ['True','False']) ; true ).
+
+% Multiset operations on lists.
+unique_atom_p(L,U) :- uniq_(L,[],U).
+uniq_([],_,[]).
+uniq_([X|Xs],Seen,U) :- ( memberchk_eq_(X,Seen) -> U=U1 ; U=[X|U1] ), uniq_(Xs,[X|Seen],U1).
+memberchk_eq_(X,[Y|Ys]) :- ( X == Y -> true ; memberchk_eq_(X,Ys) ).
+union_atom_p(A,B,O) :- append(A,B,O).
+intersection_atom_p([],_,[]).
+intersection_atom_p([X|Xs],B,O) :- ( del_eq_(X,B,B1) -> O=[X|O1], intersection_atom_p(Xs,B1,O1) ; intersection_atom_p(Xs,B,O) ).
+subtraction_atom_p([],_,[]).
+subtraction_atom_p([X|Xs],B,O) :- ( del_eq_(X,B,B1) -> O=O1, subtraction_atom_p(Xs,B1,O1) ; O=[X|O1], subtraction_atom_p(Xs,B,O1) ).
+del_eq_(X,[Y|Ys],R) :- ( X == Y -> R=Ys ; R=[Y|R1], del_eq_(X,Ys,R1) ).
+alpha_unique_atom_p(L,U) :- auniq_(L,[],U).
+auniq_([],_,[]).
+auniq_([X|Xs],Seen,U) :- ( avariant_in_(X,Seen) -> U=U1 ; U=[X|U1] ), auniq_(Xs,[X|Seen],U1).
+avariant_in_(X,[Y|Ys]) :- ( variant_(X,Y) -> true ; avariant_in_(X,Ys) ).

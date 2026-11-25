@@ -1,10 +1,10 @@
 # Golden status: wam
 
-Total 103 | PASS 59 | FAIL 35 | TIMEOUT 8 | CRASH 1
+Total 103 | PASS 64 | FAIL 30 | TIMEOUT 8 | CRASH 1
 
 and_or: PASS
-atomops: FAIL exp `[true]` act `[false]`
-booleansolver: FAIL exp `[true]` act `[]`
+atomops: PASS
+booleansolver: FAIL exp `[true]` act `[false, false]`
 callquoteevalreduce: FAIL exp `[true]` act `[false]`
 callquoteevalreduce2: FAIL exp `[true]` act `[false]`
 case: PASS
@@ -68,7 +68,7 @@ meta_types: FAIL exp `[true]` act `[false]`
 metta4_prog: FAIL exp `[true]` act `[false]`
 mettaset: PASS
 multicall: PASS
-multiset_operations: FAIL exp `[true]` act `[false]`
+multiset_operations: PASS
 myinterpreter: PASS
 nestedcons: PASS
 once: FAIL exp `[(), ()]` act `[()]`
@@ -93,15 +93,15 @@ specialize: CRASH Error: Compound("error", [Compound("type_error", [Atom("evalua
 specializecyclic: PASS
 specializefunctiontypes: FAIL exp `[(repra (g 42))]` act `[(repra 42)]`
 state: PASS
-streamops: FAIL exp `[true]` act `[false]`
+streamops: PASS
 string: PASS
 supercollapse: PASS
 superpose_nested: PASS
 superpose_primes: PASS
-test_alpha_unique_atom: FAIL exp `[true]` act `[false]`
+test_alpha_unique_atom: PASS
 test_string_comments: PASS
 tests: PASS
 torch: FAIL exp `[true]` act `[false]`
 translatepredicate: FAIL exp `[true]` act `[false]`
 twostage: PASS
-xor: FAIL exp `[true]` act `[false]`
+xor: PASS
