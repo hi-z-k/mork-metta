@@ -9,6 +9,11 @@ use scryer_prolog::Term;
 use crate::atom::Numeric;
 use crate::parser::Expr;
 
+/// Functor encoding a MeTTa list whose head is not a plain symbol, e.g. `(1 2 3)` or `($f $x)`.
+pub(super) const TUPLE: &str = "$tuple";
+/// Functor encoding a MeTTa string literal: `'$str'(Atom)`.
+pub(super) const STR: &str = "$str";
+
 /// Lowers expressions given the set of user-defined function names.
 pub struct Lowerer<'d> {
     defs: &'d HashSet<String>,
@@ -39,7 +44,7 @@ impl<'d> Lowerer<'d> {
             },
             Expr::Number(Numeric::Int(i)) => Ok(Term::Integer(i.clone())),
             Expr::Number(_) => Err("decimal numbers are not supported yet".into()),
-            Expr::Str(_) => Err("strings are not supported yet".into()),
+            Expr::Str(s) => Ok(Term::Compound(STR.into(), vec![Term::Atom(s.clone())])),
             Expr::List(items) => match items.split_first() {
                 None => Ok(Term::Atom("()".into())),
                 Some((Expr::Symbol(h), rest)) if !h.starts_with('$') => {
@@ -49,7 +54,13 @@ impl<'d> Lowerer<'d> {
                         .collect::<Result<Vec<_>, _>>()?;
                     Ok(Term::Compound(h.clone(), args))
                 }
-                Some(_) => Err("expression head must be a plain symbol".into()),
+                Some(_) => {
+                    let args = items
+                        .iter()
+                        .map(|a| self.pattern(a))
+                        .collect::<Result<Vec<_>, _>>()?;
+                    Ok(Term::Compound(TUPLE.into(), args))
+                }
             },
         }
     }
@@ -130,6 +141,18 @@ impl<'d> Lowerer<'d> {
             }
             return Ok(());
         }
+        if let Expr::List(items) = e
+            && !items.is_empty()
+        {
+            let mut args = Vec::with_capacity(items.len());
+            for a in items.iter() {
+                let v = self.fresh();
+                self.body(a, &v, goals)?;
+                args.push(v);
+            }
+            goals.push(unify(out.clone(), Term::Compound(TUPLE.into(), args)));
+            return Ok(());
+        }
         let p = self.pattern(e)?;
         goals.push(unify(out.clone(), p));
         Ok(())
@@ -144,13 +167,13 @@ impl<'d> Lowerer<'d> {
             return Err("definition must be a list".into());
         };
         let [Expr::Symbol(eq), Expr::List(head), body] = &parts[..] else {
-            return Err("definition must be (= (f ..) body)".into());
+            return Err(format!("definition must be (= (f ..) body): {}", super::show(def)));
         };
         if eq != "=" {
-            return Err("definition must start with =".into());
+            return Err(format!("definition must start with =: {}", super::show(def)));
         }
         let Some((Expr::Symbol(name), pats)) = head.split_first() else {
-            return Err("definition head must start with a symbol".into());
+            return Err(format!("definition head must start with a symbol: {}", super::show(def)));
         };
         let mut args = pats
             .iter()

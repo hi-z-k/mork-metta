@@ -87,3 +87,33 @@ fn if_false_branch() {
     assert_eq!(run(src, "(p 1)"), vec!["small"]);
     assert_eq!(run(src, "(p 9)"), vec!["big"]);
 }
+
+#[test]
+fn tuple_data_returned() {
+    let src = "(= (t) (1 2 3))";
+    assert_eq!(run(src, "(t)"), vec!["(1 2 3)"]);
+}
+
+#[test]
+fn tuple_with_call() {
+    let src = "(= (t $x) ($x (+ $x 1)))";
+    assert_eq!(run(src, "(t 5)"), vec!["(5 6)"]);
+}
+
+#[test]
+fn string_roundtrip() {
+    let src = "(= (s) \"hi\")";
+    let mut wam = Wam::new();
+    wam.load(src).unwrap();
+    let forms = parse_forms("!(s)").unwrap();
+    let TopForm::Runnable(e) = &forms[0] else {
+        panic!("expected runnable form, got {:?}", forms[0]);
+    };
+    assert_eq!(wam.eval(e).unwrap(), vec![Expr::Str("hi".to_string())]);
+}
+
+#[test]
+fn non_equation_forms_skipped() {
+    let src = "(: f (-> Number Number))\n(foo 1)\n(= (f $x) $x)";
+    assert_eq!(run(src, "(f 4)"), vec!["4"]);
+}

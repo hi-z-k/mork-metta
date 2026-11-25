@@ -8,7 +8,7 @@ use scryer_prolog::{LeafAnswer, Machine, MachineBuilder, Term};
 
 use crate::atom::Numeric;
 use crate::parser::{Expr, TopForm, parse_forms};
-use lower::{Lowerer, conjunction};
+use lower::{Lowerer, STR, TUPLE, conjunction};
 
 /// Error from loading or evaluating MeTTa on the WAM.
 #[derive(Debug)]
@@ -55,8 +55,8 @@ impl Wam {
         let defs: Vec<Expr> = forms
             .into_iter()
             .filter_map(|form| match form {
-                TopForm::Definition(e) => Some(e),
-                TopForm::Runnable(_) => None,
+                TopForm::Definition(e) if is_equation(&e) => Some(e),
+                _ => None,
             })
             .collect();
 
@@ -131,6 +131,14 @@ fn back(t: &Term) -> Result<Expr, WamError> {
         Term::Atom(s) if s == "()" => Ok(Expr::List(Vec::new().into())),
         Term::Atom(s) => Ok(Expr::Symbol(s.clone())),
         Term::Integer(i) => Ok(Expr::Number(Numeric::Int(i.clone()))),
+        Term::Compound(h, args) if h == TUPLE => {
+            let items = args.iter().map(back).collect::<Result<Vec<_>, _>>()?;
+            Ok(Expr::List(items.into()))
+        }
+        Term::Compound(h, args) if h == STR => match &args[..] {
+            [Term::Atom(s)] => Ok(Expr::Str(s.clone())),
+            _ => Err(WamError("malformed string term".into())),
+        },
         Term::Compound(h, args) => {
             let mut items = Vec::with_capacity(1 + args.len());
             items.push(Expr::Symbol(h.clone()));
@@ -142,6 +150,11 @@ fn back(t: &Term) -> Result<Expr, WamError> {
         Term::Var(_) => Ok(Expr::Symbol("$_".into())),
         _ => Err(WamError("unsupported answer term".into())),
     }
+}
+
+/// True for `(= ..)` forms. Other top-level forms (types, facts) are handled by later tickets.
+fn is_equation(e: &Expr) -> bool {
+    matches!(e, Expr::List(p) if matches!(p.first(), Some(Expr::Symbol(s)) if s == "="))
 }
 
 /// Prints an expression the way the VM backend does (`True` prints as `true`).
