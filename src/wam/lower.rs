@@ -237,7 +237,7 @@ impl<'d> Lowerer<'d> {
                     goals.push(unify(out.clone(), p));
                     return Ok(());
                 }
-                ("empty", []) => {
+                ("empty" | "Empty", []) => {
                     goals.push(atom("fail"));
                     return Ok(());
                 }

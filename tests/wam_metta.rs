@@ -117,3 +117,72 @@ fn non_equation_forms_skipped() {
     let src = "(: f (-> Number Number))\n(foo 1)\n(= (f $x) $x)";
     assert_eq!(run(src, "(f 4)"), vec!["4"]);
 }
+
+#[test]
+fn and_or() {
+    let src = "!(if (or (and true false) true) 1 2)";
+    assert_eq!(mork_metta::wam::run_source(src).unwrap(), vec!["[1]"]);
+}
+
+#[test]
+fn not_true() {
+    let src = "!(not True)";
+    assert_eq!(mork_metta::wam::run_source(src).unwrap(), vec!["[false]"]);
+}
+
+#[test]
+fn let_basic() {
+    let src = "!(let $x 5 (+ $x 1))";
+    assert_eq!(mork_metta::wam::run_source(src).unwrap(), vec!["[6]"]);
+}
+
+#[test]
+fn let_star() {
+    let src = "!(let* (($x 2) ($y 3)) (* $x $y))";
+    assert_eq!(mork_metta::wam::run_source(src).unwrap(), vec!["[6]"]);
+}
+
+#[test]
+fn case_default() {
+    let src = "(= (ct $x) (case $x ((4 42) ($o 44))))\n!(ct 5)";
+    assert_eq!(mork_metta::wam::run_source(src).unwrap(), vec!["[44]"]);
+}
+
+#[test]
+fn superpose_two() {
+    let src = "!(superpose (1 2))";
+    assert_eq!(
+        mork_metta::wam::run_source(src).unwrap(),
+        vec!["[1, 2]"]
+    );
+}
+
+#[test]
+fn collapse_basic() {
+    let src = "!(collapse (superpose (1 2)))";
+    assert_eq!(
+        mork_metta::wam::run_source(src).unwrap(),
+        vec!["[(1 2)]"]
+    );
+}
+
+#[test]
+fn once_first() {
+    let src = "!(once (superpose (1 2)))";
+    assert_eq!(mork_metta::wam::run_source(src).unwrap(), vec!["[1]"]);
+}
+
+#[test]
+fn quote_data() {
+    let src = "!(quote (foo 1))";
+    assert_eq!(
+        mork_metta::wam::run_source(src).unwrap(),
+        vec!["[(foo 1)]"]
+    );
+}
+
+#[test]
+fn empty_fails() {
+    let src = "!(Empty)";
+    assert_eq!(mork_metta::wam::run_source(src).unwrap(), vec!["[]"]);
+}
