@@ -143,3 +143,40 @@ fn back(t: &Term) -> Result<Expr, WamError> {
         _ => Err(WamError("unsupported answer term".into())),
     }
 }
+
+/// Prints an expression the way the VM backend does (`True` prints as `true`).
+#[must_use]
+pub fn show(e: &Expr) -> String {
+    match e {
+        Expr::Symbol(s) => match s.as_str() {
+            "True" => "true".into(),
+            "False" => "false".into(),
+            other => other.into(),
+        },
+        Expr::Number(n) => n.to_string(),
+        Expr::Str(s) => format!("\"{s}\""),
+        Expr::List(items) => {
+            let inner: Vec<String> = items.iter().map(show).collect();
+            format!("({})", inner.join(" "))
+        }
+    }
+}
+
+/// Loads all definitions of `src`, runs each `!` form, returns one printed line per runnable: `[r1, r2]`.
+///
+/// # Errors
+/// Returns the first parse, lowering or evaluation error.
+pub fn run_source(src: &str) -> Result<Vec<String>, WamError> {
+    let forms = crate::parser::parse_forms(src)?;
+    let mut wam = Wam::new();
+    wam.load(src)?;
+    let mut lines = Vec::new();
+    for form in &forms {
+        if let crate::parser::TopForm::Runnable(e) = form {
+            let results = wam.eval(e)?;
+            let items: Vec<String> = results.iter().map(show).collect();
+            lines.push(format!("[{}]", items.join(", ")));
+        }
+    }
+    Ok(lines)
+}

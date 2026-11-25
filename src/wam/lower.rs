@@ -88,6 +88,17 @@ impl<'d> Lowerer<'d> {
                     ));
                     return Ok(());
                 }
+                ("test", [a, b]) => {
+                    let (av, bv) = (self.fresh(), self.fresh());
+                    self.body(a, &av, goals)?;
+                    self.body(b, &bv, goals)?;
+                    goals.push(if_then_else(
+                        Term::Compound("==".into(), vec![av, bv]),
+                        unify(out.clone(), atom("True")),
+                        unify(out.clone(), atom("False")),
+                    ));
+                    return Ok(());
+                }
                 ("<" | ">" | "<=" | ">=" | "==", [a, b]) => {
                     let (av, bv) = (self.fresh(), self.fresh());
                     self.body(a, &av, goals)?;
