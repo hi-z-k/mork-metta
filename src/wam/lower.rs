@@ -74,6 +74,8 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("superpose", |l, h, r, o, g| l.b_superpose(h, r, o, g)),
     ("collapse", |l, h, r, o, g| l.b_collapse(h, r, o, g)),
     ("once", |l, h, r, o, g| l.b_once(h, r, o, g)),
+    ("foldall", |l, h, r, o, g| l.b_foldall(h, r, o, g)),
+    ("forall", |l, h, r, o, g| l.b_foldall(h, r, o, g)),
     ("cut", |l, h, r, o, g| l.b_cut(h, r, o, g)),
     ("quote", |l, h, r, o, g| l.b_quote(h, r, o, g)),
     ("append", |l, h, r, o, g| l.b_append(h, r, o, g)),
@@ -115,7 +117,11 @@ impl<'d> Lowerer<'d> {
         match e {
             Expr::Symbol(s) => match s.strip_prefix('$') {
                 Some(name) => Ok(Term::Var(format!("V_{name}"))),
-                None => Ok(Term::Atom(s.clone())),
+                None => Ok(Term::Atom(match s.as_str() {
+                    "true" => "True".into(),
+                    "false" => "False".into(),
+                    _ => s.clone(),
+                })),
             },
             Expr::Number(Numeric::Int(i)) if i64::try_from(i).is_ok() => {
                 Ok(Term::Integer(i.clone()))
@@ -767,6 +773,37 @@ impl<'d> Lowerer<'d> {
             }
             _ => Ok(false),
         }
+    }
+
+    /// `(foldall f gen init)` and `(forall gen pred)`: collect every result of `gen`, then fold or test.
+    fn b_foldall(
+        &mut self,
+        h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let (generator, other, init) = match (h, rest) {
+            ("foldall", [f, generator, init]) => (generator, f, Some(init)),
+            ("forall", [generator, p]) => (generator, p, None),
+            _ => return Ok(false),
+        };
+        let (tv, all, fv) = (self.fresh(), self.fresh(), self.fresh());
+        let mut inner = Vec::new();
+        self.body(generator, &tv, &mut inner)?;
+        goals.push(Term::Compound(
+            "findall".into(),
+            vec![tv, conjunction(inner), all.clone()],
+        ));
+        self.body(other, &fv, goals)?;
+        if let Some(init) = init {
+            let iv = self.fresh();
+            self.body(init, &iv, goals)?;
+            goals.push(Term::Compound("foldall_".into(), vec![fv, all, iv, out.clone()]));
+        } else {
+            goals.push(Term::Compound("forall_".into(), vec![fv, all, out.clone()]));
+        }
+        Ok(true)
     }
 
     /// `(cut)` prunes the choice points of the enclosing clause and returns `()`.

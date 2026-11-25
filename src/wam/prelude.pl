@@ -130,3 +130,7 @@ msort_items_([], [], =).
 msort_items_([X|Xs], [Y|Ys], O) :-
     msort_cmp_(O0, X, Y),
     ( O0 == (=) -> msort_items_(Xs, Ys, O) ; O = O0 ).
+foldall_(_, [], A, A).
+foldall_(F, [X|Xs], A, O) :- apply_p([F,A,X], A1), foldall_(F, Xs, A1, O).
+forall_(_, [], 'True').
+forall_(P, [X|Xs], O) :- apply_p([P,X], R), ( R == 'True' -> forall_(P, Xs, O) ; O = 'False' ).

@@ -13,6 +13,10 @@ empty
 factorial
 fib
 fibsmart
+foldall
+foldallmatch
+foldallspacecount
+forall
 functionhead2
 he_math
 holfunctions_intrinsicop
@@ -40,6 +44,7 @@ myinterpreter
 nestedcons
 partialdef
 plntest
+recursive_types2
 smartdispatch
 spaces
 spaces2

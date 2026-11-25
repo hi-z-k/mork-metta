@@ -1,6 +1,6 @@
 # Golden status: wam
 
-Total 103 | PASS 54 | FAIL 40 | TIMEOUT 8 | CRASH 1
+Total 103 | PASS 59 | FAIL 35 | TIMEOUT 8 | CRASH 1
 
 and_or: PASS
 atomops: FAIL exp `[true]` act `[false]`
@@ -23,10 +23,10 @@ eval: FAIL exp `[true]` act `[]`
 factorial: PASS
 fib: PASS
 fibsmart: PASS
-foldall: FAIL exp `[true]` act `[false, false]`
-foldallmatch: FAIL exp `[true]` act `[false, false]`
-foldallspacecount: FAIL exp `[true]` act `[false, false, false]`
-forall: FAIL exp `[true]` act `[false, false]`
+foldall: PASS
+foldallmatch: PASS
+foldallspacecount: PASS
+forall: PASS
 functionhead: FAIL exp `[true]` act `[]`
 functionhead2: PASS
 functionhead3: FAIL exp `[true]` act `[false]`
@@ -81,7 +81,7 @@ plntest: PASS
 plntestdirect: FAIL exp `[true]` act `[false]`
 python: FAIL exp `[true]` act `[false]`
 recursive_types: FAIL exp `[true]` act `[false]`
-recursive_types2: FAIL exp `[true]` act `[false]`
+recursive_types2: PASS
 repr: FAIL exp `[true]` act `[false]`
 scale: TIMEOUT
 selfprog: FAIL exp `[true]` act `[false]`
