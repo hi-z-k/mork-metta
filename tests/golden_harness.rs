@@ -242,6 +242,30 @@ fn golden() {
         })
         .map(|(n, _)| n.as_str())
         .collect();
+    // Per-file ratchet: every golden file listed in `passing-{backend}.txt` must still pass.
+    // New passes are added to the list; names are never removed by the harness.
+    let list_path = PathBuf::from(format!("tests/golden/passing-{backend}.txt"));
+    let listed: Vec<String> = fs::read_to_string(&list_path)
+        .map(|s| s.lines().map(str::trim).filter(|l| !l.is_empty()).map(String::from).collect())
+        .unwrap_or_default();
+    let broken: Vec<&str> = listed
+        .iter()
+        .filter(|n| !results.iter().any(|(r, o)| r == *n && tag(o) == "PASS"))
+        .map(String::as_str)
+        .collect();
+    if broken.is_empty() {
+        let mut now: Vec<&str> = listed.iter().map(String::as_str).collect();
+        now.extend(results.iter().filter(|(_, o)| tag(o) == "PASS").map(|(n, _)| n.as_str()));
+        now.sort_unstable();
+        now.dedup();
+        let mut text = now.join("\n");
+        text.push('\n');
+        fs::write(&list_path, text).unwrap();
+    }
+    assert!(
+        broken.is_empty(),
+        "golden[{backend}] ratchet: previously passing golden files now fail: {broken:?}"
+    );
     assert!(
         pass >= baseline,
         "golden[{backend}] regression: pass {pass} < baseline {baseline}; regressed vs previous STATUS: {regressed:?}"
