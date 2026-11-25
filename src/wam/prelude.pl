@@ -20,13 +20,19 @@ apply_p([F|As], O) :- var(F), !, O = [F|As].
 apply_p([['|->',Ps,B]|As], O) :- !,
     copy_term(['|->',Ps,B], ['|->',Ps1,B1]),
     (   Ps1 = As -> eval_p(B1, O)
+    ;   length(Ps1, NP), length(As, NA), NA < NP -> O = [partial,['|->',Ps,B],As]
     ;   O = [['|->',Ps,B]|As] ).
+apply_p([[partial,F,Bs]|As], O) :- !, append(Bs, As, All), apply_p([F|All], O).
+apply_p([[H|Bs]|As], O) :- atom(H), H \== partial, H \== '|->', ( rt_value_(H) ; current_predicate(H/_) ), !, append(Bs, As, All), apply_p([H|All], O).
 apply_p([F|As], O) :- atom(F), rt_value_(F), !, rt_(F, As, O).
 apply_p([F|As], O) :-
     atom(F),
     length(As, N), N1 is N + 1,
     current_predicate(F/N1), !,
     append(As, [O], Args), G =.. [F|Args], call(G).
+apply_p([F|As], [partial,F,As]) :-
+    atom(F), length(As, N), N1 is N + 1,
+    current_predicate(F/M), M > N1, !.
 apply_p(L, L).
 
 rt_special_(quote). rt_special_(if). rt_special_(let). rt_special_(chain).
@@ -61,3 +67,24 @@ rt_(and, [A,B], O) :- ( A == 'True', B == 'True' -> O = 'True' ; O = 'False' ).
 rt_(or, [A,B], O) :- ( ( A == 'True' ; B == 'True' ) -> O = 'True' ; O = 'False' ).
 rt_(not, [A], O) :- ( A == 'True' -> O = 'False' ; O = 'True' ).
 rt_bool_(G, O) :- ( call(G) -> O = 'True' ; O = 'False' ).
+
+% repr_p(+Value, -Str): MeTTa text of a value as a string term.
+repr_p(V, '$str'(A)) :- repr_cs_(V, Cs), atom_chars(A, Cs).
+repr_cs_(V, "$_") :- var(V), !.
+repr_cs_(V, Cs) :- number(V), !, number_chars(V, Cs).
+repr_cs_('$str'(A), Cs) :- !, atom_chars(A, Inner), append(["\"", Inner, "\""], Cs).
+repr_cs_(A, Cs) :- atom(A), !, atom_chars(A, Cs).
+repr_cs_(L, Cs) :- (L = [] ; L = [_|_]), !, repr_items_(L, Parts), append(Parts, Body), append(["(", Body, ")"], Cs).
+repr_cs_(_, "?").
+repr_items_([], []).
+repr_items_([X], [Cs]) :- !, repr_cs_(X, Cs).
+repr_items_([X|Xs], [Cs, " "|Rest]) :- repr_cs_(X, Cs), repr_items_(Xs, Rest).
+
+% map_atom_p(+List, +F, -Out) / maplist_p(+F, +List, -Out)
+map_atom_p(L, F, O) :- maplist(call_f_(F), L, O).
+maplist_p(F, L, O) :- maplist(call_f_(F), L, O).
+call_f_(F, X, O) :- F = [H|_], atom(H), H \== partial, H \== '|->', !,
+    append(F, [X], L), apply_p(L, O).
+call_f_(F, X, O) :- apply_p([F, X], O).
+
+

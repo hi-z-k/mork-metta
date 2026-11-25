@@ -1,7 +1,7 @@
 //! MeTTa on the WAM: definitions compile through Scryer Prolog's code generator.
 mod lower;
 
-use std::collections::HashSet;
+use std::collections::HashMap;
 use std::fmt;
 
 use scryer_prolog::{LeafAnswer, Machine, MachineBuilder, Term};
@@ -31,7 +31,7 @@ impl From<String> for WamError {
 /// A MeTTa program running on an embedded Scryer machine.
 pub struct Wam {
     machine: Machine,
-    defs: HashSet<String>,
+    defs: HashMap<String, Vec<usize>>,
     queries: usize,
 }
 
@@ -47,7 +47,7 @@ impl Wam {
         machine.consult_module_string("user", include_str!("prelude.pl"));
         Self {
             machine,
-            defs: HashSet::new(),
+            defs: HashMap::new(),
             queries: 0,
         }
     }
@@ -72,7 +72,11 @@ impl Wam {
                 && eq == "="
                 && let Some(Expr::Symbol(name)) = head.first()
             {
-                self.defs.insert(name.clone());
+                let n = head.len() - 1;
+                let e = self.defs.entry(name.clone()).or_default();
+                if !e.contains(&n) {
+                    e.push(n);
+                }
             }
         }
 

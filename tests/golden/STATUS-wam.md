@@ -1,6 +1,6 @@
 # Golden status: wam
 
-Total 103 | PASS 42 | FAIL 49 | TIMEOUT 2 | CRASH 10
+Total 103 | PASS 47 | FAIL 49 | TIMEOUT 4 | CRASH 3
 
 and_or: PASS
 atomops: FAIL exp `[true]` act `[false]`
@@ -16,7 +16,7 @@ chain: PASS
 collapse: PASS
 comments: PASS
 constanthead: PASS
-curry: CRASH Error: Compound("error", [Compound("existence_error", [Atom("procedure"), Compound("/", [Atom("f"), Integer(2)])]), Compound("/", [Atom("f"), Integer(2)])]) 
+curry: PASS
 cut: FAIL exp `[(), ()]` act `[(add-atom &self (bar (match &self (foo $_) $_)))]`
 empty: PASS
 eval: FAIL exp `[true]` act `[false]`
@@ -24,7 +24,7 @@ factorial: PASS
 fib: PASS
 fibsmart: PASS
 foldall: FAIL exp `[true]` act `[false, false]`
-foldallmatch: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
+foldallmatch: FAIL exp `[true]` act `[false]`
 foldallspacecount: FAIL exp `[true]` act `[false]`
 forall: FAIL exp `[true]` act `[false, false]`
 functionhead: FAIL exp `[true]` act `[]`
@@ -34,8 +34,8 @@ functionremoval: FAIL exp `[()]` act `[(remove-atom &self (= ($_ 1) 42)), (remov
 functionremovalspec: FAIL exp `[()]` act `[(remove-atom &self (= ($_ 1) ($_ 1))), (remove-atom &self (= ($_ 2) ($_ 1)))]`
 functiontypes: FAIL exp `[true]` act `[false]`
 he_math: PASS
-holbenchmark: CRASH Error: Compound("error", [Compound("type_error", [Atom("evaluable"), Compound("/", [List([]), Integer(0)])]), Compound("/", [Atom("is"), Integer(2)])]) 
-holfunctions_intrinsicop: CRASH Error: Compound("error", [Compound("existence_error", [Atom("procedure"), Compound("/", [Atom("eq"), Integer(2)])]), Compound("/", [Atom("eq"), Integer(2)])]) 
+holbenchmark: TIMEOUT
+holfunctions_intrinsicop: PASS
 hyperpose_primes: TIMEOUT
 identity: PASS
 if: PASS
@@ -47,7 +47,7 @@ ifsimple: PASS
 invertfunction: FAIL exp `[true]` act `[]`
 invertpeanoplus: TIMEOUT
 iter: PASS
-lambda: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
+lambda: PASS
 let_superpose_if_case: PASS
 letext: PASS
 letlet: PASS
@@ -62,19 +62,19 @@ matchtypes: FAIL exp `["Matched!", "Matched!"]` act `["Matched!"]`
 matespace: FAIL exp `[true]` act `[false]`
 matespace2: FAIL exp `[true]` act `[false]`
 matespace_small: FAIL exp `[true]` act `[false]`
-matespacefast: FAIL exp `[true]` act `[false]`
+matespacefast: TIMEOUT
 math: PASS
 meta_types: FAIL exp `[true]` act `[false]`
 metta4_prog: FAIL exp `[true]` act `[false]`
 mettaset: FAIL exp `[(), (), (), (), (), (), (), ()]` act `[(add-atom &self (set 1 a)), (add-atom &self (set 1 b)), (add-atom &self (set 1 c)), (add-atom &self (set 2 d)), (add-atom &self (set 2 e)), (add-atom &self (set 2 f)), (add-atom &self (set 3 a)), (ad`
 multicall: PASS
 multiset_operations: FAIL exp `[true]` act `[false]`
-myinterpreter: FAIL exp `[true]` act `[false]`
+myinterpreter: PASS
 nestedcons: PASS
 once: FAIL exp `[(), ()]` act `[(add-atom &self (bar (match &self (foo $_) $_)))]`
 parametric_types: FAIL exp `[True]` act `[true]`
 parse: FAIL exp `[true]` act `[false]`
-partialdef: CRASH Error: Compound("error", [Compound("existence_error", [Atom("procedure"), Compound("/", [Atom("mp"), Integer(3)])]), Compound("/", [Atom("mp"), Integer(3)])]) 
+partialdef: PASS
 peano: FAIL exp `[true]` act `[false]`
 permutations: CRASH Error: CompilationError(ExceededMaxArity) 
 plntest: PASS
@@ -86,7 +86,7 @@ repr: FAIL exp `[true]` act `[false]`
 scale: FAIL exp `[true]` act `[false]`
 selfprog: FAIL exp `[()]` act `[(remove-atom &self (= OK OK))]`
 smartdispatch: PASS
-spacefunction: CRASH Error: Compound("error", [Atom("instantiation_error"), Compound("/", [Atom("is"), Integer(2)])]) 
+spacefunction: FAIL exp `[()]` act `[(add-atom &self (= (f $_ $_) (+ $_ $_)))]`
 spaces: FAIL exp `[true]` act `[false]`
 spaces2: FAIL exp `[true]` act `[false]`
 specialize: CRASH Error: Compound("error", [Compound("type_error", [Atom("evaluable"), Compound("/", [List([]), Integer(0)])]), Compound("/", [Atom("is"), Integer(2)])]) 

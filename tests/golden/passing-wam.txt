@@ -8,11 +8,13 @@ chain
 collapse
 comments
 constanthead
+curry
 empty
 factorial
 fib
 fibsmart
 he_math
+holfunctions_intrinsicop
 identity
 if
 if2
@@ -21,6 +23,7 @@ if4
 ifcasenondet
 ifsimple
 iter
+lambda
 let_superpose_if_case
 letext
 letlet
@@ -29,7 +32,9 @@ listhead
 logicprog
 math
 multicall
+myinterpreter
 nestedcons
+partialdef
 plntest
 smartdispatch
 specializecyclic

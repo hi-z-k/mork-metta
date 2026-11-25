@@ -2,7 +2,7 @@
 //!
 //! A MeTTa function `(= (f p1 .. pn) body)` becomes the clause `f(P1, .., Pn, Out) :- Goals`.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use scryer_prolog::Term;
 
@@ -14,7 +14,7 @@ pub(super) const STR: &str = "$str";
 
 /// Lowers expressions given the set of user-defined function names.
 pub struct Lowerer<'d> {
-    defs: &'d HashSet<String>,
+    defs: &'d HashMap<String, Vec<usize>>,
     next: usize,
     /// Goals for calls found inside patterns; run after the pattern is unified.
     deferred: Vec<Term>,
@@ -46,6 +46,10 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("isinf-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
     ("|->", |l, h, r, o, g| l.b_lambda(h, r, o, g)),
     ("chain", |l, h, r, o, g| l.b_chain(h, r, o, g)),
+    ("eval", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
+    ("repr", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
+    ("map-atom", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
+    ("maplist", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
     ("min-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("max-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("min", |l, h, r, o, g| l.b_arith(h, r, o, g)),
@@ -79,7 +83,7 @@ const BUILTINS: &[(&str, Builtin)] = &[
 impl<'d> Lowerer<'d> {
     /// Creates a lowerer that treats names in `defs` as function calls.
     #[must_use]
-    pub fn new(defs: &'d HashSet<String>) -> Self {
+    pub fn new(defs: &'d HashMap<String, Vec<usize>>) -> Self {
         Self {
             defs,
             next: 0,
@@ -117,7 +121,7 @@ impl<'d> Lowerer<'d> {
                 if !self.quoting
                     && let Some(Expr::Symbol(h)) = items.first()
                     && !h.starts_with('$')
-                    && (self.defs.contains(h)
+                    && (self.defs.contains_key(h)
                         || (h != "quote"
                             && h != "empty"
                             && h != "Empty"
@@ -166,7 +170,31 @@ impl<'d> Lowerer<'d> {
                 self.body(a, &v, goals)?;
                 args.push(v);
             }
-            if self.defs.contains(h) {
+            if self.defs.get(h).and_then(|a| a.iter().min()).is_some_and(|&n| args.len() < n) {
+                // Under-saturated call: a partial application value.
+                goals.push(unify(
+                    out.clone(),
+                    Term::List(vec![
+                        Term::Atom("partial".into()),
+                        Term::Atom(h.clone()),
+                        Term::List(args),
+                    ]),
+                ));
+            } else if let Some(&max) = self.defs.get(h).and_then(|a| a.iter().max())
+                && args.len() > max
+            {
+                // Over-saturated call: call with `max` args, then apply the result to the rest.
+                let extra = args.split_off(max);
+                let v = self.fresh();
+                args.push(v.clone());
+                goals.push(Term::Compound(h.clone(), args));
+                let mut call = vec![v];
+                call.extend(extra);
+                goals.push(Term::Compound(
+                    "apply_p".into(),
+                    vec![Term::List(call), out.clone()],
+                ));
+            } else if self.defs.contains_key(h) {
                 args.push(out.clone());
                 goals.push(Term::Compound(h.clone(), args));
             } else if h == "cons" && args.len() == 2 {
@@ -381,6 +409,23 @@ impl<'d> Lowerer<'d> {
         Ok(true)
     }
 
+    /// Two evaluated arguments passed to the prelude predicate `<name>_p/3`.
+    fn b_prelude2(
+        &mut self,
+        h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let [a, b] = rest else { return Ok(false) };
+        let (av, bv) = (self.fresh(), self.fresh());
+        self.body(a, &av, goals)?;
+        self.body(b, &bv, goals)?;
+        let name = format!("{}_p", h.replace('-', "_"));
+        goals.push(Term::Compound(name, vec![av, bv, out.clone()]));
+        Ok(true)
+    }
+
     /// `(chain e $v body)` is `(let $v e body)`.
     fn b_chain(
         &mut self,
@@ -406,10 +451,26 @@ impl<'d> Lowerer<'d> {
                 let (av, bv) = (self.fresh(), self.fresh());
                 self.body(a, &av, goals)?;
                 self.body(b, &bv, goals)?;
-                goals.push(Term::Compound(
+                // Non-numeric operands (e.g. unbound variables) leave the expression unreduced.
+                let both_numbers = Term::Compound(
+                    ",".into(),
+                    vec![
+                        Term::Compound("number".into(), vec![av.clone()]),
+                        Term::Compound("number".into(), vec![bv.clone()]),
+                    ],
+                );
+                let eval = Term::Compound(
                     "is".into(),
-                    vec![out.clone(), Term::Compound(h.to_string(), vec![av, bv])],
-                ));
+                    vec![
+                        out.clone(),
+                        Term::Compound(h.to_string(), vec![av.clone(), bv.clone()]),
+                    ],
+                );
+                let data = unify(
+                    out.clone(),
+                    Term::List(vec![Term::Atom(h.to_string()), av, bv]),
+                );
+                goals.push(if_then_else(both_numbers, eval, data));
                 Ok(true)
             }
             _ => Ok(false),
@@ -821,7 +882,7 @@ mod tests {
         let TopForm::Definition(def) = &forms[0] else {
             panic!("expected definition");
         };
-        let defs = HashSet::new();
+        let defs = HashMap::new();
         let mut lowerer = Lowerer::new(&defs);
         let (name, clause) = lowerer.rule(def).unwrap();
         assert_eq!(name, "id");
@@ -841,7 +902,7 @@ mod tests {
         let TopForm::Definition(def) = &forms[0] else {
             panic!("expected definition");
         };
-        let defs = HashSet::from(["h".to_string()]);
+        let defs = HashMap::from([("h".to_string(), vec![1usize])]);
         let mut lowerer = Lowerer::new(&defs);
         let (name, clause) = lowerer.rule(def).unwrap();
         assert_eq!(name, "g");
@@ -867,7 +928,7 @@ mod tests {
         let TopForm::Definition(def) = &forms[0] else {
             panic!("expected definition");
         };
-        let defs = HashSet::new();
+        let defs = HashMap::new();
         let (_, clause) = Lowerer::new(&defs).rule(def).unwrap();
         let text = format!("{clause:?}");
         assert!(text.contains("\"->\""), "{text}");
@@ -880,7 +941,7 @@ mod tests {
         let TopForm::Definition(def) = &forms[0] else {
             panic!("expected definition");
         };
-        let defs = HashSet::new();
+        let defs = HashMap::new();
         let (_, clause) = Lowerer::new(&defs).rule(def).unwrap();
         assert!(format!("{clause:?}").contains("\"is\""));
     }
