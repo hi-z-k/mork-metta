@@ -44,6 +44,7 @@ impl Wam {
         for answer in machine.run_query("use_module(library(lists)).") {
             drop(answer);
         }
+        machine.consult_module_string("user", include_str!("prelude.pl"));
         Self {
             machine,
             defs: HashSet::new(),

@@ -20,6 +20,36 @@ pub struct Lowerer<'d> {
     next: usize,
 }
 
+/// Lowers one builtin form. `Ok(true)`: handled. `Ok(false)`: shape does not match; use the generic call path.
+type Builtin = fn(&mut Lowerer<'_>, &str, &[Expr], &Term, &mut Vec<Term>) -> Result<bool, String>;
+
+/// One row per builtin head name.
+const BUILTINS: &[(&str, Builtin)] = &[
+    ("if", |l, h, r, o, g| l.b_if(h, r, o, g)),
+    ("+", |l, h, r, o, g| l.b_arith(h, r, o, g)),
+    ("-", |l, h, r, o, g| l.b_arith(h, r, o, g)),
+    ("*", |l, h, r, o, g| l.b_arith(h, r, o, g)),
+    ("test", |l, h, r, o, g| l.b_test(h, r, o, g)),
+    ("<", |l, h, r, o, g| l.b_cmp(h, r, o, g)),
+    (">", |l, h, r, o, g| l.b_cmp(h, r, o, g)),
+    ("<=", |l, h, r, o, g| l.b_cmp(h, r, o, g)),
+    (">=", |l, h, r, o, g| l.b_cmp(h, r, o, g)),
+    ("==", |l, h, r, o, g| l.b_cmp(h, r, o, g)),
+    ("is-var", |l, h, r, o, g| l.b_is_var(h, r, o, g)),
+    ("and", |l, h, r, o, g| l.b_and_or(h, r, o, g)),
+    ("or", |l, h, r, o, g| l.b_and_or(h, r, o, g)),
+    ("not", |l, h, r, o, g| l.b_not(h, r, o, g)),
+    ("let", |l, h, r, o, g| l.b_let(h, r, o, g)),
+    ("let*", |l, h, r, o, g| l.b_let_star(h, r, o, g)),
+    ("case", |l, h, r, o, g| l.b_case(h, r, o, g)),
+    ("superpose", |l, h, r, o, g| l.b_superpose(h, r, o, g)),
+    ("collapse", |l, h, r, o, g| l.b_collapse(h, r, o, g)),
+    ("once", |l, h, r, o, g| l.b_once(h, r, o, g)),
+    ("quote", |l, h, r, o, g| l.b_quote(h, r, o, g)),
+    ("empty", |l, h, r, o, g| l.b_empty(h, r, o, g)),
+    ("Empty", |l, h, r, o, g| l.b_empty(h, r, o, g)),
+];
+
 impl<'d> Lowerer<'d> {
     /// Creates a lowerer that treats names in `defs` as function calls.
     #[must_use]
@@ -74,209 +104,10 @@ impl<'d> Lowerer<'d> {
             && let Some((Expr::Symbol(h), rest)) = items.split_first()
             && !h.starts_with('$')
         {
-            match (h.as_str(), rest) {
-                ("if", [c, t, f]) => {
-                    let cv = self.fresh();
-                    self.body(c, &cv, goals)?;
-                    let mut then_goals = Vec::new();
-                    self.body(t, out, &mut then_goals)?;
-                    let mut else_goals = Vec::new();
-                    self.body(f, out, &mut else_goals)?;
-                    goals.push(if_then_else(
-                        Term::Compound("==".into(), vec![cv, atom("True")]),
-                        conjunction(then_goals),
-                        conjunction(else_goals),
-                    ));
-                    return Ok(());
-                }
-                ("+" | "-" | "*", [a, b]) => {
-                    let (av, bv) = (self.fresh(), self.fresh());
-                    self.body(a, &av, goals)?;
-                    self.body(b, &bv, goals)?;
-                    goals.push(Term::Compound(
-                        "is".into(),
-                        vec![out.clone(), Term::Compound(h.clone(), vec![av, bv])],
-                    ));
-                    return Ok(());
-                }
-                ("test", [a, b]) => {
-                    let (av, bv) = (self.fresh(), self.fresh());
-                    self.body(a, &av, goals)?;
-                    self.body(b, &bv, goals)?;
-                    goals.push(if_then_else(
-                        Term::Compound("==".into(), vec![av, bv]),
-                        unify(out.clone(), atom("True")),
-                        unify(out.clone(), atom("False")),
-                    ));
-                    return Ok(());
-                }
-                ("<" | ">" | "<=" | ">=" | "==", [a, b]) => {
-                    let (av, bv) = (self.fresh(), self.fresh());
-                    self.body(a, &av, goals)?;
-                    self.body(b, &bv, goals)?;
-                    let op = match h.as_str() {
-                        "<=" => "=<",
-                        other => other,
-                    };
-                    goals.push(if_then_else(
-                        Term::Compound(op.into(), vec![av, bv]),
-                        unify(out.clone(), atom("True")),
-                        unify(out.clone(), atom("False")),
-                    ));
-                    return Ok(());
-                }
-                ("if", [c, t]) => {
-                    let cv = self.fresh();
-                    self.body(c, &cv, goals)?;
-                    let mut then_goals = Vec::new();
-                    self.body(t, out, &mut then_goals)?;
-                    goals.push(if_then_else(
-                        Term::Compound("==".into(), vec![cv, atom("True")]),
-                        conjunction(then_goals),
-                        atom("fail"),
-                    ));
-                    return Ok(());
-                }
-                ("is-var", [a]) => {
-                    let av = self.fresh();
-                    self.body(a, &av, goals)?;
-                    goals.push(if_then_else(
-                        Term::Compound("var".into(), vec![av]),
-                        unify(out.clone(), atom("True")),
-                        unify(out.clone(), atom("False")),
-                    ));
-                    return Ok(());
-                }
-                ("and" | "or", [a, b]) => {
-                    let (av, bv) = (self.fresh(), self.fresh());
-                    self.body(a, &av, goals)?;
-                    self.body(b, &bv, goals)?;
-                    let joiner = if h == "and" { "," } else { ";" };
-                    goals.push(if_then_else(
-                        Term::Compound(joiner.into(), vec![truthy(&av), truthy(&bv)]),
-                        unify(out.clone(), atom("True")),
-                        unify(out.clone(), atom("False")),
-                    ));
-                    return Ok(());
-                }
-                ("not", [a]) => {
-                    let av = self.fresh();
-                    self.body(a, &av, goals)?;
-                    goals.push(if_then_else(
-                        truthy(&av),
-                        unify(out.clone(), atom("False")),
-                        unify(out.clone(), atom("True")),
-                    ));
-                    return Ok(());
-                }
-                ("let", [pat, val, body]) => {
-                    let vv = self.fresh();
-                    self.body(val, &vv, goals)?;
-                    let p = self.pattern(pat)?;
-                    goals.push(unify(vv, p));
-                    self.body(body, out, goals)?;
-                    return Ok(());
-                }
-                ("let*", [Expr::List(bindings), body]) => {
-                    for b in bindings.iter() {
-                        let Expr::List(pair) = b else {
-                            return Err(format!("let* binding must be a pair: {}", super::show(b)));
-                        };
-                        let [pat, val] = &pair[..] else {
-                            return Err(format!("let* binding must be a pair: {}", super::show(b)));
-                        };
-                        let vv = self.fresh();
-                        self.body(val, &vv, goals)?;
-                        let p = self.pattern(pat)?;
-                        goals.push(unify(vv, p));
-                    }
-                    self.body(body, out, goals)?;
-                    return Ok(());
-                }
-                ("case", [scrut, Expr::List(arms)]) => {
-                    let sv = self.fresh();
-                    self.body(scrut, &sv, goals)?;
-                    let mut acc = atom("fail");
-                    for arm in arms.iter().rev() {
-                        let Expr::List(pair) = arm else {
-                            return Err(format!("case arm must be a pair: {}", super::show(arm)));
-                        };
-                        let [pat, res] = &pair[..] else {
-                            return Err(format!("case arm must be a pair: {}", super::show(arm)));
-                        };
-                        let p = self.pattern(pat)?;
-                        let mut arm_goals = Vec::new();
-                        self.body(res, out, &mut arm_goals)?;
-                        acc = if_then_else(unify(sv.clone(), p), conjunction(arm_goals), acc);
-                    }
-                    goals.push(acc);
-                    return Ok(());
-                }
-                ("superpose", [Expr::List(alts)]) => {
-                    let mut acc: Option<Term> = None;
-                    for alt in alts.iter().rev() {
-                        let mut alt_goals = Vec::new();
-                        self.body(alt, out, &mut alt_goals)?;
-                        let g = conjunction(alt_goals);
-                        acc = Some(match acc {
-                            None => g,
-                            Some(rest_goal) => Term::Compound(";".into(), vec![g, rest_goal]),
-                        });
-                    }
-                    goals.push(acc.unwrap_or_else(|| atom("fail")));
-                    return Ok(());
-                }
-                ("collapse", [e]) => {
-                    let tv = self.fresh();
-                    let list = self.fresh();
-                    let mut inner = Vec::new();
-                    self.body(e, &tv, &mut inner)?;
-                    goals.push(Term::Compound(
-                        "findall".into(),
-                        vec![tv, conjunction(inner), list.clone()],
-                    ));
-                    let (head, tail, full) = (self.fresh(), self.fresh(), self.fresh());
-                    let one = |t: Term| Term::List(vec![t]);
-                    let append = |x: Term, y: Term, z: Term| Term::Compound("append".into(), vec![x, y, z]);
-                    goals.push(if_then_else(
-                        Term::Compound("==".into(), vec![list.clone(), Term::Atom("[]".into())]),
-                        unify(out.clone(), atom("()")),
-                        if_then_else(
-                            Term::Compound(
-                                ",".into(),
-                                vec![
-                                    append(one(head.clone()), tail, list.clone()),
-                                    Term::Compound("atom".into(), vec![head]),
-                                ],
-                            ),
-                            Term::Compound("=..".into(), vec![out.clone(), list.clone()]),
-                            Term::Compound(
-                                ",".into(),
-                                vec![
-                                    append(one(atom(TUPLE)), list, full.clone()),
-                                    Term::Compound("=..".into(), vec![out.clone(), full]),
-                                ],
-                            ),
-                        ),
-                    ));
-                    return Ok(());
-                }
-                ("once", [e]) => {
-                    let mut inner = Vec::new();
-                    self.body(e, out, &mut inner)?;
-                    goals.push(Term::Compound("once".into(), vec![conjunction(inner)]));
-                    return Ok(());
-                }
-                ("quote", [x]) => {
-                    let p = self.pattern(x)?;
-                    goals.push(unify(out.clone(), p));
-                    return Ok(());
-                }
-                ("empty" | "Empty", []) => {
-                    goals.push(atom("fail"));
-                    return Ok(());
-                }
-                _ => {}
+            if let Some((_, f)) = BUILTINS.iter().find(|(n, _)| *n == h.as_str())
+                && f(self, h, rest, out, goals)?
+            {
+                return Ok(());
             }
             let mut args = Vec::with_capacity(rest.len() + 1);
             for a in rest {
@@ -322,13 +153,22 @@ impl<'d> Lowerer<'d> {
             return Err("definition must be a list".into());
         };
         let [Expr::Symbol(eq), Expr::List(head), body] = &parts[..] else {
-            return Err(format!("definition must be (= (f ..) body): {}", super::show(def)));
+            return Err(format!(
+                "definition must be (= (f ..) body): {}",
+                super::show(def)
+            ));
         };
         if eq != "=" {
-            return Err(format!("definition must start with =: {}", super::show(def)));
+            return Err(format!(
+                "definition must start with =: {}",
+                super::show(def)
+            ));
         }
         let Some((Expr::Symbol(name), pats)) = head.split_first() else {
-            return Err(format!("definition head must start with a symbol: {}", super::show(def)));
+            return Err(format!(
+                "definition head must start with a symbol: {}",
+                super::show(def)
+            ));
         };
         let mut args = pats
             .iter()
@@ -343,6 +183,388 @@ impl<'d> Lowerer<'d> {
             vec![Term::Compound(name.clone(), args), conjunction(goals)],
         );
         Ok((name.clone(), clause))
+    }
+
+    fn b_if(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        match rest {
+            [c, t, f] => {
+                let cv = self.fresh();
+                self.body(c, &cv, goals)?;
+                let mut then_goals = Vec::new();
+                self.body(t, out, &mut then_goals)?;
+                let mut else_goals = Vec::new();
+                self.body(f, out, &mut else_goals)?;
+                goals.push(if_then_else(
+                    Term::Compound("==".into(), vec![cv, atom("True")]),
+                    conjunction(then_goals),
+                    conjunction(else_goals),
+                ));
+                Ok(true)
+            }
+            [c, t] => {
+                let cv = self.fresh();
+                self.body(c, &cv, goals)?;
+                let mut then_goals = Vec::new();
+                self.body(t, out, &mut then_goals)?;
+                goals.push(if_then_else(
+                    Term::Compound("==".into(), vec![cv, atom("True")]),
+                    conjunction(then_goals),
+                    atom("fail"),
+                ));
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
+    }
+
+    fn b_arith(
+        &mut self,
+        h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        match rest {
+            [a, b] => {
+                let (av, bv) = (self.fresh(), self.fresh());
+                self.body(a, &av, goals)?;
+                self.body(b, &bv, goals)?;
+                goals.push(Term::Compound(
+                    "is".into(),
+                    vec![out.clone(), Term::Compound(h.to_string(), vec![av, bv])],
+                ));
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
+    }
+
+    fn b_test(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        match rest {
+            [a, b] => {
+                let (av, bv) = (self.fresh(), self.fresh());
+                self.body(a, &av, goals)?;
+                self.body(b, &bv, goals)?;
+                goals.push(if_then_else(
+                    Term::Compound("==".into(), vec![av, bv]),
+                    unify(out.clone(), atom("True")),
+                    unify(out.clone(), atom("False")),
+                ));
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
+    }
+
+    fn b_cmp(
+        &mut self,
+        h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        match rest {
+            [a, b] => {
+                let (av, bv) = (self.fresh(), self.fresh());
+                self.body(a, &av, goals)?;
+                self.body(b, &bv, goals)?;
+                let op = match h {
+                    "<=" => "=<",
+                    other => other,
+                };
+                goals.push(if_then_else(
+                    Term::Compound(op.into(), vec![av, bv]),
+                    unify(out.clone(), atom("True")),
+                    unify(out.clone(), atom("False")),
+                ));
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
+    }
+
+    fn b_is_var(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        match rest {
+            [a] => {
+                let av = self.fresh();
+                self.body(a, &av, goals)?;
+                goals.push(if_then_else(
+                    Term::Compound("var".into(), vec![av]),
+                    unify(out.clone(), atom("True")),
+                    unify(out.clone(), atom("False")),
+                ));
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
+    }
+
+    fn b_and_or(
+        &mut self,
+        h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        match rest {
+            [a, b] => {
+                let (av, bv) = (self.fresh(), self.fresh());
+                self.body(a, &av, goals)?;
+                self.body(b, &bv, goals)?;
+                let joiner = if h == "and" { "," } else { ";" };
+                goals.push(if_then_else(
+                    Term::Compound(joiner.into(), vec![truthy(&av), truthy(&bv)]),
+                    unify(out.clone(), atom("True")),
+                    unify(out.clone(), atom("False")),
+                ));
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
+    }
+
+    fn b_not(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        match rest {
+            [a] => {
+                let av = self.fresh();
+                self.body(a, &av, goals)?;
+                goals.push(if_then_else(
+                    truthy(&av),
+                    unify(out.clone(), atom("False")),
+                    unify(out.clone(), atom("True")),
+                ));
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
+    }
+
+    fn b_let(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        match rest {
+            [pat, val, body] => {
+                let vv = self.fresh();
+                self.body(val, &vv, goals)?;
+                let p = self.pattern(pat)?;
+                goals.push(unify(vv, p));
+                self.body(body, out, goals)?;
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
+    }
+
+    fn b_let_star(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        match rest {
+            [Expr::List(bindings), body] => {
+                for b in bindings.iter() {
+                    let Expr::List(pair) = b else {
+                        return Err(format!("let* binding must be a pair: {}", super::show(b)));
+                    };
+                    let [pat, val] = &pair[..] else {
+                        return Err(format!("let* binding must be a pair: {}", super::show(b)));
+                    };
+                    let vv = self.fresh();
+                    self.body(val, &vv, goals)?;
+                    let p = self.pattern(pat)?;
+                    goals.push(unify(vv, p));
+                }
+                self.body(body, out, goals)?;
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
+    }
+
+    fn b_case(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        match rest {
+            [scrut, Expr::List(arms)] => {
+                let sv = self.fresh();
+                self.body(scrut, &sv, goals)?;
+                let mut acc = atom("fail");
+                for arm in arms.iter().rev() {
+                    let Expr::List(pair) = arm else {
+                        return Err(format!("case arm must be a pair: {}", super::show(arm)));
+                    };
+                    let [pat, res] = &pair[..] else {
+                        return Err(format!("case arm must be a pair: {}", super::show(arm)));
+                    };
+                    let p = self.pattern(pat)?;
+                    let mut arm_goals = Vec::new();
+                    self.body(res, out, &mut arm_goals)?;
+                    acc = if_then_else(unify(sv.clone(), p), conjunction(arm_goals), acc);
+                }
+                goals.push(acc);
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
+    }
+
+    fn b_superpose(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        match rest {
+            [Expr::List(alts)] => {
+                let mut acc: Option<Term> = None;
+                for alt in alts.iter().rev() {
+                    let mut alt_goals = Vec::new();
+                    self.body(alt, out, &mut alt_goals)?;
+                    let g = conjunction(alt_goals);
+                    acc = Some(match acc {
+                        None => g,
+                        Some(rest_goal) => Term::Compound(";".into(), vec![g, rest_goal]),
+                    });
+                }
+                goals.push(acc.unwrap_or_else(|| atom("fail")));
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
+    }
+
+    fn b_collapse(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        match rest {
+            [e] => {
+                let tv = self.fresh();
+                let list = self.fresh();
+                let mut inner = Vec::new();
+                self.body(e, &tv, &mut inner)?;
+                goals.push(Term::Compound(
+                    "findall".into(),
+                    vec![tv, conjunction(inner), list.clone()],
+                ));
+                let (head, tail, full) = (self.fresh(), self.fresh(), self.fresh());
+                let one = |t: Term| Term::List(vec![t]);
+                let append =
+                    |x: Term, y: Term, z: Term| Term::Compound("append".into(), vec![x, y, z]);
+                goals.push(if_then_else(
+                    Term::Compound("==".into(), vec![list.clone(), Term::Atom("[]".into())]),
+                    unify(out.clone(), atom("()")),
+                    if_then_else(
+                        Term::Compound(
+                            ",".into(),
+                            vec![
+                                append(one(head.clone()), tail, list.clone()),
+                                Term::Compound("atom".into(), vec![head]),
+                            ],
+                        ),
+                        Term::Compound("=..".into(), vec![out.clone(), list.clone()]),
+                        Term::Compound(
+                            ",".into(),
+                            vec![
+                                append(one(atom(TUPLE)), list, full.clone()),
+                                Term::Compound("=..".into(), vec![out.clone(), full]),
+                            ],
+                        ),
+                    ),
+                ));
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
+    }
+
+    fn b_once(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        match rest {
+            [e] => {
+                let mut inner = Vec::new();
+                self.body(e, out, &mut inner)?;
+                goals.push(Term::Compound("once".into(), vec![conjunction(inner)]));
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
+    }
+
+    fn b_quote(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        match rest {
+            [x] => {
+                let p = self.pattern(x)?;
+                goals.push(unify(out.clone(), p));
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
+    }
+
+    fn b_empty(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        _out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        match rest {
+            [] => {
+                goals.push(atom("fail"));
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
     }
 }
 
