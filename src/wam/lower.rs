@@ -44,6 +44,8 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("atan-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
     ("isnan-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
     ("isinf-math", |l, h, r, o, g| l.b_math(h, r, o, g)),
+    ("|->", |l, h, r, o, g| l.b_lambda(h, r, o, g)),
+    ("chain", |l, h, r, o, g| l.b_chain(h, r, o, g)),
     ("min-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("max-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("min", |l, h, r, o, g| l.b_arith(h, r, o, g)),
@@ -191,7 +193,12 @@ impl<'d> Lowerer<'d> {
                 self.body(a, &v, goals)?;
                 args.push(v);
             }
-            goals.push(unify(out.clone(), Term::List(args)));
+            if matches!(items.first(), Some(Expr::Symbol(_) | Expr::List(_))) {
+                // A variable or lambda in head position is called at run time.
+                goals.push(Term::Compound("apply_p".into(), vec![Term::List(args), out.clone()]));
+            } else {
+                goals.push(unify(out.clone(), Term::List(args)));
+            }
             return Ok(());
         }
         if matches!(e, Expr::Symbol(s) if s == "Empty") {
@@ -372,6 +379,19 @@ impl<'d> Lowerer<'d> {
         let name = format!("{}_p", h.replace('-', "_"));
         goals.push(Term::Compound(name, vec![av, out.clone()]));
         Ok(true)
+    }
+
+    /// `(chain e $v body)` is `(let $v e body)`.
+    fn b_chain(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let [value, var, body] = rest else { return Ok(false) };
+        let swapped = [var.clone(), value.clone(), body.clone()];
+        self.b_let("let", &swapped, out, goals)
     }
 
     fn b_arith(
@@ -676,6 +696,25 @@ impl<'d> Lowerer<'d> {
             }
             _ => Ok(false),
         }
+    }
+
+    /// `(|-> (params) body)` is data: the body keeps its calls until the lambda is applied.
+    fn b_lambda(
+        &mut self,
+        h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let [params, body] = rest else { return Ok(false) };
+        let was = std::mem::replace(&mut self.quoting, true);
+        let lowered = self
+            .pattern(params)
+            .and_then(|p| self.pattern(body).map(|b| (p, b)));
+        self.quoting = was;
+        let (p, b) = lowered?;
+        goals.push(unify(out.clone(), Term::List(vec![Term::Atom(h.to_string()), p, b])));
+        Ok(true)
     }
 
     fn b_quote(

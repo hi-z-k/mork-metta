@@ -4,6 +4,7 @@ case2
 caseconstrain
 caseempty
 casenew
+chain
 collapse
 comments
 constanthead
@@ -30,6 +31,7 @@ math
 multicall
 nestedcons
 plntest
+smartdispatch
 specializecyclic
 string
 supercollapse
