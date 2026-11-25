@@ -185,18 +185,22 @@ fn golden() {
         .collect();
     names.sort();
 
-    let queue = Arc::new(Mutex::new(names.clone().into_iter().rev().collect::<Vec<_>>()));
+    let queue = Arc::new(Mutex::new(
+        names.clone().into_iter().rev().collect::<Vec<_>>(),
+    ));
     let (tx, rx) = mpsc::channel::<(String, Outcome)>();
     let mut handles = Vec::new();
     for _ in 0..4 {
         let q = Arc::clone(&queue);
         let tx = tx.clone();
         let extra = extra.clone();
-        handles.push(std::thread::spawn(move || loop {
-            let next = q.lock().unwrap().pop();
-            let Some(name) = next else { break };
-            let r = run_one(&extra, &name, Duration::from_secs(timeout_s));
-            let _ = tx.send((name, r));
+        handles.push(std::thread::spawn(move || {
+            loop {
+                let next = q.lock().unwrap().pop();
+                let Some(name) = next else { break };
+                let r = run_one(&extra, &name, Duration::from_secs(timeout_s));
+                let _ = tx.send((name, r));
+            }
         }));
     }
     drop(tx);
@@ -207,7 +211,12 @@ fn golden() {
     results.sort_by(|a, b| a.0.cmp(&b.0));
 
     let count = |t: &str| results.iter().filter(|(_, o)| tag(o) == t).count();
-    let (pass, fail, to, crash) = (count("PASS"), count("FAIL"), count("TIMEOUT"), count("CRASH"));
+    let (pass, fail, to, crash) = (
+        count("PASS"),
+        count("FAIL"),
+        count("TIMEOUT"),
+        count("CRASH"),
+    );
 
     let status_path = PathBuf::from(format!("tests/golden/STATUS-{backend}.md"));
     let prev: Vec<String> = fs::read_to_string(&status_path)
@@ -246,7 +255,13 @@ fn golden() {
     // New passes are added to the list; names are never removed by the harness.
     let list_path = PathBuf::from(format!("tests/golden/passing-{backend}.txt"));
     let listed: Vec<String> = fs::read_to_string(&list_path)
-        .map(|s| s.lines().map(str::trim).filter(|l| !l.is_empty()).map(String::from).collect())
+        .map(|s| {
+            s.lines()
+                .map(str::trim)
+                .filter(|l| !l.is_empty())
+                .map(String::from)
+                .collect()
+        })
         .unwrap_or_default();
     let broken: Vec<&str> = listed
         .iter()
@@ -255,7 +270,12 @@ fn golden() {
         .collect();
     if broken.is_empty() {
         let mut now: Vec<&str> = listed.iter().map(String::as_str).collect();
-        now.extend(results.iter().filter(|(_, o)| tag(o) == "PASS").map(|(n, _)| n.as_str()));
+        now.extend(
+            results
+                .iter()
+                .filter(|(_, o)| tag(o) == "PASS")
+                .map(|(n, _)| n.as_str()),
+        );
         now.sort_unstable();
         now.dedup();
         let mut text = now.join("\n");

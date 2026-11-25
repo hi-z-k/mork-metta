@@ -60,5 +60,9 @@ fn parser_roundtrip_examples() {
             ));
         }
     }
-    assert!(failures.is_empty(), "round-trip failures:\n{}", failures.join("\n"));
+    assert!(
+        failures.is_empty(),
+        "round-trip failures:\n{}",
+        failures.join("\n")
+    );
 }
