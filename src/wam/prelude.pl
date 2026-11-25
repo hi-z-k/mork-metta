@@ -1,3 +1,4 @@
+:- use_module(library(charsio)).
 % MeTTa prelude: Prolog helpers loaded once by Wam::new.
 
 min_atom_p([X|Xs], M) :- foldl(min_atom_step_, Xs, X, M).
@@ -96,9 +97,25 @@ call_f_(F, X, O) :- apply_p([F, X], O).
 :- dynamic('$nspaces'/1).
 
 space_resolve_(X, V) :- ( atom(X), '$bind'(X, V0) -> V = V0 ; V = X ).
-space_add_(S0, A, []) :- space_resolve_(S0, S), rule_add_(S, A), assertz('$space'(S, A)).
-space_remove_(S0, A, []) :- space_resolve_(S0, S), rule_remove_(S, A), ( retract('$space'(S, A)) -> true ; true ).
-space_match_(S0, P) :- space_resolve_(S0, S), '$space'(S, P).
+% Ground atoms are also indexed by a key atom: '$spg'(Key, Space); non-ground atoms sit in '$spv'/2.
+:- dynamic('$spg'/2).
+:- dynamic('$spv'/2).
+sp_key_(S, A, K) :- write_term_to_chars(S-A, [quoted(true)], Cs), atom_chars(K, Cs).
+space_put_(S, A) :-
+    (   ground(A) -> sp_key_(S, A, K), assertz('$spg'(K, S))
+    ;   assertz('$spv'(S, A)) ),
+    assertz('$space'(S, A)).
+space_add_(S0, A, []) :- space_resolve_(S0, S), rule_add_(S, A), space_put_(S, A).
+space_remove_(S0, A, []) :-
+    space_resolve_(S0, S), rule_remove_(S, A),
+    (   retract('$space'(S, A))
+    ->  (   ground(A) -> sp_key_(S, A, K), ( retract('$spg'(K, S)) -> true ; retract('$spv'(S, _)) -> true ; true )
+        ;   ( retract('$spv'(S, A)) -> true ; true ) )
+    ;   true ).
+space_match_(S0, P) :-
+    space_resolve_(S0, S),
+    (   ground(P) -> sp_key_(S, P, K), ( '$spg'(K, S) ; '$spv'(S, A0), A0 = P )
+    ;   '$space'(S, P) ).
 space_atoms_(S0, A) :- space_resolve_(S0, S), '$space'(S, A).
 new_space_(S) :-
     ( retract('$nspaces'(N0)) -> true ; N0 = 0 ),
@@ -253,3 +270,4 @@ get_metatype_p(_, 'Symbol').
 
 is_expr_p(X, 'True') :- nonvar(X), ( X == [] ; X = [_|_] ), !.
 is_expr_p(_, 'False').
+length_p(L,N) :- size_atom_p(L,N).

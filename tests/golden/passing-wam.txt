@@ -72,6 +72,7 @@ smartdispatch
 spacefunction
 spaces
 spaces2
+specialize
 specializecyclic
 specializefunctiontypes
 state

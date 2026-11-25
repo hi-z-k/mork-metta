@@ -140,13 +140,7 @@ impl Wam {
                 let mut lowerer = Lowerer::new(&self.defs).with_sigs(&self.sigs);
                 let term = lowerer.fact(e)?;
                 asserts.append(&mut lowerer.take_deferred());
-                asserts.push(Term::Compound(
-                    "assertz".into(),
-                    vec![Term::Compound(
-                        "$space".into(),
-                        vec![Term::Atom("&self".into()), term],
-                    )],
-                ));
+                asserts.push(Term::Compound("space_put_".into(), vec![Term::Atom("&self".into()), term]));
             }
         }
 
@@ -162,13 +156,7 @@ impl Wam {
             let mut lowerer = Lowerer::new(&self.defs).with_sigs(&self.sigs);
             let term = lowerer.fact(fact)?;
             asserts.append(&mut lowerer.take_deferred());
-            asserts.push(Term::Compound(
-                "assertz".into(),
-                vec![Term::Compound(
-                    "$space".into(),
-                    vec![Term::Atom("&self".into()), term],
-                )],
-            ));
+            asserts.push(Term::Compound("space_put_".into(), vec![Term::Atom("&self".into()), term]));
         }
 
         // A `match &self (= ..)` query reads equations as data: expose them as facts.
@@ -183,13 +171,7 @@ impl Wam {
                 let mut lowerer = Lowerer::new(&self.defs).with_sigs(&self.sigs);
                 let term = lowerer.fact(def)?;
                 asserts.append(&mut lowerer.take_deferred());
-                asserts.push(Term::Compound(
-                    "assertz".into(),
-                    vec![Term::Compound(
-                        "$space".into(),
-                        vec![Term::Atom("&self".into()), term],
-                    )],
-                ));
+                asserts.push(Term::Compound("space_put_".into(), vec![Term::Atom("&self".into()), term]));
             }
         }
 
@@ -204,13 +186,16 @@ impl Wam {
         }
 
         let mut rules = Vec::with_capacity(defs.len());
+        let mut aux: Vec<Term> = Vec::new();
         for def in &defs {
             let mut lowerer = Lowerer::new(&self.defs).with_sigs(&self.sigs);
             rules.push(lowerer.rule(def)?);
+            aux.append(&mut lowerer.take_aux());
         }
         rules.sort_by(|a, b| a.0.cmp(&b.0));
 
         let mut clauses: Vec<Term> = rules.into_iter().map(|(_, c)| c).collect();
+        clauses.append(&mut aux);
         for (name, n) in &dynamic {
             let vars: Vec<Term> = (0..*n).map(|i| Term::Var(format!("A{i}"))).collect();
             let mut head = vars.clone();
@@ -241,6 +226,11 @@ impl Wam {
                     Term::Compound("std_match_types_".into(), args),
                 ],
             ));
+        }
+        if std::env::var_os("MORK_WAM_DUMP").is_some() {
+            for c in &clauses {
+                eprintln!("{c:?}");
+            }
         }
         self.machine.add_clauses(clauses)?;
         if !asserts.is_empty() {
@@ -282,7 +272,9 @@ impl Wam {
             ":-".into(),
             vec![Term::Compound(name.clone(), vec![res]), conjunction(goals)],
         );
-        self.machine.add_clauses(vec![clause])?;
+        let mut cl = lowerer.take_aux();
+        cl.push(clause);
+        self.machine.add_clauses(cl)?;
 
         let query = format!("'{name}'(Res).");
         let mut results = Vec::new();

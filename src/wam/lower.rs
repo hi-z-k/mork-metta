@@ -3,6 +3,7 @@
 //! A MeTTa function `(= (f p1 .. pn) body)` becomes the clause `f(P1, .., Pn, Out) :- Goals`.
 
 use std::collections::{HashMap, HashSet};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use scryer_prolog::Term;
 
@@ -18,6 +19,8 @@ pub struct Lowerer<'d> {
     next: usize,
     /// Goals for calls found inside patterns; run after the pattern is unified.
     deferred: Vec<Term>,
+    /// Auxiliary clauses made by `lift`.
+    aux: Vec<Term>,
     /// True while lowering quoted data: patterns are not evaluated.
     quoting: bool,
     /// Per function, which argument positions are typed `Atom` or `Expression` (passed unevaluated).
@@ -104,6 +107,7 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("append", |l, h, r, o, g| l.b_append(h, r, o, g)),
     ("msort", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("size-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
+    ("length", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("member", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
     ("get-type", |l, h, r, o, g| l.b_prelude_q(h, r, o, g)),
     ("get-metatype", |l, h, r, o, g| l.b_prelude_q(h, r, o, g)),
@@ -140,6 +144,7 @@ impl<'d> Lowerer<'d> {
             defs,
             next: 0,
             deferred: Vec::new(),
+            aux: Vec::new(),
             quoting: false,
             sigs: None,
             atom_vars: Vec::new(),
@@ -151,6 +156,27 @@ impl<'d> Lowerer<'d> {
     pub fn with_sigs(mut self, sigs: &'d Sigs) -> Self {
         self.sigs = Some(sigs);
         self
+    }
+
+    /// Moves `body` into an auxiliary predicate and returns the call to it.
+    fn lift(&mut self, body: Term) -> Term {
+        let mut vars = Vec::new();
+        collect_vars(&body, &mut vars);
+        let n = AUX_COUNTER.fetch_add(1, Ordering::Relaxed);
+        let name = format!("$aux{n}");
+        let args: Vec<Term> = vars.into_iter().map(Term::Var).collect();
+        let head = if args.is_empty() {
+            Term::Atom(name)
+        } else {
+            Term::Compound(name, args)
+        };
+        self.aux.push(Term::Compound(":-".into(), vec![head.clone(), body]));
+        head
+    }
+
+    /// Auxiliary clauses made since the last call.
+    pub fn take_aux(&mut self) -> Vec<Term> {
+        std::mem::take(&mut self.aux)
     }
 
     fn fresh(&mut self) -> Term {
@@ -855,9 +881,10 @@ impl<'d> Lowerer<'d> {
                 let (sv, tv, all, cands) = (self.fresh(), self.fresh(), self.fresh(), self.fresh());
                 let mut inner = Vec::new();
                 self.body(scrut, &tv, &mut inner)?;
+                let call = self.lift(conjunction(inner));
                 goals.push(Term::Compound(
                     "findall".into(),
-                    vec![tv, conjunction(inner), all.clone()],
+                    vec![tv, call, all.clone()],
                 ));
                 goals.push(if_then_else(
                     Term::Compound("==".into(), vec![all.clone(), Term::List(vec![])]),
@@ -929,9 +956,10 @@ impl<'d> Lowerer<'d> {
                 let tv = self.fresh();
                 let mut inner = Vec::new();
                 self.body(e, &tv, &mut inner)?;
+                let call = self.lift(conjunction(inner));
                 goals.push(Term::Compound(
                     "findall".into(),
-                    vec![tv, conjunction(inner), out.clone()],
+                    vec![tv, call, out.clone()],
                 ));
                 Ok(true)
             }
@@ -1294,6 +1322,20 @@ fn if_then_else(cond: Term, then: Term, els: Term) -> Term {
         ";".into(),
         vec![Term::Compound("->".into(), vec![cond, then]), els],
     )
+}
+
+static AUX_COUNTER: AtomicUsize = AtomicUsize::new(0);
+
+fn collect_vars(t: &Term, out: &mut Vec<String>) {
+    match t {
+        Term::Var(v) => {
+            if !out.contains(v) {
+                out.push(v.clone());
+            }
+        }
+        Term::List(xs) | Term::Compound(_, xs) => xs.iter().for_each(|x| collect_vars(x, out)),
+        _ => {}
+    }
 }
 
 pub(super) fn conjunction(mut goals: Vec<Term>) -> Term {

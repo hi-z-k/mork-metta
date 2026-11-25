@@ -1,6 +1,6 @@
 # Golden status: wam
 
-Total 103 | PASS 87 | FAIL 6 | TIMEOUT 9 | CRASH 1
+Total 103 | PASS 88 | FAIL 6 | TIMEOUT 9 | CRASH 0
 
 and_or: PASS
 atomops: PASS
@@ -89,7 +89,7 @@ smartdispatch: PASS
 spacefunction: PASS
 spaces: PASS
 spaces2: PASS
-specialize: CRASH Error: Compound("error", [Compound("type_error", [Atom("evaluable"), Compound("/", [List([]), Integer(0)])]), Compound("/", [Atom("is"), Integer(2)])]) 
+specialize: PASS
 specializecyclic: PASS
 specializefunctiontypes: PASS
 state: PASS
