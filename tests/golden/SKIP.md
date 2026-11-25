@@ -1,0 +1,43 @@
+# Examples skipped by scripts/gen-golden.py (no .expected written)
+
+- builin_types: count mismatch 1 vs 37
+- fibadd: timeout
+- fibsmartimport: count mismatch 1 vs 2
+- git_import2: count mismatch 2 vs 12
+- git_import: count mismatch 1 vs 4
+- greedy_chess: timeout
+- he_assert: count mismatch 1 vs 4
+- he_atomspace: count mismatch 1 vs 7
+- he_equalreduct: count mismatch 1 vs 5
+- he_error: count mismatch 1 vs 6
+- he_evaluation: count mismatch 1 vs 5
+- he_minimalmetta: count mismatch 1 vs 2
+- he_quoting: count mismatch 1 vs 7
+- he_types: count mismatch 1 vs 8
+- holfunctions: count mismatch 3 vs 7
+- library: count mismatch 1 vs 2
+- llm_cities: count mismatch 1 vs 3
+- matespace_count: timeout
+- metta4_streams: count mismatch 1 vs 5
+- mutex_and_transaction: count mismatch 1 vs 5
+- nars_direct: count mismatch 1 vs 7
+- nars_tuffy: count mismatch 1 vs 2
+- nilbc: timeout
+- patrick_iterate_fib: count mismatch 1 vs 2
+- patrick_iterate_quad: count mismatch 1 vs 2
+- patrick_test: count mismatch 1 vs 4
+- peanofast: timeout
+- pln_direct: count mismatch 1 vs 7
+- pln_roman: count mismatch 1 vs 2
+- pln_tuffy: count mismatch 1 vs 2
+- prolog_lib_zar: count mismatch 1 vs 3
+- python_import: count mismatch 1 vs 3
+- repl: count mismatch 2 vs 1
+- roman_test: count mismatch 1 vs 27
+- spaces3: count mismatch 1 vs 7
+- spaces_find: count mismatch 1 vs 2
+- spaces_removeallatoms: count mismatch 1 vs 5
+- spaces_succeedspredicate: count mismatch 1 vs 3
+- tabling_fib: count mismatch 1 vs 3
+- test_unify_eval_branches: count mismatch 1 vs 6
+- tilepuzzle: count mismatch 1 vs 2
