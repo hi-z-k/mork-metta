@@ -250,3 +250,6 @@ get_metatype_p('$str'(_), 'Grounded') :- !.
 get_metatype_p(X, 'Grounded') :- atom(X), memberchk(X, ['True','False',true,false,+,-,*,/,<,>,<=,>=,==,and,or,not]), !.
 get_metatype_p(X, 'Expression') :- ( X == [] ; X = [_|_] ), !.
 get_metatype_p(_, 'Symbol').
+
+is_expr_p(X, 'True') :- nonvar(X), ( X == [] ; X = [_|_] ), !.
+is_expr_p(_, 'False').

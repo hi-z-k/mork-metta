@@ -107,6 +107,7 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("member", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
     ("get-type", |l, h, r, o, g| l.b_prelude_q(h, r, o, g)),
     ("get-metatype", |l, h, r, o, g| l.b_prelude_q(h, r, o, g)),
+    ("is-expr", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("is-member", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
     ("unique-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
     ("alpha-unique-atom", |l, h, r, o, g| l.b_prelude(h, r, o, g)),
