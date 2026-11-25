@@ -87,6 +87,7 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("once", |l, h, r, o, g| l.b_once(h, r, o, g)),
     ("=", |l, h, r, o, g| l.b_eq(h, r, o, g)),
     ("progn", |l, h, r, o, g| l.b_progn(h, r, o, g)),
+    ("translatePredicate", |l, h, r, o, g| l.b_translate_predicate(h, r, o, g)),
     ("prog1", |l, h, r, o, g| l.b_progn(h, r, o, g)),
     ("#+", |l, h, r, o, g| l.b_clp(h, r, o, g)),
     ("foldall", |l, h, r, o, g| l.b_foldall(h, r, o, g)),
@@ -1007,6 +1008,39 @@ impl<'d> Lowerer<'d> {
             "#=".into(),
             vec![out.clone(), Term::Compound("+".into(), vec![av, bv])],
         ));
+        Ok(true)
+    }
+
+    /// `(translatePredicate (is X E))` / `(translatePredicate (+ A B C))`: run the arithmetic goal, bind, return `()`.
+    fn b_translate_predicate(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let [Expr::List(items)] = rest else {
+            return Ok(false);
+        };
+        let Some(Expr::Symbol(op)) = items.first() else {
+            return Ok(false);
+        };
+        let mut vals = Vec::new();
+        for a in &items[1..] {
+            let t = self.fresh();
+            self.body(a, &t, goals)?;
+            vals.push(t);
+        }
+        let bin = |o: &str, a: &Term, b: &Term| Term::Compound(o.into(), vec![a.clone(), b.clone()]);
+        let goal = match (op.as_str(), vals.as_slice()) {
+            ("is", [x, e]) => unify(x.clone(), e.clone()),
+            ("+" | "-" | "*", [a, b, c]) => {
+                Term::Compound("is".into(), vec![c.clone(), bin(op, a, b)])
+            }
+            _ => return Ok(false),
+        };
+        goals.push(goal);
+        goals.push(unify(out.clone(), Term::List(Vec::new())));
         Ok(true)
     }
 

@@ -84,5 +84,6 @@ superpose_primes
 test_alpha_unique_atom
 test_string_comments
 tests
+translatepredicate
 twostage
 xor
