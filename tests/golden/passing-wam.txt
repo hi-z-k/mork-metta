@@ -1,5 +1,6 @@
 and_or
 atomops
+booleansolver
 case
 case2
 caseconstrain
@@ -19,6 +20,8 @@ foldallmatch
 foldallspacecount
 forall
 functionhead2
+functionremoval
+functionremovalspec
 he_math
 holfunctions_intrinsicop
 identity
@@ -36,6 +39,7 @@ letlet
 letstar
 listhead
 logicprog
+logicprogset
 matchnested
 matchsingle
 math
@@ -47,7 +51,9 @@ nestedcons
 partialdef
 plntest
 recursive_types2
+selfprog
 smartdispatch
+spacefunction
 spaces
 spaces2
 specializecyclic

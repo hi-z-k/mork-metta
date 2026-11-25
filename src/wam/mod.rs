@@ -66,6 +66,22 @@ impl Wam {
             })
             .collect();
 
+        // Names that `add-atom` or `remove-atom` touch on `&self` become dynamic rules.
+        let mut dynamic: Vec<(String, usize)> = Vec::new();
+        for form in &forms {
+            if let TopForm::Runnable(e) | TopForm::Definition(e) = form {
+                collect_dynamic(e, &mut dynamic);
+            }
+        }
+        for (name, n) in &dynamic {
+            let e = self.defs.entry(name.clone()).or_default();
+            if !e.contains(n) {
+                e.push(*n);
+            }
+        }
+        let is_dynamic = |e: &Expr| equation_key(e).is_some_and(|k| dynamic.contains(&k));
+        let (dyn_defs, defs): (Vec<Expr>, Vec<Expr>) = defs.into_iter().partition(|e| is_dynamic(e));
+
         for def in &defs {
             if let Expr::List(parts) = def
                 && let [Expr::Symbol(eq), Expr::List(head), _] = &parts[..]
@@ -98,6 +114,15 @@ impl Wam {
             }
         }
 
+        for def in &dyn_defs {
+            let mut lowerer = Lowerer::new(&self.defs);
+            let term = lowerer.fact(def)?;
+            asserts.push(Term::Compound(
+                "space_add_".into(),
+                vec![Term::Atom("&self".into()), term, Term::Var("_".into())],
+            ));
+        }
+
         let mut rules = Vec::with_capacity(defs.len());
         for def in &defs {
             let mut lowerer = Lowerer::new(&self.defs);
@@ -105,7 +130,22 @@ impl Wam {
         }
         rules.sort_by(|a, b| a.0.cmp(&b.0));
 
-        let clauses: Vec<Term> = rules.into_iter().map(|(_, c)| c).collect();
+        let mut clauses: Vec<Term> = rules.into_iter().map(|(_, c)| c).collect();
+        for (name, n) in &dynamic {
+            let vars: Vec<Term> = (0..*n).map(|i| Term::Var(format!("A{i}"))).collect();
+            let mut head = vars.clone();
+            head.push(Term::Var("Out".into()));
+            clauses.push(Term::Compound(
+                ":-".into(),
+                vec![
+                    Term::Compound(name.clone(), head),
+                    Term::Compound(
+                        "dyn_apply_".into(),
+                        vec![Term::Atom(name.clone()), Term::List(vars), Term::Var("Out".into())],
+                    ),
+                ],
+            ));
+        }
         self.machine.add_clauses(clauses)?;
         if !asserts.is_empty() {
             self.queries += 1;
@@ -200,6 +240,35 @@ fn back(t: &Term) -> Result<Expr, WamError> {
         )),
         Term::Var(_) => Ok(Expr::Symbol("$_".into())),
         other => Err(WamError(format!("unsupported answer term {other:?}"))),
+    }
+}
+
+/// `(name, arity)` of an equation `(= (name args..) _)` with a symbol head.
+fn equation_key(e: &Expr) -> Option<(String, usize)> {
+    if let Expr::List(parts) = e
+        && let [Expr::Symbol(eq), Expr::List(head), _] = &parts[..]
+        && eq == "="
+        && let Some(Expr::Symbol(name)) = head.first()
+    {
+        return Some((name.clone(), head.len() - 1));
+    }
+    None
+}
+
+/// Finds `(add-atom|remove-atom &self (= (f ..) _))` anywhere inside `e`.
+fn collect_dynamic(e: &Expr, out: &mut Vec<(String, usize)>) {
+    if let Expr::List(items) = e {
+        if let [Expr::Symbol(op), Expr::Symbol(sp), eq] = &items[..]
+            && (op == "add-atom" || op == "remove-atom")
+            && sp == "&self"
+            && let Some(k) = equation_key(eq)
+            && !out.contains(&k)
+        {
+            out.push(k);
+        }
+        for i in items.iter() {
+            collect_dynamic(i, out);
+        }
     }
 }
 

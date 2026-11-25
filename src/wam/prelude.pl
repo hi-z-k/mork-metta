@@ -95,8 +95,8 @@ call_f_(F, X, O) :- apply_p([F, X], O).
 :- dynamic('$nspaces'/1).
 
 space_resolve_(X, V) :- ( atom(X), '$bind'(X, V0) -> V = V0 ; V = X ).
-space_add_(S0, A, []) :- space_resolve_(S0, S), assertz('$space'(S, A)).
-space_remove_(S0, A, []) :- space_resolve_(S0, S), ( retract('$space'(S, A)) -> true ; true ).
+space_add_(S0, A, []) :- space_resolve_(S0, S), rule_add_(S, A), assertz('$space'(S, A)).
+space_remove_(S0, A, []) :- space_resolve_(S0, S), rule_remove_(S, A), ( retract('$space'(S, A)) -> true ; true ).
 space_match_(S0, P) :- space_resolve_(S0, S), '$space'(S, P).
 space_atoms_(S0, A) :- space_resolve_(S0, S), '$space'(S, A).
 new_space_(S) :-
@@ -167,3 +167,15 @@ avariant_in_(X,[Y|Ys]) :- ( variant_(X,Y) -> true ; avariant_in_(X,Ys) ).
 size_atom_p(L,N) :- length(L,N).
 member_p(X,L,'True') :- member(X,L).
 member_p(X,L,'False') :- \+ member(X,L).
+
+% Rules added or removed at run time: '$rule'(Name, ArgPatterns, Body).
+:- dynamic('$rule'/3).
+rule_add_('&self', ['=',[N|Ps],B]) :- atom(N), !, assertz('$rule'(N,Ps,B)).
+rule_add_(_, _).
+rule_remove_('&self', ['=',[N|Ps],B]) :- atom(N), !, ( retract('$rule'(N,Ps,B)) -> true ; true ).
+rule_remove_(_, _).
+% dyn_apply_(+Name, +Args, -Out): try every stored rule; no match returns the expression itself.
+dyn_apply_(N, As, O) :-
+    findall(P-B, '$rule'(N,P,B), Rs),
+    ( member(P-_, Rs), \+ \+ P = As -> member(P1-B1, Rs), P1 = As, eval_p(B1, O)
+    ; O = [N|As] ).

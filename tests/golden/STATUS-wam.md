@@ -1,10 +1,10 @@
 # Golden status: wam
 
-Total 103 | PASS 64 | FAIL 30 | TIMEOUT 8 | CRASH 1
+Total 103 | PASS 70 | FAIL 24 | TIMEOUT 8 | CRASH 1
 
 and_or: PASS
 atomops: PASS
-booleansolver: FAIL exp `[true]` act `[false, false]`
+booleansolver: PASS
 callquoteevalreduce: FAIL exp `[true]` act `[false]`
 callquoteevalreduce2: FAIL exp `[true]` act `[false]`
 case: PASS
@@ -19,7 +19,7 @@ constanthead: PASS
 curry: PASS
 cut: FAIL exp `[(), ()]` act `[()]`
 empty: PASS
-eval: FAIL exp `[true]` act `[]`
+eval: FAIL exp `[true]` act `[false]`
 factorial: PASS
 fib: PASS
 fibsmart: PASS
@@ -27,11 +27,11 @@ foldall: PASS
 foldallmatch: PASS
 foldallspacecount: PASS
 forall: PASS
-functionhead: FAIL exp `[true]` act `[]`
+functionhead: FAIL exp `[true]` act `[false]`
 functionhead2: PASS
 functionhead3: FAIL exp `[true]` act `[false]`
-functionremoval: FAIL exp `[true]` act `[false]`
-functionremovalspec: FAIL exp `[true]` act `[false, true]`
+functionremoval: PASS
+functionremovalspec: PASS
 functiontypes: FAIL exp `[true]` act `[false]`
 he_math: PASS
 holbenchmark: TIMEOUT
@@ -44,7 +44,7 @@ if3: PASS
 if4: PASS
 ifcasenondet: PASS
 ifsimple: PASS
-invertfunction: FAIL exp `[true]` act `[]`
+invertfunction: FAIL exp `[true]` act `[false]`
 invertpeanoplus: TIMEOUT
 iter: PASS
 lambda: PASS
@@ -54,7 +54,7 @@ letlet: PASS
 letstar: PASS
 listhead: PASS
 logicprog: PASS
-logicprogset: FAIL exp `[true]` act `[]`
+logicprogset: PASS
 matchnested: PASS
 matchnested2: FAIL exp `[true]` act `[false]`
 matchsingle: PASS
@@ -84,9 +84,9 @@ recursive_types: FAIL exp `[true]` act `[false]`
 recursive_types2: PASS
 repr: FAIL exp `[true]` act `[false]`
 scale: TIMEOUT
-selfprog: FAIL exp `[true]` act `[false]`
+selfprog: PASS
 smartdispatch: PASS
-spacefunction: FAIL exp `[true]` act `[false]`
+spacefunction: PASS
 spaces: PASS
 spaces2: PASS
 specialize: CRASH Error: Compound("error", [Compound("type_error", [Atom("evaluable"), Compound("/", [List([]), Integer(0)])]), Compound("/", [Atom("is"), Integer(2)])]) 

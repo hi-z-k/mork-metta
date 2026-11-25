@@ -257,7 +257,7 @@ impl<'d> Lowerer<'d> {
                 self.body(a, &v, goals)?;
                 args.push(v);
             }
-            if matches!(items.first(), Some(Expr::Symbol(_) | Expr::List(_))) {
+            if items.len() > 1 && matches!(items.first(), Some(Expr::Symbol(_) | Expr::List(_))) {
                 // A variable or lambda in head position is called at run time.
                 goals.push(Term::Compound("apply_p".into(), vec![Term::List(args), out.clone()]));
             } else {
