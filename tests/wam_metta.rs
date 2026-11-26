@@ -127,7 +127,7 @@ fn and_or() {
 #[test]
 fn not_true() {
     let src = "!(not True)";
-    assert_eq!(mork_metta::wam::run_source(src).unwrap(), vec!["[false]"]);
+    assert_eq!(mork_metta::wam::run_source(src).unwrap(), vec!["[False]"]);
 }
 
 #[test]

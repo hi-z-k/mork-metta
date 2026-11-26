@@ -1,6 +1,6 @@
 # Golden status: vm
 
-Total 103 | PASS 73 | FAIL 12 | TIMEOUT 11 | CRASH 7
+Total 103 | PASS 75 | FAIL 13 | TIMEOUT 9 | CRASH 6
 
 and_or: PASS
 atomops: PASS
@@ -31,7 +31,7 @@ functionhead: PASS
 functionhead2: PASS
 functionhead3: CRASH is (), should (4). ❌  is (), should (). ✅  is (), should (). ✅  is (), should (4 5). ❌  Error: +: expected number, got () (in 'examples/functionhead3.metta' near line 18) 
 functionremoval: FAIL exp `[()]` act `[true]`
-functionremovalspec: CRASH is (2 3), should (2 3). ✅  is (f g), should 3. ❌   thread 'eval-worker' (983430) panicked at src/eval/forms/query.rs:135:9: assertion `left == right` failed: clause-lookup divergence (fn_cache vs spac
+functionremovalspec: FAIL exp `[()]` act `[true]`
 functiontypes: PASS
 he_math: PASS
 holbenchmark: TIMEOUT
@@ -76,7 +76,7 @@ parametric_types: FAIL exp `[True]` act `[true]`
 parse: PASS
 partialdef: PASS
 peano: TIMEOUT
-permutations: TIMEOUT
+permutations: PASS
 plntest: PASS
 plntestdirect: TIMEOUT
 python: CRASH Error: py-call: python-bridge feature not enabled. Rebuild with --features python-bridge (in 'examples/python.metta' near line 9) 
@@ -97,7 +97,7 @@ streamops: PASS
 string: PASS
 supercollapse: PASS
 superpose_nested: PASS
-superpose_primes: TIMEOUT
+superpose_primes: PASS
 test_alpha_unique_atom: PASS
 test_string_comments: PASS
 tests: PASS

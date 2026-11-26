@@ -96,9 +96,8 @@ impl Wam {
         // Names that `add-atom` or `remove-atom` touch on `&self` become dynamic rules.
         let mut dynamic: Vec<(String, usize)> = Vec::new();
         for form in &forms {
-            if let TopForm::Runnable(e) | TopForm::Definition(e) = form {
-                collect_dynamic(e, &mut dynamic);
-            }
+            let (TopForm::Runnable(e) | TopForm::Definition(e)) = form;
+            collect_dynamic(e, &mut dynamic);
         }
         for k in &dynamic {
             if !self.dynamic.contains(k) {
@@ -162,9 +161,8 @@ impl Wam {
         // A `match &self (= ..)` query reads equations as data: expose them as facts.
         let mut wants_eqs = false;
         for form in &forms {
-            if let TopForm::Runnable(e) | TopForm::Definition(e) = form {
-                wants_eqs |= matches_equations(e);
-            }
+            let (TopForm::Runnable(e) | TopForm::Definition(e)) = form;
+            wants_eqs |= matches_equations(e);
         }
         if wants_eqs {
             for def in &defs {
@@ -240,7 +238,7 @@ impl Wam {
                 ":-".into(),
                 vec![Term::Atom(name.clone()), conjunction(asserts)],
             )])?;
-            for item in self.machine.run_query(&format!("'{name}'.")) {
+            for item in self.machine.run_query(format!("'{name}'.")) {
                 if let Ok(LeafAnswer::Exception(t)) = item {
                     return Err(WamError(format!("{t:?}")));
                 }
@@ -392,9 +390,7 @@ fn is_equation(e: &Expr) -> bool {
 #[must_use]
 pub fn show(e: &Expr) -> String {
     match e {
-        Expr::Symbol(s) => match s.as_str() {
-            other => other.into(),
-        },
+        Expr::Symbol(s) => s.as_str().into(),
         Expr::Number(n) => n.to_string(),
         Expr::Str(s) => format!("\"{s}\""),
         Expr::List(items) => {
