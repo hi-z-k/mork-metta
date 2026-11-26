@@ -257,6 +257,7 @@ impl<'d> Lowerer<'d> {
             {
                 return Ok(());
             }
+            let args_start = goals.len();
             let mut args = Vec::with_capacity(rest.len() + 1);
             let quoted_pos = self.sigs.and_then(|s| s.get(h.as_str())).cloned();
             for (i, a) in rest.iter().enumerate() {
@@ -316,7 +317,9 @@ impl<'d> Lowerer<'d> {
                 let mut items = Vec::with_capacity(args.len() + 1);
                 items.push(Term::Atom(h.clone()));
                 items.append(&mut args);
-                goals.push(unify(out.clone(), Term::List(items)));
+                // Unify the constructor with the expected result BEFORE the argument
+                // calls run, so a known result prunes recursion (inverted `plus`).
+                goals.insert(args_start, unify(out.clone(), Term::List(items)));
             }
             return Ok(());
         }

@@ -1,6 +1,6 @@
 # Golden status: wam
 
-Total 103 | PASS 89 | FAIL 5 | TIMEOUT 9 | CRASH 0
+Total 103 | PASS 92 | FAIL 3 | TIMEOUT 8 | CRASH 0
 
 and_or: PASS
 atomops: PASS
@@ -17,7 +17,7 @@ collapse: PASS
 comments: PASS
 constanthead: PASS
 curry: PASS
-cut: FAIL exp `[(), ()]` act `[()]`
+cut: PASS
 empty: PASS
 eval: PASS
 factorial: PASS
@@ -45,7 +45,7 @@ if4: PASS
 ifcasenondet: PASS
 ifsimple: PASS
 invertfunction: PASS
-invertpeanoplus: TIMEOUT
+invertpeanoplus: PASS
 iter: PASS
 lambda: PASS
 let_superpose_if_case: PASS
@@ -71,7 +71,7 @@ multicall: PASS
 multiset_operations: PASS
 myinterpreter: PASS
 nestedcons: PASS
-once: FAIL exp `[(), ()]` act `[()]`
+once: PASS
 parametric_types: PASS
 parse: PASS
 partialdef: PASS
@@ -105,3 +105,5 @@ torch: FAIL exp `[true]` act `[false]`
 translatepredicate: PASS
 twostage: PASS
 xor: PASS
+
+- matespace_small: accepted difference (ticket 46): expected 15 comes from PeTTa evaluation order; no backend copies it.

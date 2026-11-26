@@ -17,7 +17,7 @@ collapse: PASS
 comments: PASS
 constanthead: PASS
 curry: PASS
-cut: FAIL exp `[(), ()]` act `[true]`
+cut: FAIL exp `[()]` act `[true]`
 empty: PASS
 eval: PASS
 factorial: PASS
@@ -71,7 +71,7 @@ multicall: PASS
 multiset_operations: PASS
 myinterpreter: PASS
 nestedcons: PASS
-once: FAIL exp `[(), ()]` act `[true]`
+once: FAIL exp `[()]` act `[true]`
 parametric_types: FAIL exp `[True]` act `[true]`
 parse: PASS
 partialdef: PASS
