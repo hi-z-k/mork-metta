@@ -1,0 +1,105 @@
+From 7fd9c12f9eb684a0c82ed5fff75269fe484ef6ae Mon Sep 17 00:00:00 2001
+From: "Hizkeal Y." <hizkealyeshitilab@gmail.com>
+Date: Thu, 26 Nov 2026 06:43:28 +0300
+Subject: [PATCH 6/6] feat(metta_install): bigint literals in to_ast
+
+---
+ src/machine/metta_install.rs | 43 ++++++++++++++++++++++--------------
+ 1 file changed, 27 insertions(+), 16 deletions(-)
+
+diff --git a/src/machine/metta_install.rs b/src/machine/metta_install.rs
+index ec7de8d2..890e9662 100644
+--- a/src/machine/metta_install.rs
++++ b/src/machine/metta_install.rs
+@@ -3,6 +3,7 @@
+ use std::cell::Cell;
+ use std::ops::{Deref, DerefMut};
+ 
++use crate::arena::alloc::*;
+ use crate::atom_table::{Atom, AtomTable};
+ use crate::forms::{Level, ListingSource, PredicateKey};
+ use crate::instructions::Instruction;
+@@ -62,7 +63,7 @@ fn err_on_builtin_overwrite(_: &Loader<'a, Self>, _: PredicateKey) -> Result<(),
+     }
+ }
+ 
+-fn to_ast(atom_tbl: &AtomTable, t: &lib_machine::Term) -> Result<ast::Term, String> {
++fn to_ast(atom_tbl: &AtomTable, arena: &mut Arena, t: &lib_machine::Term) -> Result<ast::Term, String> {
+     let c = Cell::default();
+     match t {
+         lib_machine::Term::Atom(s) => Ok(ast::Term::Literal(
+@@ -70,10 +71,16 @@ fn to_ast(atom_tbl: &AtomTable, t: &lib_machine::Term) -> Result<ast::Term, Stri
+             Literal::Atom(AtomTable::build_with(atom_tbl, s)),
+         )),
+         lib_machine::Term::Integer(i) => {
+-            let n = i64::try_from(i.clone()).map_err(|_| "integer out of range".to_string())?;
+-            let fx =
+-                Fixnum::build_with_checked(n).map_err(|_| "integer out of range".to_string())?;
+-            Ok(ast::Term::Literal(c, Literal::Fixnum(fx)))
++            let small = i64::try_from(i.clone())
++                .ok()
++                .and_then(|n| Fixnum::build_with_checked(n).ok());
++            match small {
++                Some(fx) => Ok(ast::Term::Literal(c, Literal::Fixnum(fx))),
++                None => {
++                    let ptr = arena_alloc!(i.clone(), arena);
++                    Ok(ast::Term::Literal(c, Literal::Integer(ptr)))
++                }
++            }
+         }
+         lib_machine::Term::Var(name) => {
+             Ok(ast::Term::Var(Cell::default(), VarPtr::from(name.as_str())))
+@@ -82,16 +89,16 @@ fn to_ast(atom_tbl: &AtomTable, t: &lib_machine::Term) -> Result<ast::Term, Stri
+         lib_machine::Term::Compound(name, args) if name == "[|]" && args.len() == 2 => {
+             Ok(ast::Term::ConsCell(
+                 Cell::default(),
+-                Box::new(to_ast(atom_tbl, &args[0])?),
+-                Box::new(to_ast(atom_tbl, &args[1])?),
++                Box::new(to_ast(atom_tbl, arena, &args[0])?),
++                Box::new(to_ast(atom_tbl, arena, &args[1])?),
+             ))
+         }
+         lib_machine::Term::Compound(name, args) => {
+             let atom = AtomTable::build_with(atom_tbl, name);
+-            let mapped = args
+-                .iter()
+-                .map(|arg| to_ast(atom_tbl, arg))
+-                .collect::<Result<Vec<_>, _>>()?;
++            let mut mapped = Vec::with_capacity(args.len());
++            for arg in args {
++                mapped.push(to_ast(atom_tbl, arena, arg)?);
++            }
+             Ok(ast::Term::Clause(c, atom, mapped))
+         }
+         lib_machine::Term::List(items) => {
+@@ -99,7 +106,7 @@ fn to_ast(atom_tbl: &AtomTable, t: &lib_machine::Term) -> Result<ast::Term, Stri
+             for item in items.iter().rev() {
+                 tail = ast::Term::ConsCell(
+                     Cell::default(),
+-                    Box::new(to_ast(atom_tbl, item)?),
++                    Box::new(to_ast(atom_tbl, arena, item)?),
+                     Box::new(tail),
+                 );
+             }
+@@ -123,10 +130,14 @@ pub fn add_clauses(
+         &mut self,
+         clauses: Vec<crate::machine::lib_machine::Term>,
+     ) -> Result<(), String> {
+-        let ast_clauses = clauses
+-            .iter()
+-            .map(|c| to_ast(&self.machine_st.atom_tbl, c))
+-            .collect::<Result<Vec<_>, _>>()?;
++        let mut ast_clauses = Vec::with_capacity(clauses.len());
++        for c in &clauses {
++            ast_clauses.push(to_ast(
++                &self.machine_st.atom_tbl,
++                &mut self.machine_st.arena,
++                c,
++            )?);
++        }
+         let mut stream = LiveTermStream::new(ListingSource::User);
+         stream.term_queue.extend(ast_clauses);
+         Loader::<ClauseLoadState>::new(self, stream)
+-- 
+2.56.0
+

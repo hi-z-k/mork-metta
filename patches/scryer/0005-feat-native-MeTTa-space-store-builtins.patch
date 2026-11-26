@@ -1,0 +1,335 @@
+From d40719fd3066ee4f11abe972fca2cfa672eca386 Mon Sep 17 00:00:00 2001
+From: "Hizkeal Y." <hizkealyeshitilab@gmail.com>
+Date: Thu, 26 Nov 2026 00:29:27 +0300
+Subject: [PATCH 5/6] feat: native MeTTa space store builtins
+
+---
+ build/instructions_template.rs |  12 +++
+ src/instructions.rs            |  12 +++
+ src/machine/dispatch.rs        |  48 ++++++++++++
+ src/machine/machine_indices.rs |   1 +
+ src/machine/metta_space.rs     |  14 ++++
+ src/machine/mod.rs             |   1 +
+ src/machine/system_calls.rs    | 136 +++++++++++++++++++++++++++++++++
+ src/macros.rs                  |   1 +
+ 8 files changed, 225 insertions(+)
+ create mode 100644 src/machine/metta_space.rs
+
+diff --git a/build/instructions_template.rs b/build/instructions_template.rs
+index d4ef689b..6853678e 100644
+--- a/build/instructions_template.rs
++++ b/build/instructions_template.rs
+@@ -401,6 +401,18 @@ enum SystemClauseType {
+     StoreBacktrackableGlobalVar,
+     #[strum_discriminants(strum(props(Arity = "2", Name = "$store_global_var")))]
+     StoreGlobalVar,
++    #[strum_discriminants(strum(props(Arity = "3", Name = "$sp_add")))]
++    SpAdd,
++    #[strum_discriminants(strum(props(Arity = "3", Name = "$sp_nb")))]
++    SpNb,
++    #[strum_discriminants(strum(props(Arity = "2", Name = "$sp_nall")))]
++    SpNall,
++    #[strum_discriminants(strum(props(Arity = "4", Name = "$sp_bget")))]
++    SpBget,
++    #[strum_discriminants(strum(props(Arity = "3", Name = "$sp_aget")))]
++    SpAget,
++    #[strum_discriminants(strum(props(Arity = "3", Name = "$sp_bdel")))]
++    SpBdel,
+     #[strum_discriminants(strum(props(Arity = "3", Name = "$stream_property")))]
+     StreamProperty,
+     #[strum_discriminants(strum(props(Arity = "2", Name = "$set_stream_position")))]
+diff --git a/src/instructions.rs b/src/instructions.rs
+index 8e3866b2..6ae6f4fa 100644
+--- a/src/instructions.rs
++++ b/src/instructions.rs
+@@ -1036,6 +1036,12 @@ fn to_functor(&self, arena: &mut Arena) -> MachineStub {
+             | &Instruction::CallSetOutput
+             | &Instruction::CallStoreBacktrackableGlobalVar
+             | &Instruction::CallStoreGlobalVar
++            | &Instruction::CallSpAdd
++            | &Instruction::CallSpNb
++            | &Instruction::CallSpNall
++            | &Instruction::CallSpBget
++            | &Instruction::CallSpAget
++            | &Instruction::CallSpBdel
+             | &Instruction::CallStreamProperty
+             | &Instruction::CallSetStreamPosition
+             | &Instruction::CallInferenceLevel
+@@ -1295,6 +1301,12 @@ fn to_functor(&self, arena: &mut Arena) -> MachineStub {
+             | &Instruction::ExecuteSetOutput
+             | &Instruction::ExecuteStoreBacktrackableGlobalVar
+             | &Instruction::ExecuteStoreGlobalVar
++            | &Instruction::ExecuteSpAdd
++            | &Instruction::ExecuteSpNb
++            | &Instruction::ExecuteSpNall
++            | &Instruction::ExecuteSpBget
++            | &Instruction::ExecuteSpAget
++            | &Instruction::ExecuteSpBdel
+             | &Instruction::ExecuteStreamProperty
+             | &Instruction::ExecuteSetStreamPosition
+             | &Instruction::ExecuteInferenceLevel
+diff --git a/src/machine/dispatch.rs b/src/machine/dispatch.rs
+index ba04d5cd..cf91a2ca 100644
+--- a/src/machine/dispatch.rs
++++ b/src/machine/dispatch.rs
+@@ -4443,6 +4443,54 @@ fn dynamic_external_of_clause_is_valid(
+                         self.store_backtrackable_global_var();
+                         self.machine_st.p = self.machine_st.cp;
+                     }
++                    Instruction::CallSpAdd => {
++                        self.sp_add();
++                        step_or_fail!(self.machine_st, self.machine_st.p += 1);
++                    }
++                    Instruction::ExecuteSpAdd => {
++                        self.sp_add();
++                        step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
++                    }
++                    Instruction::CallSpNb => {
++                        self.sp_nb();
++                        step_or_fail!(self.machine_st, self.machine_st.p += 1);
++                    }
++                    Instruction::ExecuteSpNb => {
++                        self.sp_nb();
++                        step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
++                    }
++                    Instruction::CallSpNall => {
++                        self.sp_nall();
++                        step_or_fail!(self.machine_st, self.machine_st.p += 1);
++                    }
++                    Instruction::ExecuteSpNall => {
++                        self.sp_nall();
++                        step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
++                    }
++                    Instruction::CallSpBget => {
++                        self.sp_bget();
++                        step_or_fail!(self.machine_st, self.machine_st.p += 1);
++                    }
++                    Instruction::ExecuteSpBget => {
++                        self.sp_bget();
++                        step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
++                    }
++                    Instruction::CallSpAget => {
++                        self.sp_aget();
++                        step_or_fail!(self.machine_st, self.machine_st.p += 1);
++                    }
++                    Instruction::ExecuteSpAget => {
++                        self.sp_aget();
++                        step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
++                    }
++                    Instruction::CallSpBdel => {
++                        self.sp_bdel();
++                        step_or_fail!(self.machine_st, self.machine_st.p += 1);
++                    }
++                    Instruction::ExecuteSpBdel => {
++                        self.sp_bdel();
++                        step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
++                    }
+                     Instruction::CallStoreGlobalVar => {
+                         self.store_global_var();
+                         self.machine_st.p += 1;
+diff --git a/src/machine/machine_indices.rs b/src/machine/machine_indices.rs
+index e1551d0e..e8eff847 100644
+--- a/src/machine/machine_indices.rs
++++ b/src/machine/machine_indices.rs
+@@ -241,6 +241,7 @@ pub struct IndexStore {
+     pub(super) extensible_predicates: ExtensiblePredicates,
+     pub(super) local_extensible_predicates: LocalExtensiblePredicates,
+     pub(super) global_variables: GlobalVarDir,
++    pub(super) metta_spaces: super::metta_space::SpaceDir,
+     pub(super) goal_expansion_indices: GoalExpansionIndices,
+     pub(super) meta_predicates: MetaPredicateDir,
+     pub(super) indexing_specs: IndexingSpecDir,
+diff --git a/src/machine/metta_space.rs b/src/machine/metta_space.rs
+new file mode 100644
+index 00000000..b5a0543f
+--- /dev/null
++++ b/src/machine/metta_space.rs
+@@ -0,0 +1,14 @@
++//! Native MeTTa space store: atoms live in copied heap segments, indexed by a
++//! caller-supplied key atom (the head symbol), so spaces scale past `assertz`.
++use super::machine_state::Ball;
++use crate::atom_table::Atom;
++use indexmap::IndexMap;
++use fxhash::FxBuildHasher;
++
++#[derive(Debug, Default)]
++pub struct SpaceStore {
++    pub(super) atoms: Vec<Option<Ball>>,
++    pub(super) buckets: IndexMap<Atom, Vec<usize>, FxBuildHasher>,
++}
++
++pub(crate) type SpaceDir = IndexMap<Atom, SpaceStore, FxBuildHasher>;
+diff --git a/src/machine/mod.rs b/src/machine/mod.rs
+index a80b2b64..7b78615c 100644
+--- a/src/machine/mod.rs
++++ b/src/machine/mod.rs
+@@ -21,6 +21,7 @@
+ pub mod machine_state;
+ pub mod machine_state_impl;
+ pub mod metta_install;
++pub mod metta_space;
+ pub mod mock_wam;
+ pub mod partial_string;
+ pub mod preprocessor;
+diff --git a/src/machine/system_calls.rs b/src/machine/system_calls.rs
+index 1ebf2068..a39d0137 100644
+--- a/src/machine/system_calls.rs
++++ b/src/machine/system_calls.rs
+@@ -7326,6 +7326,142 @@ pub(crate) fn store_global_var(&mut self) {
+         self.indices.global_variables.insert(key, (ball, None));
+     }
+ 
++    fn sp_int_arg(&self, i: usize) -> Option<usize> {
++        let c = self.machine_st.store(self.machine_st.deref(self.machine_st.registers[i]));
++        match Number::try_from((c, &self.machine_st.arena.f64_tbl)) {
++            Ok(Number::Fixnum(n)) if n.get_num() >= 0 => Some(n.get_num() as usize),
++            _ => None,
++        }
++    }
++
++    /// '$sp_add'(+Space, +Key, +Atom): copy Atom into the native store under Key.
++    pub(crate) fn sp_add(&mut self) {
++        let space = cell_as_atom!(self.deref_register(1));
++        let key = cell_as_atom!(self.deref_register(2));
++        let value = self.machine_st.registers[3];
++        let mut ball = Ball::new();
++
++        ball.boundary = self.machine_st.heap.cell_len();
++        ball.pstr_boundary = step_or_resource_error!(
++            self.machine_st,
++            copy_term(
++                CopyBallTerm::new(
++                    &mut self.machine_st.attr_var_init.attr_var_queue,
++                    &mut self.machine_st.stack,
++                    &mut self.machine_st.heap,
++                    &mut ball.stub,
++                ),
++                value,
++                AttrVarPolicy::DeepCopy,
++            )
++        );
++
++        let st = self.indices.metta_spaces.entry(space).or_default();
++        let idx = st.atoms.len();
++        st.atoms.push(Some(ball));
++        st.buckets.entry(key).or_default().push(idx);
++    }
++
++    /// '$sp_nb'(+Space, +Key, -N): size of a bucket (0 if absent).
++    pub(crate) fn sp_nb(&mut self) {
++        let space = cell_as_atom!(self.deref_register(1));
++        let key = cell_as_atom!(self.deref_register(2));
++        let n = self
++            .indices
++            .metta_spaces
++            .get(&space)
++            .and_then(|s| s.buckets.get(&key))
++            .map_or(0, |b| b.len());
++        unify!(
++            self.machine_st,
++            self.machine_st.registers[3],
++            fixnum_as_cell!(Fixnum::build_with(n as u32))
++        );
++    }
++
++    /// '$sp_nall'(+Space, -N): number of slots (including removed ones).
++    pub(crate) fn sp_nall(&mut self) {
++        let space = cell_as_atom!(self.deref_register(1));
++        let n = self
++            .indices
++            .metta_spaces
++            .get(&space)
++            .map_or(0, |s| s.atoms.len());
++        unify!(
++            self.machine_st,
++            self.machine_st.registers[2],
++            fixnum_as_cell!(Fixnum::build_with(n as u32))
++        );
++    }
++
++    fn sp_unify_slot(&mut self, space: Atom, idx: usize, out: usize) {
++        let Some(ball) = self
++            .indices
++            .metta_spaces
++            .get(&space)
++            .and_then(|s| s.atoms.get(idx))
++            .and_then(|b| b.as_ref())
++        else {
++            self.machine_st.fail = true;
++            return;
++        };
++        let h = step_or_resource_error!(
++            self.machine_st,
++            ball.copy_and_align_to(&mut self.machine_st.heap)
++        );
++        unify_fn!(self.machine_st, self.machine_st.registers[out], heap_loc_as_cell!(h));
++    }
++
++    /// '$sp_bget'(+Space, +Key, +K, ?Atom): K-th bucket entry; fails if removed.
++    pub(crate) fn sp_bget(&mut self) {
++        let space = cell_as_atom!(self.deref_register(1));
++        let key = cell_as_atom!(self.deref_register(2));
++        let Some(k) = self.sp_int_arg(3) else {
++            self.machine_st.fail = true;
++            return;
++        };
++        let idx = self
++            .indices
++            .metta_spaces
++            .get(&space)
++            .and_then(|s| s.buckets.get(&key))
++            .and_then(|b| b.get(k))
++            .copied();
++        match idx {
++            Some(i) => self.sp_unify_slot(space, i, 4),
++            None => self.machine_st.fail = true,
++        }
++    }
++
++    /// '$sp_aget'(+Space, +I, ?Atom): I-th slot; fails if removed.
++    pub(crate) fn sp_aget(&mut self) {
++        let space = cell_as_atom!(self.deref_register(1));
++        let Some(i) = self.sp_int_arg(2) else {
++            self.machine_st.fail = true;
++            return;
++        };
++        self.sp_unify_slot(space, i, 3);
++    }
++
++    /// '$sp_bdel'(+Space, +Key, +K): remove the K-th bucket entry.
++    pub(crate) fn sp_bdel(&mut self) {
++        let space = cell_as_atom!(self.deref_register(1));
++        let key = cell_as_atom!(self.deref_register(2));
++        let Some(k) = self.sp_int_arg(3) else {
++            self.machine_st.fail = true;
++            return;
++        };
++        let Some(st) = self.indices.metta_spaces.get_mut(&space) else {
++            self.machine_st.fail = true;
++            return;
++        };
++        let Some(i) = st.buckets.get(&key).and_then(|b| b.get(k)).copied() else {
++            self.machine_st.fail = true;
++            return;
++        };
++        st.atoms[i] = None;
++    }
++
+     #[inline(always)]
+     pub(crate) fn store_backtrackable_global_var(&mut self) {
+         let key = cell_as_atom!(self.deref_register(1));
+diff --git a/src/macros.rs b/src/macros.rs
+index 6fb955aa..2fb2d8b7 100644
+--- a/src/macros.rs
++++ b/src/macros.rs
+@@ -275,6 +275,7 @@ macro_rules! index_store {
+                 FxBuildHasher::default(),
+             ),
+             global_variables: GlobalVarDir::with_hasher(FxBuildHasher::default()),
++            metta_spaces: Default::default(),
+             goal_expansion_indices: GoalExpansionIndices::with_hasher(FxBuildHasher::default()),
+             meta_predicates: MetaPredicateDir::with_hasher(FxBuildHasher::default()),
+             modules: $modules,
+-- 
+2.56.0
+

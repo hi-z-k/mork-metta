@@ -21,7 +21,7 @@
     libloading = { version = "0.8", optional = true }
     dlopen2 = { version = "0.8", optional = true }
     # Dev: local fork checkout (branch mork-hooks). Switch to git + rev once pushed.
-    scryer-prolog = { path = "../scryer-prolog", optional = true }
+    scryer-prolog = { path = "vendor/scryer-prolog", optional = true }
     thiserror = "2"
     rayon = "1"
     dashu = "0.4"
