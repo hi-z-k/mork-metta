@@ -83,13 +83,21 @@ fn probe_fd() {
     let mut m = MachineBuilder::default().build();
 
     let src = r#"fd1(N, T, R) :- ( T*T > N -> R = N ; ( 0 =:= N mod T -> R = T ; T1 is T+1, fd1(N, T1, R) ) ).
-fd2(N, T, R) :- ( number(T) -> X is T*T ; X = [*,T,T] ), ( X > N -> R = N ; ( number(T) -> M is N rem T ; M = ['%',N,T] ), ( M == 0 -> B = true ; B = false ), ( B == true -> R = T ; ( number(T) -> T1 is T+1 ; T1 = [+,T,1] ), fd2(N, T1, R) ) )."#;
+fd2(N, T, R) :- ( number(T) -> X is T*T ; X = [*,T,T] ), ( X > N -> R = N ; ( number(T) -> M is N rem T ; M = ['%',N,T] ), ( M == 0 -> B = true ; B = false ), ( B == true -> R = T ; ( number(T) -> T1 is T+1 ; T1 = [+,T,1] ), fd2(N, T1, R) ) ).
+fd3(N,T,R) :- ( number(T) -> X is T*T ; X = ['*',T,T] ), ( X > N -> R = N ; ( number(T) -> M is N rem T ; M = ['%',N,T] ), ( M == 0 -> R = T ; ( number(T) -> T1 is T+1 ; T1 = ['+',T,1] ), fd3(N,T1,R) ) ).
+fd4(N,T,R) :- X is T*T, ( X > N -> R = N ; M is N rem T, ( M == 0 -> B = true ; B = false ), ( B == true -> R = T ; T1 is T+1, fd4(N,T1,R) ) ).
+fd5(N,T,R) :- X is T*T, ( X > N -> R = N ; M is N rem T, ( M == 0 -> R = T ; T1 is T+1, fd5(N,T1,R) ) ).
+fd6(N,T,R) :- X is T*T, ( X > N -> R = N ; ( 0 =:= N mod T -> R = T ; T1 is T+1, fd6(N,T1,R) ) )."#;
     m.consult_module_string("user", src);
 
     let steps: u64 = 2_313_811;
     let cases = [
         ("fd1", "fd1(5353725700019, 2, R)."),
         ("fd2", "fd2(5353725700019, 2, R)."),
+        ("fd3", "fd3(5353725700019, 2, R)."),
+        ("fd4", "fd4(5353725700019, 2, R)."),
+        ("fd5", "fd5(5353725700019, 2, R)."),
+        ("fd6", "fd6(5353725700019, 2, R)."),
     ];
     for (name, q) in cases {
         time_case(&mut m, name, q, steps);
