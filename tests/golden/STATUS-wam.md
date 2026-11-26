@@ -1,6 +1,6 @@
 # Golden status: wam
 
-Total 103 | PASS 88 | FAIL 6 | TIMEOUT 9 | CRASH 0
+Total 103 | PASS 89 | FAIL 5 | TIMEOUT 9 | CRASH 0
 
 and_or: PASS
 atomops: PASS
@@ -102,6 +102,6 @@ test_alpha_unique_atom: PASS
 test_string_comments: PASS
 tests: PASS
 torch: FAIL exp `[true]` act `[false]`
-translatepredicate: FAIL exp `[true]` act `[false]`
+translatepredicate: PASS
 twostage: PASS
 xor: PASS
