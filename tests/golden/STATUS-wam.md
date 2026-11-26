@@ -105,5 +105,3 @@ torch: FAIL exp `[true]` act `[false]`
 translatepredicate: PASS
 twostage: PASS
 xor: PASS
-
-- matespace_small: accepted difference (ticket 46): expected 15 comes from PeTTa evaluation order; no backend copies it.

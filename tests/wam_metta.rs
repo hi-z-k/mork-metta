@@ -177,3 +177,15 @@ fn empty_fails() {
     let src = "!(Empty)";
     assert_eq!(mork_metta::wam::run_source(src).unwrap(), vec!["[]"]);
 }
+
+#[test]
+fn modulo_operator_evaluates() {
+    assert_eq!(run("", "(% 10 3)"), vec!["1"]);
+    assert_eq!(
+        run(
+            "(= (fd $n $d) (if (> (* $d $d) $n) $n (if (== 0 (% $n $d)) $d (fd $n (+ $d 1)))))",
+            "(fd 15 2)"
+        ),
+        vec!["3"]
+    );
+}

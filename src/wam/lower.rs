@@ -69,6 +69,7 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("+", |l, h, r, o, g| l.b_arith(h, r, o, g)),
     ("-", |l, h, r, o, g| l.b_arith(h, r, o, g)),
     ("*", |l, h, r, o, g| l.b_arith(h, r, o, g)),
+    ("%", |l, h, r, o, g| l.b_arith(h, r, o, g)),
     ("test", |l, h, r, o, g| l.b_test(h, r, o, g)),
     ("<", |l, h, r, o, g| l.b_cmp(h, r, o, g)),
     (">", |l, h, r, o, g| l.b_cmp(h, r, o, g)),
@@ -672,7 +673,10 @@ impl<'d> Lowerer<'d> {
                     "is".into(),
                     vec![
                         out.clone(),
-                        Term::Compound(h.to_string(), vec![av.clone(), bv.clone()]),
+                        Term::Compound(
+                            if h == "%" { "rem" } else { h }.to_string(),
+                            vec![av.clone(), bv.clone()],
+                        ),
                     ],
                 );
                 let data = unify(
