@@ -58,3 +58,40 @@ cnt3(N, R) :- T = N, ( number(T), number(1) -> N1 is T-1 ; N1 = [-,T,1] ), ( N =
         }
     }
 }
+
+fn time_case(m: &mut scryer_prolog::Machine, name: &str, q: &str, steps: u64) {
+    let before_kb = vmrss_kb();
+    let start = Instant::now();
+    m.run_query(q).for_each(drop);
+    let elapsed = start.elapsed();
+    let after_kb = vmrss_kb();
+
+    let ms = elapsed.as_millis();
+    let ns_per_step = elapsed.as_nanos() / u128::from(steps);
+    let bytes_per_step = ((after_kb as i64 - before_kb as i64) * 1024) / steps as i64;
+
+    if elapsed.as_secs() >= 120 {
+        println!("{name}: did not terminate in 120 s");
+    } else {
+        println!("{name}: {ms} ms, {ns_per_step} ns/step, {bytes_per_step} B/step");
+    }
+}
+
+#[test]
+#[ignore]
+fn probe_fd() {
+    let mut m = MachineBuilder::default().build();
+
+    let src = r#"fd1(N, T, R) :- ( T*T > N -> R = N ; ( 0 =:= N mod T -> R = T ; T1 is T+1, fd1(N, T1, R) ) ).
+fd2(N, T, R) :- ( number(T) -> X is T*T ; X = [*,T,T] ), ( X > N -> R = N ; ( number(T) -> M is N rem T ; M = ['%',N,T] ), ( M == 0 -> B = true ; B = false ), ( B == true -> R = T ; ( number(T) -> T1 is T+1 ; T1 = [+,T,1] ), fd2(N, T1, R) ) )."#;
+    m.consult_module_string("user", src);
+
+    let steps: u64 = 2_313_811;
+    let cases = [
+        ("fd1", "fd1(5353725700019, 2, R)."),
+        ("fd2", "fd2(5353725700019, 2, R)."),
+    ];
+    for (name, q) in cases {
+        time_case(&mut m, name, q, steps);
+    }
+}
