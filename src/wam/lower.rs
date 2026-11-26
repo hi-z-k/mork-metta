@@ -444,6 +444,22 @@ impl<'d> Lowerer<'d> {
         }
     }
 
+    fn if_cond(&mut self, c: &Expr, goals: &mut Vec<Term>) -> Result<Term, String> {
+        if let Expr::List(items) = c
+            && let [Expr::Symbol(sym), a, b] = &items[..]
+            && matches!(sym.as_str(), "<" | ">" | "<=" | ">=")
+            && !self.defs.contains_key(sym)
+        {
+            let (av, _) = self.operand(a, goals)?;
+            let (bv, _) = self.operand(b, goals)?;
+            let op = if sym == "<=" { "=<" } else { sym.as_str() };
+            return Ok(Term::Compound(op.into(), vec![av, bv]));
+        }
+        let cv = self.fresh();
+        self.body(c, &cv, goals)?;
+        Ok(Term::Compound("==".into(), vec![cv, atom("True")]))
+    }
+
     fn b_if(
         &mut self,
         _h: &str,
@@ -453,29 +469,23 @@ impl<'d> Lowerer<'d> {
     ) -> Result<bool, String> {
         match rest {
             [c, t, f] => {
-                let cv = self.fresh();
-                self.body(c, &cv, goals)?;
+                let cond = self.if_cond(c, goals)?;
                 let mut then_goals = Vec::new();
                 self.body(t, out, &mut then_goals)?;
                 let mut else_goals = Vec::new();
                 self.body(f, out, &mut else_goals)?;
                 goals.push(if_then_else(
-                    Term::Compound("==".into(), vec![cv, atom("True")]),
+                    cond,
                     conjunction(then_goals),
                     conjunction(else_goals),
                 ));
                 Ok(true)
             }
             [c, t] => {
-                let cv = self.fresh();
-                self.body(c, &cv, goals)?;
+                let cond = self.if_cond(c, goals)?;
                 let mut then_goals = Vec::new();
                 self.body(t, out, &mut then_goals)?;
-                goals.push(if_then_else(
-                    Term::Compound("==".into(), vec![cv, atom("True")]),
-                    conjunction(then_goals),
-                    atom("fail"),
-                ));
+                goals.push(if_then_else(cond, conjunction(then_goals), atom("fail")));
                 Ok(true)
             }
             _ => Ok(false),
@@ -649,6 +659,18 @@ impl<'d> Lowerer<'d> {
         self.b_let("let", &swapped, out, goals)
     }
 
+    /// Lower an operand. Returns (term, known_number). A small int literal needs no goal and no number/1 check.
+    fn operand(&mut self, e: &Expr, goals: &mut Vec<Term>) -> Result<(Term, bool), String> {
+        if let Expr::Number(Numeric::Int(i)) = e
+            && i64::try_from(i).is_ok()
+        {
+            return Ok((Term::Integer(i.clone()), true));
+        }
+        let v = self.fresh();
+        self.body(e, &v, goals)?;
+        Ok((v, false))
+    }
+
     fn b_arith(
         &mut self,
         h: &str,
@@ -658,17 +680,8 @@ impl<'d> Lowerer<'d> {
     ) -> Result<bool, String> {
         match rest {
             [a, b] => {
-                let (av, bv) = (self.fresh(), self.fresh());
-                self.body(a, &av, goals)?;
-                self.body(b, &bv, goals)?;
-                // Non-numeric operands (e.g. unbound variables) leave the expression unreduced.
-                let both_numbers = Term::Compound(
-                    ",".into(),
-                    vec![
-                        Term::Compound("number".into(), vec![av.clone()]),
-                        Term::Compound("number".into(), vec![bv.clone()]),
-                    ],
-                );
+                let (av, ak) = self.operand(a, goals)?;
+                let (bv, bk) = self.operand(b, goals)?;
                 let eval = Term::Compound(
                     "is".into(),
                     vec![
@@ -679,6 +692,19 @@ impl<'d> Lowerer<'d> {
                         ),
                     ],
                 );
+                if ak && bk {
+                    goals.push(eval);
+                    return Ok(true);
+                }
+                // Non-numeric operands (e.g. unbound variables) leave the expression unreduced.
+                let mut checks = Vec::new();
+                if !ak {
+                    checks.push(Term::Compound("number".into(), vec![av.clone()]));
+                }
+                if !bk {
+                    checks.push(Term::Compound("number".into(), vec![bv.clone()]));
+                }
+                let both_numbers = conjunction(checks);
                 let data = unify(
                     out.clone(),
                     Term::List(vec![Term::Atom(h.to_string()), av, bv]),
@@ -740,9 +766,8 @@ impl<'d> Lowerer<'d> {
     ) -> Result<bool, String> {
         match rest {
             [a, b] => {
-                let (av, bv) = (self.fresh(), self.fresh());
-                self.body(a, &av, goals)?;
-                self.body(b, &bv, goals)?;
+                let (av, _) = self.operand(a, goals)?;
+                let (bv, _) = self.operand(b, goals)?;
                 let op = match h {
                     "<=" => "=<",
                     other => other,
