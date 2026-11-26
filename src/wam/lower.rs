@@ -27,6 +27,8 @@ pub struct Lowerer<'d> {
     sigs: Option<&'d Sigs>,
     /// Parameters of the rule being lowered that hold unevaluated atoms.
     atom_vars: Vec<String>,
+    /// Variable names known to hold numbers at this point (proved by a comparison).
+    num_vars: Vec<String>,
 }
 
 /// Argument positions typed `Atom` or `Expression`, per function name.
@@ -151,6 +153,7 @@ impl<'d> Lowerer<'d> {
             quoting: false,
             sigs: None,
             atom_vars: Vec::new(),
+            num_vars: Vec::new(),
         }
     }
 
@@ -444,7 +447,7 @@ impl<'d> Lowerer<'d> {
         }
     }
 
-    fn if_cond(&mut self, c: &Expr, goals: &mut Vec<Term>) -> Result<Term, String> {
+    fn if_cond(&mut self, c: &Expr, goals: &mut Vec<Term>) -> Result<(Term, Vec<String>), String> {
         if let Expr::List(items) = c
             && let [Expr::Symbol(sym), a, b] = &items[..]
             && matches!(sym.as_str(), "<" | ">" | "<=" | ">=")
@@ -452,12 +455,20 @@ impl<'d> Lowerer<'d> {
         {
             let (av, _) = self.operand(a, goals)?;
             let (bv, _) = self.operand(b, goals)?;
+            let mut proved = Vec::new();
+            for t in [&av, &bv] {
+                if let Term::Var(n) = t
+                    && n.starts_with("V_")
+                {
+                    proved.push(n.clone());
+                }
+            }
             let op = if sym == "<=" { "=<" } else { sym.as_str() };
-            return Ok(Term::Compound(op.into(), vec![av, bv]));
+            return Ok((Term::Compound(op.into(), vec![av, bv]), proved));
         }
         let cv = self.fresh();
         self.body(c, &cv, goals)?;
-        Ok(Term::Compound("==".into(), vec![cv, atom("True")]))
+        Ok((Term::Compound("==".into(), vec![cv, atom("True")]), Vec::new()))
     }
 
     fn b_if(
@@ -469,11 +480,14 @@ impl<'d> Lowerer<'d> {
     ) -> Result<bool, String> {
         match rest {
             [c, t, f] => {
-                let cond = self.if_cond(c, goals)?;
+                let (cond, proved) = self.if_cond(c, goals)?;
+                let mark = self.num_vars.len();
+                self.num_vars.extend(proved);
                 let mut then_goals = Vec::new();
                 self.body(t, out, &mut then_goals)?;
                 let mut else_goals = Vec::new();
                 self.body(f, out, &mut else_goals)?;
+                self.num_vars.truncate(mark);
                 goals.push(if_then_else(
                     cond,
                     conjunction(then_goals),
@@ -482,9 +496,12 @@ impl<'d> Lowerer<'d> {
                 Ok(true)
             }
             [c, t] => {
-                let cond = self.if_cond(c, goals)?;
+                let (cond, proved) = self.if_cond(c, goals)?;
+                let mark = self.num_vars.len();
+                self.num_vars.extend(proved);
                 let mut then_goals = Vec::new();
                 self.body(t, out, &mut then_goals)?;
+                self.num_vars.truncate(mark);
                 goals.push(if_then_else(cond, conjunction(then_goals), atom("fail")));
                 Ok(true)
             }
@@ -668,7 +685,9 @@ impl<'d> Lowerer<'d> {
         if let Expr::Symbol(s) = e
             && let Some(name) = s.strip_prefix('$')
         {
-            return Ok((Term::Var(format!("V_{name}")), false));
+            let vn = format!("V_{name}");
+            let known = self.num_vars.contains(&vn);
+            return Ok((Term::Var(vn), known));
         }
         let v = self.fresh();
         self.body(e, &v, goals)?;
