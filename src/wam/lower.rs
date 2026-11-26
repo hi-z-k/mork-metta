@@ -262,18 +262,19 @@ impl<'d> Lowerer<'d> {
             let mut args = Vec::with_capacity(rest.len() + 1);
             let quoted_pos = self.sigs.and_then(|s| s.get(h.as_str())).cloned();
             for (i, a) in rest.iter().enumerate() {
-                let v = self.fresh();
                 if quoted_pos
                     .as_ref()
                     .is_some_and(|q| q.get(i).copied().unwrap_or(false))
                 {
+                    let v = self.fresh();
                     let t = self.quoted(a)?;
                     goals.append(&mut self.deferred);
                     goals.push(unify(v.clone(), t));
+                    args.push(v);
                 } else {
-                    self.body(a, &v, goals)?;
+                    let (v, _) = self.operand(a, goals)?;
+                    args.push(v);
                 }
-                args.push(v);
             }
             if self
                 .defs
@@ -329,8 +330,7 @@ impl<'d> Lowerer<'d> {
         {
             let mut args = Vec::with_capacity(items.len());
             for a in items.iter() {
-                let v = self.fresh();
-                self.body(a, &v, goals)?;
+                let (v, _) = self.operand(a, goals)?;
                 args.push(v);
             }
             if matches!(items.first(), Some(Expr::Symbol(v)) if self.atom_vars.contains(v)) {
@@ -519,8 +519,7 @@ impl<'d> Lowerer<'d> {
         };
         let mut vs = Vec::with_capacity(rest.len());
         for a in rest {
-            let v = self.fresh();
-            self.body(a, &v, goals)?;
+            let (v, _) = self.operand(a, goals)?;
             vs.push(v);
         }
         let expr = match (func, &vs[..]) {
@@ -665,6 +664,11 @@ impl<'d> Lowerer<'d> {
             && i64::try_from(i).is_ok()
         {
             return Ok((Term::Integer(i.clone()), true));
+        }
+        if let Expr::Symbol(s) = e
+            && let Some(name) = s.strip_prefix('$')
+        {
+            return Ok((Term::Var(format!("V_{name}")), false));
         }
         let v = self.fresh();
         self.body(e, &v, goals)?;
