@@ -450,17 +450,19 @@ impl<'d> Lowerer<'d> {
     fn if_cond(&mut self, c: &Expr, goals: &mut Vec<Term>) -> Result<(Term, Vec<String>), String> {
         if let Expr::List(items) = c
             && let [Expr::Symbol(sym), a, b] = &items[..]
-            && matches!(sym.as_str(), "<" | ">" | "<=" | ">=")
+            && matches!(sym.as_str(), "<" | ">" | "<=" | ">=" | "==")
             && !self.defs.contains_key(sym)
         {
             let (av, _) = self.operand(a, goals)?;
             let (bv, _) = self.operand(b, goals)?;
             let mut proved = Vec::new();
-            for t in [&av, &bv] {
-                if let Term::Var(n) = t
-                    && n.starts_with("V_")
-                {
-                    proved.push(n.clone());
+            if sym != "==" {
+                for t in [&av, &bv] {
+                    if let Term::Var(n) = t
+                        && n.starts_with("V_")
+                    {
+                        proved.push(n.clone());
+                    }
                 }
             }
             let op = if sym == "<=" { "=<" } else { sym.as_str() };
@@ -724,7 +726,7 @@ impl<'d> Lowerer<'d> {
                 if !ak {
                     checks.push(Term::Compound("number".into(), vec![av.clone()]));
                 }
-                if !bk {
+                if !bk && !(!ak && av == bv) {
                     checks.push(Term::Compound("number".into(), vec![bv.clone()]));
                 }
                 let both_numbers = conjunction(checks);
@@ -1504,13 +1506,7 @@ mod tests {
             ":-",
             [
                 Term::compound("g", [Term::Var("V_x".into()), Term::Var("Out".into())]),
-                Term::compound(
-                    ",",
-                    [
-                        Term::compound("=", [Term::Var("T1".into()), Term::Var("V_x".into())]),
-                        Term::compound("h", [Term::Var("T1".into()), Term::Var("Out".into())]),
-                    ],
-                ),
+                Term::compound("h", [Term::Var("V_x".into()), Term::Var("Out".into())]),
             ],
         );
         assert_eq!(clause, expected);
@@ -1526,7 +1522,7 @@ mod tests {
         let (_, clause) = Lowerer::new(&defs).rule(def).unwrap();
         let text = format!("{clause:?}");
         assert!(text.contains("\"->\""), "{text}");
-        assert!(text.contains("\"==\""), "{text}");
+        assert!(text.contains("\"<\""), "{text}");
     }
 
     #[test]
