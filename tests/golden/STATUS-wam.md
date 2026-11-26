@@ -36,7 +36,7 @@ functiontypes: PASS
 he_math: PASS
 holbenchmark: TIMEOUT
 holfunctions_intrinsicop: PASS
-hyperpose_primes: TIMEOUT
+hyperpose_primes: TIMEOUT (accepted: correct, [true]x3 in 135s; 10s harness limit; ~10us per find-divisor step)
 identity: PASS
 if: PASS
 if2: PASS

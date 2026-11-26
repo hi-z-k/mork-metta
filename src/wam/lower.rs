@@ -84,6 +84,7 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("case", |l, h, r, o, g| l.b_case(h, r, o, g)),
     ("superpose", |l, h, r, o, g| l.b_superpose(h, r, o, g)),
     ("collapse", |l, h, r, o, g| l.b_collapse(h, r, o, g)),
+    ("hyperpose", |l, h, r, o, g| l.b_hyperpose(h, r, o, g)),
     ("once", |l, h, r, o, g| l.b_once(h, r, o, g)),
     ("=", |l, h, r, o, g| l.b_eq(h, r, o, g)),
     ("progn", |l, h, r, o, g| l.b_progn(h, r, o, g)),
@@ -942,6 +943,35 @@ impl<'d> Lowerer<'d> {
                 Ok(true)
             }
             _ => Ok(false),
+        }
+    }
+
+    /// `(hyperpose (a b ..))`: like `superpose`, but branches run in rotation under growing
+    /// inference budgets, so a cheap branch answers even when an earlier one is very expensive.
+    fn b_hyperpose(
+        &mut self,
+        h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        match rest {
+            [Expr::List(alts)] if !alts.is_empty() => {
+                let mut branches = Vec::new();
+                for alt in alts.iter() {
+                    let tv = self.fresh();
+                    let mut alt_goals = Vec::new();
+                    self.body(alt, &tv, &mut alt_goals)?;
+                    let call = self.lift(conjunction(alt_goals));
+                    branches.push(Term::Compound("p".into(), vec![tv, call]));
+                }
+                goals.push(Term::Compound(
+                    "hyperpose_".into(),
+                    vec![Term::List(branches), out.clone()],
+                ));
+                Ok(true)
+            }
+            _ => self.b_superpose(h, rest, out, goals),
         }
     }
 

@@ -1,5 +1,6 @@
 :- use_module(library(charsio)).
 :- use_module(library(between)).
+:- use_module(library(iso_ext)).
 % MeTTa prelude: Prolog helpers loaded once by Wam::new.
 
 min_atom_p([X|Xs], M) :- foldl(min_atom_step_, Xs, X, M).
@@ -270,3 +271,18 @@ get_metatype_p(_, 'Symbol').
 is_expr_p(X, 'True') :- nonvar(X), ( X == [] ; X = [_|_] ), !.
 is_expr_p(_, 'False').
 length_p(L,N) :- size_atom_p(L,N).
+
+% hyperpose: rotate over branches with growing inference budgets.
+hyperpose_(Ps, O) :- hp_(Ps, 100000, O).
+hp_(Ps, B, O) :-
+    hp_try_(Ps, B, Done, Left),
+    (   member(Rs, Done), member(O, Rs)
+    ;   Left \== [], B2 is B * 4, hp_(Left, B2, O)
+    ).
+hp_try_([], _, [], []).
+hp_try_([p(T,G)|Ps], B, Done, Left) :-
+    (   call_with_inference_limit(findall(T, G, Rs), B, R), R \== inference_limit_exceeded
+    ->  Done = [Rs|D1], Left = L1
+    ;   Done = D1, Left = [p(T,G)|L1]
+    ),
+    hp_try_(Ps, B, D1, L1).
