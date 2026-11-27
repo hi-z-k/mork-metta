@@ -360,3 +360,24 @@ q1(R) :- fd3(5353725700019, 2, R)."#;
         time_case(&mut m, "L3", "q1(R).", steps);
     }
 }
+
+#[test]
+#[ignore]
+fn probe_fd_wrap() {
+    let steps: u64 = 2_313_811;
+    let src = r#"a1(N,T,R) :- ( number(T) -> X is T*T ; X = ['*',T,T] ), ( X > N -> R = N ; ( number(T) -> M is N rem T ; M = ['%',N,T] ), ( M == 0 -> R = T ; ( number(T) -> T1 is T+1 ; T1 = ['+',T,1] ), a1(N,T1,R) ) ).
+a2(N,T,R) :- ( number(T) -> X is T*T ; X = ['*',T,T] ), ( X > N -> R = N ; ( number(T) -> M is N rem T ; M = ['%',N,T] ), ( 0 == M -> R = T ; ( number(T) -> T1 is T+1 ; T1 = ['+',T,1] ), a2(N,T1,R) ) ).
+qa1(R) :- a1(5353725700019, 2, R).
+qa2(R) :- a2(5353725700019, 2, R)."#;
+    let cases = [
+        ("A1", "a1(5353725700019,2,R)."),
+        ("A2", "a2(5353725700019,2,R)."),
+        ("A3", "qa1(R)."),
+        ("A4", "qa2(R)."),
+    ];
+    for (name, q) in cases {
+        let mut m = MachineBuilder::default().build();
+        m.consult_module_string("user", src);
+        time_case(&mut m, name, q, steps);
+    }
+}
