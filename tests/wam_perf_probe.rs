@@ -381,3 +381,65 @@ qa2(R) :- a2(5353725700019, 2, R)."#;
         time_case(&mut m, name, q, steps);
     }
 }
+
+#[test]
+#[ignore]
+fn probe_fd_alloc() {
+    let steps: u64 = 1_000_000;
+    let cases = [
+        ("b1", "b1(N,T,R) :- ( T > N -> R = T ; T1 is T+1, b1(N,T1,R) )."),
+        ("b2", "b2(N,T,R) :- ( T > N -> R = T ; X is T*T, X >= 0, T1 is T+1, b2(N,T1,R) )."),
+        ("b3", "b3(N,T,R) :- ( T > N -> R = T ; ( number(T) -> T1 is T+1 ; T1 = ['+',T,1] ), b3(N,T1,R) )."),
+        ("b4", "b4(N,T,R) :- ( T > N -> R = T ; M is N rem T, ( M == -1 -> R = T ; T1 is T+1, b4(N,T1,R) ) )."),
+        ("b5", "b5(N,T,R) :- ( T > N -> R = T ; ( number(T) -> X is T*T ; X = ['*',T,T] ), ( X > 0 -> T1 is T+1, b5(N,T1,R) ; R = T ) )."),
+        ("b6", "b6(N,T,R) :- ( T > N -> R = T ; number(T), T1 is T+1, b6(N,T1,R) )."),
+        ("b7", "b7(N,T,R) :- ( T > N -> R = T ; ( true -> T1 is T+1 ; T1 = ['+',T,1] ), b7(N,T1,R) )."),
+        ("b8", "b8(N,T,R) :- ( T > N -> R = T ; ( T >= 0 -> T1 is T+1 ; T1 = ['+',T,1] ), b8(N,T1,R) )."),
+        ("b9", "b9(N,T,R) :- ( T > N -> R = T ; ( number(T) -> T1 is T+1 ; T1 = x ), b9(N,T1,R) )."),
+        ("b10", "b10(N,T,R) :- T > N, !, R = T.\nb10(N,T,R) :- T1 is T+1, b10(N,T1,R)."),
+    ];
+    for (name, src) in cases {
+        let mut m = MachineBuilder::default().build();
+        m.consult_module_string("user", src);
+        let q = format!("{}(1000001,2,R).", name);
+        time_case(&mut m, name, &q, steps);
+    }
+}
+
+#[test]
+#[ignore]
+fn probe_wam_dump() {
+    let mut m = MachineBuilder::default().build();
+    let src = r#":- use_module(library(diag)).
+b1(N,T,R) :- ( T > N -> R = T ; T1 is T+1, b1(N,T1,R) ).
+b3(N,T,R) :- ( T > N -> R = T ; ( number(T) -> T1 is T+1 ; T1 = ['+',T,1] ), b3(N,T1,R) ).
+b6(N,T,R) :- ( T > N -> R = T ; number(T), T1 is T+1, b6(N,T1,R) ).
+b7(N,T,R) :- ( T > N -> R = T ; ( true -> T1 is T+1 ; T1 = ['+',T,1] ), b7(N,T1,R) ).
+b9(N,T,R) :- ( T > N -> R = T ; ( number(T) -> T1 is T+1 ; T1 = x ), b9(N,T1,R) ).
+b10(N,T,R) :- T > N, !, R = T.
+b10(N,T,R) :- T1 is T+1, b10(N,T1,R)."#;
+    m.consult_module_string("user", src);
+    for p in ["b1", "b3", "b6", "b7", "b9", "b10"] {
+        println!("== {p}");
+        for ans in m.run_query(format!("wam_instructions({p}/3, Is).")) {
+            println!("{ans:?}");
+        }
+    }
+}
+
+#[test]
+#[ignore]
+fn probe_fd_num() {
+    let steps: u64 = 2_313_811;
+    let cases = [
+        ("n1", "n1(N,T,Out) :- T1 is T*T, ( T1 > N -> Out = N ; ( 0 =:= N rem T -> Out = T ; T2 is T+1, n1(N,T2,Out) ) )."),
+        ("n2", "n2(N,T,Out) :- T1 is T*T, T1 > N, !, Out = N.\nn2(N,T,Out) :- 0 =:= N rem T, !, Out = T.\nn2(N,T,Out) :- T2 is T+1, n2(N,T2,Out)."),
+        ("n3", "n3(N,T,Out) :- ( T*T > N -> Out = N ; ( 0 =:= N rem T -> Out = T ; T2 is T+1, n3(N,T2,Out) ) )."),
+    ];
+    for (name, src) in cases {
+        let mut m = MachineBuilder::default().build();
+        m.consult_module_string("user", src);
+        let q = format!("{}(5353725700019,2,R).", name);
+        time_case(&mut m, name, &q, steps);
+    }
+}

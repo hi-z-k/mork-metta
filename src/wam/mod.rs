@@ -189,6 +189,27 @@ impl Wam {
             let mut lowerer = Lowerer::new(&self.defs).with_sigs(&self.sigs);
             rules.push(lowerer.rule(def)?);
             aux.append(&mut lowerer.take_aux());
+            let mut num = Lowerer::new(&self.defs).with_sigs(&self.sigs);
+            if let Some(r) = num.rule_num(def)? {
+                rules.push(r);
+                aux.append(&mut num.take_aux());
+            }
+        }
+        // A user `match-types/4` adds to the standard library one: `Atom` matches any type.
+        // Pushed into `rules` before the stable sort so it stays next to the user clauses.
+        if self.defs.get("match-types").is_some_and(|a| a.contains(&4)) {
+            let v = |n: &str| Term::Var(n.into());
+            let args = vec![v("A"), v("B"), v("T"), v("E"), v("O")];
+            rules.push((
+                "match-types".to_string(),
+                Term::Compound(
+                    ":-".into(),
+                    vec![
+                        Term::Compound("match-types".into(), args.clone()),
+                        Term::Compound("std_match_types_".into(), args),
+                    ],
+                ),
+            ));
         }
         rules.sort_by(|a, b| a.0.cmp(&b.0));
 
@@ -210,18 +231,6 @@ impl Wam {
                             Term::Var("Out".into()),
                         ],
                     ),
-                ],
-            ));
-        }
-        // A user `match-types/4` adds to the standard library one: `Atom` matches any type.
-        if self.defs.get("match-types").is_some_and(|a| a.contains(&4)) {
-            let v = |n: &str| Term::Var(n.into());
-            let args = vec![v("A"), v("B"), v("T"), v("E"), v("O")];
-            clauses.push(Term::Compound(
-                ":-".into(),
-                vec![
-                    Term::Compound("match-types".into(), args.clone()),
-                    Term::Compound("std_match_types_".into(), args),
                 ],
             ));
         }

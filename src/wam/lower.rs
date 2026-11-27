@@ -31,6 +31,8 @@ pub struct Lowerer<'d> {
     num_vars: Vec<String>,
     /// Arithmetic temp var name -> the `V_` vars whose number/1 check guards it.
     temp_src: Vec<(String, Vec<String>)>,
+    /// The rule being lowered: (name, arity without Out). Self-calls whose args are all numbers go to `num_name(name)`.
+    cur: Option<(String, usize)>,
 }
 
 /// Argument positions typed `Atom` or `Expression`, per function name.
@@ -157,6 +159,7 @@ impl<'d> Lowerer<'d> {
             atom_vars: Vec::new(),
             num_vars: Vec::new(),
             temp_src: Vec::new(),
+            cur: None,
         }
     }
 
@@ -267,18 +270,21 @@ impl<'d> Lowerer<'d> {
             let args_start = goals.len();
             let mut args = Vec::with_capacity(rest.len() + 1);
             let quoted_pos = self.sigs.and_then(|s| s.get(h.as_str())).cloned();
+            let mut known_all = true;
             for (i, a) in rest.iter().enumerate() {
                 if quoted_pos
                     .as_ref()
                     .is_some_and(|q| q.get(i).copied().unwrap_or(false))
                 {
+                    known_all = false;
                     let v = self.fresh();
                     let t = self.quoted(a)?;
                     goals.append(&mut self.deferred);
                     goals.push(unify(v.clone(), t));
                     args.push(v);
                 } else {
-                    let (v, _) = self.operand(a, goals)?;
+                    let (v, k) = self.operand(a, goals)?;
+                    known_all &= k;
                     args.push(v);
                 }
             }
@@ -312,8 +318,14 @@ impl<'d> Lowerer<'d> {
                     vec![Term::List(call), out.clone()],
                 ));
             } else if self.defs.contains_key(h) {
+                let to_num = known_all
+                    && self
+                        .cur
+                        .as_ref()
+                        .is_some_and(|(n, a)| n == h && *a == args.len());
+                let callee = if to_num { num_name(h) } else { h.clone() };
                 args.push(out.clone());
-                goals.push(Term::Compound(h.clone(), args));
+                goals.push(Term::Compound(callee, args));
             } else if h == "cons" && args.len() == 2 {
                 let t = args.pop().expect("two args");
                 let hd = args.pop().expect("two args");
@@ -374,6 +386,19 @@ impl<'d> Lowerer<'d> {
     /// # Errors
     /// Returns a message when `def` is not a well-formed definition.
     pub fn rule(&mut self, def: &Expr) -> Result<(String, Term), String> {
+        Ok(self.rule_impl(def, false)?.expect("non-num rule always lowers"))
+    }
+
+    /// Lowers the numeric fast copy `f$num` of a definition: plain `$param`s are assumed numbers.
+    /// `None` for arity 0. Use a fresh `Lowerer`.
+    ///
+    /// # Errors
+    /// Same as [`Self::rule`].
+    pub fn rule_num(&mut self, def: &Expr) -> Result<Option<(String, Term)>, String> {
+        self.rule_impl(def, true)
+    }
+
+    fn rule_impl(&mut self, def: &Expr, num: bool) -> Result<Option<(String, Term)>, String> {
         let Expr::List(parts) = def else {
             return Err("definition must be a list".into());
         };
@@ -395,6 +420,19 @@ impl<'d> Lowerer<'d> {
                 super::show(def)
             ));
         };
+        if num && pats.is_empty() {
+            return Ok(None);
+        }
+        self.cur = (!pats.is_empty()).then(|| (name.clone(), pats.len()));
+        if num {
+            for p in pats {
+                if let Expr::Symbol(s) = p
+                    && let Some(v) = s.strip_prefix('$')
+                {
+                    self.num_vars.push(format!("V_{v}"));
+                }
+            }
+        }
         self.atom_vars = self
             .sigs
             .and_then(|s| s.get(name.as_str()))
@@ -416,11 +454,12 @@ impl<'d> Lowerer<'d> {
         args.push(out.clone());
         let mut goals = std::mem::take(&mut self.deferred);
         self.body(body, &out, &mut goals)?;
+        let head_name = if num { num_name(name) } else { name.clone() };
         let clause = Term::Compound(
             ":-".into(),
-            vec![Term::Compound(name.clone(), args), conjunction(goals)],
+            vec![Term::Compound(head_name.clone(), args), conjunction(goals)],
         );
-        Ok((name.clone(), clause))
+        Ok(Some((head_name, clause)))
     }
 
     /// `(call e)` and `(reduce e)` evaluate `e` and return its value.
@@ -722,6 +761,22 @@ impl<'d> Lowerer<'d> {
         }
     }
 
+    /// True when `e` always evaluates to a number: a known number, or built-in
+    /// `+ - * % min max` (not redefined by the user) on such operands.
+    fn is_num_expr(&self, e: &Expr) -> bool {
+        if self.is_known_num(e) {
+            return true;
+        }
+        if let Expr::List(items) = e
+            && let [Expr::Symbol(op), a, b] = &items[..]
+            && matches!(op.as_str(), "+" | "-" | "*" | "%" | "min" | "max")
+            && !self.defs.contains_key(op)
+        {
+            return self.is_num_expr(a) && self.is_num_expr(b);
+        }
+        false
+    }
+
     /// Lower an operand. Returns (term, known_number). A small int literal needs no goal and no number/1 check.
     fn operand(&mut self, e: &Expr, goals: &mut Vec<Term>) -> Result<(Term, bool), String> {
         if let Expr::Number(Numeric::Int(i)) = e
@@ -736,9 +791,10 @@ impl<'d> Lowerer<'d> {
             let known = self.num_vars.contains(&vn);
             return Ok((Term::Var(vn), known));
         }
+        let known = self.is_num_expr(e);
         let v = self.fresh();
         self.body(e, &v, goals)?;
-        Ok((v, false))
+        Ok((v, known))
     }
 
     fn b_arith(
@@ -1496,6 +1552,11 @@ fn truthy(x: &Term) -> Term {
     )
 }
 
+/// Name of the numeric fast copy of function `name`.
+pub(super) fn num_name(name: &str) -> String {
+    format!("{name}$num")
+}
+
 /// `( Cond -> Then ; Else )`
 fn if_then_else(cond: Term, then: Term, els: Term) -> Term {
     Term::Compound(
@@ -1634,6 +1695,51 @@ mod tests {
         let (_, clause) = Lowerer::new(&defs).rule(def).unwrap();
         let text = format!("{clause:?}");
         assert!(!text.contains("\"=:=\""), "{text}");
+    }
+
+    const FD: &str = "(= (fd $n $t) (if (> (* $t $t) $n) $n (if (== 0 (% $n $t)) $t (fd $n (+ $t 1)))))";
+
+    fn first_def(src: &str) -> Expr {
+        let forms = parse_forms(src).unwrap();
+        let TopForm::Definition(def) = &forms[0] else {
+            panic!("expected definition");
+        };
+        def.clone()
+    }
+
+    #[test]
+    fn num_copy_has_no_guards_and_recurses_to_itself() {
+        let defs = HashMap::from([("fd".to_string(), vec![2usize])]);
+        let (name, clause) = Lowerer::new(&defs).rule_num(&first_def(FD)).unwrap().unwrap();
+        assert_eq!(name, "fd$num");
+        let text = format!("{clause:?}");
+        assert!(!text.contains("\"number\""), "{text}");
+        assert_eq!(text.matches("\"fd$num\"").count(), 2, "{text}");
+    }
+
+    #[test]
+    fn guarded_rule_calls_num_copy_after_proof() {
+        let defs = HashMap::from([("fd".to_string(), vec![2usize])]);
+        let (name, clause) = Lowerer::new(&defs).rule(&first_def(FD)).unwrap();
+        assert_eq!(name, "fd");
+        let text = format!("{clause:?}");
+        assert!(text.contains("\"number\""), "{text}");
+        assert!(text.contains("\"fd$num\""), "{text}");
+    }
+
+    #[test]
+    fn num_copy_none_for_arity_zero() {
+        let defs = HashMap::from([("k".to_string(), vec![0usize])]);
+        assert!(Lowerer::new(&defs).rule_num(&first_def("(= (k) 1)")).unwrap().is_none());
+    }
+
+    #[test]
+    fn self_call_with_unknown_arg_stays_on_f() {
+        let defs = HashMap::from([("g".to_string(), vec![2usize]), ("h".to_string(), vec![1usize])]);
+        let (_, clause) = Lowerer::new(&defs).rule_num(&first_def("(= (g $x $y) (g $y (h $x)))")).unwrap().unwrap();
+        let text = format!("{clause:?}");
+        assert_eq!(text.matches("\"g$num\"").count(), 1, "{text}");
+        assert!(text.contains("\"g\""), "{text}");
     }
 }
 
