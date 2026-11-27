@@ -29,6 +29,8 @@ pub struct Lowerer<'d> {
     atom_vars: Vec<String>,
     /// Variable names known to hold numbers at this point (proved by a comparison).
     num_vars: Vec<String>,
+    /// Arithmetic temp var name -> the `V_` vars whose number/1 check guards it.
+    temp_src: Vec<(String, Vec<String>)>,
 }
 
 /// Argument positions typed `Atom` or `Expression`, per function name.
@@ -154,6 +156,7 @@ impl<'d> Lowerer<'d> {
             sigs: None,
             atom_vars: Vec::new(),
             num_vars: Vec::new(),
+            temp_src: Vec::new(),
         }
     }
 
@@ -449,6 +452,35 @@ impl<'d> Lowerer<'d> {
 
     fn if_cond(&mut self, c: &Expr, goals: &mut Vec<Term>) -> Result<(Term, Vec<String>), String> {
         if let Expr::List(items) = c
+            && let [Expr::Symbol(eq), x, y] = &items[..]
+            && eq == "=="
+            && !self.defs.contains_key("==")
+            && !self.defs.contains_key("%")
+        {
+            let (zero_side, rem_side) = match (x, y) {
+                (Expr::Number(Numeric::Int(i)), r) if i.to_string() == "0" => (true, r),
+                (r, Expr::Number(Numeric::Int(i))) if i.to_string() == "0" => (true, r),
+                (_, r) => (false, r),
+            };
+            if zero_side
+                && let Expr::List(ri) = rem_side
+                && let [Expr::Symbol(pc), a, b] = &ri[..]
+                && pc == "%"
+                && self.is_known_num(a)
+                && self.is_known_num(b)
+            {
+                let (av, _) = self.operand(a, goals)?;
+                let (bv, _) = self.operand(b, goals)?;
+                return Ok((
+                    Term::Compound(
+                        "=:=".into(),
+                        vec![Term::Integer(0.into()), Term::Compound("rem".into(), vec![av, bv])],
+                    ),
+                    Vec::new(),
+                ));
+            }
+        }
+        if let Expr::List(items) = c
             && let [Expr::Symbol(sym), a, b] = &items[..]
             && matches!(sym.as_str(), "<" | ">" | "<=" | ">=" | "==")
             && !self.defs.contains_key(sym)
@@ -458,10 +490,12 @@ impl<'d> Lowerer<'d> {
             let mut proved = Vec::new();
             if sym != "==" {
                 for t in [&av, &bv] {
-                    if let Term::Var(n) = t
-                        && n.starts_with("V_")
-                    {
-                        proved.push(n.clone());
+                    if let Term::Var(n) = t {
+                        if n.starts_with("V_") {
+                            proved.push(n.clone());
+                        } else if let Some((_, srcs)) = self.temp_src.iter().find(|(k, _)| k == n) {
+                            proved.extend(srcs.iter().cloned());
+                        }
                     }
                 }
             }
@@ -677,6 +711,17 @@ impl<'d> Lowerer<'d> {
         self.b_let("let", &swapped, out, goals)
     }
 
+    /// True when `e` is an i64 int literal or a `$var` already proved numeric.
+    fn is_known_num(&self, e: &Expr) -> bool {
+        match e {
+            Expr::Number(Numeric::Int(i)) => i64::try_from(i).is_ok(),
+            Expr::Symbol(s) => s
+                .strip_prefix('$')
+                .is_some_and(|n| self.num_vars.contains(&format!("V_{n}"))),
+            _ => false,
+        }
+    }
+
     /// Lower an operand. Returns (term, known_number). A small int literal needs no goal and no number/1 check.
     fn operand(&mut self, e: &Expr, goals: &mut Vec<Term>) -> Result<(Term, bool), String> {
         if let Expr::Number(Numeric::Int(i)) = e
@@ -729,11 +774,25 @@ impl<'d> Lowerer<'d> {
                 if !bk && !(!ak && av == bv) {
                     checks.push(Term::Compound("number".into(), vec![bv.clone()]));
                 }
+                let guarded: Vec<String> = [&av, &bv]
+                    .iter()
+                    .filter_map(|t| match t {
+                        Term::Var(n) if n.starts_with("V_") && !self.num_vars.contains(n) => {
+                            Some(n.clone())
+                        }
+                        _ => None,
+                    })
+                    .collect();
                 let both_numbers = conjunction(checks);
                 let data = unify(
                     out.clone(),
                     Term::List(vec![Term::Atom(h.to_string()), av, bv]),
                 );
+                if let Term::Var(on) = out
+                    && !guarded.is_empty()
+                {
+                    self.temp_src.push((on.clone(), guarded));
+                }
                 goals.push(if_then_else(both_numbers, eval, data));
                 Ok(true)
             }
@@ -1534,6 +1593,47 @@ mod tests {
         let defs = HashMap::new();
         let (_, clause) = Lowerer::new(&defs).rule(def).unwrap();
         assert!(format!("{clause:?}").contains("\"is\""));
+    }
+
+    #[test]
+    fn comparison_on_temp_proves_source_numeric() {
+        let src = "(= (f $n $t) (if (> (* $t $t) $n) $n (+ $t 1)))";
+        let forms = parse_forms(src).unwrap();
+        let TopForm::Definition(def) = &forms[0] else {
+            panic!("expected definition");
+        };
+        let defs = HashMap::new();
+        let (_, clause) = Lowerer::new(&defs).rule(def).unwrap();
+        let text = format!("{clause:?}");
+        // one number check (for `* t t`), none for `+ t 1`
+        assert_eq!(text.matches("\"number\"").count(), 1, "{text}");
+    }
+
+    #[test]
+    fn fuses_zero_rem_test() {
+        let src = "(= (f $n $t) (if (> (* $t $t) $n) $n (if (== 0 (% $n $t)) $t (f $n (+ $t 1)))))";
+        let forms = parse_forms(src).unwrap();
+        let TopForm::Definition(def) = &forms[0] else {
+            panic!("expected definition");
+        };
+        let defs: HashMap<String, Vec<usize>> = HashMap::from([("f".to_string(), vec![2])]);
+        let (_, clause) = Lowerer::new(&defs).rule(def).unwrap();
+        let text = format!("{clause:?}");
+        assert!(text.contains("\"=:=\""), "{text}");
+        assert_eq!(text.matches("\"number\"").count(), 1, "{text}");
+    }
+
+    #[test]
+    fn keeps_zero_rem_test_when_operand_unknown() {
+        let src = "(= (g $n $t) (if (== 0 (% $n $t)) 1 2))";
+        let forms = parse_forms(src).unwrap();
+        let TopForm::Definition(def) = &forms[0] else {
+            panic!("expected definition");
+        };
+        let defs = HashMap::new();
+        let (_, clause) = Lowerer::new(&defs).rule(def).unwrap();
+        let text = format!("{clause:?}");
+        assert!(!text.contains("\"=:=\""), "{text}");
     }
 }
 
