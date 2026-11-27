@@ -1,0 +1,291 @@
+From 2d9fc90053f4a48bb7aad414ea85d3ad6da01fb6 Mon Sep 17 00:00:00 2001
+From: mork-metta <noreply@invalid>
+Date: Fri, 27 Nov 2026 09:37:57 +0300
+Subject: [PATCH] feat: SpaceHooks host callbacks and $sp_hadd/$sp_hmatch
+
+---
+ build/instructions_template.rs |  4 +++
+ src/instructions.rs            |  4 +++
+ src/lib.rs                     |  1 +
+ src/machine/dispatch.rs        | 16 ++++++++++++
+ src/machine/machine_indices.rs |  1 +
+ src/machine/metta_install.rs   |  5 ++++
+ src/machine/mod.rs             |  5 ++++
+ src/machine/space_hooks.rs     | 17 +++++++++++++
+ src/machine/system_calls.rs    | 36 +++++++++++++++++++++++++++
+ src/macros.rs                  |  1 +
+ tests/space_hooks.rs           | 45 ++++++++++++++++++++++++++++++++++
+ 11 files changed, 135 insertions(+)
+ create mode 100644 src/machine/space_hooks.rs
+ create mode 100644 tests/space_hooks.rs
+
+diff --git a/build/instructions_template.rs b/build/instructions_template.rs
+index 6853678e..1325a105 100644
+--- a/build/instructions_template.rs
++++ b/build/instructions_template.rs
+@@ -413,6 +413,10 @@ enum SystemClauseType {
+     SpAget,
+     #[strum_discriminants(strum(props(Arity = "3", Name = "$sp_bdel")))]
+     SpBdel,
++    #[strum_discriminants(strum(props(Arity = "2", Name = "$sp_hadd")))]
++    SpHAdd,
++    #[strum_discriminants(strum(props(Arity = "3", Name = "$sp_hmatch")))]
++    SpHMatch,
+     #[strum_discriminants(strum(props(Arity = "3", Name = "$stream_property")))]
+     StreamProperty,
+     #[strum_discriminants(strum(props(Arity = "2", Name = "$set_stream_position")))]
+diff --git a/src/instructions.rs b/src/instructions.rs
+index 6ae6f4fa..33972b34 100644
+--- a/src/instructions.rs
++++ b/src/instructions.rs
+@@ -1042,6 +1042,8 @@ fn to_functor(&self, arena: &mut Arena) -> MachineStub {
+             | &Instruction::CallSpBget
+             | &Instruction::CallSpAget
+             | &Instruction::CallSpBdel
++            | &Instruction::CallSpHAdd
++            | &Instruction::CallSpHMatch
+             | &Instruction::CallStreamProperty
+             | &Instruction::CallSetStreamPosition
+             | &Instruction::CallInferenceLevel
+@@ -1307,6 +1309,8 @@ fn to_functor(&self, arena: &mut Arena) -> MachineStub {
+             | &Instruction::ExecuteSpBget
+             | &Instruction::ExecuteSpAget
+             | &Instruction::ExecuteSpBdel
++            | &Instruction::ExecuteSpHAdd
++            | &Instruction::ExecuteSpHMatch
+             | &Instruction::ExecuteStreamProperty
+             | &Instruction::ExecuteSetStreamPosition
+             | &Instruction::ExecuteInferenceLevel
+diff --git a/src/lib.rs b/src/lib.rs
+index e742b906..6e81cdfb 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -47,6 +47,7 @@
+ pub use machine::Machine;
+ pub use machine::config::*;
+ pub use machine::lib_machine::*;
++pub use machine::space_hooks::SpaceHooks;
+ 
+ #[cfg(target_arch = "wasm32")]
+ pub mod wasm;
+diff --git a/src/machine/dispatch.rs b/src/machine/dispatch.rs
+index cf91a2ca..6d63a213 100644
+--- a/src/machine/dispatch.rs
++++ b/src/machine/dispatch.rs
+@@ -4491,6 +4491,22 @@ fn dynamic_external_of_clause_is_valid(
+                         self.sp_bdel();
+                         step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
+                     }
++                    Instruction::CallSpHAdd => {
++                        self.sp_hadd();
++                        step_or_fail!(self.machine_st, self.machine_st.p += 1);
++                    }
++                    Instruction::ExecuteSpHAdd => {
++                        self.sp_hadd();
++                        step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
++                    }
++                    Instruction::CallSpHMatch => {
++                        self.sp_hmatch();
++                        step_or_fail!(self.machine_st, self.machine_st.p += 1);
++                    }
++                    Instruction::ExecuteSpHMatch => {
++                        self.sp_hmatch();
++                        step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
++                    }
+                     Instruction::CallStoreGlobalVar => {
+                         self.store_global_var();
+                         self.machine_st.p += 1;
+diff --git a/src/machine/machine_indices.rs b/src/machine/machine_indices.rs
+index e8eff847..c8eaa311 100644
+--- a/src/machine/machine_indices.rs
++++ b/src/machine/machine_indices.rs
+@@ -242,6 +242,7 @@ pub struct IndexStore {
+     pub(super) local_extensible_predicates: LocalExtensiblePredicates,
+     pub(super) global_variables: GlobalVarDir,
+     pub(super) metta_spaces: super::metta_space::SpaceDir,
++    pub(super) space_hooks: Option<Box<dyn super::space_hooks::SpaceHooks>>,
+     pub(super) goal_expansion_indices: GoalExpansionIndices,
+     pub(super) meta_predicates: MetaPredicateDir,
+     pub(super) indexing_specs: IndexingSpecDir,
+diff --git a/src/machine/metta_install.rs b/src/machine/metta_install.rs
+index 890e9662..2f997fae 100644
+--- a/src/machine/metta_install.rs
++++ b/src/machine/metta_install.rs
+@@ -145,6 +145,11 @@ pub fn add_clauses(
+             .map_err(|e| format!("{e:?}"))
+     }
+ 
++    /// Registers host callbacks for `'$sp_hadd'/2` and `'$sp_hmatch'/3`.
++    pub fn set_space_hooks(&mut self, h: Box<dyn crate::machine::space_hooks::SpaceHooks>) {
++        self.indices.space_hooks = Some(h);
++    }
++
+     /// Installs the unit fact `name(value).` as hand-built WAM code.
+     ///
+     /// The code is `get_constant value, A1; proceed`, appended to the
+diff --git a/src/machine/mod.rs b/src/machine/mod.rs
+index 7b78615c..dddc5631 100644
+--- a/src/machine/mod.rs
++++ b/src/machine/mod.rs
+@@ -22,6 +22,7 @@
+ pub mod machine_state_impl;
+ pub mod metta_install;
+ pub mod metta_space;
++pub mod space_hooks;
+ pub mod mock_wam;
+ pub mod partial_string;
+ pub mod preprocessor;
+@@ -195,6 +196,8 @@ pub(crate) fn import_builtin_impls(code_dir: &CodeDir, builtins: &mut Module) {
+         (atom!("float"), 1),
+         (atom!("nonvar"), 1),
+         (atom!("var"), 1),
++        (atom!("$sp_hadd"), 2),
++        (atom!("$sp_hmatch"), 3),
+     ];
+ 
+     for key in keys {
+@@ -478,6 +481,8 @@ pub(crate) fn add_impls_to_indices(&mut self) {
+             Instruction::ExecuteIsFloat(temp_v!(1)),
+             Instruction::ExecuteIsNonVar(temp_v!(1)),
+             Instruction::ExecuteIsVar(temp_v!(1)),
++            Instruction::ExecuteSpHAdd,
++            Instruction::ExecuteSpHMatch,
+         ]);
+ 
+         for (p, instr) in self.code[impls_offset..].iter().enumerate() {
+diff --git a/src/machine/space_hooks.rs b/src/machine/space_hooks.rs
+new file mode 100644
+index 00000000..464987c9
+--- /dev/null
++++ b/src/machine/space_hooks.rs
+@@ -0,0 +1,17 @@
++//! Host callback trait for external MeTTa space storage and matching.
++
++use std::fmt;
++
++/// Host callbacks invoked by `'$sp_hadd'/2` and `'$sp_hmatch'/3`.
++pub trait SpaceHooks: Send {
++    /// Add one atom. `atom_text` is a Prolog term in canonical write form.
++    fn add(&mut self, space: &str, atom_text: &str) -> Result<(), String>;
++    /// Return Prolog text of a list: `[T1,T2,...]` of every stored atom that unifies-candidate with the pattern.
++    fn matches(&mut self, space: &str, pattern_text: &str) -> Result<String, String>;
++}
++
++impl fmt::Debug for dyn SpaceHooks {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        f.write_str("SpaceHooks")
++    }
++}
+diff --git a/src/machine/system_calls.rs b/src/machine/system_calls.rs
+index a39d0137..f7b57d01 100644
+--- a/src/machine/system_calls.rs
++++ b/src/machine/system_calls.rs
+@@ -7462,6 +7462,42 @@ pub(crate) fn sp_bdel(&mut self) {
+         st.atoms[i] = None;
+     }
+ 
++    /// '$sp_hadd'(+Space, +Text): invoke SpaceHooks::add; fail if unset or Err.
++    pub(crate) fn sp_hadd(&mut self) {
++        let space = cell_as_atom!(self.deref_register(1));
++        let Some(text) = self.machine_st.value_to_str_like(self.deref_register(2)) else {
++            self.machine_st.fail = true;
++            return;
++        };
++        let Some(hooks) = self.indices.space_hooks.as_mut() else {
++            self.machine_st.fail = true;
++            return;
++        };
++        if hooks.add(&space.as_str(), &text.as_str()).is_err() {
++            self.machine_st.fail = true;
++        }
++    }
++
++    /// '$sp_hmatch'(+Space, +PatText, -ListText): invoke SpaceHooks::matches; fail if unset or Err.
++    pub(crate) fn sp_hmatch(&mut self) {
++        let space = cell_as_atom!(self.deref_register(1));
++        let Some(pat) = self.machine_st.value_to_str_like(self.deref_register(2)) else {
++            self.machine_st.fail = true;
++            return;
++        };
++        let Some(hooks) = self.indices.space_hooks.as_mut() else {
++            self.machine_st.fail = true;
++            return;
++        };
++        let Ok(list_text) = hooks.matches(&space.as_str(), &pat.as_str()) else {
++            self.machine_st.fail = true;
++            return;
++        };
++        let target = self.deref_register(3);
++        let atom = AtomTable::build_with(&self.machine_st.atom_tbl, &list_text);
++        self.machine_st.unify_atom(atom, target);
++    }
++
+     #[inline(always)]
+     pub(crate) fn store_backtrackable_global_var(&mut self) {
+         let key = cell_as_atom!(self.deref_register(1));
+diff --git a/src/macros.rs b/src/macros.rs
+index 2fb2d8b7..3860b1f0 100644
+--- a/src/macros.rs
++++ b/src/macros.rs
+@@ -276,6 +276,7 @@ macro_rules! index_store {
+             ),
+             global_variables: GlobalVarDir::with_hasher(FxBuildHasher::default()),
+             metta_spaces: Default::default(),
++            space_hooks: None,
+             goal_expansion_indices: GoalExpansionIndices::with_hasher(FxBuildHasher::default()),
+             meta_predicates: MetaPredicateDir::with_hasher(FxBuildHasher::default()),
+             modules: $modules,
+diff --git a/tests/space_hooks.rs b/tests/space_hooks.rs
+new file mode 100644
+index 00000000..c4ce908e
+--- /dev/null
++++ b/tests/space_hooks.rs
+@@ -0,0 +1,45 @@
++use scryer_prolog::{LeafAnswer, MachineBuilder, SpaceHooks, Term};
++
++struct Mem(Vec<String>);
++
++impl SpaceHooks for Mem {
++    fn add(&mut self, _space: &str, atom_text: &str) -> Result<(), String> {
++        self.0.push(atom_text.to_string());
++        Ok(())
++    }
++
++    fn matches(&mut self, _space: &str, _pattern_text: &str) -> Result<String, String> {
++        Ok(format!("[{}]", self.0.join(",")))
++    }
++}
++
++#[test]
++fn space_hooks_add_and_match() {
++    let mut m = MachineBuilder::default().build();
++    m.set_space_hooks(Box::new(Mem(Vec::new())));
++
++    let add_ans: Vec<_> = m
++        .run_query("'$sp_hadd'(s, \"foo(1)\").")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(add_ans, vec![LeafAnswer::True]);
++
++    let match_ans: Vec<_> = m
++        .run_query("'$sp_hmatch'(s, \"foo(X)\", T).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(
++        match_ans,
++        vec![LeafAnswer::from_bindings([("T", Term::atom("[foo(1)]"))])]
++    );
++}
++
++#[test]
++fn space_hooks_unset_fails() {
++    let mut m = MachineBuilder::default().build();
++    let ans: Vec<_> = m
++        .run_query("'$sp_hadd'(s, \"foo(1)\").")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(ans, vec![LeafAnswer::False]);
++}
+-- 
+2.56.0
+
