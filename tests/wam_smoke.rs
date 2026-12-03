@@ -1,7 +1,7 @@
-//! P0 smoke test: mork-metta can embed the Scryer WAM.
+//! P0 smoke test: mork-metta can embed WAM-Core.
 #![cfg(feature = "wam")]
 
-use scryer_prolog::{LeafAnswer, MachineBuilder, Term};
+use wam_core::{LeafAnswer, MachineBuilder, Term};
 
 #[test]
 fn wam_runs_arithmetic_query() {

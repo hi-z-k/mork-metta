@@ -2,7 +2,7 @@
 //! See plans/wam-core/specs/T51a.md — nothing under `src/` is touched.
 #![cfg(feature = "wam")]
 
-use scryer_prolog::{MachineBuilder, Term};
+use wam_core::{MachineBuilder, Term};
 use std::time::Instant;
 
 fn vmrss_kb() -> u64 {
@@ -59,7 +59,7 @@ cnt3(N, R) :- T = N, ( number(T), number(1) -> N1 is T-1 ; N1 = [-,T,1] ), ( N =
     }
 }
 
-fn time_case(m: &mut scryer_prolog::Machine, name: &str, q: &str, steps: u64) {
+fn time_case(m: &mut wam_core::Machine, name: &str, q: &str, steps: u64) {
     let before_kb = vmrss_kb();
     let start = Instant::now();
     m.run_query(q).for_each(drop);

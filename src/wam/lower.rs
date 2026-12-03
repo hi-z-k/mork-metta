@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use scryer_prolog::Term;
+use wam_core::Term;
 
 use crate::atom::Numeric;
 use crate::parser::Expr;
@@ -13,12 +13,35 @@ use crate::parser::Expr;
 /// Functor encoding a MeTTa string literal: `'$str'(Atom)`.
 pub(super) const STR: &str = "$str";
 
+/// Functor encoding a quoted MeTTa decimal literal: `'$dec'(CanonicalTextAtom)`.
+pub(super) const DEC: &str = "$dec";
+
+/// Canonical decimal text matching `dashu::Decimal` numeric equality.
+pub(super) fn canonical_decimal(d: &dashu::Decimal) -> String {
+    if *d == dashu::Decimal::ZERO {
+        return "0".to_string();
+    }
+    let s = d.to_string();
+    if let Some((int_part, frac_part)) = s.split_once('.') {
+        let trimmed = frac_part.trim_end_matches('0');
+        if trimmed.is_empty() {
+            int_part.to_string()
+        } else {
+            format!("{int_part}.{trimmed}")
+        }
+    } else {
+        s
+    }
+}
+
 /// Lowers expressions given the set of user-defined function names.
 pub struct Lowerer<'d> {
     defs: &'d HashMap<String, Vec<usize>>,
     next: usize,
     /// Goals for calls found inside patterns; run after the pattern is unified.
     deferred: Vec<Term>,
+    /// Goals binding numeric literals found inside patterns; run before pattern unification.
+    deferred_nums: Vec<Term>,
     /// Auxiliary clauses made by `lift`.
     aux: Vec<Term>,
     /// True while lowering quoted data: patterns are not evaluated.
@@ -153,6 +176,7 @@ impl<'d> Lowerer<'d> {
             defs,
             next: 0,
             deferred: Vec::new(),
+            deferred_nums: Vec::new(),
             aux: Vec::new(),
             quoting: false,
             sigs: None,
@@ -213,10 +237,13 @@ impl<'d> Lowerer<'d> {
             Expr::Number(Numeric::Int(i)) if i64::try_from(i).is_ok() => {
                 Ok(Term::Integer(i.clone()))
             }
+            Expr::Number(Numeric::Dec(d)) if self.quoting => {
+                Ok(Term::compound(DEC, [Term::atom(canonical_decimal(d))]))
+            }
             Expr::Number(n) => {
                 let v = self.fresh();
                 let goal = number_goal(&v, n);
-                self.deferred.push(goal);
+                self.deferred_nums.push(goal);
                 Ok(v)
             }
             Expr::Str(s) => Ok(Term::Compound(STR.into(), vec![Term::Atom(s.clone())])),
@@ -279,7 +306,7 @@ impl<'d> Lowerer<'d> {
                     known_all = false;
                     let v = self.fresh();
                     let t = self.quoted(a)?;
-                    goals.append(&mut self.deferred);
+                    self.drain_deferred(goals);
                     goals.push(unify(v.clone(), t));
                     args.push(v);
                 } else {
@@ -452,7 +479,8 @@ impl<'d> Lowerer<'d> {
             .collect::<Result<Vec<_>, _>>()?;
         let out = Term::Var("Out".into());
         args.push(out.clone());
-        let mut goals = std::mem::take(&mut self.deferred);
+        let mut goals = Vec::new();
+        self.drain_deferred(&mut goals);
         self.body(body, &out, &mut goals)?;
         let head_name = if num { num_name(name) } else { name.clone() };
         let clause = Term::Compound(
@@ -510,13 +538,14 @@ impl<'d> Lowerer<'d> {
             {
                 let (av, _) = self.operand(a, goals)?;
                 let (bv, _) = self.operand(b, goals)?;
-                return Ok((
-                    Term::Compound(
-                        "=:=".into(),
-                        vec![Term::Integer(0.into()), Term::Compound("rem".into(), vec![av, bv])],
-                    ),
-                    Vec::new(),
+                let mut cond_goals = Vec::new();
+                let an = self.num_operand(av, &mut cond_goals);
+                let bn = self.num_operand(bv, &mut cond_goals);
+                cond_goals.push(Term::Compound(
+                    "=:=".into(),
+                    vec![Term::Integer(0.into()), Term::Compound("rem".into(), vec![an, bn])],
                 ));
+                return Ok((conjunction(cond_goals), Vec::new()));
             }
         }
         if let Expr::List(items) = c
@@ -539,7 +568,14 @@ impl<'d> Lowerer<'d> {
                 }
             }
             let op = if sym == "<=" { "=<" } else { sym.as_str() };
-            return Ok((Term::Compound(op.into(), vec![av, bv]), proved));
+            if sym == "==" {
+                return Ok((Term::Compound("metta_eq_".into(), vec![av, bv]), proved));
+            }
+            let mut cond_goals = Vec::new();
+            let an = self.num_operand(av, &mut cond_goals);
+            let bn = self.num_operand(bv, &mut cond_goals);
+            cond_goals.push(Term::Compound(op.into(), vec![an, bn]));
+            return Ok((conjunction(cond_goals), proved));
         }
         let cv = self.fresh();
         self.body(c, &cv, goals)?;
@@ -612,7 +648,7 @@ impl<'d> Lowerer<'d> {
         let mut vs = Vec::with_capacity(rest.len());
         for a in rest {
             let (v, _) = self.operand(a, goals)?;
-            vs.push(v);
+            vs.push(self.num_operand(v, goals));
         }
         let expr = match (func, &vs[..]) {
             ("log-math", [base, x]) => Term::Compound(
@@ -679,7 +715,7 @@ impl<'d> Lowerer<'d> {
     ) -> Result<bool, String> {
         let [a] = rest else { return Ok(false) };
         let t = self.quoted(a)?;
-        goals.append(&mut self.deferred);
+        self.drain_deferred(goals);
         let name = format!("{}_p", h.replace('-', "_"));
         goals.push(Term::Compound(name, vec![t, out.clone()]));
         Ok(true)
@@ -797,6 +833,16 @@ impl<'d> Lowerer<'d> {
         Ok((v, known))
     }
 
+    /// Converts an operand that might hold `'$dec'(Text)` into a Prolog number when not a small int literal.
+    fn num_operand(&mut self, term: Term, goals: &mut Vec<Term>) -> Term {
+        if matches!(term, Term::Integer(_)) {
+            return term;
+        }
+        let num = self.fresh();
+        goals.push(Term::compound("num_val_", [term, num.clone()]));
+        num
+    }
+
     fn b_arith(
         &mut self,
         h: &str,
@@ -808,18 +854,32 @@ impl<'d> Lowerer<'d> {
             [a, b] => {
                 let (av, ak) = self.operand(a, goals)?;
                 let (bv, bk) = self.operand(b, goals)?;
+                let op_name = if h == "%" { "rem" } else { h };
                 let eval = Term::Compound(
                     "is".into(),
                     vec![
                         out.clone(),
-                        Term::Compound(
-                            if h == "%" { "rem" } else { h }.to_string(),
-                            vec![av.clone(), bv.clone()],
-                        ),
+                        Term::Compound(op_name.to_string(), vec![av.clone(), bv.clone()]),
                     ],
                 );
                 if ak && bk {
-                    goals.push(eval);
+                    if matches!(av, Term::Integer(_)) && matches!(bv, Term::Integer(_)) {
+                        goals.push(eval);
+                    } else {
+                        let an = self.num_operand(av.clone(), goals);
+                        let bn = if bv == av {
+                            an.clone()
+                        } else {
+                            self.num_operand(bv, goals)
+                        };
+                        goals.push(Term::Compound(
+                            "is".into(),
+                            vec![
+                                out.clone(),
+                                Term::Compound(op_name.to_string(), vec![an, bn]),
+                            ],
+                        ));
+                    }
                     return Ok(true);
                 }
                 // Non-numeric operands (e.g. unbound variables) leave the expression unreduced.
@@ -840,6 +900,20 @@ impl<'d> Lowerer<'d> {
                     })
                     .collect();
                 let both_numbers = conjunction(checks);
+                let mut dec_goals = Vec::new();
+                let an = self.num_operand(av.clone(), &mut dec_goals);
+                let bn = if bv == av {
+                    an.clone()
+                } else {
+                    self.num_operand(bv.clone(), &mut dec_goals)
+                };
+                let dec_eval = Term::Compound(
+                    "is".into(),
+                    vec![
+                        out.clone(),
+                        Term::Compound(op_name.to_string(), vec![an, bn]),
+                    ],
+                );
                 let data = unify(
                     out.clone(),
                     Term::List(vec![Term::Atom(h.to_string()), av, bv]),
@@ -849,7 +923,11 @@ impl<'d> Lowerer<'d> {
                 {
                     self.temp_src.push((on.clone(), guarded));
                 }
-                goals.push(if_then_else(both_numbers, eval, data));
+                goals.push(if_then_else(
+                    both_numbers,
+                    eval,
+                    if_then_else(conjunction(dec_goals), dec_eval, data),
+                ));
                 Ok(true)
             }
             _ => Ok(false),
@@ -887,7 +965,7 @@ impl<'d> Lowerer<'d> {
                 ));
                 self.body(b, &bv, goals)?;
                 goals.push(if_then_else(
-                    Term::Compound("==".into(), vec![av, bv]),
+                    Term::Compound("metta_eq_".into(), vec![av, bv]),
                     unify(out.clone(), atom("true")),
                     unify(out.clone(), atom("false")),
                 ));
@@ -908,12 +986,24 @@ impl<'d> Lowerer<'d> {
             [a, b] => {
                 let (av, _) = self.operand(a, goals)?;
                 let (bv, _) = self.operand(b, goals)?;
+                if h == "==" {
+                    goals.push(if_then_else(
+                        Term::Compound("metta_eq_".into(), vec![av, bv]),
+                        unify(out.clone(), atom("True")),
+                        unify(out.clone(), atom("False")),
+                    ));
+                    return Ok(true);
+                }
                 let op = match h {
                     "<=" => "=<",
                     other => other,
                 };
+                let mut cond_goals = Vec::new();
+                let an = self.num_operand(av, &mut cond_goals);
+                let bn = self.num_operand(bv, &mut cond_goals);
+                cond_goals.push(Term::Compound(op.into(), vec![an, bn]));
                 goals.push(if_then_else(
-                    Term::Compound(op.into(), vec![av, bv]),
+                    conjunction(cond_goals),
                     unify(out.clone(), atom("True")),
                     unify(out.clone(), atom("False")),
                 ));
@@ -1005,7 +1095,8 @@ impl<'d> Lowerer<'d> {
                 let vv = self.fresh();
                 self.body(val, &vv, goals)?;
                 let p = self.pattern(pat)?;
-                goals.push(unify(vv, p));
+                goals.append(&mut self.deferred_nums);
+                goals.push(pattern_unify(pat, vv, p));
                 goals.append(&mut self.deferred);
                 self.body(body, out, goals)?;
                 Ok(true)
@@ -1033,7 +1124,8 @@ impl<'d> Lowerer<'d> {
                     let vv = self.fresh();
                     self.body(val, &vv, goals)?;
                     let p = self.pattern(pat)?;
-                    goals.push(unify(vv, p));
+                    goals.append(&mut self.deferred_nums);
+                    goals.push(pattern_unify(pat, vv, p));
                     goals.append(&mut self.deferred);
                 }
                 self.body(body, out, goals)?;
@@ -1074,10 +1166,13 @@ impl<'d> Lowerer<'d> {
                     let [pat, res] = &pair[..] else {
                         return Err(format!("case arm must be a pair: {}", super::show(arm)));
                     };
-                    let p = self.pattern(pat)?;
-                    let mut arm_goals = std::mem::take(&mut self.deferred);
+                    let p = self.quoted(pat)?;
+                    let mut cond_goals = Vec::new();
+                    self.drain_deferred(&mut cond_goals);
+                    cond_goals.push(pattern_unify(pat, sv.clone(), p));
+                    let mut arm_goals = Vec::new();
                     self.body(res, out, &mut arm_goals)?;
-                    acc = if_then_else(unify(sv.clone(), p), conjunction(arm_goals), acc);
+                    acc = if_then_else(conjunction(cond_goals), conjunction(arm_goals), acc);
                 }
                 goals.push(acc);
                 Ok(true)
@@ -1185,7 +1280,7 @@ impl<'d> Lowerer<'d> {
         self.body(a, &av, goals)?;
         self.body(b, &bv, goals)?;
         goals.push(if_then_else(
-            unify(av, bv),
+            Term::Compound("metta_unify_".into(), vec![av, bv]),
             unify(out.clone(), atom("True")),
             unify(out.clone(), atom("False")),
         ));
@@ -1237,7 +1332,9 @@ impl<'d> Lowerer<'d> {
         let goal = match (op.as_str(), vals.as_slice()) {
             ("is", [x, e]) => unify(x.clone(), e.clone()),
             ("+" | "-" | "*", [a, b, c]) => {
-                Term::Compound("is".into(), vec![c.clone(), bin(op, a, b)])
+                let an = self.num_operand(a.clone(), goals);
+                let bn = self.num_operand(b.clone(), goals);
+                Term::Compound("is".into(), vec![c.clone(), bin(op, &an, &bn)])
             }
             _ => return Ok(false),
         };
@@ -1398,7 +1495,14 @@ impl<'d> Lowerer<'d> {
 
     /// Goals that bind the numbers of the last `fact` (floats cannot be written as terms).
     pub fn take_deferred(&mut self) -> Vec<Term> {
-        std::mem::take(&mut self.deferred)
+        let mut out = Vec::new();
+        self.drain_deferred(&mut out);
+        out
+    }
+
+    fn drain_deferred(&mut self, goals: &mut Vec<Term>) {
+        goals.append(&mut self.deferred_nums);
+        goals.append(&mut self.deferred);
     }
 
     /// `(match space pattern template)`: every stored atom unifying with `pattern`.
@@ -1414,16 +1518,23 @@ impl<'d> Lowerer<'d> {
         };
         let sv = self.fresh();
         self.body(space, &sv, goals)?;
-        let pats: Vec<&Expr> = match pat {
-            Expr::List(items) if matches!(items.first(), Some(Expr::Symbol(c)) if c == ",") => {
-                items.iter().skip(1).collect()
+        if let Expr::List(items) = pat
+            && let Some(Expr::Symbol(head)) = items.first()
+            && head == ","
+        {
+            let mut patterns = Vec::with_capacity(items.len() - 1);
+            for part in &items[1..] {
+                patterns.push(self.quoted(part)?);
+                self.drain_deferred(goals);
             }
-            other => vec![other],
-        };
-        for pat in pats {
-            let p = self.quoted(pat)?;
-            goals.append(&mut self.deferred);
-            goals.push(Term::Compound("space_match_".into(), vec![sv.clone(), p]));
+            goals.push(Term::compound(
+                "space_match_all_",
+                [sv, Term::List(patterns)],
+            ));
+        } else {
+            let pattern = self.quoted(pat)?;
+            self.drain_deferred(goals);
+            goals.push(Term::compound("space_match_", [sv, pattern]));
         }
         self.body(tmpl, out, goals)?;
         Ok(true)
@@ -1443,7 +1554,7 @@ impl<'d> Lowerer<'d> {
         let sv = self.fresh();
         self.body(space, &sv, goals)?;
         let a = self.quoted(atom_e)?;
-        goals.append(&mut self.deferred);
+        self.drain_deferred(goals);
         let name = format!("space_{}_", h.trim_end_matches("-atom"));
         goals.push(Term::Compound(name, vec![sv, a, out.clone()]));
         Ok(true)
@@ -1759,4 +1870,15 @@ fn number_goal(v: &Term, n: &Numeric) -> Term {
         .map(|c| Term::Integer(u32::from(c).into()))
         .collect();
     Term::Compound("number_codes".into(), vec![v.clone(), Term::List(codes)])
+}
+
+/// Unifies a runtime value with a lowered pattern, normalizing `'$dec'(Text)` against floats.
+fn pattern_unify(pat: &Expr, val: Term, compiled: Term) -> Term {
+    if matches!(pat, Expr::Symbol(_))
+        || (matches!(pat, Expr::List(_)) && matches!(compiled, Term::Var(_)))
+    {
+        unify(val, compiled)
+    } else {
+        Term::Compound("metta_unify_".into(), vec![val, compiled])
+    }
 }

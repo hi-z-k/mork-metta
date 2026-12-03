@@ -1,7 +1,7 @@
 //! Ticket 09: hand-built WAM code installed through the fork runs.
 #![cfg(feature = "wam")]
 
-use scryer_prolog::{LeafAnswer, MachineBuilder};
+use wam_core::{LeafAnswer, MachineBuilder};
 
 #[test]
 fn installed_unit_fact_succeeds_for_its_value() {

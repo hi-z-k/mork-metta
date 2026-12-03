@@ -1,14 +1,16 @@
-//! MeTTa on the WAM: definitions compile through Scryer Prolog's code generator.
+//! MeTTa on WAM-Core with MORK space storage.
 mod lower;
+mod mork_space;
 
 use std::collections::HashMap;
 use std::fmt;
 
-use scryer_prolog::{LeafAnswer, Machine, MachineBuilder, Term};
+use wam_core::{LeafAnswer, Machine, MachineBuilder, Term};
 
 use crate::atom::Numeric;
 use crate::parser::{Expr, TopForm, parse_forms};
-use lower::{Lowerer, STR, conjunction};
+use lower::{DEC, Lowerer, STR, canonical_decimal, conjunction};
+use mork_space::MorkHooks;
 
 /// Error from loading or evaluating MeTTa on the WAM.
 #[derive(Debug)]
@@ -28,7 +30,7 @@ impl From<String> for WamError {
     }
 }
 
-/// A MeTTa program running on an embedded Scryer machine.
+/// A MeTTa program running on an embedded WAM-Core machine.
 pub struct Wam {
     machine: Machine,
     defs: HashMap<String, Vec<usize>>,
@@ -44,6 +46,7 @@ impl Wam {
     #[must_use]
     pub fn new() -> Self {
         let mut machine = MachineBuilder::default().build();
+        machine.set_space_hooks(MorkHooks::default());
         // `append/3` and friends are used by lowered `collapse`.
         for answer in machine.run_query("use_module(library(lists)).") {
             drop(answer);
@@ -248,9 +251,7 @@ impl Wam {
                 vec![Term::Atom(name.clone()), conjunction(asserts)],
             )])?;
             for item in self.machine.run_query(format!("'{name}'.")) {
-                if let Ok(LeafAnswer::Exception(t)) = item {
-                    return Err(WamError(format!("{t:?}")));
-                }
+                run_query_item_to_result(item)?;
             }
         }
         Ok(())
@@ -295,6 +296,14 @@ impl Wam {
                 }
                 Ok(LeafAnswer::True) => return Err(WamError("Res unbound".into())),
                 Ok(LeafAnswer::False) => {}
+                Ok(LeafAnswer::Exception(Term::Compound(name, args)))
+                    if name == "$space_error" =>
+                {
+                    if let [Term::Atom(message)] = args.as_slice() {
+                        return Err(WamError(message.clone()));
+                    }
+                    return Err(WamError(format!("{name}({args:?})")));
+                }
                 Ok(LeafAnswer::Exception(t)) => return Err(WamError(format!("{t:?}"))),
                 Err(e) => return Err(WamError(format!("{e:?}"))),
             }
@@ -306,6 +315,29 @@ impl Wam {
 impl Default for Wam {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+/// Converts a single `run_query` result into a `WamError` when appropriate.
+/// Silent successes (`True`, `False`, `LeafAnswer`) return `Ok(())`.
+/// `$space_error` exceptions are unwrapped identically to `Wam::eval`.
+/// Other exceptions and `Err` results are reported as `WamError`.
+fn run_query_item_to_result<E: std::fmt::Debug>(
+    item: Result<LeafAnswer, E>,
+) -> Result<(), WamError> {
+    match item {
+        Ok(LeafAnswer::True) | Ok(LeafAnswer::False) | Ok(LeafAnswer::LeafAnswer { .. }) => Ok(()),
+        Ok(LeafAnswer::Exception(Term::Compound(name, args)))
+            if name == "$space_error" =>
+        {
+            if let [Term::Atom(message)] = args.as_slice() {
+                Err(WamError(message.clone()))
+            } else {
+                Err(WamError(format!("{name}({args:?})")))
+            }
+        }
+        Ok(LeafAnswer::Exception(t)) => Err(WamError(format!("{t:?}"))),
+        Err(e) => Err(WamError(format!("{e:?}"))),
     }
 }
 
@@ -323,6 +355,13 @@ fn back(t: &Term) -> Result<Expr, WamError> {
         Term::Compound(h, args) if h == STR => match &args[..] {
             [Term::Atom(s)] => Ok(Expr::Str(s.clone())),
             _ => Err(WamError("malformed string term".into())),
+        },
+        Term::Compound(h, args) if h == DEC => match &args[..] {
+            [Term::Atom(text)] if !text.contains('_') => text
+                .parse::<dashu::Decimal>()
+                .map(|d| Expr::Number(Numeric::Dec(d)))
+                .map_err(|_| WamError(format!("malformed decimal term: {text}"))),
+            _ => Err(WamError("malformed decimal term".into())),
         },
         Term::List(items) => {
             let items = items.iter().map(back).collect::<Result<Vec<_>, _>>()?;
@@ -426,6 +465,54 @@ pub fn run_source(src: &str) -> Result<Vec<String>, WamError> {
         }
     }
     Ok(lines)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn run_query_item_to_result_ignores_successes() {
+        assert!(run_query_item_to_result::<String>(Ok(LeafAnswer::True)).is_ok());
+        assert!(run_query_item_to_result::<String>(Ok(LeafAnswer::False)).is_ok());
+    }
+
+    #[test]
+    fn run_query_item_to_result_space_error_extracts_message() {
+        let err = run_query_item_to_result::<String>(Ok(LeafAnswer::Exception(Term::Compound(
+            "$space_error".into(),
+            vec![Term::Atom("bad space".into())],
+        ))))
+        .unwrap_err();
+        assert_eq!(err.0, "bad space");
+    }
+
+    #[test]
+    fn run_query_item_to_result_space_error_compound_message() {
+        let err = run_query_item_to_result::<String>(Ok(LeafAnswer::Exception(Term::Compound(
+            "$space_error".into(),
+            vec![Term::Atom("x".into()), Term::Atom("y".into())],
+        ))))
+        .unwrap_err();
+        assert_eq!(err.0, "$space_error([Atom(\"x\"), Atom(\"y\")])");
+    }
+
+    #[test]
+    fn run_query_item_to_result_other_exception() {
+        let err = run_query_item_to_result::<String>(Ok(LeafAnswer::Exception(Term::Compound(
+            "other_error".into(),
+            vec![],
+        ))))
+        .unwrap_err();
+        assert_eq!(err.0, "Compound(\"other_error\", [])");
+    }
+
+    #[test]
+    fn run_query_item_to_result_err() {
+        let err = run_query_item_to_result::<String>(Err("query failed".into()))
+            .unwrap_err();
+        assert_eq!(err.0, "\"query failed\"");
+    }
 }
 
 /// Finds calls `(f .. sym ..)` where `sym` fills an `Atom`-typed slot of `f`, and builds the
