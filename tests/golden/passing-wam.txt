@@ -67,6 +67,7 @@ parse
 partialdef
 plntest
 plntestdirect
+python
 recursive_types
 recursive_types2
 repr
@@ -87,6 +88,7 @@ superpose_primes
 test_alpha_unique_atom
 test_string_comments
 tests
+torch
 translatepredicate
 twostage
 xor
