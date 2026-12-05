@@ -162,10 +162,34 @@ apply_p(L, L).
 
 rt_special_(quote). rt_special_(if). rt_special_(let). rt_special_(chain).
 rt_special_(superpose). rt_special_(collapse). rt_special_(empty). rt_special_('|->').
+rt_special_('Predicate'). rt_special_('py-call'). rt_special_('py-eval').
 
 rt_value_('+'). rt_value_('-'). rt_value_('*'). rt_value_('/'). rt_value_('%').
 rt_value_('<'). rt_value_('>'). rt_value_('<='). rt_value_('>='). rt_value_('==').
 rt_value_(and). rt_value_(or). rt_value_(not). rt_value_(min). rt_value_(max).
+rt_value_(callPredicate). rt_value_(succeedsPredicate).
+rt_value_(assertzPredicate). rt_value_(retractPredicate).
+rt_value_(translatePredicate). rt_value_(import_prolog_function).
+rt_value_('add-translator-rule!').
+
+rt_('Predicate', [X], ['Predicate', X]).
+rt_(callPredicate, [P], O) :- call_predicate_p(P, O).
+rt_(succeedsPredicate, [P], O) :- succeeds_predicate_p(P, O).
+rt_(assertzPredicate, [P], O) :- assertz_predicate_p(P, O).
+rt_(retractPredicate, [P], O) :- retract_predicate_p(P, O).
+rt_(translatePredicate, [P], O) :- translate_predicate_p(P, O).
+rt_(import_prolog_function, [P], O) :- import_prolog_function_p(P, O).
+rt_('add-translator-rule!', [P], O) :- add_translator_rule_p(P, O).
+rt_('py-eval', [Arg], O) :- !, eval_p(Arg, Val), py_eval_p(Val, O).
+rt_('py-eval', Args, _) :- !,
+    length(Args, N), number_chars(N, NCs),
+    append("py-eval: expected 1 arg (a string of Python code), got ", NCs, Chars),
+    atom_chars(Message, Chars), throw('$host_error'(Message)).
+rt_('py-call', [Arg], O) :- !, rt_py_call_(Arg, O).
+rt_('py-call', Args, _) :- !,
+    length(Args, N), number_chars(N, NCs),
+    append("py-call: expected 1 arg (a Python expression), got ", NCs, Chars),
+    atom_chars(Message, Chars), throw('$host_error'(Message)).
 
 rt_(quote, [X], X).
 rt_(empty, _, _) :- fail.
@@ -193,12 +217,37 @@ rt_(or, [A,B], O) :- ( ( A == 'True' ; B == 'True' ) -> O = 'True' ; O = 'False'
 rt_(not, [A], O) :- ( A == 'True' -> O = 'False' ; O = 'True' ).
 rt_bool_(G, O) :- ( call(G) -> O = 'True' ; O = 'False' ).
 
+py_eval_p('$str'(Code), O) :- atom(Code), !, '$host_eval'('&self', Code, O).
+py_eval_p(Other, _) :-
+    repr_cs_(Other, Value), append("py-eval: expected a string, got ", Value, Chars),
+    atom_chars(Message, Chars), throw('$host_error'(Message)).
+
+rt_py_call_([H|As], O) :-
+    atom(H), H == 'py-call', !,
+    (   As = [Inner] -> rt_py_call_(Inner, O)
+    ;   As \== [] -> rt_py_call_(As, O)
+    ;   throw('$host_error'('py-call: nested py-call needs an argument'))
+    ).
+rt_py_call_([H|As], O) :-
+    atom(H), H == 'py-eval', !,
+    (   As = [Code|_] -> eval_p(Code, Val), py_eval_p(Val, O)
+    ;   throw('$host_error'('py-call: nested py-eval needs an argument'))
+    ).
+rt_py_call_([H|As], O) :- atom(H), !, eval_args_(As, Vs), '$host_call'('&self', H, Vs, O).
+rt_py_call_(['$str'(H)|As], O) :- atom(H), !, eval_args_(As, Vs), '$host_call'('&self', '$str'(H), Vs, O).
+rt_py_call_([H|As], O) :- !, eval_p(H, HV), eval_args_(As, Vs), '$host_call'('&self', HV, Vs, O).
+rt_py_call_(X, O) :- var(X), !, '$host_call'('&self', '$py_val'(X), [], O).
+rt_py_call_([], O) :- !, '$host_call'('&self', '$py_empty_tuple', [], O).
+rt_py_call_(X, O) :- atom(X), !, '$host_call'('&self', '$py_resolve'(X), [], O).
+rt_py_call_(X, O) :- eval_p(X, Val), '$host_call'('&self', '$py_val'(Val), [], O).
+
 % repr_p(+Value, -Str): MeTTa text of a value as a string term.
 repr_p(V, '$str'(A)) :- repr_cs_(V, Cs), atom_chars(A, Cs).
 repr_cs_(V, "$_") :- var(V), !.
 repr_cs_(V, Cs) :- number(V), !, number_chars(V, Cs).
 repr_cs_('$dec'(A), Cs) :- !, atom_chars(A, Cs).
 repr_cs_('$str'(A), Cs) :- !, atom_chars(A, Inner), append(["\"", Inner, "\""], Cs).
+repr_cs_('$gnd'(Id), Cs) :- integer(Id), !, number_chars(Id, NCs), append(["<PyObject#", NCs, ">"], Cs).
 repr_cs_([], "()") :- !.
 repr_cs_(A, Cs) :- atom(A), !, atom_chars(A, Cs).
 repr_cs_(L, Cs) :- L = [_|_], !, repr_items_(L, Parts), append(Parts, Body), append(["(", Body, ")"], Cs).
@@ -219,6 +268,7 @@ call_f_(F, X, O) :- apply_p([F, X], O).
 % Spaces use the host store. '$bind'(Name, Value) holds bind! tokens.
 :- dynamic('$bind'/2).
 :- dynamic('$nspaces'/1).
+:- dynamic('$imported_prolog'/1).
 
 space_resolve_(X, V) :- ( atom(X), '$bind'(X, V0) -> V = V0 ; V = X ).
 space_reference_(S) :- atom(S), sub_atom(S, 0, 1, _, '&').
@@ -364,6 +414,7 @@ gt_(X, '%Undefined%') :- var(X), !.
 gt_(X, 'Number') :- number(X), !.
 gt_('$dec'(A), 'Number') :- atom(A), !.
 gt_('$str'(_), 'String') :- !.
+gt_('$gnd'(_), '%Undefined%') :- !.
 gt_(X, 'Bool') :- atom(X), memberchk(X, ['True','False',true,false]), !.
 gt_(X, T) :- atom(X), X \== [], !,
     findall(Ty, ( space_match_('&self', [':', X, Ty]) ; builtin_type_(X, Ty) ), Tys),
@@ -390,6 +441,7 @@ get_metatype_p(X, 'Variable') :- var(X), !.
 get_metatype_p(X, 'Grounded') :- number(X), !.
 get_metatype_p('$dec'(A), 'Grounded') :- atom(A), !.
 get_metatype_p('$str'(_), 'Grounded') :- !.
+get_metatype_p('$gnd'(Id), 'Grounded') :- integer(Id), !.
 get_metatype_p(X, 'Grounded') :- atom(X), memberchk(X, ['True','False',true,false,+,-,*,/,<,>,<=,>=,==,and,or,not]), !.
 get_metatype_p(X, 'Expression') :- ( X == [] ; X = [_|_] ), !.
 get_metatype_p(_, 'Symbol').
@@ -412,3 +464,208 @@ hp_try_([p(T,G)|Ps], B, Done, Left) :-
     ;   Done = D1, Left = [p(T,G)|L1]
     ),
     hp_try_(Ps, B, D1, L1).
+
+% ---- Prolog predicate bridge for callPredicate, succeedsPredicate, assertzPredicate, retractPredicate. ----
+call_predicate_p(P, 'True') :-
+    prolog_goal_term_(P, callPredicate/1, Goal),
+    call(Goal).
+
+succeeds_predicate_p(P, O) :-
+    prolog_goal_term_(P, succeedsPredicate/1, Goal),
+    ( once(call(Goal)) -> O = 'True' ; O = 'False' ).
+
+assertz_predicate_p(P, 'True') :-
+    prolog_goal_term_(P, assertzPredicate/1, Clause),
+    assertz(Clause).
+
+retract_predicate_p(P, O) :-
+    prolog_goal_term_(P, retractPredicate/1, Clause),
+    ( once(retract(Clause)) -> O = 'True' ; O = 'False' ).
+
+translate_predicate_p(P, []) :-
+    prolog_goal_term_(P, translatePredicate/1, Goal),
+    call(Goal).
+
+normalize_name_arg_(Name, Norm) :-
+    (   atom(Name), Name \== [] -> Norm = Name
+    ;   nonvar(Name), Name = '$str'(S), atom(S) -> Norm = S
+    ).
+
+validate_name_arg_(Name, _, 'True') :-
+    normalize_name_arg_(Name, _), !.
+validate_name_arg_(Other, What, _) :-
+    atom_chars(What, WhatCs),
+    repr_cs_(Other, Value),
+    append([WhatCs, " expects symbol or string, got ", Value], Chars),
+    atom_chars(Message, Chars),
+    throw('$host_error'(Message)).
+
+import_prolog_function_p(Name, 'True') :-
+    normalize_name_arg_(Name, Norm), !,
+    ( '$imported_prolog'(Norm) -> true ; assertz('$imported_prolog'(Norm)) ).
+import_prolog_function_p(Other, Out) :-
+    validate_name_arg_(Other, import_prolog_function, Out).
+
+add_translator_rule_p(Name, Out) :-
+    validate_name_arg_(Name, 'add-translator-rule!', Out).
+
+prolog_call_or_data_(H, As, O) :-
+    '$imported_prolog'(H), !,
+    prolog_invoke_imported_(H, As, O).
+prolog_call_or_data_(H, As, [H|As]).
+
+prolog_unify_if_data_(H, As, O) :-
+    ( '$imported_prolog'(H) -> true ; O = [H|As] ).
+
+prolog_call_if_imported_(H, As, O) :-
+    ( '$imported_prolog'(H) -> prolog_invoke_imported_(H, As, O) ; true ).
+
+prolog_invoke_imported_(H, As, O) :-
+    append(As, [O], Args),
+    G =.. [H|Args],
+    call(G).
+
+prolog_strip_quote_(X, Y) :-
+    nonvar(X), X = ['quote', Inner], !,
+    prolog_strip_quote_(Inner, Y).
+prolog_strip_quote_(X, X).
+
+prolog_goal_term_(In, _, In) :- var(In), !.
+prolog_goal_term_(['Predicate', Inner], Ctx, Out) :- !,
+    prolog_strip_quote_(Inner, Raw),
+    prolog_goal_term_(Raw, Ctx, Out).
+prolog_goal_term_(['quote', Inner], Ctx, Out) :- !,
+    prolog_strip_quote_(Inner, Raw),
+    prolog_goal_term_(Raw, Ctx, Out).
+prolog_goal_term_(In, _, In) :-
+    atom(In), In \== [], !.
+prolog_goal_term_([Head|Args], Ctx, Out) :-
+    atom(Head), Head \== [], !,
+    prolog_compound_goal_(Head, Args, Ctx, Out).
+prolog_goal_term_(In, Ctx, _) :-
+    throw(error(type_error(callable, In), Ctx)).
+
+prolog_compound_goal_(':-', [H, B], Ctx, ':-'(PH, PB)) :- !,
+    prolog_goal_term_(H, Ctx, PH),
+    prolog_goal_term_(B, Ctx, PB).
+prolog_compound_goal_(':-', [B], Ctx, ':-'(PB)) :- !,
+    prolog_goal_term_(B, Ctx, PB).
+prolog_compound_goal_(not, [G], Ctx, '\\+'(PG)) :- !,
+    prolog_goal_term_(G, Ctx, PG).
+prolog_compound_goal_('\\+', [G], Ctx, '\\+'(PG)) :- !,
+    prolog_goal_term_(G, Ctx, PG).
+prolog_compound_goal_(once, [G], Ctx, once(PG)) :- !,
+    prolog_goal_term_(G, Ctx, PG).
+prolog_compound_goal_(ignore, [G], Ctx, ';'(('->'(PG, true)), true)) :- !,
+    prolog_goal_term_(G, Ctx, PG).
+prolog_compound_goal_(',', [G1, G2|Gs], Ctx, Out) :- !,
+    prolog_fold_goal_(',', [G1, G2|Gs], Ctx, Out).
+prolog_compound_goal_(';', [G1, G2|Gs], Ctx, Out) :- !,
+    prolog_fold_goal_(';', [G1, G2|Gs], Ctx, Out).
+prolog_compound_goal_('->', [C, T], Ctx, '->'(PC, PT)) :- !,
+    prolog_goal_term_(C, Ctx, PC),
+    prolog_goal_term_(T, Ctx, PT).
+prolog_compound_goal_('*->', [C, T], Ctx, Out) :- !,
+    prolog_goal_term_(C, Ctx, PC),
+    prolog_goal_term_(T, Ctx, PT),
+    Out =.. ['*->', PC, PT].
+prolog_compound_goal_(forall, [C, A], Ctx, '\\+'(','(PC, '\\+'(PA)))) :- !,
+    prolog_goal_term_(C, Ctx, PC),
+    prolog_goal_term_(A, Ctx, PA).
+% Scryer's consult lives in loader and takes an atom; MeTTa strings arrive as '$str'(Atom).
+prolog_compound_goal_(consult, [Path], _, loader:consult(Atom)) :-
+    normalize_name_arg_(Path, Atom), !.
+prolog_compound_goal_(use_module, [Path], _, loader:use_module(Atom)) :-
+    normalize_name_arg_(Path, Atom), !.
+prolog_compound_goal_(Head, [Tmpl, Goal, Bag], Ctx, Out) :-
+    ( Head == findall ; Head == bagof ; Head == setof ), !,
+    prolog_data_term_(Tmpl, Ctx, PTmpl),
+    prolog_goal_term_(Goal, Ctx, PGoal),
+    prolog_data_term_(Bag, Ctx, PBag),
+    Out =.. [Head, PTmpl, PGoal, PBag].
+prolog_compound_goal_(catch, [Goal, Ball, Rec], Ctx, catch(PGoal, PBall, PRec)) :- !,
+    prolog_goal_term_(Goal, Ctx, PGoal),
+    prolog_data_term_(Ball, Ctx, PBall),
+    prolog_goal_term_(Rec, Ctx, PRec).
+prolog_compound_goal_(':', [Mod, Goal], Ctx, ':'(Mod, PGoal)) :-
+    atom(Mod), !,
+    prolog_goal_term_(Goal, Ctx, PGoal).
+prolog_compound_goal_(call, [G], Ctx, call(PG)) :- !,
+    prolog_goal_term_(G, Ctx, PG).
+prolog_compound_goal_(Head, Args, Ctx, Out) :-
+    prolog_data_args_(Args, Ctx, PArgs),
+    Out =.. [Head|PArgs].
+
+prolog_fold_goal_(_, [G], Ctx, PG) :- !,
+    prolog_goal_term_(G, Ctx, PG).
+prolog_fold_goal_(Op, [G|Gs], Ctx, Out) :-
+    prolog_goal_term_(G, Ctx, PG),
+    prolog_fold_goal_(Op, Gs, Ctx, PRest),
+    Out =.. [Op, PG, PRest].
+
+prolog_data_args_([], _, []).
+prolog_data_args_([A|As], Ctx, [P|Ps]) :-
+    prolog_data_term_(A, Ctx, P),
+    prolog_data_args_(As, Ctx, Ps).
+
+prolog_data_term_(In, _, In) :- var(In), !.
+prolog_data_term_('$dec'(A), _, Out) :- atom(A), !,
+    ( num_val_('$dec'(A), N) -> Out = N ; Out = '$dec'(A) ).
+prolog_data_term_('$str'(A), _, '$str'(A)) :- atom(A), !.
+prolog_data_term_(['Predicate', Inner], Ctx, Out) :- !,
+    prolog_strip_quote_(Inner, Raw),
+    prolog_goal_term_(Raw, Ctx, Out).
+prolog_data_term_(['quote', Inner], Ctx, Out) :- !,
+    prolog_strip_quote_(Inner, Raw),
+    prolog_data_term_(Raw, Ctx, Out).
+prolog_data_term_(['library', Arg], Ctx, library(PArg)) :- !,
+    prolog_data_term_(Arg, Ctx, PArg).
+prolog_data_term_([Head|Args], Ctx, Out) :-
+    atom(Head), prolog_op_functor_(Head), !,
+    prolog_op_term_(Head, Args, Ctx, Out).
+prolog_data_term_([], _, []) :- !.
+prolog_data_term_([H|T], Ctx, [H1|T1]) :- !,
+    prolog_data_term_(H, Ctx, H1),
+    prolog_data_term_(T, Ctx, T1).
+prolog_data_term_(In, _, In).
+
+prolog_op_term_(Head, Args, Ctx, Out) :-
+    prolog_control_functor_(Head), !,
+    prolog_compound_goal_(Head, Args, Ctx, Out).
+prolog_op_term_(Head, Args, Ctx, Out) :-
+    prolog_data_args_(Args, Ctx, PArgs),
+    Out =.. [Head|PArgs].
+
+prolog_control_functor_(',').
+prolog_control_functor_(';').
+prolog_control_functor_('->').
+prolog_control_functor_('*->').
+prolog_control_functor_('\\+').
+prolog_control_functor_(not).
+
+prolog_op_functor_(Op) :- prolog_control_functor_(Op), !.
+prolog_op_functor_(':-').
+prolog_op_functor_('?-').
+prolog_op_functor_('+').
+prolog_op_functor_('-').
+prolog_op_functor_('*').
+prolog_op_functor_('/').
+prolog_op_functor_('//').
+prolog_op_functor_(mod).
+prolog_op_functor_(rem).
+prolog_op_functor_(abs).
+prolog_op_functor_(min).
+prolog_op_functor_(max).
+prolog_op_functor_(sqrt).
+prolog_op_functor_('**').
+prolog_op_functor_('^').
+prolog_op_functor_(div).
+prolog_op_functor_(rdiv).
+prolog_op_functor_('=').
+prolog_op_functor_('\\=').
+prolog_op_functor_('<').
+prolog_op_functor_('>').
+prolog_op_functor_('=<').
+prolog_op_functor_('>=').
+prolog_op_functor_('=:=').
+prolog_op_functor_('=\\=').

@@ -20,7 +20,7 @@
     pyo3 = { version = "0.23", optional = true, features = ["auto-initialize"] }
     libloading = { version = "0.8", optional = true }
     dlopen2 = { version = "0.8", optional = true }
-    wam-core = { git = "https://github.com/hi-z-k/WAM-Core.git", rev = "36974932a0918a55357917d7b70326918d509667", optional = true }
+    wam-core = { git = "https://github.com/hi-z-k/WAM-Core.git", rev = "82d2901fbfd72a4cdb905237edfa822bfff82127", optional = true }
     thiserror = "2"
     rayon = "1"
     dashu = "0.4"
