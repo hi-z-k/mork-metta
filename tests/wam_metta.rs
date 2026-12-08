@@ -469,3 +469,62 @@ fn mork_decimal_float_unification_and_equality_parity_matches_vm() {
         vec!["hit"]
     );
 }
+
+#[test]
+fn load_assertions_preserve_distinct_out_of_i64_integers_and_later_fact() {
+    let initializer = "\
+        (big 99999999999999999999)\n\
+        (big 88888888888888888888)\n\
+        (big -99999999999999999999)\n\
+        (later ok)";
+
+    let bigs = run(initializer, "(match &self (big $x) $x)");
+    assert_eq!(bigs.len(), 3, "{bigs:?}");
+    for expected in [
+        "99999999999999999999",
+        "88888888888888888888",
+        "-99999999999999999999",
+    ] {
+        assert!(bigs.contains(&expected.to_string()), "missing {expected} in {bigs:?}");
+    }
+    assert_eq!(run(initializer, "(match &self (later $x) $x)"), vec!["ok"]);
+}
+
+#[test]
+fn load_other_assertion_loops_preserve_distinct_out_of_i64_integers() {
+    let program = "\
+        (fact-big 99999999999999999999)\n\
+        (: spec-fn (-> Atom (BigRet 44444444444444444444)))\n\
+        (= (spec-fn $x) $x)\n\
+        (= (eq-big 88888888888888888888) first)\n\
+        (= (eq-big 77777777777777777777) second)\n\
+        (= (dyn-big 66666666666666666666) dyn-a)\n\
+        (= (dyn-big 55555555555555555555) dyn-b)\n\
+        (later ok)\n\
+        !(spec-fn tag)\n\
+        !(match &self (fact-big $x) $x)\n\
+        !(match &self (: spec-fn_Spec_[tag] (-> Atom (BigRet $r))) $r)\n\
+        !(collapse (match &self (= (eq-big $n) $tag) ($n $tag)))\n\
+        !(let $_ (add-atom &self (= (dyn-big 1) extra)) (dyn-big 66666666666666666666))\n\
+        !(dyn-big 55555555555555555555)\n\
+        !(match &self (later $x) $x)";
+
+    let results = mork_metta::wam::run_source(program).unwrap();
+    assert_eq!(results.len(), 7);
+    assert_eq!(results[0], "[tag]");
+    assert_eq!(results[1], "[99999999999999999999]");
+    assert_eq!(results[2], "[44444444444444444444]");
+    assert!(
+        results[3].contains("(88888888888888888888 first)"),
+        "{}",
+        results[3]
+    );
+    assert!(
+        results[3].contains("(77777777777777777777 second)"),
+        "{}",
+        results[3]
+    );
+    assert_eq!(results[4], "[dyn-a]");
+    assert_eq!(results[5], "[dyn-b]");
+    assert_eq!(results[6], "[ok]");
+}

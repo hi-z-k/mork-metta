@@ -189,18 +189,14 @@ impl Wam {
         }
 
         // Top-level atoms that are not equations are facts of `&self`.
+        // Share one Lowerer across every assertion loop so deferred temp vars never collide in `asserts`.
         let mut asserts = Vec::new();
+        let mut assert_lowerer = self.lowerer(&self.defs);
         for form in &forms {
             if let TopForm::Definition(e) = form
                 && !is_equation(e)
             {
-                let mut lowerer = self.lowerer(&self.defs);
-                let term = lowerer.fact(e)?;
-                asserts.append(&mut lowerer.take_deferred());
-                asserts.push(Term::Compound(
-                    "space_put_".into(),
-                    vec![Term::Atom("&self".into()), term],
-                ));
+                push_space_assertion(&mut assert_lowerer, e, SpaceAssertOp::Put, &mut asserts)?;
             }
         }
 
@@ -213,13 +209,7 @@ impl Wam {
             }
         }
         for fact in &spec {
-            let mut lowerer = self.lowerer(&self.defs);
-            let term = lowerer.fact(fact)?;
-            asserts.append(&mut lowerer.take_deferred());
-            asserts.push(Term::Compound(
-                "space_put_".into(),
-                vec![Term::Atom("&self".into()), term],
-            ));
+            push_space_assertion(&mut assert_lowerer, fact, SpaceAssertOp::Put, &mut asserts)?;
         }
 
         // A `match &self (= ..)` query reads equations as data: expose them as facts.
@@ -230,24 +220,12 @@ impl Wam {
         }
         if wants_eqs {
             for def in &defs {
-                let mut lowerer = self.lowerer(&self.defs);
-                let term = lowerer.fact(def)?;
-                asserts.append(&mut lowerer.take_deferred());
-                asserts.push(Term::Compound(
-                    "space_put_".into(),
-                    vec![Term::Atom("&self".into()), term],
-                ));
+                push_space_assertion(&mut assert_lowerer, def, SpaceAssertOp::Put, &mut asserts)?;
             }
         }
 
         for def in &dyn_defs {
-            let mut lowerer = self.lowerer(&self.defs);
-            let term = lowerer.fact(def)?;
-            asserts.append(&mut lowerer.take_deferred());
-            asserts.push(Term::Compound(
-                "space_add_".into(),
-                vec![Term::Atom("&self".into()), term, Term::Var("_".into())],
-            ));
+            push_space_assertion(&mut assert_lowerer, def, SpaceAssertOp::Add, &mut asserts)?;
         }
 
         let mut rules = Vec::with_capacity(defs.len());
@@ -383,6 +361,33 @@ impl Default for Wam {
     fn default() -> Self {
         Self::new()
     }
+}
+
+enum SpaceAssertOp {
+    Put,
+    Add,
+}
+
+/// Lowers one fact or rule assertion with its deferred goals into `asserts`.
+fn push_space_assertion(
+    lowerer: &mut Lowerer<'_>,
+    expr: &Expr,
+    op: SpaceAssertOp,
+    asserts: &mut Vec<Term>,
+) -> Result<(), WamError> {
+    let term = lowerer.fact(expr)?;
+    asserts.append(&mut lowerer.take_deferred());
+    let goal = match op {
+        SpaceAssertOp::Put => {
+            Term::Compound("space_put_".into(), vec![Term::Atom("&self".into()), term])
+        }
+        SpaceAssertOp::Add => Term::Compound(
+            "space_add_".into(),
+            vec![Term::Atom("&self".into()), term, Term::Var("_".into())],
+        ),
+    };
+    asserts.push(goal);
+    Ok(())
 }
 
 fn unwrap_host_error(name: &str, args: &[Term]) -> WamError {
