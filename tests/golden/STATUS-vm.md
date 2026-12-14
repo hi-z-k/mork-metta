@@ -1,6 +1,6 @@
 # Golden status: vm
 
-Total 103 | PASS 75 | FAIL 13 | TIMEOUT 9 | CRASH 6
+Total 103 | PASS 74 | FAIL 13 | TIMEOUT 10 | CRASH 6
 
 and_or: PASS
 atomops: PASS
@@ -76,7 +76,7 @@ parametric_types: FAIL exp `[True]` act `[true]`
 parse: PASS
 partialdef: PASS
 peano: TIMEOUT
-permutations: PASS
+permutations: TIMEOUT
 plntest: PASS
 plntestdirect: TIMEOUT
 python: CRASH Error: py-call: python-bridge feature not enabled. Rebuild with --features python-bridge (in 'examples/python.metta' near line 9) 

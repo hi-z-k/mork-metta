@@ -3,6 +3,7 @@ mod lower;
 
 use std::collections::HashMap;
 use std::fmt;
+use std::mem;
 
 use scryer_prolog::{LeafAnswer, Machine, MachineBuilder, Term};
 
@@ -130,16 +131,25 @@ impl Wam {
             }
         }
 
+        // Collect per-fact `(deferred..., insert)` groups into chunked goals (an oversized
+        // individual group is not bounded and stays unsplit in its own chunk) before installing
+        // rules, then execute them after rule installation so bootstrap keeps its original order
+        // without handing a single deeply nested conjunction term downstream.
+        let mut fact_groups = Vec::new();
+        let mut next_group_id = 0usize;
+        let mut push_fact = |expr: &Expr, insert: FactInsert| -> Result<(), WamError> {
+            let group = lower_fact_group(&self.defs, &self.sigs, expr, insert, next_group_id)?;
+            next_group_id += 1;
+            fact_groups.push(group);
+            Ok(())
+        };
+
         // Top-level atoms that are not equations are facts of `&self`.
-        let mut asserts = Vec::new();
         for form in &forms {
             if let TopForm::Definition(e) = form
                 && !is_equation(e)
             {
-                let mut lowerer = Lowerer::new(&self.defs).with_sigs(&self.sigs);
-                let term = lowerer.fact(e)?;
-                asserts.append(&mut lowerer.take_deferred());
-                asserts.push(Term::Compound("space_put_".into(), vec![Term::Atom("&self".into()), term]));
+                push_fact(e, FactInsert::Put)?;
             }
         }
 
@@ -152,10 +162,7 @@ impl Wam {
             }
         }
         for fact in &spec {
-            let mut lowerer = Lowerer::new(&self.defs).with_sigs(&self.sigs);
-            let term = lowerer.fact(fact)?;
-            asserts.append(&mut lowerer.take_deferred());
-            asserts.push(Term::Compound("space_put_".into(), vec![Term::Atom("&self".into()), term]));
+            push_fact(fact, FactInsert::Put)?;
         }
 
         // A `match &self (= ..)` query reads equations as data: expose them as facts.
@@ -166,22 +173,14 @@ impl Wam {
         }
         if wants_eqs {
             for def in &defs {
-                let mut lowerer = Lowerer::new(&self.defs).with_sigs(&self.sigs);
-                let term = lowerer.fact(def)?;
-                asserts.append(&mut lowerer.take_deferred());
-                asserts.push(Term::Compound("space_put_".into(), vec![Term::Atom("&self".into()), term]));
+                push_fact(def, FactInsert::Put)?;
             }
         }
 
         for def in &dyn_defs {
-            let mut lowerer = Lowerer::new(&self.defs).with_sigs(&self.sigs);
-            let term = lowerer.fact(def)?;
-            asserts.append(&mut lowerer.take_deferred());
-            asserts.push(Term::Compound(
-                "space_add_".into(),
-                vec![Term::Atom("&self".into()), term, Term::Var("_".into())],
-            ));
+            push_fact(def, FactInsert::Add)?;
         }
+        let bootstrap_chunks = batch_fact_groups(fact_groups, BOOTSTRAP_CHUNK_GOALS);
 
         let mut rules = Vec::with_capacity(defs.len());
         let mut aux: Vec<Term> = Vec::new();
@@ -240,17 +239,27 @@ impl Wam {
             }
         }
         self.machine.add_clauses(clauses)?;
-        if !asserts.is_empty() {
+        for chunk in bootstrap_chunks {
             self.queries += 1;
             let name = format!("$q{}", self.queries);
             self.machine.add_clauses(vec![Term::Compound(
                 ":-".into(),
-                vec![Term::Atom(name.clone()), conjunction(asserts)],
+                vec![Term::Atom(name.clone()), conjunction(chunk)],
             )])?;
+            // Preserve pre-chunking bootstrap behavior: `LeafAnswer::Exception` fails `load`,
+            // while a chunk with no successful answer (pure `LeafAnswer::False` or iterator
+            // `Err`) stops remaining chunks and still returns `Ok(())`. Distinguish final
+            // choicepoint-exhaustion `False` after `True` from genuine failure.
+            let mut succeeded = false;
             for item in self.machine.run_query(format!("'{name}'.")) {
-                if let Ok(LeafAnswer::Exception(t)) = item {
-                    return Err(WamError(format!("{t:?}")));
+                match item {
+                    Ok(LeafAnswer::True | LeafAnswer::LeafAnswer { .. }) => succeeded = true,
+                    Ok(LeafAnswer::Exception(t)) => return Err(WamError(format!("{t:?}"))),
+                    Ok(LeafAnswer::False) | Err(_) => {}
                 }
+            }
+            if !succeeded {
+                break;
             }
         }
         Ok(())
@@ -456,5 +465,179 @@ fn collect_specializations(e: &Expr, sigs: &lower::Sigs, forms: &[TopForm], out:
     }
     for i in items.iter() {
         collect_specializations(i, sigs, forms, out);
+    }
+}
+
+/// Target goal cap per bootstrap clause when packing multiple fact groups; 512 keeps normal
+/// conjunction nesting well below the ~19k-goal Rust stack-overflow threshold (iterative
+/// `conjunction` does not recurse, so the overflow risk is hypothesized to be downstream recursive
+/// handling of deeply nested `','/2` terms) while amortizing `add_clauses` + `run_query` overhead.
+/// An oversized individual group is not bounded by this cap and is emitted unsplit in its own
+/// chunk.
+const BOOTSTRAP_CHUNK_GOALS: usize = 512;
+
+#[derive(Clone, Copy)]
+enum FactInsert {
+    Put,
+    Add,
+}
+
+/// Lowers one fact into `[deferred..., insert_goal]` with group-local variable names so
+/// distinct facts in the same chunk never collide on `T*` or `$var` names.
+fn lower_fact_group(
+    defs: &HashMap<String, Vec<usize>>,
+    sigs: &lower::Sigs,
+    expr: &Expr,
+    insert: FactInsert,
+    group_idx: usize,
+) -> Result<Vec<Term>, WamError> {
+    let mut lowerer = Lowerer::new(defs).with_sigs(sigs);
+    let term = lowerer.fact(expr)?;
+    let mut group = lowerer.take_deferred();
+    let goal = match insert {
+        FactInsert::Put => {
+            Term::Compound("space_put_".into(), vec![Term::Atom("&self".into()), term])
+        }
+        FactInsert::Add => Term::Compound(
+            "space_add_".into(),
+            vec![Term::Atom("&self".into()), term, Term::Var("_".into())],
+        ),
+    };
+    group.push(goal);
+    scope_term_vars(&mut group, group_idx);
+    Ok(group)
+}
+
+/// Prefixes named variables in `terms` with `G{group_idx}_`, leaving `_` anonymous.
+fn scope_term_vars(terms: &mut [Term], group_idx: usize) {
+    let mut stack: Vec<&mut Term> = terms.iter_mut().collect();
+    while let Some(term) = stack.pop() {
+        match term {
+            Term::Var(name) if name != "_" => {
+                *name = format!("G{group_idx}_{name}");
+            }
+            Term::List(items) | Term::Compound(_, items) => {
+                stack.extend(items.iter_mut());
+            }
+            _ => {}
+        }
+    }
+}
+
+/// Packs complete goal groups into chunks targeting at most `max_goals` goals without ever
+/// splitting a group; empty groups are skipped and an oversized individual group is not
+/// bounded by `max_goals` (it gets its own chunk).
+fn batch_fact_groups(groups: Vec<Vec<Term>>, max_goals: usize) -> Vec<Vec<Term>> {
+    let limit = max_goals.max(1);
+    let mut chunks = Vec::new();
+    let mut current = Vec::new();
+
+    for group in groups {
+        if group.is_empty() {
+            continue;
+        }
+        if !current.is_empty() && current.len() + group.len() > limit {
+            chunks.push(mem::take(&mut current));
+        }
+        current.extend(group);
+        if current.len() >= limit {
+            chunks.push(mem::take(&mut current));
+        }
+    }
+    if !current.is_empty() {
+        chunks.push(current);
+    }
+    chunks
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn goal(name: &str) -> Term {
+        Term::Atom(name.into())
+    }
+
+    #[test]
+    fn batch_skips_empty_groups_and_preserves_order() {
+        let chunks = batch_fact_groups(
+            vec![vec![], vec![goal("a"), goal("b")], vec![], vec![goal("c")]],
+            4,
+        );
+        assert_eq!(chunks, vec![vec![goal("a"), goal("b"), goal("c")]]);
+    }
+
+    #[test]
+    fn batch_never_splits_group_across_chunk_boundary() {
+        let chunks = batch_fact_groups(
+            vec![
+                vec![goal("g1a"), goal("g1b"), goal("g1c")],
+                vec![goal("g2a"), goal("g2b")],
+                vec![goal("g3a")],
+            ],
+            4,
+        );
+        assert_eq!(
+            chunks,
+            vec![
+                vec![goal("g1a"), goal("g1b"), goal("g1c")],
+                vec![goal("g2a"), goal("g2b"), goal("g3a")],
+            ]
+        );
+    }
+
+    #[test]
+    fn batch_isolates_oversized_group_in_own_chunk() {
+        let chunks = batch_fact_groups(
+            vec![
+                vec![goal("a")],
+                vec![goal("b1"), goal("b2"), goal("b3"), goal("b4"), goal("b5")],
+                vec![goal("c")],
+            ],
+            3,
+        );
+        assert_eq!(
+            chunks,
+            vec![
+                vec![goal("a")],
+                vec![goal("b1"), goal("b2"), goal("b3"), goal("b4"), goal("b5")],
+                vec![goal("c")],
+            ]
+        );
+    }
+
+    #[test]
+    fn scope_term_vars_isolates_groups_and_keeps_underscore() {
+        let mut g0 = vec![
+            Term::Compound("number_codes".into(), vec![Term::Var("T1".into())]),
+            Term::Compound(
+                "space_add_".into(),
+                vec![Term::Var("T1".into()), Term::Var("_".into())],
+            ),
+        ];
+        let mut g1 = vec![Term::Compound(
+            "number_codes".into(),
+            vec![Term::Var("T1".into())],
+        )];
+        scope_term_vars(&mut g0, 0);
+        scope_term_vars(&mut g1, 1);
+
+        assert_eq!(
+            g0,
+            vec![
+                Term::Compound("number_codes".into(), vec![Term::Var("G0_T1".into())]),
+                Term::Compound(
+                    "space_add_".into(),
+                    vec![Term::Var("G0_T1".into()), Term::Var("_".into())],
+                ),
+            ]
+        );
+        assert_eq!(
+            g1,
+            vec![Term::Compound(
+                "number_codes".into(),
+                vec![Term::Var("G1_T1".into())],
+            )]
+        );
     }
 }
