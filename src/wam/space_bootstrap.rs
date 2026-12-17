@@ -121,6 +121,7 @@ pub(super) fn plan_install_steps<'a>(
     let mut stats = BootstrapStats::default();
     let mut direct_batch = Vec::new();
     let mut current_fallback = Vec::new();
+    let mut fallback_unit_idx = 0usize;
 
     for (expr, op) in ops {
         if direct_enabled
@@ -143,8 +144,9 @@ pub(super) fn plan_install_steps<'a>(
         }
 
         validate_fallback_expr(expr)?;
-        let term = lowerer.fact(expr)?;
+        let mut term = lowerer.fact(expr)?;
         let mut unit = lowerer.take_deferred();
+        super::hoist_large_subterms(&mut term, &mut unit);
         let goal = match op {
             SpaceAssertOp::Put => {
                 Term::Compound("space_put_".into(), vec![Term::Atom("&self".into()), term])
@@ -155,6 +157,8 @@ pub(super) fn plan_install_steps<'a>(
             ),
         };
         unit.push(goal);
+        super::scope_term_vars(&mut unit, fallback_unit_idx);
+        fallback_unit_idx += 1;
         stats.fallback_units += 1;
         stats.prolog_goals_compiled += unit.len();
         current_fallback.append(&mut unit);

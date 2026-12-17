@@ -1402,9 +1402,12 @@ fn count_complex_nodes(term: &Term) -> usize {
     count
 }
 
-/// Hoists compound/list subterms out of large fact terms into `H_i = Subterm` goals so each
+/// Hoists small compound/list subterms out of large fact terms into `H_i = Subterm` goals so each
 /// `QueryLine` stays well below Scryer's temporary register limit (`MAX_ARITY`).
-fn hoist_large_subterms(term: &mut Term, goals: &mut Vec<Term>) {
+///
+/// Deep subtrees (more than 64 complex nodes) are left intact to preserve prior load behavior for
+/// cases like binary-tree bigint facts that must still hit the register/arity limit.
+pub(super) fn hoist_large_subterms(term: &mut Term, goals: &mut Vec<Term>) {
     if count_complex_nodes(term) <= 64 {
         return;
     }
@@ -1420,7 +1423,9 @@ fn hoist_children(term: &mut Term, goals: &mut Vec<Term>, next_id: &mut usize) {
     for child in children.iter_mut() {
         if matches!(child, Term::List(_) | Term::Compound(_, _)) {
             if count_complex_nodes(child) > 64 {
-                hoist_children(child, goals, next_id);
+                // Leave deep/big subtrees intact: flattening them can turn a previously
+                // rejected oversized term into an accepted one (e.g. binary-tree bigint facts).
+                continue;
             }
             let id = *next_id;
             *next_id += 1;
@@ -1432,7 +1437,7 @@ fn hoist_children(term: &mut Term, goals: &mut Vec<Term>, next_id: &mut usize) {
 }
 
 /// Prefixes named variables in `terms` with `G{group_idx}_`, leaving `_` anonymous.
-fn scope_term_vars(terms: &mut [Term], group_idx: usize) {
+pub(super) fn scope_term_vars(terms: &mut [Term], group_idx: usize) {
     let mut stack: Vec<&mut Term> = terms.iter_mut().collect();
     while let Some(term) = stack.pop() {
         match term {
