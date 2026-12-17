@@ -3,6 +3,7 @@ mod lower;
 mod mork_space;
 mod python;
 mod query;
+mod space_bootstrap;
 
 use std::collections::{HashMap, HashSet};
 use std::fmt;
@@ -11,14 +12,16 @@ use std::path::{Path, PathBuf};
 
 use scryer_prolog::{LeafAnswer, Machine, MachineBuilder, Term};
 
-use crate::atom::Numeric;
+use crate::atom::{Atom, Numeric};
 use crate::parser::{Expr, TopForm, parse_forms};
 use lower::{
     DEC, LowerConfig, Lowerer, MettaImportTarget, STR, canonical_decimal, parse_metta_import_target,
 };
-use mork_space::MorkHooks;
+use mork_space::{MorkHooks, SharedMorkSpaces};
 use python::{GND, HOST_ERROR, PyHostHooks};
 use query::QueryEngine;
+pub use space_bootstrap::BootstrapStats;
+use space_bootstrap::{FreshPredContext, SpaceAssertOp, execute_plan, plan_install_steps};
 
 /// Error from loading or evaluating MeTTa on the WAM.
 #[derive(Debug)]
@@ -56,6 +59,10 @@ pub struct Wam {
     translator_rules: HashSet<String>,
     translator_eqs: Vec<Expr>,
     imported_paths: HashSet<PathBuf>,
+    spaces: SharedMorkSpaces,
+    direct_ground_facts: bool,
+    bootstrap_stats: BootstrapStats,
+    prolog_user_module_mutated: bool,
 }
 
 impl Wam {
@@ -65,7 +72,8 @@ impl Wam {
         let mut machine = MachineBuilder::default()
             .with_toplevel(EMBEDDED_TOPLEVEL)
             .build();
-        machine.set_space_hooks(MorkHooks::default());
+        let spaces = SharedMorkSpaces::default();
+        machine.set_space_hooks(MorkHooks::with_shared(spaces.clone()));
         machine.set_host_call_hooks(PyHostHooks::default());
         // `append/3` and friends are used by lowered `collapse` and `prelude.pl`.
         let mut lists_loaded = false;
@@ -92,7 +100,52 @@ impl Wam {
             translator_rules: HashSet::new(),
             translator_eqs: Vec::new(),
             imported_paths: HashSet::new(),
+            spaces,
+            direct_ground_facts: true,
+            bootstrap_stats: BootstrapStats::default(),
+            prolog_user_module_mutated: false,
         }
+    }
+
+    /// Configures whether eligible ground facts bypass Prolog bootstrap goals and write
+    /// directly to the shared `&self` `MorkSpace`.
+    #[must_use]
+    pub fn with_direct_ground_facts(mut self, enabled: bool) -> Self {
+        self.direct_ground_facts = enabled;
+        self
+    }
+
+    /// Returns cumulative space-bootstrap counters across `load` calls on this instance.
+    #[must_use]
+    pub fn bootstrap_stats(&self) -> BootstrapStats {
+        self.bootstrap_stats
+    }
+
+    /// Returns a snapshot of the atoms currently stored in `&self`.
+    #[must_use]
+    pub fn self_space_atoms(&self) -> Vec<Atom> {
+        self.spaces.get_atoms("&self")
+    }
+
+    fn space_bootstrap_predicates_shadowed(&self) -> bool {
+        let has_any_pred = |name: &str| {
+            self.defs.contains_key(name) || self.dynamic.iter().any(|(n, _)| n == name)
+        };
+        // Any user definition reachable by fallback bootstrap goals makes direct-write diverge.
+        // Include transitive helpers used by space_put_/space_add_ error and resolution paths.
+        // Check by name (any arity) conservatively: shadowing may use unexpected arities.
+        self.prolog_user_module_mutated
+            || has_any_pred("space_put_")
+            || has_any_pred("space_require_reference_")
+            || has_any_pred("space_reference_")
+            || has_any_pred("space_add_")
+            || has_any_pred("space_resolve_")
+            || has_any_pred("rule_add_")
+            || has_any_pred("number_codes")
+            || has_any_pred("atom")
+            || has_any_pred("sub_atom")
+            || has_any_pred("repr_cs_")
+            || has_any_pred("repr_items_")
     }
 
     fn ensure_os(&mut self) -> Result<(), WamError> {
@@ -234,26 +287,14 @@ impl Wam {
             }
         }
 
-        // Collect per-fact `(deferred..., insert)` groups into chunked goals (an oversized
-        // individual group is not bounded and stays unsplit in its own chunk) before installing
-        // rules, then execute them after rule installation so bootstrap keeps its original order
-        // without handing a single deeply nested conjunction term downstream.
-        let cfg = self.lower_config();
-        let mut fact_groups = Vec::new();
-        let mut next_group_id = 0usize;
-        let mut push_fact = |expr: &Expr, insert: FactInsert| -> Result<(), WamError> {
-            let group = lower_fact_group(&self.defs, cfg, expr, insert, next_group_id)?;
-            next_group_id += 1;
-            fact_groups.push(group);
-            Ok(())
-        };
-
-        // Top-level atoms that are not equations are facts of `&self`.
+        // Collect space assertions in prior order, then let `space_bootstrap` plan direct MORK
+        // batches vs bounded-helper Prolog fallback goals.
+        let mut assert_ops: Vec<(&Expr, SpaceAssertOp)> = Vec::new();
         for form in &forms {
             if let TopForm::Definition(e) = form
                 && !is_equation(e)
             {
-                push_fact(e, FactInsert::Put)?;
+                assert_ops.push((e, SpaceAssertOp::Put));
             }
         }
 
@@ -266,7 +307,7 @@ impl Wam {
             }
         }
         for fact in &spec {
-            push_fact(fact, FactInsert::Put)?;
+            assert_ops.push((fact, SpaceAssertOp::Put));
         }
 
         // A `match &self (= ..)` query reads equations as data: expose them as facts.
@@ -277,14 +318,24 @@ impl Wam {
         }
         if wants_eqs {
             for def in &defs {
-                push_fact(def, FactInsert::Put)?;
+                assert_ops.push((def, SpaceAssertOp::Put));
             }
         }
 
         for def in &dyn_defs {
-            push_fact(def, FactInsert::Add)?;
+            assert_ops.push((def, SpaceAssertOp::Add));
         }
-        let bootstrap_chunks = batch_fact_groups(fact_groups, BOOTSTRAP_CHUNK_GOALS);
+
+        let cfg = self.lower_config();
+        let mut assert_lowerer = Lowerer::new(&self.defs).with_config(cfg);
+        let direct_enabled = self.direct_ground_facts && !self.space_bootstrap_predicates_shadowed();
+        let (bootstrap_steps, bootstrap_stats) =
+            plan_install_steps(assert_ops.into_iter(), &mut assert_lowerer, direct_enabled)?;
+        self.bootstrap_stats.direct_facts += bootstrap_stats.direct_facts;
+        self.bootstrap_stats.direct_batches += bootstrap_stats.direct_batches;
+        self.bootstrap_stats.fallback_units += bootstrap_stats.fallback_units;
+        self.bootstrap_stats.fallback_chunks += bootstrap_stats.fallback_chunks;
+        self.bootstrap_stats.prolog_goals_compiled += bootstrap_stats.prolog_goals_compiled;
 
         let mut rules = Vec::with_capacity(defs.len());
         let mut aux: Vec<Term> = Vec::new();
@@ -345,14 +396,20 @@ impl Wam {
         let add_res = self.machine.add_clauses(clauses);
         self.query.invalidate(&mut self.machine);
         add_res?;
-        for chunk in bootstrap_chunks {
-            // Preserve pre-chunking bootstrap behavior: `LeafAnswer::Exception` fails `load`,
-            // while a chunk with no successful answer (pure `LeafAnswer::False` or iterator
-            // `Err`) stops remaining chunks and still returns `Ok(())`.
-            let succeeded = self.query.run_bootstrap_chunk(&mut self.machine, chunk)?;
-            if !succeeded {
-                break;
-            }
+
+        {
+            let spaces = self.spaces.clone();
+            let mut pred_ctx = FreshPredContext {
+                defs: &self.defs,
+                dynamic: &self.dynamic,
+                imported: &self.imported_prolog_funcs,
+                translator_rules: &self.translator_rules,
+                machine: &mut self.machine,
+                query: &mut self.query,
+                next_name_id: 0,
+                used: HashSet::new(),
+            };
+            execute_plan(bootstrap_steps, &spaces, &mut pred_ctx)?;
         }
         Ok(())
     }
@@ -374,6 +431,11 @@ impl Wam {
         collect_literal_op_names(e, "import_prolog_function", &mut self.imported_prolog_funcs);
         self.dynamic_prolog_imports |= has_nonliteral_import_prolog_function(e);
         collect_literal_op_names(e, "add-translator-rule!", &mut self.translator_rules);
+        if !self.prolog_user_module_mutated && expr_may_mutate_prolog_user_module(e) {
+            // Conservative: generated eval/parse/call/reduce/succeeds/host-bridge paths may
+            // assert/retract or otherwise shadow bootstrap predicates; disable direct bypass.
+            self.prolog_user_module_mutated = true;
+        }
         let cfg = LowerConfig {
             sigs: &self.sigs,
             imported: &self.imported_prolog_funcs,
@@ -633,6 +695,35 @@ impl Wam {
 
 /// True if `e` references Prolog bridge forms, `library(os)` predicates, or dynamic
 /// evaluation/parsing/host-call forms that may invoke `library(os)` at run time.
+fn expr_may_mutate_prolog_user_module(e: &Expr) -> bool {
+    match e {
+        Expr::Symbol(_) | Expr::Str(_) | Expr::Number(_) => false,
+        Expr::List(items) => {
+            if let Some(Expr::Symbol(head)) = items.first()
+                && matches!(
+                    head.as_str(),
+                    "callPredicate"
+                        | "succeedsPredicate"
+                        | "assertzPredicate"
+                        | "retractPredicate"
+                        | "import_prolog_function"
+                        | "add-translator-rule!"
+                        | "translatePredicate"
+                        | "eval"
+                        | "parse"
+                        | "call"
+                        | "reduce"
+                        | "py-call"
+                        | "py-eval"
+                )
+            {
+                return true;
+            }
+            items.iter().any(expr_may_mutate_prolog_user_module)
+        }
+    }
+}
+
 fn expr_needs_os(e: &Expr) -> bool {
     match e {
         Expr::Symbol(s) => {
@@ -769,6 +860,15 @@ pub fn run_source(src: &str) -> Result<Vec<String>, WamError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dynamic_call_and_reduce_disable_direct_bootstrap() {
+        for source in ["!(call (unknown))", "!(reduce (unknown))"] {
+            let forms = parse_forms(source).unwrap();
+            let (TopForm::Runnable(expr) | TopForm::Definition(expr)) = &forms[0];
+            assert!(expr_may_mutate_prolog_user_module(expr), "{source}");
+        }
+    }
 
     #[test]
     fn ensure_prolog_module_sets_loaded_only_after_success_and_retries_after_failure() {

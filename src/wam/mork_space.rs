@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 
 use scryer_prolog::{SpaceHookError, SpaceHooks, Term};
 
@@ -8,15 +9,44 @@ use crate::space::{MorkSpace, Pattern, Space};
 
 use super::{DEC, STR, back, canonical_decimal};
 
+/// Thread-safe handle to the `MorkSpace` registry shared between `Wam` and `MorkHooks`.
+#[derive(Clone, Default)]
+pub(super) struct SharedMorkSpaces(Arc<Mutex<HashMap<String, MorkSpace>>>);
+
+impl SharedMorkSpaces {
+    pub(super) fn add_atoms_bulk(&self, space: &str, atoms: &[Atom]) -> Result<(), String> {
+        if atoms.is_empty() {
+            return Ok(());
+        }
+        let mut spaces = self.0.lock().unwrap();
+        spaces
+            .entry(space.to_owned())
+            .or_insert_with(MorkSpace::new)
+            .add_atoms_bulk(atoms)
+    }
+
+    pub(super) fn get_atoms(&self, space: &str) -> Vec<Atom> {
+        let spaces = self.0.lock().unwrap();
+        spaces.get(space).map(Space::get_atoms).unwrap_or_default()
+    }
+}
+
 #[derive(Default)]
 pub(super) struct MorkHooks {
-    spaces: HashMap<String, MorkSpace>,
+    spaces: SharedMorkSpaces,
+}
+
+impl MorkHooks {
+    pub(super) fn with_shared(spaces: SharedMorkSpaces) -> Self {
+        Self { spaces }
+    }
 }
 
 impl SpaceHooks for MorkHooks {
     fn add(&mut self, space: &str, term: &Term) -> Result<(), SpaceHookError> {
         let atom = expr_to_atom(&space_expr(term)?);
-        self.spaces
+        let mut spaces = self.spaces.0.lock().unwrap();
+        spaces
             .entry(space.to_owned())
             .or_insert_with(MorkSpace::new)
             .add_atom(&atom)
@@ -24,7 +54,8 @@ impl SpaceHooks for MorkHooks {
     }
 
     fn remove(&mut self, space: &str, term: &Term) -> Result<(), SpaceHookError> {
-        if let Some(space) = self.spaces.get(space) {
+        let spaces = self.spaces.0.lock().unwrap();
+        if let Some(space) = spaces.get(space) {
             let atom = expr_to_atom(&space_expr(term)?);
             space.remove_atom(&atom).map_err(SpaceHookError::new)?;
         }
@@ -32,7 +63,8 @@ impl SpaceHooks for MorkHooks {
     }
 
     fn matches(&mut self, space: &str, term: &Term) -> Result<Vec<Term>, SpaceHookError> {
-        let Some(space) = self.spaces.get(space) else {
+        let spaces = self.spaces.0.lock().unwrap();
+        let Some(space) = spaces.get(space) else {
             return Ok(Vec::new());
         };
         let pattern = if matches!(term, Term::Var(_)) {

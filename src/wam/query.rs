@@ -188,6 +188,23 @@ impl QueryEngine {
         })
     }
 
+    /// Compiles and executes a named zero-arity bootstrap region, then reclaims its code.
+    ///
+    /// Used by space bootstrap bounded-helper fallback chunks so transient helper clauses do not
+    /// leak into the permanent code area.
+    pub(super) fn run_bootstrap_region(
+        &mut self,
+        machine: &mut Machine,
+        pred_name: &str,
+        clauses: Vec<Term>,
+    ) -> Result<bool, WamError> {
+        self.compile_and_run_transient(machine, clauses, |m| {
+            m.run_predicate(pred_name, &[])
+                .map_err(WamError)
+                .and_then(consume_bootstrap)
+        })
+    }
+
     /// Evaluates a MeTTa expression `e` against `machine` and returns all solutions.
     pub(super) fn eval(
         &mut self,
@@ -1171,6 +1188,8 @@ mod tests {
         let mut wam = Wam::new();
         wam.set_query_cache_enabled(true);
         wam.load("(= (id $x) $x)").unwrap();
+        // Startup loads OS lazily; eval/parse may trigger it. Snapshot after explicit load.
+        wam.ensure_os().unwrap();
         let before_code = wam.code_len();
 
         assert_eq!(eval_str(&mut wam, "!(eval (id 7))"), vec!["7"]);

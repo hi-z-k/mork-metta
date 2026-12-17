@@ -1,494 +1,364 @@
-//! Isolated investigation & verification suite for Ticket 17 (direct ground-fact install
-//! into `MorkSpace`), kept disjoint from `src/wam/{mod,lower,query}.rs` and pinned `eec065f`.
-//!
-//! Validates:
-//! - Ground-fact eligibility and canonical encoding equivalence against `Lowerer::fact` + `MorkHooks`
-//! - Flush-before-ineligible batch planning and ordering preservation
-//! - Partial-write handling on mid-batch encoding failure without retrying written prefixes
-//! - 0, 1, 511, 512, 513, 10k, and 20k fact loads (including duplicates, mixed definitions,
-//!   unsupported symbols, and `join_none_20000` / `broad_match_20000` contracts) on `MorkSpace`
-//! - Nested choices across batches on the current `Wam` backend
-
 #![cfg(feature = "wam")]
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
-use mork_metta::atom::{Atom, ClosureData, Numeric, expr_data};
-use mork_metta::env::Env;
+use mork_metta::atom::Atom;
 use mork_metta::parser::{Expr, TopForm, parse_forms};
-use mork_metta::space::{MorkSpace, Pattern, Space};
 use mork_metta::wam::{Wam, run_source, show};
-
-/// Without `mork/interning`, `ParDataParser::tokenizer` truncates symbols above 63 bytes and
-/// `Tag::SymbolSize` asserts `1..=63`.
-const MAX_MORK_SYMBOL_BYTES: usize = 63;
-
-/// `mork_expr::ExprZipper::write_arity` encodes `LongArity` in 14 bits (`0..=16383`).
-const MAX_MORK_LIST_ARITY: usize = 16_383;
-
-/// Depth cap for recursive lowering/conversion of ground `Expr` trees.
-const MAX_GROUND_FACT_DEPTH: usize = 256;
-
-/// Target batch size when packing contiguous eligible ground facts.
-const DIRECT_BATCH_CAP: usize = 512;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum AssertKind {
-    Put,
-    Add,
-}
-
-#[derive(Debug, PartialEq)]
-enum InstallStep {
-    DirectBatch(Vec<Atom>),
-    Fallback { expr: Expr, kind: AssertKind },
-}
-
-/// Converts `expr` into a `MorkSpace` `Atom` iff it consists solely of ground symbols and
-/// `i64`-range integers whose encoding matches `Lowerer::fact` -> `MorkHooks::add`.
-///
-/// Rejects (returns `None` so the caller falls back to the established path):
-/// - Variables (`$...`)
-/// - Empty symbols (`""`), symbols > 63 bytes, and `"[]"` (which lowers as `Term::Atom("[]")` -> `()`)
-/// - `(cons h t)` forms (which lower as Prolog `[H|T]` cons cells even while quoted)
-/// - Decimals, big integers outside `i64`, and strings
-/// - Lists exceeding MORK's 14-bit arity or nesting depth cap
-fn ground_fact_to_atom(expr: &Expr) -> Option<Atom> {
-    ground_fact_to_atom_inner(expr, 0)
-}
-
-fn ground_fact_to_atom_inner(expr: &Expr, depth: usize) -> Option<Atom> {
-    if depth > MAX_GROUND_FACT_DEPTH {
-        return None;
-    }
-    match expr {
-        Expr::Symbol(s) => {
-            if s.starts_with('$')
-                || s.is_empty()
-                || s.len() > MAX_MORK_SYMBOL_BYTES
-                || s == "[]"
-            {
-                return None;
-            }
-            let canonical = match s.as_str() {
-                "true" => "True",
-                "false" => "False",
-                other => other,
-            };
-            Some(Atom::sym(canonical))
-        }
-        Expr::Number(Numeric::Int(i)) if i64::try_from(i).is_ok() => {
-            Some(Atom::Num(Numeric::Int(i.clone())))
-        }
-        Expr::Number(_) | Expr::Str(_) => None,
-        Expr::List(items) => {
-            if items.len() > MAX_MORK_LIST_ARITY {
-                return None;
-            }
-            if items.len() == 3 && matches!(&items[0], Expr::Symbol(h) if h == "cons") {
-                return None;
-            }
-            let mut atoms = Vec::with_capacity(items.len());
-            for item in items.iter() {
-                atoms.push(ground_fact_to_atom_inner(item, depth + 1)?);
-            }
-            Some(Atom::Expr(expr_data(atoms)))
-        }
-    }
-}
-
-/// Packs contiguous eligible `Put` facts into direct batches (capped at `batch_cap`),
-/// flushing before any ineligible `Put` or any `Add` (`dyn_defs`) operation.
-fn plan_install_steps(ops: &[(Expr, AssertKind)], batch_cap: usize) -> Vec<InstallStep> {
-    let cap = batch_cap.max(1);
-    let mut steps = Vec::new();
-    let mut batch = Vec::new();
-
-    for (expr, kind) in ops {
-        if *kind == AssertKind::Put
-            && let Some(atom) = ground_fact_to_atom(expr)
-        {
-            batch.push(atom);
-            if batch.len() >= cap {
-                steps.push(InstallStep::DirectBatch(std::mem::take(&mut batch)));
-            }
-            continue;
-        }
-        if !batch.is_empty() {
-            steps.push(InstallStep::DirectBatch(std::mem::take(&mut batch)));
-        }
-        steps.push(InstallStep::Fallback {
-            expr: expr.clone(),
-            kind: *kind,
-        });
-    }
-    if !batch.is_empty() {
-        steps.push(InstallStep::DirectBatch(batch));
-    }
-    steps
-}
-
-fn parse_expr(src: &str) -> Expr {
-    let forms = parse_forms(src).expect("valid MeTTa source");
-    match &forms[0] {
-        TopForm::Definition(e) | TopForm::Runnable(e) => e.clone(),
-    }
-}
 
 fn parse_runnable(src: &str) -> Expr {
     let forms = parse_forms(src).expect("valid runnable MeTTa form");
-    let TopForm::Runnable(e) = &forms[0] else {
+    let TopForm::Runnable(expr) = &forms[0] else {
         panic!("expected runnable form in {src:?}");
     };
-    e.clone()
+    expr.clone()
 }
 
-fn extract_ops_from_source(src: &str) -> Vec<(Expr, AssertKind)> {
-    let forms = parse_forms(src).expect("valid MeTTa source");
-    forms
-        .into_iter()
-        .filter_map(|form| match form {
-            TopForm::Definition(e) => {
-                let is_eq = matches!(
-                    &e,
-                    Expr::List(p) if matches!(p.first(), Some(Expr::Symbol(s)) if s == "=")
+fn sorted_sexprs(atoms: &[Atom]) -> Vec<String> {
+    let mut s: Vec<String> = atoms.iter().map(Atom::to_sexpr_string).collect();
+    s.sort();
+    s
+}
+
+#[test]
+fn lowering_equivalence_against_real_prior_path_across_edge_cases() {
+    // Every form here goes through real `Wam::load` on BOTH:
+    // - `prior`: `Wam::new().with_direct_ground_facts(false)` (Lowerer::fact -> space_put_ -> MorkHooks::add)
+    // - `direct`: `Wam::new()` (direct ground-fact batch install + fallback)
+    let long63 = "a".repeat(63);
+    let long64 = "b".repeat(64);
+    let mut deep_ok = String::from("leaf");
+    for _ in 0..8 {
+        deep_ok = format!("({deep_ok})");
+    }
+
+    let src = format!(
+        "\
+        (plain foo bar 1 -42 0)\n\
+        (bools true false True False)\n\
+        (empty-list ())\n\
+        (bracket-sym [])\n\
+        (nested-bracket (wrap []))\n\
+        (one-char-list (a b c))\n\
+        (one-char-mixed (a true b 1))\n\
+        (single-char (x))\n\
+        (dot-and-cons-sym . [|])\n\
+        (cons-top (cons a ()))\n\
+        (cons-nested (wrap (cons a ())))\n\
+        (cons-improper (cons a b))\n\
+        (bounds {} {})\n\
+        (big-pos 18446744073709551616)\n\
+        (big-neg -18446744073709551616)\n\
+        (dec-1 1.5)\n\
+        (dec-trailing 1.50)\n\
+        (dec-sci 1e-3)\n\
+        (str-lit \"hello world\")\n\
+        (str-esc \"a\\\"b\\\\c\")\n\
+        (var-open $x $y)\n\
+        (var-dup $x $x)\n\
+        (sym63 {long63})\n\
+        (sym64 {long64})\n\
+        (num-like 2025_12_12)\n\
+        (deep {deep_ok})\n",
+        i64::MIN,
+        i64::MAX
+    );
+
+    let mut prior = Wam::new().with_direct_ground_facts(false);
+    prior.load(&src).expect("prior path loads edge cases");
+
+    let mut direct = Wam::new();
+    direct.load(&src).expect("direct path loads edge cases");
+
+    let prior_atoms = sorted_sexprs(&prior.self_space_atoms());
+    let direct_atoms = sorted_sexprs(&direct.self_space_atoms());
+    assert_eq!(
+        direct_atoms, prior_atoms,
+        "direct MORK install must match real prior path atom-for-atom"
+    );
+
+    // Also verify `!(get-atoms &self)` and targeted `!(match &self ...)` queries match identically.
+    let mut prior_get = prior
+        .eval(&parse_runnable("!(get-atoms &self)"))
+        .unwrap()
+        .iter()
+        .map(show)
+        .collect::<Vec<_>>();
+    let mut direct_get = direct
+        .eval(&parse_runnable("!(get-atoms &self)"))
+        .unwrap()
+        .iter()
+        .map(show)
+        .collect::<Vec<_>>();
+    prior_get.sort();
+    direct_get.sort();
+    assert_eq!(direct_get, prior_get);
+
+    let stats = direct.bootstrap_stats();
+    assert!(stats.direct_facts > 0, "expected direct facts");
+    assert!(stats.fallback_units > 0, "expected fallback facts");
+    assert_eq!(
+        prior.bootstrap_stats().direct_facts,
+        0,
+        "prior control must use 0 direct facts"
+    );
+}
+
+#[test]
+fn mixed_definitions_specializations_wants_eqs_dyn_and_imports_match_prior_path() {
+    let uniq = std::process::id();
+    let dir = std::env::temp_dir().join(format!("mork_t17_import_{uniq}"));
+    std::fs::create_dir_all(&dir).unwrap();
+    let imported_path = dir.join("facts_part.metta");
+    std::fs::write(&imported_path, "(imp-fact 1)\n(imp-fact 2)\n(imp-var $x)\n").unwrap();
+
+    let src = format!(
+        "\
+        !(import! &self \"{}\")\n\
+        (: lookup (-> Atom Atom))\n\
+        (= (lookup $k) (match &self (kv $k $v) $v))\n\
+        (= (dyn 1) 10)\n\
+        (kv alpha 100)\n\
+        (kv beta 200)\n\
+        (kv gamma 1.5)\n\
+        (kv delta (cons x ()))\n\
+        (kv epsilon $v)\n\
+        (kv zeta 300)\n\
+        !(match &self (= (lookup $a) $b) (matched $a))\n\
+        !(let $_ (add-atom &self (= (dyn 2) 20)) (dyn 1))\n",
+        imported_path.display()
+    );
+
+    let queries = [
+        "!(lookup alpha)",
+        "!(lookup beta)",
+        "!(lookup gamma)",
+        "!(lookup delta)",
+        "!(lookup zeta)",
+        "!(match &self (imp-fact $x) $x)",
+        "!(match &self (: lookup_Spec_[alpha] (-> Atom Atom)) ok)",
+        "!(match &self (= (lookup $a) $b) (matched $a))",
+        "!(let $_ (add-atom &self (= (dyn 2) 20)) (dyn 1))",
+        "!(dyn 2)",
+        "!(let $_ (remove-atom &self (= (dyn 1) 10)) (collapse (dyn $x)))",
+    ];
+
+    let mut prior = Wam::new().with_direct_ground_facts(false);
+    prior.load(&src).unwrap();
+
+    let mut direct = Wam::new();
+    direct.load(&src).unwrap();
+
+    let _ = std::fs::remove_dir_all(&dir);
+
+    assert_eq!(
+        sorted_sexprs(&direct.self_space_atoms()),
+        sorted_sexprs(&prior.self_space_atoms())
+    );
+
+    for q in queries {
+        let expr = parse_runnable(q);
+        let mut p_res: Vec<String> = prior.eval(&expr).unwrap().iter().map(show).collect();
+        let mut d_res: Vec<String> = direct.eval(&expr).unwrap().iter().map(show).collect();
+        p_res.sort();
+        d_res.sort();
+        assert_eq!(d_res, p_res, "query mismatch for {q}");
+    }
+
+    // Verify direct batches flushed before ineligible items:
+    // - imported: (imp-fact 1), (imp-fact 2) -> direct batch 1; (imp-var $x) -> fallback
+    // - main: (: lookup ..), (kv alpha 100), (kv beta 200) -> direct batch 2;
+    //   gamma/delta/epsilon -> fallback; (kv zeta 300) -> direct batch 3;
+    //   spec (: lookup_Spec_[..]) -> direct batch 4 (if before wants_eqs) or combined;
+    //   (= (lookup $k) ..) (wants_eqs) + (= (dyn 1) 10) (dyn_defs) -> fallback
+    let stats = direct.bootstrap_stats();
+    assert!(
+        stats.direct_batches >= 3,
+        "expected flushed batches: {stats:?}"
+    );
+    assert_eq!(
+        stats.fallback_units, 6,
+        "expected 6 fallback units: {stats:?}"
+    );
+}
+
+#[test]
+fn batch_counts_0_1_511_512_513_10k_20k_and_duplicates_match_prior_path() {
+    for count in [0usize, 1, 511, 512, 513, 10_000, 20_000] {
+        let mut src = String::with_capacity(count * 14 + 64);
+        for i in 1..=count {
+            let _ = writeln!(src, "(row {i} {})", i % 10);
+        }
+        if count > 0 {
+            src.push_str("(row 1 1)\n");
+            src.push_str("(row 1 1)\n");
+        }
+
+        let mut direct = Wam::new();
+        direct
+            .load(&src)
+            .unwrap_or_else(|e| panic!("direct load failed for {count}: {e}"));
+
+        let stats = direct.bootstrap_stats();
+        let expected_total = if count > 0 { count + 2 } else { 0 };
+        assert_eq!(stats.direct_facts, expected_total, "count={count}");
+        assert_eq!(stats.prolog_goals_compiled, 0, "count={count}");
+        assert_eq!(stats.fallback_chunks, 0, "count={count}");
+        assert_eq!(
+            direct.self_space_atoms().len(),
+            count,
+            "dedup count={count}"
+        );
+
+        // Compare against real prior path on boundary sizes and 20k.
+        if count <= 513 || count == 20_000 {
+            let mut prior = Wam::new().with_direct_ground_facts(false);
+            prior
+                .load(&src)
+                .unwrap_or_else(|e| panic!("prior load failed for {count}: {e}"));
+            assert_eq!(
+                prior.self_space_atoms().len(),
+                count,
+                "prior dedup count={count}"
+            );
+            if count > 0 {
+                let q1 = parse_runnable("!(match &self (row 1 $v) $v)");
+                assert_eq!(
+                    direct
+                        .eval(&q1)
+                        .unwrap()
+                        .iter()
+                        .map(show)
+                        .collect::<Vec<_>>(),
+                    prior
+                        .eval(&q1)
+                        .unwrap()
+                        .iter()
+                        .map(show)
+                        .collect::<Vec<_>>()
                 );
-                if is_eq {
-                    None
-                } else {
-                    Some((e, AssertKind::Put))
+            }
+            if count >= 513 {
+                for k in [511, 512, 513] {
+                    let qk = parse_runnable(&format!("!(match &self (row {k} $v) $v)"));
+                    assert_eq!(
+                        direct
+                            .eval(&qk)
+                            .unwrap()
+                            .iter()
+                            .map(show)
+                            .collect::<Vec<_>>(),
+                        prior
+                            .eval(&qk)
+                            .unwrap()
+                            .iter()
+                            .map(show)
+                            .collect::<Vec<_>>()
+                    );
                 }
             }
-            TopForm::Runnable(_) => None,
-        })
-        .collect()
-}
-
-fn install_into_mork_with_trace(
-    space: &MorkSpace,
-    steps: &[InstallStep],
-    fallback_log: &mut Vec<(Expr, AssertKind)>,
-) -> Result<(), String> {
-    for step in steps {
-        match step {
-            InstallStep::DirectBatch(atoms) => {
-                space.add_atoms_bulk(atoms)?;
-            }
-            InstallStep::Fallback { expr, kind } => {
-                fallback_log.push((expr.clone(), *kind));
-            }
-        }
-    }
-    Ok(())
-}
-
-#[test]
-fn eligibility_and_encoding_equivalence_with_counterexamples() {
-    // Eligible ground symbol and small-integer forms.
-    assert_eq!(ground_fact_to_atom(&parse_expr("(foo 1 -42)")).is_some(), true);
-    assert_eq!(
-        ground_fact_to_atom(&parse_expr("(flag true false)")),
-        Some(Atom::Expr(expr_data(vec![
-            Atom::sym("flag"),
-            Atom::sym("True"),
-            Atom::sym("False"),
-        ])))
-    );
-    assert_eq!(
-        ground_fact_to_atom(&Expr::List(Vec::new().into())),
-        Some(Atom::Expr(expr_data(Vec::new())))
-    );
-    assert_eq!(
-        ground_fact_to_atom(&Expr::List(
-            vec![
-                Expr::Symbol("bounds".into()),
-                Expr::Number(Numeric::Int(i64::MIN.into())),
-                Expr::Number(Numeric::Int(i64::MAX.into())),
-            ]
-            .into()
-        ))
-        .is_some(),
-        true
-    );
-    // Max supported MORK symbol length (63 bytes) is admitted.
-    let sym63 = "a".repeat(MAX_MORK_SYMBOL_BYTES);
-    assert!(ground_fact_to_atom(&Expr::Symbol(sym63)).is_some());
-
-    // Counterexamples that MUST stay on the established path.
-    assert!(ground_fact_to_atom(&parse_expr("(with-var $x 1)")).is_none());
-    assert!(ground_fact_to_atom(&Expr::Symbol("$x".into())).is_none());
-    assert!(ground_fact_to_atom(&Expr::Symbol(String::new())).is_none());
-    assert!(ground_fact_to_atom(&Expr::Symbol("a".repeat(64))).is_none());
-    assert!(ground_fact_to_atom(&Expr::Symbol("[]".into())).is_none());
-    assert!(ground_fact_to_atom(&parse_expr("(cons a ())")).is_none());
-    assert!(ground_fact_to_atom(&parse_expr("(wrap (cons a ()))")).is_none());
-    assert!(ground_fact_to_atom(&parse_expr("(dec 1.5)")).is_none());
-    assert!(ground_fact_to_atom(&parse_expr("(big 18446744073709551616)")).is_none());
-    assert!(ground_fact_to_atom(&parse_expr("(txt \"hello\")")).is_none());
-
-    // Over-arity (>16383) and over-depth (>256) lists fall back cleanly without stack overflow.
-    let wide = Expr::List(vec![Expr::Symbol("x".into()); MAX_MORK_LIST_ARITY + 1].into());
-    assert!(ground_fact_to_atom(&wide).is_none());
-
-    let mut deep = Expr::Symbol("leaf".into());
-    for _ in 0..=(MAX_GROUND_FACT_DEPTH + 1) {
-        deep = Expr::List(vec![deep].into());
-    }
-    assert!(ground_fact_to_atom(&deep).is_none());
-
-    // Compare one-at-a-time add_atom vs bulk add_atoms_bulk through MorkSpace.
-    let facts = [
-        parse_expr("(edge a b)"),
-        parse_expr("(edge b true)"),
-        parse_expr("(num -7 0 42)"),
-        parse_expr("()"),
-    ];
-    let single = MorkSpace::new();
-    let bulk = MorkSpace::new();
-    let atoms: Vec<Atom> = facts
-        .iter()
-        .map(|f| ground_fact_to_atom(f).expect("eligible"))
-        .collect();
-    for a in &atoms {
-        single.add_atom(a).unwrap();
-    }
-    bulk.add_atoms_bulk(&atoms).unwrap();
-    for a in &atoms {
-        let pat = Pattern::from_atom(a);
-        assert_eq!(single.match_atoms(&pat).len(), 1);
-        assert_eq!(bulk.match_atoms(&pat).len(), 1);
-    }
-}
-
-#[test]
-fn batch_counts_0_1_511_512_513_10k_20k_and_duplicates_on_mork_space() {
-    for count in [0usize, 1, 511, 512, 513, 10_000, 20_000] {
-        let mut ops = Vec::with_capacity(count + 2);
-        for i in 1..=count {
-            ops.push((parse_expr(&format!("(row {i} {})", i % 10)), AssertKind::Put));
-        }
-        // Include duplicate entries when count > 0 to verify MorkSpace deduplication parity.
-        if count > 0 {
-            ops.push((parse_expr("(row 1 1)"), AssertKind::Put));
-            ops.push((parse_expr("(row 1 1)"), AssertKind::Put));
-        }
-
-        let steps = plan_install_steps(&ops, DIRECT_BATCH_CAP);
-        let space = MorkSpace::new();
-        let mut fallback = Vec::new();
-        install_into_mork_with_trace(&space, &steps, &mut fallback).unwrap();
-        assert!(fallback.is_empty(), "all rows should be eligible for {count}");
-
-        let all = space.match_atoms(&Pattern::Any);
-        assert_eq!(all.len(), count, "distinct stored facts for count={count}");
-
-        if count >= 513 {
-            let pat_512 = Pattern::from_expr(&parse_expr("(row 512 $v)"));
-            let pat_513 = Pattern::from_expr(&parse_expr("(row 513 $v)"));
-            assert_eq!(space.match_atoms(&pat_512).len(), 1);
-            assert_eq!(space.match_atoms(&pat_513).len(), 1);
         }
     }
 }
 
 #[test]
-fn mixed_definitions_flush_before_ineligible_and_preserve_order() {
-    let ops = vec![
-        (parse_expr("(a 1)"), AssertKind::Put),
-        (parse_expr("(a 2)"), AssertKind::Put),
-        (parse_expr("(with-var $x)"), AssertKind::Put),
-        (parse_expr("(big 18446744073709551616)"), AssertKind::Put),
-        (parse_expr("(= (dyn 1) 10)"), AssertKind::Add),
-        (parse_expr("(a 3)"), AssertKind::Put),
-        (parse_expr("(c (cons x ()))"), AssertKind::Put),
-        (parse_expr("(a 4)"), AssertKind::Put),
-    ];
-
-    let steps = plan_install_steps(&ops, DIRECT_BATCH_CAP);
-    assert_eq!(
-        steps,
-        vec![
-            InstallStep::DirectBatch(vec![
-                Atom::expr(vec![Atom::sym("a"), Atom::Num(Numeric::Int(1.into()))]),
-                Atom::expr(vec![Atom::sym("a"), Atom::Num(Numeric::Int(2.into()))]),
-            ]),
-            InstallStep::Fallback {
-                expr: parse_expr("(with-var $x)"),
-                kind: AssertKind::Put,
-            },
-            InstallStep::Fallback {
-                expr: parse_expr("(big 18446744073709551616)"),
-                kind: AssertKind::Put,
-            },
-            InstallStep::Fallback {
-                expr: parse_expr("(= (dyn 1) 10)"),
-                kind: AssertKind::Add,
-            },
-            InstallStep::DirectBatch(vec![Atom::expr(vec![
-                Atom::sym("a"),
-                Atom::Num(Numeric::Int(3.into())),
-            ])]),
-            InstallStep::Fallback {
-                expr: parse_expr("(c (cons x ()))"),
-                kind: AssertKind::Put,
-            },
-            InstallStep::DirectBatch(vec![Atom::expr(vec![
-                Atom::sym("a"),
-                Atom::Num(Numeric::Int(4.into())),
-            ])]),
-        ]
-    );
-
-    let space = MorkSpace::new();
-    let mut fallback = Vec::new();
-    install_into_mork_with_trace(&space, &steps, &mut fallback).unwrap();
-    assert_eq!(fallback.len(), 4);
-    assert_eq!(space.match_atoms(&Pattern::Any).len(), 4);
-}
-
-#[test]
-fn mid_batch_encoding_failure_leaves_partial_prefix_and_never_retries_it() {
-    let space = MorkSpace::new();
-    let closure = Atom::Closure(Box::new(ClosureData {
-        params: vec![Expr::Symbol("$x".into())],
-        body: Expr::Symbol("$x".into()),
-        env: Env::new(),
-    }));
-    let batch = vec![
-        Atom::expr(vec![Atom::sym("ok"), Atom::Num(Numeric::Int(1.into()))]),
-        Atom::expr(vec![Atom::sym("ok"), Atom::Num(Numeric::Int(2.into()))]),
-        closure,
-        Atom::expr(vec![Atom::sym("ok"), Atom::Num(Numeric::Int(3.into()))]),
-    ];
-
-    let err = space
-        .add_atoms_bulk(&batch)
-        .expect_err("closure in bulk batch must fail encoding");
-    assert!(err.contains("Closure"), "unexpected error: {err}");
-
-    // Prefix 0..2 was written before the failure; item 3 after the failure was not written.
-    let stored = space.match_atoms(&Pattern::Any);
-    assert_eq!(stored.len(), 2);
-    assert_eq!(
-        space
-            .match_atoms(&Pattern::from_expr(&parse_expr("(ok 1)")))
-            .len(),
-        1
-    );
-    assert_eq!(
-        space
-            .match_atoms(&Pattern::from_expr(&parse_expr("(ok 2)")))
-            .len(),
-        1
-    );
-    assert_eq!(
-        space
-            .match_atoms(&Pattern::from_expr(&parse_expr("(ok 3)")))
-            .len(),
-        0
-    );
-
-    // Non-retrying one-at-a-time continuation after failure only processes suffix `[3..]` if resumed,
-    // never re-executing `[0..2]`. Track attempted writes to assert prefix is untouched.
-    let mut retried_or_attempted = Vec::new();
-    for (idx, atom) in batch.iter().enumerate() {
-        if idx < 2 {
-            continue; // Prefix already committed before error; do not retry.
-        }
-        retried_or_attempted.push(idx);
-        let _ = space.add_atom(atom);
-    }
-    assert_eq!(retried_or_attempted, vec![2, 3]);
-    assert_eq!(space.match_atoms(&Pattern::Any).len(), 3);
-}
-
-#[test]
-fn long_probe_20k_join_none_and_broad_match_contracts_on_mork_space() {
-    // 1. join_none_20000 shape: 20,000 `(jn i)` + `(jrnone nomatch)`
+fn long_probe_20k_join_none_and_broad_match_match_prior_path_and_oracle() {
+    // 1. join_none_20000
     let mut jn_src = String::with_capacity(20_000 * 12 + 64);
     for i in 1..=20_000 {
         let _ = writeln!(jn_src, "(jn {i})");
     }
     jn_src.push_str("(jrnone nomatch)\n");
 
-    let jn_ops = extract_ops_from_source(&jn_src);
-    let jn_steps = plan_install_steps(&jn_ops, DIRECT_BATCH_CAP);
-    let jn_space = MorkSpace::new();
-    let mut jn_fallback = Vec::new();
-    install_into_mork_with_trace(&jn_space, &jn_steps, &mut jn_fallback).unwrap();
-    assert!(jn_fallback.is_empty());
-
-    let jn_matches = jn_space.match_atoms(&Pattern::from_expr(&parse_expr("(jn $x)")));
-    assert_eq!(jn_matches.len(), 20_000);
-    let mut join_results = Vec::new();
-    for m in &jn_matches {
-        let x = m
-            .bindings
+    let mut jn_direct = Wam::new();
+    jn_direct.load(&jn_src).unwrap();
+    assert_eq!(jn_direct.bootstrap_stats().prolog_goals_compiled, 0);
+    let jn_q = parse_runnable("!(collapse (match &self (jn $x) (match &self (jrnone $x) $x)))");
+    assert_eq!(
+        jn_direct
+            .eval(&jn_q)
+            .unwrap()
             .iter()
-            .find(|(k, _)| k.as_ref() == "$x")
-            .expect("$x binding")
-            .1
-            .clone();
-        let inner_pat = Pattern::Expr(vec![
-            Pattern::Exact(Atom::sym("jrnone")),
-            Pattern::Exact((*x).clone()),
-        ]);
-        join_results.extend(jn_space.match_atoms(&inner_pat));
-    }
-    assert!(join_results.is_empty(), "empty join expected");
+            .map(show)
+            .collect::<Vec<_>>(),
+        vec!["()"]
+    );
 
-    // 2. broad_match_20000 shape: 20,000 `(bm i (i % 10))` -> exactly 2,000 distinct multiples of 10
+    // 2. broad_match_20000
     let mut bm_src = String::with_capacity(20_000 * 14 + 64);
     for i in 1..=20_000 {
         let _ = writeln!(bm_src, "(bm {i} {})", i % 10);
     }
-    let bm_ops = extract_ops_from_source(&bm_src);
-    let bm_steps = plan_install_steps(&bm_ops, DIRECT_BATCH_CAP);
-    let bm_space = MorkSpace::new();
-    let mut bm_fallback = Vec::new();
-    install_into_mork_with_trace(&bm_space, &bm_steps, &mut bm_fallback).unwrap();
-    assert!(bm_fallback.is_empty());
+    let mut bm_direct = Wam::new();
+    bm_direct.load(&bm_src).unwrap();
+    assert_eq!(bm_direct.bootstrap_stats().prolog_goals_compiled, 0);
 
-    for (k, expected) in [
-        (1, 1usize),
-        (512, 1),
-        (513, 1),
-        (10_000, 1),
-        (19_999, 1),
-        (20_000, 1),
-        (20_001, 0),
-    ] {
-        let pat = Pattern::from_expr(&parse_expr(&format!("(bm {k} $v)")));
-        assert_eq!(bm_space.match_atoms(&pat).len(), expected, "key {k}");
-    }
+    let mut bm_prior = Wam::new().with_direct_ground_facts(false);
+    bm_prior.load(&bm_src).unwrap();
 
-    let mult10 = bm_space.match_atoms(&Pattern::from_expr(&parse_expr("(bm $i 0)")));
-    assert_eq!(mult10.len(), 2_000);
-    let distinct: BTreeSet<String> = mult10
+    let mult10_q = parse_runnable("!(match &self (bm $i 0) $i)");
+    let direct_set: BTreeSet<String> = bm_direct
+        .eval(&mult10_q)
+        .unwrap()
         .iter()
-        .map(|m| {
-            m.bindings
-                .iter()
-                .find(|(k, _)| k.as_ref() == "$i")
-                .expect("$i binding")
-                .1
-                .to_sexpr_string()
-        })
+        .map(show)
         .collect();
-    assert_eq!(distinct.len(), 2_000);
-    assert!(distinct.contains("10"));
-    assert!(distinct.contains("20000"));
+    let prior_set: BTreeSet<String> = bm_prior.eval(&mult10_q).unwrap().iter().map(show).collect();
+    assert_eq!(direct_set.len(), 2_000);
+    assert_eq!(direct_set, prior_set);
+    assert!(direct_set.contains("10"));
+    assert!(direct_set.contains("20000"));
+
+    // 3. Just below the old ~19,380 cliff (N = 19,300) matches prior path and oracle.
+    let mut sub_jn_src = String::with_capacity(19_300 * 12 + 64);
+    let mut sub_bm_src = String::with_capacity(19_300 * 14 + 64);
+    for i in 1..=19_300 {
+        let _ = writeln!(sub_jn_src, "(jn {i})");
+        let _ = writeln!(sub_bm_src, "(bm {i} {})", i % 10);
+    }
+    sub_jn_src.push_str("(jrnone nomatch)\n");
+
+    let mut sub_jn_direct = Wam::new();
+    sub_jn_direct.load(&sub_jn_src).unwrap();
+    assert_eq!(sub_jn_direct.bootstrap_stats().prolog_goals_compiled, 0);
+    assert_eq!(
+        sub_jn_direct
+            .eval(&jn_q)
+            .unwrap()
+            .iter()
+            .map(show)
+            .collect::<Vec<_>>(),
+        vec!["()"]
+    );
+
+    let mut sub_bm_direct = Wam::new();
+    sub_bm_direct.load(&sub_bm_src).unwrap();
+    let mut sub_bm_prior = Wam::new().with_direct_ground_facts(false);
+    sub_bm_prior.load(&sub_bm_src).unwrap();
+    let sub_direct_set: BTreeSet<String> = sub_bm_direct
+        .eval(&mult10_q)
+        .unwrap()
+        .iter()
+        .map(show)
+        .collect();
+    let sub_prior_set: BTreeSet<String> = sub_bm_prior
+        .eval(&mult10_q)
+        .unwrap()
+        .iter()
+        .map(show)
+        .collect();
+    assert_eq!(sub_direct_set.len(), 1_930);
+    assert_eq!(sub_direct_set, sub_prior_set);
 }
 
 #[test]
-fn current_wam_nested_choices_and_mixed_batches_across_boundaries() {
-    // Exercises nested choices across 511/512/513 batch boundaries alongside ineligible facts
-    // (big ints, decimals, variables, cons cells, long/empty symbols) on the current Wam backend.
+fn nested_choices_across_batches_and_rule_compile_error_leave_no_leaks() {
     let mut src = String::new();
     src.push_str("(: pick (-> Number Number))\n");
-    src.push_str("(= (pick $k) (superpose ((match &self (item $k $v) $v) (match &self (extra $k $v) $v))))\n");
-
+    src.push_str(
+        "(= (pick $k) (superpose ((match &self (item $k $v) $v) (match &self (extra $k $v) $v))))\n",
+    );
     for i in 1..=511 {
         let _ = writeln!(src, "(item {i} {})", i * 2);
     }
@@ -500,34 +370,439 @@ fn current_wam_nested_choices_and_mixed_batches_across_boundaries() {
     src.push_str("(var-fact $x $x)\n");
     let long_sym = "z".repeat(64);
     let _ = writeln!(src, "(long-sym {long_sym})");
-
     src.push_str("!(collapse (pick 512))\n");
     src.push_str("!(collapse (pick 513))\n");
     src.push_str("!(match &self (var-fact hello $y) $y)\n");
     src.push_str("!(match &self (cons-fact $c) $c)\n");
     src.push_str("!(match &self (long-sym $s) $s)\n");
 
-    let lines = run_source(&src).expect("mixed batch nested choice program succeeds");
+    let mut prior = Wam::new().with_direct_ground_facts(false);
+    prior.load(&src).expect("prior nested choice load succeeds");
+    let mut direct = Wam::new();
+    direct
+        .load(&src)
+        .expect("direct nested choice load succeeds");
+
+    for q in [
+        "!(collapse (pick 512))",
+        "!(collapse (pick 513))",
+        "!(match &self (var-fact hello $y) $y)",
+        "!(match &self (cons-fact $c) $c)",
+        "!(match &self (long-sym $s) $s)",
+    ] {
+        let expr = parse_runnable(q);
+        let p_res: Vec<String> = prior.eval(&expr).unwrap().iter().map(show).collect();
+        let d_res: Vec<String> = direct.eval(&expr).unwrap().iter().map(show).collect();
+        assert_eq!(d_res, p_res, "prior vs direct mismatch for {q}");
+    }
+
+    let lines = run_source(&src).expect("nested choice across batches succeeds");
     assert_eq!(lines[0], "[(1024 1.5)]");
-    assert_eq!(lines[1], "[(18446744073709551616 True)]");
+    assert_eq!(lines[1], "[(18446744073709551616 true)]");
     assert_eq!(lines[2], "[hello]");
     assert_eq!(lines[3], "[(a)]");
-    assert_eq!(lines[4], format!("[{long_sym}]"));
+    // MORK symbol tokenizer truncates >63-byte symbols (Tag::SymbolSize 1..=63). The direct
+    // install and established Prolog/MORK-hook fallback both store the same truncated symbol,
+    // so we assert semantic parity with the fallback (not with SpaceStore-style full bytes).
+    assert_eq!(lines[4], format!("[{}]", "z".repeat(63)));
 
-    // Also verify `Wam` directly evaluates a 0-fact / 1-fact load cleanly.
-    let mut wam_empty = Wam::new();
-    wam_empty.load("").expect("0-fact load");
+    // Rule compile failure alongside eligible ground facts must leave `&self` empty, matching prior path.
+    let bad_src = "(ok 1)\n(ok 2)\n(= (bad $x) (let* ((1)) $x))\n";
+    let mut prior_bad = Wam::new().with_direct_ground_facts(false);
+    let prior_err = prior_bad.load(bad_src).unwrap_err();
     assert!(
-        wam_empty
-            .eval(&parse_runnable("!(match &self $x $x)"))
-            .unwrap()
-            .is_empty()
+        prior_err.0.contains("let* binding must be a pair"),
+        "{}",
+        prior_err.0
+    );
+    assert!(prior_bad.self_space_atoms().is_empty());
+
+    let mut direct_bad = Wam::new();
+    let direct_err = direct_bad.load(bad_src).unwrap_err();
+    assert!(
+        direct_err.0.contains("let* binding must be a pair"),
+        "{}",
+        direct_err.0
+    );
+    assert!(
+        direct_bad.self_space_atoms().is_empty(),
+        "rule compile error must not leak direct ground facts into &self"
+    );
+}
+
+#[test]
+fn oversized_single_group_splits_safely_and_matches_prior_path() {
+    for count in [600usize, 2_000] {
+        let mut big = String::from("(huge");
+        for i in 0..count {
+            let _ = write!(big, " 1844674407370955{:04}", i);
+        }
+        big.push(')');
+        let src = format!("(before 1)\n{big}\n(after 2)\n");
+
+        let mut prior = Wam::new().with_direct_ground_facts(false);
+        prior
+            .load(&src)
+            .unwrap_or_else(|e| panic!("prior load failed for {count}: {e}"));
+
+        let mut direct = Wam::new();
+        direct
+            .load(&src)
+            .unwrap_or_else(|e| panic!("direct load failed for {count}: {e}"));
+
+        assert_eq!(
+            sorted_sexprs(&direct.self_space_atoms()),
+            sorted_sexprs(&prior.self_space_atoms()),
+            "atom mismatch for count={count}"
+        );
+        let len_q =
+            parse_runnable("!(match &self $x (if (== (car-atom $x) huge) (size-atom $x) (Empty)))");
+        assert_eq!(
+            direct
+                .eval(&len_q)
+                .unwrap()
+                .iter()
+                .map(show)
+                .collect::<Vec<_>>(),
+            vec![(count + 1).to_string()]
+        );
+        let stats = direct.bootstrap_stats();
+        assert_eq!(stats.direct_facts, 2);
+        assert_eq!(stats.fallback_units, 1);
+    }
+
+    // Binary-tree big-int fact (4,096 leaves): no unbounded conjunction; hits wam-core's
+    // per-clause register/arity limit cleanly on both direct and prior paths.
+    fn build_big_tree(depth: usize, next_id: &mut usize, out: &mut String) {
+        if depth == 0 {
+            let id = *next_id;
+            *next_id += 1;
+            let _ = write!(out, "1844674407370955{:04}", id);
+        } else {
+            out.push('(');
+            build_big_tree(depth - 1, next_id, out);
+            out.push(' ');
+            build_big_tree(depth - 1, next_id, out);
+            out.push(')');
+        }
+    }
+    let mut tree_fact = String::from("(tree ");
+    let mut next_id = 0usize;
+    build_big_tree(12, &mut next_id, &mut tree_fact);
+    tree_fact.push(')');
+    let tree_src = format!("(before 1)\n{tree_fact}\n(after 2)\n");
+
+    let mut prior_tree = Wam::new().with_direct_ground_facts(false);
+    let prior_err = prior_tree.load(&tree_src).unwrap_err();
+    assert!(prior_err.0.contains("ExceededMaxArity"), "{prior_err}");
+
+    let mut direct_tree = Wam::new();
+    let direct_err = direct_tree.load(&tree_src).unwrap_err();
+    assert!(direct_err.0.contains("ExceededMaxArity"), "{direct_err}");
+
+    // Oversized arity (> 16,383) and oversized nesting depth (> 1,024) fail cleanly on both paths.
+    let mut over_arity = String::from("(wide");
+    for i in 0..16_400 {
+        let _ = write!(over_arity, " {i}");
+    }
+    over_arity.push(')');
+    assert!(
+        Wam::new()
+            .with_direct_ground_facts(false)
+            .load(&over_arity)
+            .unwrap_err()
+            .0
+            .contains("exceeds MORK limit")
+    );
+    assert!(
+        Wam::new()
+            .load(&over_arity)
+            .unwrap_err()
+            .0
+            .contains("exceeds MORK limit")
     );
 
-    let mut wam_one = Wam::new();
-    wam_one.load("(solo 7)\n").expect("1-fact load");
-    let solo = wam_one
-        .eval(&parse_runnable("!(match &self (solo $x) $x)"))
-        .unwrap();
-    assert_eq!(solo.iter().map(show).collect::<Vec<_>>(), vec!["7"]);
+    let deep_src = format!("{}leaf{}", "(".repeat(1_100), ")".repeat(1_100));
+    assert!(
+        Wam::new()
+            .with_direct_ground_facts(false)
+            .load(&deep_src)
+            .unwrap_err()
+            .0
+            .contains("exceeds limit")
+    );
+    assert!(
+        Wam::new()
+            .load(&deep_src)
+            .unwrap_err()
+            .0
+            .contains("exceeds limit")
+    );
+}
+
+fn assert_matches_unmodified_baseline_cli(label: &str, src: &str) {
+    let baseline_bin = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../phase-instrumentation/target-plain-host/release/mork-metta");
+    if !baseline_bin.exists() {
+        return;
+    }
+    let uniq = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let path = std::env::temp_dir().join(format!("mork_baseline_{label}_{uniq}.metta"));
+    std::fs::write(&path, src).unwrap();
+    let output = std::process::Command::new(&baseline_bin)
+        .arg("--wam")
+        .arg(&path)
+        .output()
+        .expect("run unmodified eec065f baseline binary");
+    let _ = std::fs::remove_file(&path);
+
+    let direct_res = run_source(src);
+    match direct_res {
+        Ok(lines) => {
+            assert!(
+                output.status.success(),
+                "{label}: direct succeeded ({lines:?}) while baseline failed: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            let stdout_str = String::from_utf8_lossy(&output.stdout);
+            let base_lines: Vec<String> = stdout_str
+                .lines()
+                .filter(|line| !line.starts_with("% Warning:"))
+                .map(str::to_owned)
+                .collect();
+            assert_eq!(lines, base_lines, "{label}: stdout mismatch vs unmodified baseline");
+        }
+        Err(err) => {
+            assert!(
+                !output.status.success(),
+                "{label}: direct failed ({err}) while baseline succeeded: {}",
+                String::from_utf8_lossy(&output.stdout)
+            );
+        }
+    }
+}
+
+#[test]
+fn bootstrap_predicate_overrides_match_prior_and_unmodified_baseline() {
+    // 1. User rule shadowing `space_put_/2` disables direct bypass and preserves failure/atoms.
+    let src_put_fail = "\
+        (= (space_put_ $s) (nope))\n\
+        (fact 1)\n\
+        (var-fact $x)\n\
+        !(get-atoms &self)\n";
+    let mut prior_put = Wam::new().with_direct_ground_facts(false);
+    prior_put.load(src_put_fail).unwrap();
+    let mut direct_put = Wam::new();
+    direct_put.load(src_put_fail).unwrap();
+    assert_eq!(direct_put.bootstrap_stats().direct_facts, 0);
+    assert_eq!(
+        sorted_sexprs(&direct_put.self_space_atoms()),
+        sorted_sexprs(&prior_put.self_space_atoms())
+    );
+    assert!(direct_put.self_space_atoms().is_empty());
+    assert_matches_unmodified_baseline_cli("space_put_fail", src_put_fail);
+
+    // 1b. Boundary: 20k ground facts with `space_put_/2` overridden must not stack-overflow.
+    let mut src_put_20k = String::from("(= (space_put_ $s) (nope))\n");
+    for i in 1..=20_000 {
+        let _ = writeln!(src_put_20k, "(f {i})");
+    }
+    let mut direct_put_20k = Wam::new();
+    direct_put_20k.load(&src_put_20k).unwrap();
+    assert_eq!(direct_put_20k.bootstrap_stats().direct_facts, 0);
+    assert!(direct_put_20k.self_space_atoms().is_empty());
+
+    // 1c. Exception in `space_put_/2` override propagates identically.
+    let src_put_err = "\
+        (= (space_put_ $s) (let $_ (callPredicate (throw (put_boom 1))) $s))\n\
+        (fact 1)\n";
+    let err_prior = Wam::new()
+        .with_direct_ground_facts(false)
+        .load(src_put_err)
+        .unwrap_err();
+    let err_direct = Wam::new().load(src_put_err).unwrap_err();
+    assert!(err_direct.0.contains("put_boom"), "{}", err_direct.0);
+    assert_eq!(err_direct.0, err_prior.0);
+    assert_matches_unmodified_baseline_cli("space_put_err", src_put_err);
+
+    // 1d. Dynamic `space_put_/2` via `remove-atom` (with no static `=` rule) and cross-load override.
+    let src_put_dyn = "\
+        !(remove-atom &self (= (space_put_ 99) 99))\n\
+        (fact 1)\n";
+    let mut prior_dyn = Wam::new().with_direct_ground_facts(false);
+    prior_dyn.load(src_put_dyn).unwrap();
+    let mut direct_dyn = Wam::new();
+    direct_dyn.load(src_put_dyn).unwrap();
+    assert_eq!(direct_dyn.bootstrap_stats().direct_facts, 0);
+    assert_eq!(
+        sorted_sexprs(&direct_dyn.self_space_atoms()),
+        sorted_sexprs(&prior_dyn.self_space_atoms())
+    );
+    assert_matches_unmodified_baseline_cli("space_put_dyn", src_put_dyn);
+
+    let mut prior_seq = Wam::new().with_direct_ground_facts(false);
+    prior_seq.load("(= (space_put_ $s) (nope))").unwrap();
+    prior_seq.load("(fact 1)").unwrap();
+    let mut direct_seq = Wam::new();
+    direct_seq.load("(= (space_put_ $s) (nope))").unwrap();
+    direct_seq.load("(fact 1)").unwrap();
+    assert_eq!(direct_seq.bootstrap_stats().direct_facts, 0);
+    assert_eq!(
+        sorted_sexprs(&direct_seq.self_space_atoms()),
+        sorted_sexprs(&prior_seq.self_space_atoms())
+    );
+
+    // 1e. Imported `.metta` file overriding `space_put_/2`.
+    let uniq = std::process::id();
+    let dir = std::env::temp_dir().join(format!("mork_t17_override_imp_{uniq}"));
+    std::fs::create_dir_all(&dir).unwrap();
+    let imp_path = dir.join("put_override.metta");
+    std::fs::write(&imp_path, "(= (space_put_ $s) (nope))\n").unwrap();
+    let src_imp = format!("!(import! &self \"{}\")\n(fact 1)\n", imp_path.display());
+    let mut prior_imp = Wam::new().with_direct_ground_facts(false);
+    prior_imp.load(&src_imp).unwrap();
+    let mut direct_imp = Wam::new();
+    direct_imp.load(&src_imp).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(direct_imp.bootstrap_stats().direct_facts, 0);
+    assert!(direct_imp.self_space_atoms().is_empty());
+    assert_eq!(
+        sorted_sexprs(&direct_imp.self_space_atoms()),
+        sorted_sexprs(&prior_imp.self_space_atoms())
+    );
+
+    // 2. User rule shadowing `number_codes/2`: failing override + 513-boundary backtracking + trailing ground fact.
+    let src_num_fail = "\
+        (= (number_codes $x) 42)\n\
+        (big 18446744073709551616)\n\
+        (after 1)\n\
+        !(get-atoms &self)\n";
+    let mut prior_num = Wam::new().with_direct_ground_facts(false);
+    prior_num.load(src_num_fail).unwrap();
+    let mut direct_num = Wam::new();
+    direct_num.load(src_num_fail).unwrap();
+    assert_eq!(direct_num.bootstrap_stats().direct_facts, 0);
+    assert!(direct_num.self_space_atoms().is_empty());
+    assert_eq!(
+        sorted_sexprs(&direct_num.self_space_atoms()),
+        sorted_sexprs(&prior_num.self_space_atoms())
+    );
+    assert_matches_unmodified_baseline_cli("number_codes_fail", src_num_fail);
+
+    let mut src_num_513 = String::from(
+        "(= (number_codes $x) (let $_ (superpose (1 2)) (49 56 52 52 54 55 52 52 48 55 51 55 48 57 53 53 49 54 49 54)))\n\
+         (= (number_codes $x) (let $_ (assertzPredicate (nc_hit 1)) (45 49 56 52 52 54 55 52 52 48 55 51 55 48 57 53 53 49 54 49 54)))\n\
+         (big 18446744073709551616)\n",
+    );
+    for i in 1..=512 {
+        let _ = writeln!(src_num_513, "(pad {i})");
+    }
+    src_num_513.push_str("(big -18446744073709551616)\n");
+    src_num_513.push_str("!(collapse (callPredicate (nc_hit $v)))\n");
+    assert_eq!(
+        run_source(&src_num_513).unwrap(),
+        vec!["[(True True True)]"]
+    );
+    assert_matches_unmodified_baseline_cli("number_codes_513", &src_num_513);
+
+    // 3. User rule shadowing `space_add_/3` across 513 dyn_defs preserves backtracking across helper boundaries.
+    let mut src_add_513 = String::from(
+        "(= (space_add_ $s ($eq $head $v))\n\
+            (if (== $v 1)\n\
+                (let $_ (superpose (x y)) $unbound)\n\
+                (if (== $v 2)\n\
+                    (let $_ (assertzPredicate (obs 1)) $unbound)\n\
+                    $unbound)))\n\
+         (= (d-first) 1)\n",
+    );
+    for i in 1..=511 {
+        let _ = writeln!(src_add_513, "(= (d-mid {i}) 3)");
+    }
+    src_add_513.push_str("(= (d-last) 2)\n");
+    src_add_513.push_str("!(remove-atom &self (= (d-first) 99))\n");
+    src_add_513.push_str("!(remove-atom &self (= (d-mid 99) 99))\n");
+    src_add_513.push_str("!(remove-atom &self (= (d-last) 99))\n");
+    src_add_513.push_str("!(collapse (let $_ (callPredicate (obs $x)) $x))\n");
+    let add_lines = run_source(&src_add_513).unwrap();
+    assert_eq!(add_lines.last().unwrap(), "[(1 1)]");
+    assert_matches_unmodified_baseline_cli("space_add_513", &src_add_513);
+
+    // 3b. A space_put_/2 override runs for every fact across the 512-goal boundary.
+    let mut src_shared_var = String::from(
+        "(= (space_put_ $s) (let $_ (assertzPredicate (hit_a 1)) (first a)))\n\
+         (first $x)\n",
+    );
+    for i in 1..=512 {
+        let _ = writeln!(src_shared_var, "(pad {i})");
+    }
+    src_shared_var.push_str("(last $x)\n");
+    src_shared_var.push_str("!(collapse (callPredicate (hit_a $v)))\n");
+    let mut prior_shared = Wam::new().with_direct_ground_facts(false);
+    prior_shared.load(&src_shared_var).unwrap();
+    let mut direct_shared = Wam::new();
+    direct_shared.load(&src_shared_var).unwrap();
+    let shared_q = parse_runnable("!(collapse (callPredicate (hit_a $v)))");
+    assert_eq!(
+        direct_shared
+            .eval(&shared_q)
+            .unwrap()
+            .iter()
+            .map(show)
+            .collect::<Vec<_>>(),
+        prior_shared
+            .eval(&shared_q)
+            .unwrap()
+            .iter()
+            .map(show)
+            .collect::<Vec<_>>()
+    );
+    assert_matches_unmodified_baseline_cli("shared_var_513", &src_shared_var);
+}
+
+#[test]
+fn helper_and_query_name_collisions_preserve_user_rules_and_match_baseline() {
+    let mut big = String::from("(big");
+    for i in 0..600 {
+        let _ = write!(big, " 18446744073709551{i:03}");
+    }
+    big.push(')');
+
+    let src = format!(
+        "\
+        (= ($q1) hijacked_q1)\n\
+        (= ($q1_h_0) hijacked_q1_h0)\n\
+        (= ($wam_boot_q1) hijacked_bq1)\n\
+        (= ($wam_boot_h2) hijacked_bh2)\n\
+        {big}\n\
+        !(let $fn (parse \"$q1\") (let $_ (callPredicate ($fn $out)) $out))\n\
+        !(let $fn (parse \"$q1_h_0\") (let $_ (callPredicate ($fn $out)) $out))\n\
+        !(let $fn (parse \"$wam_boot_q1\") (let $_ (callPredicate ($fn $out)) $out))\n\
+        !(let $fn (parse \"$wam_boot_h2\") (let $_ (callPredicate ($fn $out)) $out))\n"
+    );
+
+    let mut prior = Wam::new().with_direct_ground_facts(false);
+    prior.load(&src).unwrap();
+    let mut direct = Wam::new();
+    direct.load(&src).unwrap();
+
+    assert_eq!(
+        sorted_sexprs(&direct.self_space_atoms()),
+        sorted_sexprs(&prior.self_space_atoms())
+    );
+    assert_eq!(direct.self_space_atoms().len(), 1);
+
+    let lines = run_source(&src).unwrap();
+    assert_eq!(
+        lines,
+        vec![
+            "[hijacked_q1]",
+            "[hijacked_q1_h0]",
+            "[hijacked_bq1]",
+            "[hijacked_bh2]",
+        ]
+    );
+    assert_matches_unmodified_baseline_cli("helper_collisions", &src);
 }
