@@ -135,6 +135,7 @@ pub struct Lowerer<'d> {
     /// Source `(= (head pats...) body)` equations available for translator expansion.
     translator_eqs: Option<&'d [Expr]>,
     /// Active recursive translator expansion depth.
+    source_dir: Option<&'d std::path::Path>,
     expand_depth: usize,
 }
 
@@ -146,6 +147,7 @@ pub type Sigs = HashMap<String, Vec<bool>>;
 /// Shared lowering configuration owned by `Wam` and passed to `Lowerer`.
 #[derive(Clone, Copy)]
 pub(super) struct LowerConfig<'d> {
+    pub(super) source_dir: &'d std::path::Path,
     pub(super) sigs: &'d Sigs,
     pub(super) imported: &'d HashSet<String>,
     pub(super) allow_dynamic_imports: bool,
@@ -293,6 +295,7 @@ pub(super) fn is_builtin(name: &str) -> bool {
 pub(super) enum MettaImportTarget {
     Library(String),
     File(String),
+    Python(String),
 }
 
 pub(super) fn parse_metta_import_target(target: &Expr) -> Option<MettaImportTarget> {
@@ -306,6 +309,10 @@ pub(super) fn parse_metta_import_target(target: &Expr) -> Option<MettaImportTarg
             }
             _ => None,
         },
+        Expr::Symbol(path) if !path.starts_with('$') && path.ends_with(".py") => {
+            Some(MettaImportTarget::Python(path.clone()))
+        }
+        Expr::Str(path) if path.ends_with(".py") => Some(MettaImportTarget::Python(path.clone())),
         Expr::Symbol(path) if !path.starts_with('$') && path.ends_with(".metta") => {
             Some(MettaImportTarget::File(path.clone()))
         }
@@ -346,6 +353,7 @@ impl<'d> Lowerer<'d> {
             allow_dynamic_imports: false,
             translator_rules: None,
             translator_eqs: None,
+            source_dir: None,
             expand_depth: 0,
         }
     }
@@ -360,6 +368,7 @@ impl<'d> Lowerer<'d> {
     /// Applies `Wam`'s shared signatures, Prolog imports, and translator rules.
     #[must_use]
     pub(super) fn with_config(mut self, cfg: LowerConfig<'d>) -> Self {
+        self.source_dir = Some(cfg.source_dir);
         self.sigs = Some(cfg.sigs);
         self.imported = Some(cfg.imported);
         self.allow_dynamic_imports = cfg.allow_dynamic_imports;
@@ -2264,6 +2273,21 @@ impl<'d> Lowerer<'d> {
         };
         if !matches!(space, Expr::Symbol(s) if s == "&self") {
             return Ok(false);
+        }
+        if let Some(MettaImportTarget::Python(path)) = parse_metta_import_target(target) {
+            let base = self.source_dir.unwrap_or_else(|| std::path::Path::new("."));
+            let path = base.join(path);
+            let path = path.to_string_lossy().into_owned();
+            goals.push(Term::Compound(
+                "$host_call".into(),
+                vec![
+                    atom("&self"),
+                    Term::Compound("$py_import".into(), vec![atom(&path)]),
+                    Term::List(Vec::new()),
+                    out.clone(),
+                ],
+            ));
+            return Ok(true);
         }
         if parse_metta_import_target(target).is_some() {
             goals.push(unify(out.clone(), atom("True")));

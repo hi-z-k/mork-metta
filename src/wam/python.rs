@@ -280,6 +280,17 @@ impl PyHostHooks {
 #[cfg(feature = "python-bridge")]
 impl HostCallHooks for PyHostHooks {
     fn call(&mut self, _space: &str, func: &Term, args: &[Term]) -> Result<Term, HostCallError> {
+        if let Term::Compound(tag, inner) = func
+            && tag == "$py_import"
+        {
+            let [Term::Atom(path)] = inner.as_slice() else {
+                return Err(HostCallError::new("invalid Python import path"));
+            };
+            let canonical = std::fs::canonicalize(path)
+                .map_err(|e| HostCallError::new(format!("import!: cannot find '{path}': {e}")))?;
+            crate::eval::python::eval_py_import_library(&canonical).map_err(HostCallError::new)?;
+            return Ok(Term::Atom("True".into()));
+        }
         Python::with_gil(|py| self.call_with_gil(func, args, py)).map_err(HostCallError::new)
     }
 

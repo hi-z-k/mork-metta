@@ -59,6 +59,7 @@ pub struct Wam {
     translator_rules: HashSet<String>,
     translator_eqs: Vec<Expr>,
     imported_paths: HashSet<PathBuf>,
+    source_dir: PathBuf,
     spaces: SharedMorkSpaces,
     direct_ground_facts: bool,
     bootstrap_stats: BootstrapStats,
@@ -100,6 +101,7 @@ impl Wam {
             translator_rules: HashSet::new(),
             translator_eqs: Vec::new(),
             imported_paths: HashSet::new(),
+            source_dir: PathBuf::from("."),
             spaces,
             direct_ground_facts: true,
             bootstrap_stats: BootstrapStats::default(),
@@ -173,6 +175,7 @@ impl Wam {
 
     fn lower_config(&self) -> LowerConfig<'_> {
         LowerConfig {
+            source_dir: &self.source_dir,
             sigs: &self.sigs,
             imported: &self.imported_prolog_funcs,
             allow_dynamic_imports: self.dynamic_prolog_imports,
@@ -201,6 +204,7 @@ impl Wam {
             collect_metta_imports(e, &mut import_targets);
         }
         self.preload_imports(&import_targets, current_dir)?;
+        self.source_dir = current_dir.to_path_buf();
         if src.contains("#+") {
             self.ensure_clp()?;
         }
@@ -328,7 +332,8 @@ impl Wam {
 
         let cfg = self.lower_config();
         let mut assert_lowerer = Lowerer::new(&self.defs).with_config(cfg);
-        let direct_enabled = self.direct_ground_facts && !self.space_bootstrap_predicates_shadowed();
+        let direct_enabled =
+            self.direct_ground_facts && !self.space_bootstrap_predicates_shadowed();
         let (bootstrap_steps, bootstrap_stats) =
             plan_install_steps(assert_ops.into_iter(), &mut assert_lowerer, direct_enabled)?;
         self.bootstrap_stats.direct_facts += bootstrap_stats.direct_facts;
@@ -437,6 +442,7 @@ impl Wam {
             self.prolog_user_module_mutated = true;
         }
         let cfg = LowerConfig {
+            source_dir: Path::new("."),
             sigs: &self.sigs,
             imported: &self.imported_prolog_funcs,
             allow_dynamic_imports: self.dynamic_prolog_imports,
@@ -653,6 +659,9 @@ impl Wam {
         current_dir: &Path,
     ) -> Result<(), WamError> {
         for target in targets {
+            if matches!(target, MettaImportTarget::Python(_)) {
+                continue;
+            }
             let candidate = match target {
                 MettaImportTarget::Library(name) => {
                     let filename = if name.ends_with(".metta") {
@@ -662,7 +671,7 @@ impl Wam {
                     };
                     PathBuf::from("lib").join(filename)
                 }
-                MettaImportTarget::File(path) => {
+                MettaImportTarget::File(path) | MettaImportTarget::Python(path) => {
                     let cwd_path = PathBuf::from(path);
                     if cwd_path.exists() || current_dir == Path::new(".") {
                         cwd_path
@@ -1032,6 +1041,31 @@ mod tests {
         assert_eq!(err.0, "\"query failed\"");
     }
 
+    #[cfg(not(feature = "python-bridge"))]
+    #[test]
+    fn wam_import_python_file_requires_bridge() {
+        let err = run_source("!(import! &self \"examples/python_import_file.py\")").unwrap_err();
+        assert!(
+            err.0.contains("python-bridge feature not enabled"),
+            "{err:?}"
+        );
+    }
+
+    #[test]
+    fn wam_skips_python_import_in_false_branch() {
+        assert_eq!(
+            run_source("!(if False (import! &self \"missing_python_import.py\") 1)").unwrap(),
+            vec!["[1]"]
+        );
+    }
+
+    #[cfg(feature = "python-bridge")]
+    #[test]
+    fn wam_import_python_file() {
+        let src = "!(import! &self \"examples/python_import_file.py\")\n!(py-call (python_import_file.add 10 20))";
+        assert_eq!(run_source(src).unwrap(), vec!["[True]", "[30]"]);
+    }
+
     #[test]
     fn wam_import_lib_and_direct_paths() {
         let zar_src = include_str!("../../examples/prolog_lib_zar.metta");
@@ -1106,15 +1140,13 @@ mod tests {
                 "\
                 !(import! &self $dyn_path)
                 !(import! &self (library $name))
-                !(import! &other (library lib_zar))
-                !(import! &self \"helper.py\")"
+                !(import! &other (library lib_zar))"
             )
             .unwrap(),
             vec![
                 "[(import! &self $_)]",
                 "[(import! &self (library $_))]",
                 "[(import! &other (library lib_zar))]",
-                "[(import! &self \"helper.py\")]",
             ]
         );
 
@@ -1253,20 +1285,42 @@ mod tests {
         let defs = HashMap::new();
         let cfg = wam.lower_config();
         let mut groups = Vec::new();
-        let before_expr = Expr::List(vec![Expr::Symbol("before".into()), Expr::Number(Numeric::Int(1.into()))].into());
+        let before_expr = Expr::List(
+            vec![
+                Expr::Symbol("before".into()),
+                Expr::Number(Numeric::Int(1.into())),
+            ]
+            .into(),
+        );
         groups.push(lower_fact_group(&defs, cfg, &before_expr, FactInsert::Put, 0).unwrap());
         for i in 1..=510 {
-            let pad = Expr::List(vec![Expr::Symbol("pad".into()), Expr::Number(Numeric::Int(i.into()))].into());
+            let pad = Expr::List(
+                vec![
+                    Expr::Symbol("pad".into()),
+                    Expr::Number(Numeric::Int(i.into())),
+                ]
+                .into(),
+            );
             groups.push(lower_fact_group(&defs, cfg, &pad, FactInsert::Put, i as usize).unwrap());
         }
         groups.push(vec![Term::Atom("fail".into())]);
-        let after_expr = Expr::List(vec![Expr::Symbol("after".into()), Expr::Number(Numeric::Int(2.into()))].into());
+        let after_expr = Expr::List(
+            vec![
+                Expr::Symbol("after".into()),
+                Expr::Number(Numeric::Int(2.into())),
+            ]
+            .into(),
+        );
         groups.push(lower_fact_group(&defs, cfg, &after_expr, FactInsert::Put, 512).unwrap());
 
         let chunks = batch_fact_groups(groups, BOOTSTRAP_CHUNK_GOALS);
         assert_eq!(chunks.len(), 2);
         for chunk in chunks {
-            if !wam.query.run_bootstrap_chunk(&mut wam.machine, chunk).unwrap() {
+            if !wam
+                .query
+                .run_bootstrap_chunk(&mut wam.machine, chunk)
+                .unwrap()
+            {
                 break;
             }
         }
@@ -1275,7 +1329,10 @@ mod tests {
         assert_eq!(before.iter().map(show).collect::<Vec<_>>(), vec!["1"]);
 
         let after = eval_query(&mut wam, "!(match &self (after $x) $x)");
-        assert!(after.is_empty(), "later chunk must not run after chunk 1 fails: {after:?}");
+        assert!(
+            after.is_empty(),
+            "later chunk must not run after chunk 1 fails: {after:?}"
+        );
     }
 
     #[test]
@@ -1284,23 +1341,45 @@ mod tests {
         let defs = HashMap::new();
         let cfg = wam.lower_config();
         let mut groups = Vec::new();
-        let before_expr = Expr::List(vec![Expr::Symbol("before".into()), Expr::Number(Numeric::Int(1.into()))].into());
+        let before_expr = Expr::List(
+            vec![
+                Expr::Symbol("before".into()),
+                Expr::Number(Numeric::Int(1.into())),
+            ]
+            .into(),
+        );
         groups.push(lower_fact_group(&defs, cfg, &before_expr, FactInsert::Put, 0).unwrap());
         for i in 1..=510 {
-            let pad = Expr::List(vec![Expr::Symbol("pad".into()), Expr::Number(Numeric::Int(i.into()))].into());
+            let pad = Expr::List(
+                vec![
+                    Expr::Symbol("pad".into()),
+                    Expr::Number(Numeric::Int(i.into())),
+                ]
+                .into(),
+            );
             groups.push(lower_fact_group(&defs, cfg, &pad, FactInsert::Put, i as usize).unwrap());
         }
         groups.push(vec![Term::Compound(
             ";".into(),
             vec![Term::Atom("true".into()), Term::Atom("fail".into())],
         )]);
-        let after_expr = Expr::List(vec![Expr::Symbol("after".into()), Expr::Number(Numeric::Int(2.into()))].into());
+        let after_expr = Expr::List(
+            vec![
+                Expr::Symbol("after".into()),
+                Expr::Number(Numeric::Int(2.into())),
+            ]
+            .into(),
+        );
         groups.push(lower_fact_group(&defs, cfg, &after_expr, FactInsert::Put, 512).unwrap());
 
         let chunks = batch_fact_groups(groups, BOOTSTRAP_CHUNK_GOALS);
         assert_eq!(chunks.len(), 2);
         for chunk in chunks {
-            if !wam.query.run_bootstrap_chunk(&mut wam.machine, chunk).unwrap() {
+            if !wam
+                .query
+                .run_bootstrap_chunk(&mut wam.machine, chunk)
+                .unwrap()
+            {
                 break;
             }
         }
