@@ -1,5 +1,3 @@
-:- use_module(library(charsio)).
-:- use_module(library(between)).
 :- use_module(library(iso_ext)).
 % MeTTa prelude: Prolog helpers loaded once by Wam::new.
 

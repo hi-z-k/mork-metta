@@ -9,9 +9,7 @@ use std::fmt;
 use std::mem;
 use std::path::{Path, PathBuf};
 
-#[cfg(test)]
-use scryer_prolog::LeafAnswer;
-use scryer_prolog::{Machine, MachineBuilder, Term};
+use scryer_prolog::{LeafAnswer, Machine, MachineBuilder, Term};
 
 use crate::atom::Numeric;
 use crate::parser::{Expr, TopForm, parse_forms};
@@ -19,9 +17,7 @@ use lower::{
     DEC, LowerConfig, Lowerer, MettaImportTarget, STR, canonical_decimal, parse_metta_import_target,
 };
 use mork_space::MorkHooks;
-use python::{GND, PyHostHooks};
-#[cfg(test)]
-use python::HOST_ERROR;
+use python::{GND, HOST_ERROR, PyHostHooks};
 use query::QueryEngine;
 
 /// Error from loading or evaluating MeTTa on the WAM.
@@ -42,6 +38,9 @@ impl From<String> for WamError {
     }
 }
 
+/// Minimal `$toplevel` module for embedded MeTTa execution, omitting REPL/format/files/os.
+const EMBEDDED_TOPLEVEL: &str = ":- module('$toplevel', []).\n";
+
 /// A MeTTa program running on an embedded Scryer machine with MORK space hooks.
 pub struct Wam {
     machine: Machine,
@@ -49,6 +48,7 @@ pub struct Wam {
     /// Names that run-time `add-atom` defines; top-level queries see them, loaded bodies do not.
     dynamic: Vec<(String, usize)>,
     clp: bool,
+    os: bool,
     sigs: lower::Sigs,
     query: QueryEngine,
     imported_prolog_funcs: HashSet<String>,
@@ -62,16 +62,19 @@ impl Wam {
     /// Creates an empty WAM-backed MeTTa machine.
     #[must_use]
     pub fn new() -> Self {
-        let mut machine = MachineBuilder::default().build();
+        let mut machine = MachineBuilder::default()
+            .with_toplevel(EMBEDDED_TOPLEVEL)
+            .build();
         machine.set_space_hooks(MorkHooks::default());
         machine.set_host_call_hooks(PyHostHooks::default());
-        // `append/3` and friends are used by lowered `collapse`.
-        for answer in machine.run_query("use_module(library(lists)).") {
-            drop(answer);
-        }
-        for answer in machine.run_query("use_module(library(os)).") {
-            drop(answer);
-        }
+        // `append/3` and friends are used by lowered `collapse` and `prelude.pl`.
+        let mut lists_loaded = false;
+        ensure_prolog_module(
+            &mut machine,
+            &mut lists_loaded,
+            "use_module(library(lists)).",
+        )
+        .expect("failed to load library(lists)");
         machine.consult_module_string("user", include_str!("prelude.pl"));
         // Default to direct invocation + transient reclaim (Step 2); keep shape reuse opt-in until
         // clean low-load benchmarks resolve the identical-call / thrash-shape slowdowns.
@@ -81,6 +84,7 @@ impl Wam {
             defs: HashMap::new(),
             dynamic: Vec::new(),
             clp: false,
+            os: false,
             sigs: HashMap::new(),
             query,
             imported_prolog_funcs: HashSet::new(),
@@ -89,6 +93,29 @@ impl Wam {
             translator_eqs: Vec::new(),
             imported_paths: HashSet::new(),
         }
+    }
+
+    fn ensure_os(&mut self) -> Result<(), WamError> {
+        if self.os {
+            return Ok(());
+        }
+        let result =
+            ensure_prolog_module(&mut self.machine, &mut self.os, "use_module(library(os)).");
+        self.query.invalidate(&mut self.machine);
+        result
+    }
+
+    fn ensure_clp(&mut self) -> Result<(), WamError> {
+        if self.clp {
+            return Ok(());
+        }
+        let result = ensure_prolog_module(
+            &mut self.machine,
+            &mut self.clp,
+            "use_module(library(clpz)).",
+        );
+        self.query.invalidate(&mut self.machine);
+        result
     }
 
     fn lower_config(&self) -> LowerConfig<'_> {
@@ -114,12 +141,6 @@ impl Wam {
     }
 
     fn load_from_dir(&mut self, src: &str, current_dir: &Path) -> Result<(), WamError> {
-        if src.contains("#+") && !self.clp {
-            self.clp = true;
-            for answer in self.machine.run_query("use_module(library(clpz)).") {
-                drop(answer);
-            }
-        }
         let forms = parse_forms(src)?;
         let mut import_targets = Vec::new();
         for form in &forms {
@@ -127,6 +148,15 @@ impl Wam {
             collect_metta_imports(e, &mut import_targets);
         }
         self.preload_imports(&import_targets, current_dir)?;
+        if src.contains("#+") {
+            self.ensure_clp()?;
+        }
+        if forms.iter().any(|form| {
+            let (TopForm::Runnable(e) | TopForm::Definition(e)) = form;
+            expr_needs_os(e)
+        }) {
+            self.ensure_os()?;
+        }
         for form in &forms {
             match form {
                 TopForm::Runnable(e) => {
@@ -335,6 +365,12 @@ impl Wam {
         let mut import_targets = Vec::new();
         collect_metta_imports(e, &mut import_targets);
         self.preload_imports(&import_targets, Path::new("."))?;
+        if expr_needs_os(e) {
+            self.ensure_os()?;
+        }
+        if expr_needs_clp(e) {
+            self.ensure_clp()?;
+        }
         collect_literal_op_names(e, "import_prolog_function", &mut self.imported_prolog_funcs);
         self.dynamic_prolog_imports |= has_nonliteral_import_prolog_function(e);
         collect_literal_op_names(e, "add-translator-rule!", &mut self.translator_rules);
@@ -389,11 +425,56 @@ pub(super) fn unwrap_host_error(name: &str, args: &[Term]) -> WamError {
     }
 }
 
+/// Runs a Prolog module import query once, setting `loaded` only after it succeeds without error.
+fn ensure_prolog_module(
+    machine: &mut Machine,
+    loaded: &mut bool,
+    module_query: &str,
+) -> Result<(), WamError> {
+    if *loaded {
+        return Ok(());
+    }
+    ensure_prolog_module_answers(machine.run_query(module_query), loaded, module_query)
+}
+
+/// Consumes a Prolog module query's answer stream, allowing trailing `False` after a solution
+/// while rejecting pure failure, empty streams, exceptions, and iterator errors.
+fn ensure_prolog_module_answers<E: std::fmt::Debug>(
+    answers: impl IntoIterator<Item = Result<LeafAnswer, E>>,
+    loaded: &mut bool,
+    module_query: &str,
+) -> Result<(), WamError> {
+    if *loaded {
+        return Ok(());
+    }
+    let mut succeeded = false;
+    for item in answers {
+        match item {
+            Ok(LeafAnswer::True) | Ok(LeafAnswer::LeafAnswer { .. }) => {
+                succeeded = true;
+            }
+            Ok(LeafAnswer::False) if !succeeded => {
+                return Err(WamError(format!("Prolog query failed: {module_query}")));
+            }
+            Ok(LeafAnswer::False) => {}
+            other => {
+                run_query_item_to_result(other)?;
+            }
+        }
+    }
+    if !succeeded {
+        return Err(WamError(format!(
+            "Prolog query produced no solution: {module_query}"
+        )));
+    }
+    *loaded = true;
+    Ok(())
+}
+
 /// Converts a single `run_query` result into a `WamError` when appropriate.
 /// Silent successes (`True`, `False`, `LeafAnswer`) return `Ok(())`.
 /// `$space_error` and `$host_error` exceptions are unwrapped identically to `Wam::eval`.
 /// Other exceptions and `Err` results are reported as `WamError`.
-#[cfg(test)]
 fn run_query_item_to_result<E: std::fmt::Debug>(
     item: Result<LeafAnswer, E>,
 ) -> Result<(), WamError> {
@@ -550,6 +631,50 @@ impl Wam {
     }
 }
 
+/// True if `e` references Prolog bridge forms, `library(os)` predicates, or dynamic
+/// evaluation/parsing/host-call forms that may invoke `library(os)` at run time.
+fn expr_needs_os(e: &Expr) -> bool {
+    match e {
+        Expr::Symbol(s) => {
+            matches!(
+                s.as_str(),
+                "callPredicate"
+                    | "succeedsPredicate"
+                    | "assertzPredicate"
+                    | "retractPredicate"
+                    | "translatePredicate"
+                    | "import_prolog_function"
+                    | "eval"
+                    | "parse"
+                    | "call"
+                    | "reduce"
+                    | "py-call"
+                    | "py-eval"
+                    | "os"
+                    | "argv"
+                    | "raw_argv"
+                    | "getenv"
+                    | "setenv"
+                    | "unsetenv"
+                    | "shell"
+                    | "pid"
+            ) || s.starts_with("os:")
+        }
+        Expr::Str(s) => s.starts_with("os:"),
+        Expr::List(items) => items.iter().any(expr_needs_os),
+        Expr::Number(_) => false,
+    }
+}
+
+/// True if `e` contains `#+` (CLP(Z) operator).
+fn expr_needs_clp(e: &Expr) -> bool {
+    match e {
+        Expr::Symbol(s) => s.contains("#+"),
+        Expr::List(items) => items.iter().any(expr_needs_clp),
+        Expr::Str(_) | Expr::Number(_) => false,
+    }
+}
+
 /// Finds literal `(import! &self Target)` MeTTa file/library targets inside `e`.
 fn collect_metta_imports(e: &Expr, out: &mut Vec<MettaImportTarget>) {
     if let Expr::List(items) = e {
@@ -644,6 +769,126 @@ pub fn run_source(src: &str) -> Result<Vec<String>, WamError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ensure_prolog_module_sets_loaded_only_after_success_and_retries_after_failure() {
+        let mut wam = Wam::new();
+        assert!(!wam.os);
+
+        let fail_err = ensure_prolog_module(&mut wam.machine, &mut wam.os, "fail.").unwrap_err();
+        assert!(fail_err.0.contains("failed"), "{fail_err}");
+        assert!(!wam.os);
+
+        let throw_err =
+            ensure_prolog_module(&mut wam.machine, &mut wam.os, "throw(os_import_boom).")
+                .unwrap_err();
+        assert!(throw_err.0.contains("os_import_boom"), "{throw_err}");
+        assert!(!wam.os);
+
+        let missing_err = ensure_prolog_module(
+            &mut wam.machine,
+            &mut wam.os,
+            "use_module(library(no_such_module_startup16)).",
+        )
+        .unwrap_err();
+        assert!(!missing_err.0.is_empty());
+        assert!(!wam.os);
+
+        // Retrying after prior failures succeeds and marks `os` loaded only after import.
+        wam.ensure_os().unwrap();
+        assert!(wam.os);
+        wam.ensure_os().unwrap();
+        assert!(wam.os);
+    }
+
+    #[test]
+    fn ensure_prolog_module_allows_trailing_false_after_success_and_preserves_errors() {
+        let mut wam = Wam::new();
+
+        let mut loaded_true_then_false = false;
+        ensure_prolog_module(
+            &mut wam.machine,
+            &mut loaded_true_then_false,
+            "(true ; fail).",
+        )
+        .expect("trailing LeafAnswer::False after LeafAnswer::True should succeed");
+        assert!(loaded_true_then_false);
+
+        let mut loaded_binding_then_false = false;
+        ensure_prolog_module(
+            &mut wam.machine,
+            &mut loaded_binding_then_false,
+            "(X = 1 ; fail).",
+        )
+        .expect("trailing LeafAnswer::False after LeafAnswer::LeafAnswer should succeed");
+        assert!(loaded_binding_then_false);
+
+        let mut loaded_true_then_throw = false;
+        let exc_err = ensure_prolog_module(
+            &mut wam.machine,
+            &mut loaded_true_then_throw,
+            "(true ; throw(os_import_boom)).",
+        )
+        .unwrap_err();
+        assert!(exc_err.0.contains("os_import_boom"), "{exc_err}");
+        assert!(!loaded_true_then_throw);
+
+        let mut loaded_binding_then_error = false;
+        let eval_err = ensure_prolog_module(
+            &mut wam.machine,
+            &mut loaded_binding_then_error,
+            "(X = 1 ; _ is bogus).",
+        )
+        .unwrap_err();
+        assert!(!eval_err.0.is_empty());
+        assert!(!loaded_binding_then_error);
+
+        let mut loaded_empty = false;
+        let empty_err = ensure_prolog_module_answers(
+            std::iter::empty::<Result<LeafAnswer, String>>(),
+            &mut loaded_empty,
+            "empty_query.",
+        )
+        .unwrap_err();
+        assert!(empty_err.0.contains("no solution"), "{empty_err}");
+        assert!(!loaded_empty);
+
+        let mut loaded_stream_err = false;
+        let stream_err = ensure_prolog_module_answers(
+            [Ok(LeafAnswer::True), Err("late stream failure")],
+            &mut loaded_stream_err,
+            "late_err.",
+        )
+        .unwrap_err();
+        assert!(stream_err.0.contains("late stream failure"), "{stream_err}");
+        assert!(!loaded_stream_err);
+
+        let mut already_loaded = true;
+        ensure_prolog_module_answers(
+            [Err("should not be evaluated")],
+            &mut already_loaded,
+            "cached.",
+        )
+        .unwrap();
+        assert!(already_loaded);
+    }
+
+    #[test]
+    fn expr_needs_os_detects_dynamic_parse_eval_and_direct_os_forms() {
+        let check = |src: &str| {
+            let forms = parse_forms(src).unwrap();
+            let (TopForm::Runnable(e) | TopForm::Definition(e)) = &forms[0];
+            expr_needs_os(e)
+        };
+        assert!(check("!(eval (parse \"(succeedsPredicate (argv ()))\"))"));
+        assert!(check("!(let $f (parse \"pid\") ($f))"));
+        assert!(check("!(call (parse \"(pid)\"))"));
+        assert!(check("!(succeedsPredicate (: os (argv ())))"));
+        assert!(check("!(let $f pid ($f))"));
+        assert!(check("!(getenv \"PATH\" $v)"));
+        assert!(!check("!(+ 1 2)"));
+        assert!(!check("!(collapse (superpose (1 2 3)))"));
+    }
 
     #[test]
     fn run_query_item_to_result_ignores_successes() {
