@@ -1,6 +1,6 @@
 # Golden status: wam
 
-Total 103 | PASS 92 | FAIL 3 | TIMEOUT 8 | CRASH 0
+Total 103 | PASS 94 | FAIL 1 | TIMEOUT 8 | CRASH 0
 
 and_or: PASS
 atomops: PASS
@@ -79,7 +79,7 @@ peano: TIMEOUT
 permutations: TIMEOUT
 plntest: PASS
 plntestdirect: PASS
-python: FAIL exp `[true]` act `[false]`
+python: PASS
 recursive_types: PASS
 recursive_types2: PASS
 repr: PASS
@@ -101,7 +101,7 @@ superpose_primes: PASS
 test_alpha_unique_atom: PASS
 test_string_comments: PASS
 tests: PASS
-torch: FAIL exp `[true]` act `[false]`
+torch: PASS
 translatepredicate: PASS
 twostage: PASS
 xor: PASS

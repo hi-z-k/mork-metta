@@ -1,0 +1,647 @@
+From 6992df23da8946bb7d337b972567284fd898307f Mon Sep 17 00:00:00 2001
+From: "Hizkeal Y." <hizkealyeshitilab@gmail.com>
+Date: Thu, 17 Dec 2026 09:12:46 +0300
+Subject: [PATCH] feat: Term SpaceHooks, HostCallHooks, and iterative term drop
+
+---
+ build/instructions_template.rs |   4 +
+ src/instructions.rs            |   4 +
+ src/lib.rs                     |   3 +-
+ src/machine/dispatch.rs        |  16 +++
+ src/machine/host_call_hooks.rs |  48 +++++++++
+ src/machine/machine_indices.rs |   1 +
+ src/machine/metta_install.rs   |  96 +++++++++++++++--
+ src/machine/mod.rs             |   5 +
+ src/machine/space_hooks.rs     |  48 +++++++--
+ src/machine/system_calls.rs    | 183 ++++++++++++++++++++++++++++++---
+ src/macros.rs                  |   1 +
+ 11 files changed, 383 insertions(+), 26 deletions(-)
+ create mode 100644 src/machine/host_call_hooks.rs
+
+diff --git a/build/instructions_template.rs b/build/instructions_template.rs
+index 1325a105..221e9390 100644
+--- a/build/instructions_template.rs
++++ b/build/instructions_template.rs
+@@ -417,6 +417,10 @@ enum SystemClauseType {
+     SpHAdd,
+     #[strum_discriminants(strum(props(Arity = "3", Name = "$sp_hmatch")))]
+     SpHMatch,
++    #[strum_discriminants(strum(props(Arity = "4", Name = "$host_call")))]
++    HostCall,
++    #[strum_discriminants(strum(props(Arity = "3", Name = "$host_eval")))]
++    HostEval,
+     #[strum_discriminants(strum(props(Arity = "3", Name = "$stream_property")))]
+     StreamProperty,
+     #[strum_discriminants(strum(props(Arity = "2", Name = "$set_stream_position")))]
+diff --git a/src/instructions.rs b/src/instructions.rs
+index 33972b34..3eda4f2f 100644
+--- a/src/instructions.rs
++++ b/src/instructions.rs
+@@ -1044,6 +1044,8 @@ fn to_functor(&self, arena: &mut Arena) -> MachineStub {
+             | &Instruction::CallSpBdel
+             | &Instruction::CallSpHAdd
+             | &Instruction::CallSpHMatch
++            | &Instruction::CallHostCall
++            | &Instruction::CallHostEval
+             | &Instruction::CallStreamProperty
+             | &Instruction::CallSetStreamPosition
+             | &Instruction::CallInferenceLevel
+@@ -1311,6 +1313,8 @@ fn to_functor(&self, arena: &mut Arena) -> MachineStub {
+             | &Instruction::ExecuteSpBdel
+             | &Instruction::ExecuteSpHAdd
+             | &Instruction::ExecuteSpHMatch
++            | &Instruction::ExecuteHostCall
++            | &Instruction::ExecuteHostEval
+             | &Instruction::ExecuteStreamProperty
+             | &Instruction::ExecuteSetStreamPosition
+             | &Instruction::ExecuteInferenceLevel
+diff --git a/src/lib.rs b/src/lib.rs
+index 65b0700d..7adbba2f 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -46,9 +46,10 @@
+ // Re-exports
+ pub use machine::Machine;
+ pub use machine::config::*;
++pub use machine::host_call_hooks::{HostCallError, HostCallHooks};
+ pub use machine::lib_machine::*;
+ pub use machine::metta_install::CompiledQueryRegion;
+-pub use machine::space_hooks::SpaceHooks;
++pub use machine::space_hooks::{SpaceHookError, SpaceHooks};
+ 
+ #[cfg(target_arch = "wasm32")]
+ pub mod wasm;
+diff --git a/src/machine/dispatch.rs b/src/machine/dispatch.rs
+index 6d63a213..29947b42 100644
+--- a/src/machine/dispatch.rs
++++ b/src/machine/dispatch.rs
+@@ -4507,6 +4507,22 @@ fn dynamic_external_of_clause_is_valid(
+                         self.sp_hmatch();
+                         step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
+                     }
++                    Instruction::CallHostCall => {
++                        self.sp_host_call();
++                        step_or_fail!(self.machine_st, self.machine_st.p += 1);
++                    }
++                    Instruction::ExecuteHostCall => {
++                        self.sp_host_call();
++                        step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
++                    }
++                    Instruction::CallHostEval => {
++                        self.sp_host_eval();
++                        step_or_fail!(self.machine_st, self.machine_st.p += 1);
++                    }
++                    Instruction::ExecuteHostEval => {
++                        self.sp_host_eval();
++                        step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
++                    }
+                     Instruction::CallStoreGlobalVar => {
+                         self.store_global_var();
+                         self.machine_st.p += 1;
+diff --git a/src/machine/host_call_hooks.rs b/src/machine/host_call_hooks.rs
+new file mode 100644
+index 00000000..f8ab820d
+--- /dev/null
++++ b/src/machine/host_call_hooks.rs
+@@ -0,0 +1,48 @@
++//! Host callbacks for general foreign calls from the WAM.
++
++use std::{error::Error, fmt};
++
++use crate::Term;
++
++/// An error returned by a host call or evaluation callback.
++#[derive(Debug)]
++pub struct HostCallError(String);
++
++impl HostCallError {
++    /// Creates a host call error with the given diagnostic message.
++    pub fn new(message: impl Into<String>) -> Self {
++        Self(message.into())
++    }
++}
++
++impl fmt::Display for HostCallError {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        f.write_str(&self.0)
++    }
++}
++
++impl Error for HostCallError {}
++
++/// Host callbacks invoked by `'$host_call'/4` and `'$host_eval'/3`.
++///
++/// The host maintains any opaque object-identity state (such as handles
++/// embedded in `Term::Compound("$gnd", ..)`) outside the WAM heap.
++pub trait HostCallHooks: Send {
++    /// Invokes a host function with already-converted argument terms.
++    ///
++    /// # Errors
++    /// Returns a [`HostCallError`] if the host call fails.
++    fn call(&mut self, space: &str, func: &Term, args: &[Term]) -> Result<Term, HostCallError>;
++
++    /// Evaluates a host code snippet and returns the resulting term.
++    ///
++    /// # Errors
++    /// Returns a [`HostCallError`] if host evaluation fails.
++    fn eval(&mut self, space: &str, code: &str) -> Result<Term, HostCallError>;
++}
++
++impl fmt::Debug for dyn HostCallHooks {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        f.write_str("HostCallHooks")
++    }
++}
+diff --git a/src/machine/machine_indices.rs b/src/machine/machine_indices.rs
+index c8eaa311..d472797f 100644
+--- a/src/machine/machine_indices.rs
++++ b/src/machine/machine_indices.rs
+@@ -243,6 +243,7 @@ pub struct IndexStore {
+     pub(super) global_variables: GlobalVarDir,
+     pub(super) metta_spaces: super::metta_space::SpaceDir,
+     pub(super) space_hooks: Option<Box<dyn super::space_hooks::SpaceHooks>>,
++    pub(super) host_call_hooks: Option<Box<dyn super::host_call_hooks::HostCallHooks>>,
+     pub(super) goal_expansion_indices: GoalExpansionIndices,
+     pub(super) meta_predicates: MetaPredicateDir,
+     pub(super) indexing_specs: IndexingSpecDir,
+diff --git a/src/machine/metta_install.rs b/src/machine/metta_install.rs
+index 12016837..dd19252d 100644
+--- a/src/machine/metta_install.rs
++++ b/src/machine/metta_install.rs
+@@ -15,6 +15,7 @@
+ use crate::machine::machine_indices::{CodeIndex, IndexPtr};
+ use crate::machine::machine_state::MachineState;
+ use crate::machine::term_stream::{LiveTermStream, LoadStatePayload};
++use crate::offset_table::OffsetTable;
+ use crate::parser::ast::{self, Fixnum, Literal, VarPtr};
+ 
+ /// A contiguous region of compiled query code and its installed predicate keys.
+@@ -84,10 +85,19 @@ fn err_on_builtin_overwrite(_: &Loader<'a, Self>, _: PredicateKey) -> Result<(),
+     }
+ }
+ 
++pub(super) fn space_term_to_ast(
++    atom_tbl: &AtomTable,
++    arena: &mut Arena,
++    term: &lib_machine::Term,
++) -> Result<ast::Term, String> {
++    to_ast(atom_tbl, arena, term, true)
++}
++
+ fn to_ast(
+     atom_tbl: &AtomTable,
+     arena: &mut Arena,
+     t: &lib_machine::Term,
++    allow_float: bool,
+ ) -> Result<ast::Term, String> {
+     let c = Cell::default();
+     match t {
+@@ -114,15 +124,15 @@ fn to_ast(
+         lib_machine::Term::Compound(name, args) if name == "[|]" && args.len() == 2 => {
+             Ok(ast::Term::ConsCell(
+                 Cell::default(),
+-                Box::new(to_ast(atom_tbl, arena, &args[0])?),
+-                Box::new(to_ast(atom_tbl, arena, &args[1])?),
++                Box::new(to_ast(atom_tbl, arena, &args[0], allow_float)?),
++                Box::new(to_ast(atom_tbl, arena, &args[1], allow_float)?),
+             ))
+         }
+         lib_machine::Term::Compound(name, args) => {
+             let atom = AtomTable::build_with(atom_tbl, name);
+             let mut mapped = Vec::with_capacity(args.len());
+             for arg in args {
+-                mapped.push(to_ast(atom_tbl, arena, arg)?);
++                mapped.push(to_ast(atom_tbl, arena, arg, allow_float)?);
+             }
+             Ok(ast::Term::Clause(c, atom, mapped))
+         }
+@@ -131,12 +141,17 @@ fn to_ast(
+             for item in items.iter().rev() {
+                 tail = ast::Term::ConsCell(
+                     Cell::default(),
+-                    Box::new(to_ast(atom_tbl, arena, item)?),
++                    Box::new(to_ast(atom_tbl, arena, item, allow_float)?),
+                     Box::new(tail),
+                 );
+             }
+             Ok(tail)
+         }
++        lib_machine::Term::Float(value) if allow_float => {
++            let value = ordered_float::OrderedFloat(*value);
++            let offset = arena.f64_tbl.build_with(value);
++            Ok(ast::Term::Literal(c, Literal::F64(offset, value)))
++        }
+         lib_machine::Term::Float(_)
+         | lib_machine::Term::Rational(_)
+         | lib_machine::Term::String(_) => Err("unsupported term kind".into()),
+@@ -161,6 +176,7 @@ pub fn add_clauses(
+                 &self.machine_st.atom_tbl,
+                 &mut self.machine_st.arena,
+                 c,
++                false,
+             )?);
+         }
+         let mut stream = LiveTermStream::new(ListingSource::User);
+@@ -420,8 +436,13 @@ pub fn reclaim_query_region(
+     }
+ 
+     /// Registers host callbacks for `'$sp_hadd'/2` and `'$sp_hmatch'/3`.
+-    pub fn set_space_hooks(&mut self, h: Box<dyn crate::machine::space_hooks::SpaceHooks>) {
+-        self.indices.space_hooks = Some(h);
++    pub fn set_space_hooks(&mut self, hooks: impl crate::SpaceHooks + 'static) {
++        self.indices.space_hooks = Some(Box::new(hooks));
++    }
++
++    /// Registers general host callbacks for `'$host_call'/4` and `'$host_eval'/3`.
++    pub fn set_host_call_hooks(&mut self, hooks: impl crate::HostCallHooks + 'static) {
++        self.indices.host_call_hooks = Some(Box::new(hooks));
+     }
+ 
+     /// Installs the unit fact `name(value).` as hand-built WAM code.
+@@ -449,3 +470,66 @@ fn install_code(&mut self, name: Atom, arity: usize, code: &[Instruction]) {
+         self.indices.code_dir.insert((name, arity), idx);
+     }
+ }
++
++/// Destroys an `ast::Term` tree iteratively so deep lists, clauses, or partial strings do not
++/// overflow the native call stack.
++pub(crate) fn drop_term_iterative(root: ast::Term) {
++    let mut stack = vec![root];
++    while let Some(mut node) = stack.pop() {
++        match &mut node {
++            ast::Term::ConsCell(_, head, tail) => {
++                // Push tail before head so linear right-spine lists pop heads immediately.
++                let tail_term = std::mem::replace(tail.as_mut(), ast::Term::AnonVar);
++                let head_term = std::mem::replace(head.as_mut(), ast::Term::AnonVar);
++                stack.push(tail_term);
++                stack.push(head_term);
++            }
++            ast::Term::Clause(_, _, children) => {
++                stack.append(children);
++            }
++            ast::Term::PartialString(_, _, tail) => {
++                let tail_term = std::mem::replace(tail.as_mut(), ast::Term::AnonVar);
++                stack.push(tail_term);
++            }
++            ast::Term::AnonVar
++            | ast::Term::Literal(_, _)
++            | ast::Term::CompleteString(_, _)
++            | ast::Term::Var(_, _)
++            | ast::Term::Stream(_, _)
++            | ast::Term::Process(_, _) => {}
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use std::rc::Rc;
++
++    #[test]
++    fn iterative_term_drop() {
++        // Deep ConsCell spine (>= 250k cells) would stack-overflow with recursive Drop.
++        let mut deep_list = ast::Term::Literal(Cell::default(), Literal::Atom(atom!("[]")));
++        for i in 0..300_000 {
++            let elem = ast::Term::Literal(Cell::default(), Literal::Fixnum(Fixnum::build_with(i)));
++            deep_list = ast::Term::ConsCell(Cell::default(), Box::new(elem), Box::new(deep_list));
++        }
++        drop_term_iterative(deep_list);
++
++        // Deep Clause child-vector chain.
++        let mut deep_clause = ast::Term::AnonVar;
++        for _ in 0..50_000 {
++            deep_clause = ast::Term::Clause(Cell::default(), atom!("s"), vec![deep_clause]);
++        }
++        drop_term_iterative(deep_clause);
++
++        // Deep PartialString tail chain.
++        let mut deep_pstr = ast::Term::AnonVar;
++        let chunk = Rc::new("ab".to_string());
++        for _ in 0..50_000 {
++            deep_pstr =
++                ast::Term::PartialString(Cell::default(), Rc::clone(&chunk), Box::new(deep_pstr));
++        }
++        drop_term_iterative(deep_pstr);
++    }
++}
+diff --git a/src/machine/mod.rs b/src/machine/mod.rs
+index 60203123..d925e63a 100644
+--- a/src/machine/mod.rs
++++ b/src/machine/mod.rs
+@@ -13,6 +13,7 @@
+ pub mod dispatch;
+ pub mod gc;
+ pub mod heap;
++pub mod host_call_hooks;
+ pub mod indexing_scan;
+ pub mod lib_machine;
+ pub mod load_state;
+@@ -198,6 +199,8 @@ pub(crate) fn import_builtin_impls(code_dir: &CodeDir, builtins: &mut Module) {
+         (atom!("var"), 1),
+         (atom!("$sp_hadd"), 2),
+         (atom!("$sp_hmatch"), 3),
++        (atom!("$host_call"), 4),
++        (atom!("$host_eval"), 3),
+     ];
+ 
+     for key in keys {
+@@ -490,6 +493,8 @@ pub(crate) fn add_impls_to_indices(&mut self) {
+             Instruction::ExecuteIsVar(temp_v!(1)),
+             Instruction::ExecuteSpHAdd,
+             Instruction::ExecuteSpHMatch,
++            Instruction::ExecuteHostCall,
++            Instruction::ExecuteHostEval,
+         ]);
+ 
+         for (p, instr) in self.code[impls_offset..].iter().enumerate() {
+diff --git a/src/machine/space_hooks.rs b/src/machine/space_hooks.rs
+index 464987c9..fe80b92d 100644
+--- a/src/machine/space_hooks.rs
++++ b/src/machine/space_hooks.rs
+@@ -1,13 +1,47 @@
+-//! Host callback trait for external MeTTa space storage and matching.
++//! Host callbacks for space storage and matching.
+ 
+-use std::fmt;
++use std::{error::Error, fmt};
+ 
+-/// Host callbacks invoked by `'$sp_hadd'/2` and `'$sp_hmatch'/3`.
++use crate::Term;
++
++/// An error from a host space operation.
++#[derive(Debug)]
++pub struct SpaceHookError(String);
++
++impl SpaceHookError {
++    /// Creates a space error with the host's diagnostic message.
++    pub fn new(message: impl Into<String>) -> Self {
++        Self(message.into())
++    }
++}
++
++impl fmt::Display for SpaceHookError {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        f.write_str(&self.0)
++    }
++}
++
++impl Error for SpaceHookError {}
++
++/// Host callbacks that the machine uses to store and match terms.
+ pub trait SpaceHooks: Send {
+-    /// Add one atom. `atom_text` is a Prolog term in canonical write form.
+-    fn add(&mut self, space: &str, atom_text: &str) -> Result<(), String>;
+-    /// Return Prolog text of a list: `[T1,T2,...]` of every stored atom that unifies-candidate with the pattern.
+-    fn matches(&mut self, space: &str, pattern_text: &str) -> Result<String, String>;
++    /// Adds a term to the selected space.
++    ///
++    /// # Errors
++    /// Returns a host error if the term cannot be stored.
++    fn add(&mut self, space: &str, term: &Term) -> Result<(), SpaceHookError>;
++
++    /// Removes a term from the selected space. An absent term is a success.
++    ///
++    /// # Errors
++    /// Returns a host error if the term cannot be removed.
++    fn remove(&mut self, space: &str, term: &Term) -> Result<(), SpaceHookError>;
++
++    /// Takes a snapshot of matching terms in host result order.
++    ///
++    /// # Errors
++    /// Returns a host error if the lookup cannot be performed.
++    fn matches(&mut self, space: &str, pattern: &Term) -> Result<Vec<Term>, SpaceHookError>;
+ }
+ 
+ impl fmt::Debug for dyn SpaceHooks {
+diff --git a/src/machine/system_calls.rs b/src/machine/system_calls.rs
+index f7b57d01..551eee9e 100644
+--- a/src/machine/system_calls.rs
++++ b/src/machine/system_calls.rs
+@@ -7462,10 +7462,27 @@ pub(crate) fn sp_bdel(&mut self) {
+         st.atoms[i] = None;
+     }
+ 
+-    /// '$sp_hadd'(+Space, +Text): invoke SpaceHooks::add; fail if unset or Err.
++    fn space_hook_input(&mut self) -> Option<(String, crate::Term)> {
++        let space = self.deref_register(1);
++        if space.get_tag() != HeapCellValueTag::Atom {
++            return None;
++        }
++        let name = cell_as_atom!(space).as_str().to_string();
++        let input = self.deref_register(2);
++        let term = crate::Term::from_heapcell(self, input, &mut indexmap::IndexMap::new());
++        Some((name, term))
++    }
++
++    fn throw_space_error(&mut self, message: &str) {
++        let functor = AtomTable::build_with(&self.machine_st.atom_tbl, "$space_error");
++        let message = AtomTable::build_with(&self.machine_st.atom_tbl, message);
++        let stub = functor!(functor, [atom_as_cell(message)]);
++        self.machine_st.throw_exception(stub);
++    }
++
++    /// Invoke the host add or remove callback for a term.
+     pub(crate) fn sp_hadd(&mut self) {
+-        let space = cell_as_atom!(self.deref_register(1));
+-        let Some(text) = self.machine_st.value_to_str_like(self.deref_register(2)) else {
++        let Some((space, term)) = self.space_hook_input() else {
+             self.machine_st.fail = true;
+             return;
+         };
+@@ -7473,15 +7490,24 @@ pub(crate) fn sp_hadd(&mut self) {
+             self.machine_st.fail = true;
+             return;
+         };
+-        if hooks.add(&space.as_str(), &text.as_str()).is_err() {
+-            self.machine_st.fail = true;
++        let result = match &term {
++            crate::Term::Compound(name, fields) if name == "$host_remove" => {
++                let [atom] = fields.as_slice() else {
++                    self.machine_st.fail = true;
++                    return;
++                };
++                hooks.remove(&space, atom)
++            }
++            _ => hooks.add(&space, &term),
++        };
++        if let Err(err) = result {
++            self.throw_space_error(&err.to_string());
+         }
+     }
+ 
+-    /// '$sp_hmatch'(+Space, +PatText, -ListText): invoke SpaceHooks::matches; fail if unset or Err.
++    /// Unify the output with the host's ordered snapshot of matching terms.
+     pub(crate) fn sp_hmatch(&mut self) {
+-        let space = cell_as_atom!(self.deref_register(1));
+-        let Some(pat) = self.machine_st.value_to_str_like(self.deref_register(2)) else {
++        let Some((space, pattern)) = self.space_hook_input() else {
+             self.machine_st.fail = true;
+             return;
+         };
+@@ -7489,13 +7515,146 @@ pub(crate) fn sp_hmatch(&mut self) {
+             self.machine_st.fail = true;
+             return;
+         };
+-        let Ok(list_text) = hooks.matches(&space.as_str(), &pat.as_str()) else {
++        let matches = match hooks.matches(&space, &pattern) {
++            Ok(matches) => matches,
++            Err(err) => {
++                self.throw_space_error(&err.to_string());
++                return;
++            }
++        };
++        let term = crate::Term::List(matches);
++        let ast = match super::metta_install::space_term_to_ast(
++            &self.machine_st.atom_tbl,
++            &mut self.machine_st.arena,
++            &term,
++        ) {
++            Ok(ast) => ast,
++            Err(message) => {
++                self.throw_space_error(&message);
++                return;
++            }
++        };
++        let write_result = write_term_to_heap(&ast, &mut self.machine_st.heap);
++        super::metta_install::drop_term_iterative(ast);
++        let value = match write_result {
++            Ok(value) => value,
++            Err(CompilationError::FiniteMemoryInHeap(err)) => {
++                self.machine_st.throw_resource_error(err);
++                return;
++            }
++            Err(err) => {
++                self.throw_space_error(&format!("{err:?}"));
++                return;
++            }
++        };
++        let value = self.machine_st.heap[value.heap_loc];
++        unify!(self.machine_st, self.machine_st.registers[3], value);
++    }
++
++    fn deref_host_space(&mut self) -> Option<String> {
++        let space = self.deref_register(1);
++        if space.get_tag() != HeapCellValueTag::Atom {
++            return None;
++        }
++        Some(cell_as_atom!(space).as_str().to_string())
++    }
++
++    fn host_call_input(&mut self) -> Option<(String, crate::Term, Vec<crate::Term>)> {
++        let space = self.deref_host_space()?;
++        let func_cell = self.deref_register(2);
++        let func = crate::Term::from_heapcell(self, func_cell, &mut indexmap::IndexMap::new());
++        let args_cell = self.deref_register(3);
++        let args_term = crate::Term::from_heapcell(self, args_cell, &mut indexmap::IndexMap::new());
++        let args = match args_term {
++            crate::Term::List(items) => items,
++            crate::Term::String(s) => s
++                .chars()
++                .map(|c| crate::Term::Atom(c.to_string()))
++                .collect(),
++            crate::Term::Atom(s) if s == "[]" => Vec::new(),
++            _ => return None,
++        };
++        Some((space, func, args))
++    }
++
++    fn host_call_eval_input(&mut self) -> Option<(String, String)> {
++        let space = self.deref_host_space()?;
++        let code_cell = self.deref_register(2);
++        let code = match crate::Term::from_heapcell(self, code_cell, &mut indexmap::IndexMap::new())
++        {
++            crate::Term::String(s) | crate::Term::Atom(s) => s,
++            crate::Term::List(items) if items.is_empty() => String::new(),
++            _ => return None,
++        };
++        Some((space, code))
++    }
++
++    fn throw_host_error(&mut self, message: &str) {
++        let functor = AtomTable::build_with(&self.machine_st.atom_tbl, "$host_error");
++        let message = AtomTable::build_with(&self.machine_st.atom_tbl, message);
++        let stub = functor!(functor, [atom_as_cell(message)]);
++        self.machine_st.throw_exception(stub);
++    }
++
++    fn unify_host_call_result(&mut self, reg: usize, result: crate::Term) {
++        let ast = match super::metta_install::space_term_to_ast(
++            &self.machine_st.atom_tbl,
++            &mut self.machine_st.arena,
++            &result,
++        ) {
++            Ok(ast) => ast,
++            Err(message) => {
++                self.throw_host_error(&message);
++                return;
++            }
++        };
++        let write_result = write_term_to_heap(&ast, &mut self.machine_st.heap);
++        super::metta_install::drop_term_iterative(ast);
++        let value = match write_result {
++            Ok(value) => value,
++            Err(CompilationError::FiniteMemoryInHeap(err)) => {
++                self.machine_st.throw_resource_error(err);
++                return;
++            }
++            Err(err) => {
++                self.throw_host_error(&format!("{err:?}"));
++                return;
++            }
++        };
++        let value = self.machine_st.heap[value.heap_loc];
++        unify!(self.machine_st, self.machine_st.registers[reg], value);
++    }
++
++    /// Invoke `HostCallHooks::call` for `'$host_call'(+Space, +Func, +Args, -Result)`.
++    pub(crate) fn sp_host_call(&mut self) {
++        let Some((space, func, args)) = self.host_call_input() else {
+             self.machine_st.fail = true;
+             return;
+         };
+-        let target = self.deref_register(3);
+-        let atom = AtomTable::build_with(&self.machine_st.atom_tbl, &list_text);
+-        self.machine_st.unify_atom(atom, target);
++        let Some(hooks) = self.indices.host_call_hooks.as_mut() else {
++            self.machine_st.fail = true;
++            return;
++        };
++        match hooks.call(&space, &func, &args) {
++            Ok(result) => self.unify_host_call_result(4, result),
++            Err(err) => self.throw_host_error(&err.to_string()),
++        }
++    }
++
++    /// Invoke `HostCallHooks::eval` for `'$host_eval'(+Space, +Code, -Result)`.
++    pub(crate) fn sp_host_eval(&mut self) {
++        let Some((space, code)) = self.host_call_eval_input() else {
++            self.machine_st.fail = true;
++            return;
++        };
++        let Some(hooks) = self.indices.host_call_hooks.as_mut() else {
++            self.machine_st.fail = true;
++            return;
++        };
++        match hooks.eval(&space, &code) {
++            Ok(result) => self.unify_host_call_result(3, result),
++            Err(err) => self.throw_host_error(&err.to_string()),
++        }
+     }
+ 
+     #[inline(always)]
+diff --git a/src/macros.rs b/src/macros.rs
+index 3860b1f0..8483e178 100644
+--- a/src/macros.rs
++++ b/src/macros.rs
+@@ -277,6 +277,7 @@ macro_rules! index_store {
+             global_variables: GlobalVarDir::with_hasher(FxBuildHasher::default()),
+             metta_spaces: Default::default(),
+             space_hooks: None,
++            host_call_hooks: None,
+             goal_expansion_indices: GoalExpansionIndices::with_hasher(FxBuildHasher::default()),
+             meta_predicates: MetaPredicateDir::with_hasher(FxBuildHasher::default()),
+             modules: $modules,
+-- 
+2.56.0
+

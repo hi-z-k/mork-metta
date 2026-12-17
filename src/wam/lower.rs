@@ -2,16 +2,20 @@
 //!
 //! A MeTTa function `(= (f p1 .. pn) body)` becomes the clause `f(P1, .., Pn, Out) :- Goals`.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use scryer_prolog::Term;
 
+use super::python::{HOST_ERROR, PY_EMPTY_TUPLE, PY_RESOLVE, PY_VAL};
 use crate::atom::Numeric;
 use crate::parser::Expr;
 
 /// Functor encoding a MeTTa string literal: `'$str'(Atom)`.
 pub(super) const STR: &str = "$str";
+
+/// Functor encoding a quoted MeTTa decimal literal: `'$dec'(CanonicalTextAtom)`.
+pub(super) const DEC: &str = "$dec";
 
 /// Read-only view of static definitions overlaid with dynamic definitions.
 #[derive(Clone, Copy)]
@@ -77,12 +81,32 @@ impl<'d> DefsView<'d> {
     }
 }
 
+/// Canonical decimal text matching `dashu::Decimal` numeric equality.
+pub(super) fn canonical_decimal(d: &dashu::Decimal) -> String {
+    if *d == dashu::Decimal::ZERO {
+        return "0".to_string();
+    }
+    let s = d.to_string();
+    if let Some((int_part, frac_part)) = s.split_once('.') {
+        let trimmed = frac_part.trim_end_matches('0');
+        if trimmed.is_empty() {
+            int_part.to_string()
+        } else {
+            format!("{int_part}.{trimmed}")
+        }
+    } else {
+        s
+    }
+}
+
 /// Lowers expressions given the set of user-defined function names.
 pub struct Lowerer<'d> {
     defs: DefsView<'d>,
     next: usize,
     /// Goals for calls found inside patterns; run after the pattern is unified.
     deferred: Vec<Term>,
+    /// Goals binding numeric literals found inside patterns; run before pattern unification.
+    deferred_nums: Vec<Term>,
     /// Auxiliary clauses made by `lift`.
     aux: Vec<Term>,
     /// Optional per-query prefix for `lift` auxiliary predicates (`{prefix}{i}`).
@@ -96,14 +120,38 @@ pub struct Lowerer<'d> {
     atom_vars: Vec<String>,
     /// Variable names known to hold numbers at this point (proved by a comparison).
     num_vars: Vec<String>,
+    /// True when lowering the numeric fast copy `f$num` whose `num_vars` are guaranteed Prolog numbers.
+    in_num_copy: bool,
     /// Arithmetic temp var name -> the `V_` vars whose number/1 check guards it.
     temp_src: Vec<(String, Vec<String>)>,
     /// The rule being lowered: (name, arity without Out). Self-calls whose args are all numbers go to `num_name(name)`.
     cur: Option<(String, usize)>,
+    /// Literal Prolog predicate names imported via `(import_prolog_function NAME)`.
+    imported: Option<&'d HashSet<String>>,
+    /// Enables runtime `$imported_prolog` fallback for unknown heads when nonliteral imports exist.
+    allow_dynamic_imports: bool,
+    /// Literal translator rule heads registered via `(add-translator-rule! NAME)`.
+    translator_rules: Option<&'d HashSet<String>>,
+    /// Source `(= (head pats...) body)` equations available for translator expansion.
+    translator_eqs: Option<&'d [Expr]>,
+    /// Active recursive translator expansion depth.
+    expand_depth: usize,
 }
+
+const MAX_TRANSLATOR_EXPAND_DEPTH: usize = 64;
 
 /// Argument positions typed `Atom` or `Expression`, per function name.
 pub type Sigs = HashMap<String, Vec<bool>>;
+
+/// Shared lowering configuration owned by `Wam` and passed to `Lowerer`.
+#[derive(Clone, Copy)]
+pub(super) struct LowerConfig<'d> {
+    pub(super) sigs: &'d Sigs,
+    pub(super) imported: &'d HashSet<String>,
+    pub(super) allow_dynamic_imports: bool,
+    pub(super) translator_rules: &'d HashSet<String>,
+    pub(super) translator_eqs: &'d [Expr],
+}
 
 /// Lowers one builtin form. `Ok(true)`: handled. `Ok(false)`: shape does not match; use the generic call path.
 type Builtin = fn(&mut Lowerer<'_>, &str, &[Expr], &Term, &mut Vec<Term>) -> Result<bool, String>;
@@ -165,6 +213,27 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("translatePredicate", |l, h, r, o, g| {
         l.b_translate_predicate(h, r, o, g)
     }),
+    ("Predicate", |l, h, r, o, g| l.b_predicate(h, r, o, g)),
+    ("callPredicate", |l, _h, r, o, g| {
+        l.b_predicate_bridge("call_predicate_p", r, o, g)
+    }),
+    ("succeedsPredicate", |l, _h, r, o, g| {
+        l.b_predicate_bridge("succeeds_predicate_p", r, o, g)
+    }),
+    ("assertzPredicate", |l, _h, r, o, g| {
+        l.b_predicate_bridge("assertz_predicate_p", r, o, g)
+    }),
+    ("retractPredicate", |l, _h, r, o, g| {
+        l.b_predicate_bridge("retract_predicate_p", r, o, g)
+    }),
+    ("import_prolog_function", |l, _h, r, o, g| {
+        l.b_register_name_builtin("import_prolog_function_p", r, o, g, true)
+    }),
+    ("add-translator-rule!", |l, _h, r, o, g| {
+        l.b_register_name_builtin("add_translator_rule_p", r, o, g, false)
+    }),
+    ("py-call", |l, h, r, o, g| l.b_py_call(h, r, o, g)),
+    ("py-eval", |l, h, r, o, g| l.b_py_eval(h, r, o, g)),
     ("prog1", |l, h, r, o, g| l.b_progn(h, r, o, g)),
     ("#+", |l, h, r, o, g| l.b_clp(h, r, o, g)),
     ("foldall", |l, h, r, o, g| l.b_foldall(h, r, o, g)),
@@ -212,11 +281,37 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("change-state!", |l, h, r, o, g| l.b_prelude2(h, r, o, g)),
     ("empty", |l, h, r, o, g| l.b_empty(h, r, o, g)),
     ("Empty", |l, h, r, o, g| l.b_empty(h, r, o, g)),
+    ("import!", |l, h, r, o, g| l.b_import(h, r, o, g)),
 ];
 
 /// True when `name` is handled by a built-in lowering form.
 pub(super) fn is_builtin(name: &str) -> bool {
     BUILTINS.iter().any(|(n, _)| *n == name)
+}
+
+/// Literal MeTTa `import!` targets handled during `Wam::load`.
+pub(super) enum MettaImportTarget {
+    Library(String),
+    File(String),
+}
+
+pub(super) fn parse_metta_import_target(target: &Expr) -> Option<MettaImportTarget> {
+    match target {
+        Expr::List(items) => match &items[..] {
+            [Expr::Symbol(h), Expr::Symbol(name)] if h == "library" && !name.starts_with('$') => {
+                Some(MettaImportTarget::Library(name.clone()))
+            }
+            [Expr::Symbol(h), Expr::Str(name)] if h == "library" => {
+                Some(MettaImportTarget::Library(name.clone()))
+            }
+            _ => None,
+        },
+        Expr::Symbol(path) if !path.starts_with('$') && path.ends_with(".metta") => {
+            Some(MettaImportTarget::File(path.clone()))
+        }
+        Expr::Str(path) if path.ends_with(".metta") => Some(MettaImportTarget::File(path.clone())),
+        _ => None,
+    }
 }
 
 impl<'d> Lowerer<'d> {
@@ -236,6 +331,7 @@ impl<'d> Lowerer<'d> {
             defs: DefsView::new(defs, dynamic),
             next: 0,
             deferred: Vec::new(),
+            deferred_nums: Vec::new(),
             aux: Vec::new(),
             aux_prefix: None,
             aux_next: 0,
@@ -243,8 +339,14 @@ impl<'d> Lowerer<'d> {
             sigs: None,
             atom_vars: Vec::new(),
             num_vars: Vec::new(),
+            in_num_copy: false,
             temp_src: Vec::new(),
             cur: None,
+            imported: None,
+            allow_dynamic_imports: false,
+            translator_rules: None,
+            translator_eqs: None,
+            expand_depth: 0,
         }
     }
 
@@ -255,10 +357,47 @@ impl<'d> Lowerer<'d> {
         self
     }
 
+    /// Applies `Wam`'s shared signatures, Prolog imports, and translator rules.
+    #[must_use]
+    pub(super) fn with_config(mut self, cfg: LowerConfig<'d>) -> Self {
+        self.sigs = Some(cfg.sigs);
+        self.imported = Some(cfg.imported);
+        self.allow_dynamic_imports = cfg.allow_dynamic_imports;
+        self.translator_rules = Some(cfg.translator_rules);
+        self.translator_eqs = Some(cfg.translator_eqs);
+        self
+    }
+
     /// Makes calls respect `(: f (-> ..))` signatures.
     #[must_use]
+    #[allow(dead_code)]
     pub fn with_sigs(mut self, sigs: &'d Sigs) -> Self {
         self.sigs = Some(sigs);
+        self
+    }
+
+    /// Lowers calls whose head is in `imported` directly to Prolog predicates with trailing output.
+    #[must_use]
+    #[allow(dead_code)]
+    pub fn with_imported(mut self, imported: &'d HashSet<String>) -> Self {
+        self.imported = Some(imported);
+        self
+    }
+
+    /// Enables runtime dynamic import fallback on unknown-head calls.
+    #[must_use]
+    #[allow(dead_code)]
+    pub fn with_dynamic_imports(mut self, enabled: bool) -> Self {
+        self.allow_dynamic_imports = enabled;
+        self
+    }
+
+    /// Enables compile-time macro expansion for registered `(add-translator-rule! NAME)` heads.
+    #[must_use]
+    #[allow(dead_code)]
+    pub fn with_translator_rules(mut self, rules: &'d HashSet<String>, eqs: &'d [Expr]) -> Self {
+        self.translator_rules = Some(rules);
+        self.translator_eqs = Some(eqs);
         self
     }
 
@@ -312,10 +451,13 @@ impl<'d> Lowerer<'d> {
             Expr::Number(Numeric::Int(i)) if i64::try_from(i).is_ok() => {
                 Ok(Term::Integer(i.clone()))
             }
+            Expr::Number(Numeric::Dec(d)) if self.quoting => {
+                Ok(Term::compound(DEC, [Term::atom(canonical_decimal(d))]))
+            }
             Expr::Number(n) => {
                 let v = self.fresh();
                 let goal = number_goal(&v, n);
-                self.deferred.push(goal);
+                self.deferred_nums.push(goal);
                 Ok(v)
             }
             Expr::Str(s) => Ok(Term::Compound(STR.into(), vec![Term::Atom(s.clone())])),
@@ -366,6 +508,12 @@ impl<'d> Lowerer<'d> {
             {
                 return Ok(());
             }
+            if let Some(expanded) = self.try_expand_translator(h, rest)? {
+                self.expand_depth += 1;
+                let res = self.body(&expanded, out, goals);
+                self.expand_depth -= 1;
+                return res;
+            }
             let args_start = goals.len();
             let mut args = Vec::with_capacity(rest.len() + 1);
             let quoted_pos = self.sigs.and_then(|s| s.get(h.as_str())).cloned();
@@ -378,7 +526,7 @@ impl<'d> Lowerer<'d> {
                     known_all = false;
                     let v = self.fresh();
                     let t = self.quoted(a)?;
-                    goals.append(&mut self.deferred);
+                    self.drain_deferred(goals);
                     goals.push(unify(v.clone(), t));
                     args.push(v);
                 } else {
@@ -417,9 +565,33 @@ impl<'d> Lowerer<'d> {
                         .cur
                         .as_ref()
                         .is_some_and(|(n, a)| n == h && *a == args.len());
-                let callee = if to_num { num_name(h) } else { h.clone() };
+                if to_num && !self.in_num_copy {
+                    let guards: Vec<Term> = args
+                        .iter()
+                        .filter(|t| !matches!(t, Term::Integer(_)))
+                        .map(|t| Term::Compound("prolog_num_".into(), vec![t.clone()]))
+                        .collect();
+                    if guards.is_empty() {
+                        args.push(out.clone());
+                        goals.push(Term::Compound(num_name(h), args));
+                    } else {
+                        let mut num_args = args.clone();
+                        num_args.push(out.clone());
+                        args.push(out.clone());
+                        goals.push(if_then_else(
+                            conjunction(guards),
+                            Term::Compound(num_name(h), num_args),
+                            Term::Compound(h.clone(), args),
+                        ));
+                    }
+                } else {
+                    let callee = if to_num { num_name(h) } else { h.clone() };
+                    args.push(out.clone());
+                    goals.push(Term::Compound(callee, args));
+                }
+            } else if self.imported.is_some_and(|set| set.contains(h)) {
                 args.push(out.clone());
-                goals.push(Term::Compound(callee, args));
+                goals.push(Term::Compound(h.clone(), args));
             } else if h == "cons" && args.len() == 2 {
                 let t = args.pop().expect("two args");
                 let hd = args.pop().expect("two args");
@@ -427,6 +599,28 @@ impl<'d> Lowerer<'d> {
                     out.clone(),
                     Term::Compound("[|]".into(), vec![hd, t]),
                 ));
+            } else if self.allow_dynamic_imports {
+                let had_arg_goals = goals.len() > args_start;
+                if had_arg_goals {
+                    // Unify the constructor before arg evaluation unless dynamically imported,
+                    // preserving recursion pruning (e.g. inverted `plus`).
+                    goals.insert(
+                        args_start,
+                        Term::Compound(
+                            "prolog_unify_if_data_".into(),
+                            vec![Term::Atom(h.clone()), Term::List(args.clone()), out.clone()],
+                        ),
+                    );
+                    goals.push(Term::Compound(
+                        "prolog_call_if_imported_".into(),
+                        vec![Term::Atom(h.clone()), Term::List(args), out.clone()],
+                    ));
+                } else {
+                    goals.push(Term::Compound(
+                        "prolog_call_or_data_".into(),
+                        vec![Term::Atom(h.clone()), Term::List(args), out.clone()],
+                    ));
+                }
             } else {
                 let mut items = Vec::with_capacity(args.len() + 1);
                 items.push(Term::Atom(h.clone()));
@@ -519,6 +713,7 @@ impl<'d> Lowerer<'d> {
         if num && pats.is_empty() {
             return Ok(None);
         }
+        self.in_num_copy = num;
         self.cur = (!pats.is_empty()).then(|| (name.clone(), pats.len()));
         if num {
             for p in pats {
@@ -548,7 +743,8 @@ impl<'d> Lowerer<'d> {
             .collect::<Result<Vec<_>, _>>()?;
         let out = Term::Var("Out".into());
         args.push(out.clone());
-        let mut goals = std::mem::take(&mut self.deferred);
+        let mut goals = Vec::new();
+        self.drain_deferred(&mut goals);
         self.body(body, &out, &mut goals)?;
         let head_name = if num { num_name(name) } else { name.clone() };
         let clause = Term::Compound(
@@ -606,16 +802,29 @@ impl<'d> Lowerer<'d> {
             {
                 let (av, _) = self.operand(a, goals)?;
                 let (bv, _) = self.operand(b, goals)?;
-                return Ok((
-                    Term::Compound(
-                        "=:=".into(),
-                        vec![
-                            Term::Integer(0.into()),
-                            Term::Compound("rem".into(), vec![av, bv]),
-                        ],
-                    ),
-                    Vec::new(),
+                if self.in_num_copy {
+                    return Ok((
+                        Term::Compound(
+                            "=:=".into(),
+                            vec![
+                                Term::Integer(0.into()),
+                                Term::Compound("rem".into(), vec![av, bv]),
+                            ],
+                        ),
+                        Vec::new(),
+                    ));
+                }
+                let mut cond_goals = Vec::new();
+                let an = self.num_operand(av, &mut cond_goals);
+                let bn = self.num_operand(bv, &mut cond_goals);
+                cond_goals.push(Term::Compound(
+                    "=:=".into(),
+                    vec![
+                        Term::Integer(0.into()),
+                        Term::Compound("rem".into(), vec![an, bn]),
+                    ],
                 ));
+                return Ok((conjunction(cond_goals), Vec::new()));
             }
         }
         if let Expr::List(items) = c
@@ -623,13 +832,13 @@ impl<'d> Lowerer<'d> {
             && matches!(sym.as_str(), "<" | ">" | "<=" | ">=" | "==")
             && !self.defs.contains(sym)
         {
-            let (av, _) = self.operand(a, goals)?;
-            let (bv, _) = self.operand(b, goals)?;
+            let (av, ak) = self.operand(a, goals)?;
+            let (bv, bk) = self.operand(b, goals)?;
             let mut proved = Vec::new();
             if sym != "==" {
                 for t in [&av, &bv] {
                     if let Term::Var(n) = t {
-                        if n.starts_with("V_") {
+                        if n.starts_with("V_") && !self.in_num_copy {
                             proved.push(n.clone());
                         } else if let Some((_, srcs)) = self.temp_src.iter().find(|(k, _)| k == n) {
                             proved.extend(srcs.iter().cloned());
@@ -638,7 +847,17 @@ impl<'d> Lowerer<'d> {
                 }
             }
             let op = if sym == "<=" { "=<" } else { sym.as_str() };
-            return Ok((Term::Compound(op.into(), vec![av, bv]), proved));
+            if sym == "==" {
+                return Ok((Term::Compound("metta_eq_".into(), vec![av, bv]), proved));
+            }
+            if self.in_num_copy && ak && bk {
+                return Ok((Term::Compound(op.into(), vec![av, bv]), proved));
+            }
+            let mut cond_goals = Vec::new();
+            let an = self.num_operand(av, &mut cond_goals);
+            let bn = self.num_operand(bv, &mut cond_goals);
+            cond_goals.push(Term::Compound(op.into(), vec![an, bn]));
+            return Ok((conjunction(cond_goals), proved));
         }
         let cv = self.fresh();
         self.body(c, &cv, goals)?;
@@ -714,7 +933,7 @@ impl<'d> Lowerer<'d> {
         let mut vs = Vec::with_capacity(rest.len());
         for a in rest {
             let (v, _) = self.operand(a, goals)?;
-            vs.push(v);
+            vs.push(self.num_operand(v, goals));
         }
         let expr = match (func, &vs[..]) {
             ("log-math", [base, x]) => Term::Compound(
@@ -781,7 +1000,7 @@ impl<'d> Lowerer<'d> {
     ) -> Result<bool, String> {
         let [a] = rest else { return Ok(false) };
         let t = self.quoted(a)?;
-        goals.append(&mut self.deferred);
+        self.drain_deferred(goals);
         let name = format!("{}_p", h.replace('-', "_"));
         goals.push(Term::Compound(name, vec![t, out.clone()]));
         Ok(true)
@@ -899,6 +1118,16 @@ impl<'d> Lowerer<'d> {
         Ok((v, known))
     }
 
+    /// Converts an operand that might hold `'$dec'(Text)` into a Prolog number when not a small int literal.
+    fn num_operand(&mut self, term: Term, goals: &mut Vec<Term>) -> Term {
+        if matches!(term, Term::Integer(_)) {
+            return term;
+        }
+        let num = self.fresh();
+        goals.push(Term::compound("num_val_", [term, num.clone()]));
+        num
+    }
+
     fn b_arith(
         &mut self,
         h: &str,
@@ -910,18 +1139,34 @@ impl<'d> Lowerer<'d> {
             [a, b] => {
                 let (av, ak) = self.operand(a, goals)?;
                 let (bv, bk) = self.operand(b, goals)?;
+                let op_name = if h == "%" { "rem" } else { h };
                 let eval = Term::Compound(
                     "is".into(),
                     vec![
                         out.clone(),
-                        Term::Compound(
-                            if h == "%" { "rem" } else { h }.to_string(),
-                            vec![av.clone(), bv.clone()],
-                        ),
+                        Term::Compound(op_name.to_string(), vec![av.clone(), bv.clone()]),
                     ],
                 );
                 if ak && bk {
-                    goals.push(eval);
+                    if self.in_num_copy
+                        || (matches!(av, Term::Integer(_)) && matches!(bv, Term::Integer(_)))
+                    {
+                        goals.push(eval);
+                    } else {
+                        let an = self.num_operand(av.clone(), goals);
+                        let bn = if bv == av {
+                            an.clone()
+                        } else {
+                            self.num_operand(bv, goals)
+                        };
+                        goals.push(Term::Compound(
+                            "is".into(),
+                            vec![
+                                out.clone(),
+                                Term::Compound(op_name.to_string(), vec![an, bn]),
+                            ],
+                        ));
+                    }
                     return Ok(true);
                 }
                 // Non-numeric operands (e.g. unbound variables) leave the expression unreduced.
@@ -942,16 +1187,22 @@ impl<'d> Lowerer<'d> {
                     })
                     .collect();
                 let both_numbers = conjunction(checks);
-                let data = unify(
-                    out.clone(),
-                    Term::List(vec![Term::Atom(h.to_string()), av, bv]),
+                let fallback = Term::Compound(
+                    "dec_arith_".into(),
+                    vec![
+                        Term::Atom(op_name.to_string()),
+                        Term::Atom(h.to_string()),
+                        av,
+                        bv,
+                        out.clone(),
+                    ],
                 );
                 if let Term::Var(on) = out
                     && !guarded.is_empty()
                 {
                     self.temp_src.push((on.clone(), guarded));
                 }
-                goals.push(if_then_else(both_numbers, eval, data));
+                goals.push(if_then_else(both_numbers, eval, fallback));
                 Ok(true)
             }
             _ => Ok(false),
@@ -989,7 +1240,7 @@ impl<'d> Lowerer<'d> {
                 ));
                 self.body(b, &bv, goals)?;
                 goals.push(if_then_else(
-                    Term::Compound("==".into(), vec![av, bv]),
+                    Term::Compound("metta_eq_".into(), vec![av, bv]),
                     unify(out.clone(), atom("true")),
                     unify(out.clone(), atom("false")),
                 ));
@@ -1010,12 +1261,24 @@ impl<'d> Lowerer<'d> {
             [a, b] => {
                 let (av, _) = self.operand(a, goals)?;
                 let (bv, _) = self.operand(b, goals)?;
+                if h == "==" {
+                    goals.push(if_then_else(
+                        Term::Compound("metta_eq_".into(), vec![av, bv]),
+                        unify(out.clone(), atom("True")),
+                        unify(out.clone(), atom("False")),
+                    ));
+                    return Ok(true);
+                }
                 let op = match h {
                     "<=" => "=<",
                     other => other,
                 };
+                let mut cond_goals = Vec::new();
+                let an = self.num_operand(av, &mut cond_goals);
+                let bn = self.num_operand(bv, &mut cond_goals);
+                cond_goals.push(Term::Compound(op.into(), vec![an, bn]));
                 goals.push(if_then_else(
-                    Term::Compound(op.into(), vec![av, bv]),
+                    conjunction(cond_goals),
                     unify(out.clone(), atom("True")),
                     unify(out.clone(), atom("False")),
                 ));
@@ -1107,7 +1370,8 @@ impl<'d> Lowerer<'d> {
                 let vv = self.fresh();
                 self.body(val, &vv, goals)?;
                 let p = self.pattern(pat)?;
-                goals.push(unify(vv, p));
+                goals.append(&mut self.deferred_nums);
+                goals.push(pattern_unify(pat, vv, p));
                 goals.append(&mut self.deferred);
                 self.body(body, out, goals)?;
                 Ok(true)
@@ -1135,7 +1399,8 @@ impl<'d> Lowerer<'d> {
                     let vv = self.fresh();
                     self.body(val, &vv, goals)?;
                     let p = self.pattern(pat)?;
-                    goals.push(unify(vv, p));
+                    goals.append(&mut self.deferred_nums);
+                    goals.push(pattern_unify(pat, vv, p));
                     goals.append(&mut self.deferred);
                 }
                 self.body(body, out, goals)?;
@@ -1176,10 +1441,13 @@ impl<'d> Lowerer<'d> {
                     let [pat, res] = &pair[..] else {
                         return Err(format!("case arm must be a pair: {}", super::show(arm)));
                     };
-                    let p = self.pattern(pat)?;
-                    let mut arm_goals = std::mem::take(&mut self.deferred);
+                    let p = self.quoted(pat)?;
+                    let mut cond_goals = Vec::new();
+                    self.drain_deferred(&mut cond_goals);
+                    cond_goals.push(pattern_unify(pat, sv.clone(), p));
+                    let mut arm_goals = Vec::new();
                     self.body(res, out, &mut arm_goals)?;
-                    acc = if_then_else(unify(sv.clone(), p), conjunction(arm_goals), acc);
+                    acc = if_then_else(conjunction(cond_goals), conjunction(arm_goals), acc);
                 }
                 goals.push(acc);
                 Ok(true)
@@ -1260,7 +1528,7 @@ impl<'d> Lowerer<'d> {
             [e] => {
                 let tv = self.fresh();
                 let mut inner = Vec::new();
-                self.body(e, &tv, &mut inner)?;
+                self.body_for_aggregation(e, &tv, &mut inner)?;
                 let call = self.lift(conjunction(inner));
                 goals.push(Term::Compound(
                     "findall".into(),
@@ -1287,7 +1555,7 @@ impl<'d> Lowerer<'d> {
         self.body(a, &av, goals)?;
         self.body(b, &bv, goals)?;
         goals.push(if_then_else(
-            unify(av, bv),
+            Term::Compound("metta_unify_".into(), vec![av, bv]),
             unify(out.clone(), atom("True")),
             unify(out.clone(), atom("False")),
         ));
@@ -1315,7 +1583,7 @@ impl<'d> Lowerer<'d> {
         Ok(true)
     }
 
-    /// `(translatePredicate (is X E))` / `(translatePredicate (+ A B C))`: run the arithmetic goal, bind, return `()`.
+    /// `(translatePredicate (is X E))` / `(translatePredicate (+ A B C))` or generic callable goals.
     fn b_translate_predicate(
         &mut self,
         _h: &str,
@@ -1323,30 +1591,315 @@ impl<'d> Lowerer<'d> {
         out: &Term,
         goals: &mut Vec<Term>,
     ) -> Result<bool, String> {
-        let [Expr::List(items)] = rest else {
+        let [goal_expr @ Expr::List(items)] = rest else {
             return Ok(false);
         };
         let Some(Expr::Symbol(op)) = items.first() else {
             return Ok(false);
         };
-        let mut vals = Vec::new();
-        for a in &items[1..] {
-            let t = self.fresh();
-            self.body(a, &t, goals)?;
-            vals.push(t);
+        if op.starts_with('$') {
+            return Ok(false);
         }
-        let bin =
-            |o: &str, a: &Term, b: &Term| Term::Compound(o.into(), vec![a.clone(), b.clone()]);
-        let goal = match (op.as_str(), vals.as_slice()) {
-            ("is", [x, e]) => unify(x.clone(), e.clone()),
-            ("+" | "-" | "*", [a, b, c]) => {
-                Term::Compound("is".into(), vec![c.clone(), bin(op, a, b)])
+        let is_arith = matches!(
+            (op.as_str(), items.len() - 1),
+            ("is", 2) | ("+" | "-" | "*", 3)
+        );
+        if is_arith {
+            let mut vals = Vec::new();
+            for a in &items[1..] {
+                let t = self.fresh();
+                self.body(a, &t, goals)?;
+                vals.push(t);
             }
-            _ => return Ok(false),
-        };
-        goals.push(goal);
-        goals.push(unify(out.clone(), Term::List(Vec::new())));
+            let bin =
+                |o: &str, a: &Term, b: &Term| Term::Compound(o.into(), vec![a.clone(), b.clone()]);
+            let goal = match (op.as_str(), vals.as_slice()) {
+                ("is", [x, e]) => unify(x.clone(), e.clone()),
+                ("+" | "-" | "*", [a, b, c]) => {
+                    let an = self.num_operand(a.clone(), goals);
+                    let bn = self.num_operand(b.clone(), goals);
+                    Term::Compound("is".into(), vec![c.clone(), bin(op, &an, &bn)])
+                }
+                _ => unreachable!("guarded by is_arith"),
+            };
+            goals.push(goal);
+            goals.push(unify(out.clone(), Term::List(Vec::new())));
+            return Ok(true);
+        }
+        let quoted_goal = self.quoted(goal_expr)?;
+        self.drain_deferred(goals);
+        goals.push(Term::Compound(
+            "translate_predicate_p".into(),
+            vec![quoted_goal, out.clone()],
+        ));
         Ok(true)
+    }
+
+    /// `(import_prolog_function NAME)` / `(add-translator-rule! NAME)`: validates `NAME` and returns `True`.
+    fn b_register_name_builtin(
+        &mut self,
+        pred_name: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+        eval_arg: bool,
+    ) -> Result<bool, String> {
+        let [arg] = rest else {
+            return Ok(false);
+        };
+        let name_term = if eval_arg {
+            self.operand(arg, goals)?.0
+        } else {
+            let quoted = self.quoted(arg)?;
+            self.drain_deferred(goals);
+            quoted
+        };
+        goals.push(Term::Compound(
+            pred_name.to_string(),
+            vec![name_term, out.clone()],
+        ));
+        Ok(true)
+    }
+
+    fn try_expand_translator(&self, head: &str, rest: &[Expr]) -> Result<Option<Expr>, String> {
+        let Some(rules) = self.translator_rules else {
+            return Ok(None);
+        };
+        if !rules.contains(head) {
+            return Ok(None);
+        }
+        let Some(eqs) = self.translator_eqs else {
+            return Ok(None);
+        };
+        for eq in eqs {
+            let Expr::List(parts) = eq else { continue };
+            let [Expr::Symbol(eq_sym), Expr::List(head_pats), body] = &parts[..] else {
+                continue;
+            };
+            if eq_sym != "=" {
+                continue;
+            }
+            let Some((Expr::Symbol(pat_head), pats)) = head_pats.split_first() else {
+                continue;
+            };
+            if pat_head != head || pats.len() != rest.len() {
+                continue;
+            }
+            let mut bindings = HashMap::new();
+            if pats
+                .iter()
+                .zip(rest.iter())
+                .all(|(pat, arg)| match_translator_expr(pat, arg, &mut bindings))
+            {
+                if self.expand_depth >= MAX_TRANSLATOR_EXPAND_DEPTH {
+                    return Err(format!(
+                        "translator rule '{head}' exceeded maximum expansion depth ({MAX_TRANSLATOR_EXPAND_DEPTH})"
+                    ));
+                }
+                let template = match body {
+                    Expr::List(qparts) => match &qparts[..] {
+                        [Expr::Symbol(q), inner] if q == "quote" => inner,
+                        _ => body,
+                    },
+                    _ => body,
+                };
+                return Ok(Some(subst_translator_expr(template, &bindings)));
+            }
+        }
+        Ok(None)
+    }
+
+    /// `(Predicate goal)` preserves its goal argument unevaluated while keeping `$var` bindings.
+    fn b_predicate(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let [arg] = rest else {
+            return Ok(false);
+        };
+        let inner = self.quoted(arg)?;
+        self.drain_deferred(goals);
+        goals.push(unify(
+            out.clone(),
+            Term::List(vec![atom("Predicate"), inner]),
+        ));
+        Ok(true)
+    }
+
+    /// Lowers `(callPredicate pred)` / `(succeedsPredicate pred)` to the prelude Prolog bridge.
+    fn b_predicate_bridge(
+        &mut self,
+        pred_name: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let [arg] = rest else {
+            return Ok(false);
+        };
+        let gv = match arg {
+            Expr::Symbol(s) if !s.starts_with('$') => atom(s),
+            _ => {
+                let gv = self.fresh();
+                let eval_arg = match arg {
+                    Expr::List(items) => matches!(
+                        items.first(),
+                        Some(Expr::Symbol(h))
+                            if matches!(
+                                h.as_str(),
+                                "Predicate"
+                                    | "quote"
+                                    | "if"
+                                    | "let"
+                                    | "let*"
+                                    | "case"
+                                    | "progn"
+                                    | "prog1"
+                                    | "superpose"
+                                    | "hyperpose"
+                                    | "once"
+                                    | "collapse"
+                                    | "eval"
+                                    | "call"
+                                    | "reduce"
+                                    | "chain"
+                            ) || self.defs.contains(h)
+                    ),
+                    _ => true,
+                };
+                if eval_arg {
+                    self.body(arg, &gv, goals)?;
+                } else {
+                    let q = self.quoted(arg)?;
+                    self.drain_deferred(goals);
+                    goals.push(unify(gv.clone(), q));
+                }
+                gv
+            }
+        };
+        goals.push(Term::Compound(pred_name.to_string(), vec![gv, out.clone()]));
+        Ok(true)
+    }
+
+    /// `(py-eval code)`: evaluates a Python expression string on the host Python interpreter.
+    fn b_py_eval(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let [code] = rest else {
+            goals.push(throw_host_error(format!(
+                "py-eval: expected 1 arg (a string of Python code), got {}",
+                rest.len()
+            )));
+            return Ok(true);
+        };
+        let (cv, _) = self.operand(code, goals)?;
+        goals.push(Term::Compound("py_eval_p".into(), vec![cv, out.clone()]));
+        Ok(true)
+    }
+
+    /// `(py-call expr)`: resolves/calls Python objects or leading-dot methods on the host.
+    fn b_py_call(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let [arg] = rest else {
+            goals.push(throw_host_error(format!(
+                "py-call: expected 1 arg (a Python expression), got {}",
+                rest.len()
+            )));
+            return Ok(true);
+        };
+        match arg {
+            Expr::List(items) if items.is_empty() => {
+                goals.push(Term::Compound(
+                    "$host_call".into(),
+                    vec![
+                        atom("&self"),
+                        atom(PY_EMPTY_TUPLE),
+                        Term::List(Vec::new()),
+                        out.clone(),
+                    ],
+                ));
+                Ok(true)
+            }
+            Expr::List(items) => match &items[0] {
+                Expr::Symbol(head) if head == "py-call" => {
+                    if items.len() < 2 {
+                        goals.push(throw_host_error(
+                            "py-call: nested py-call needs an argument",
+                        ));
+                        Ok(true)
+                    } else if items.len() == 2 {
+                        self.b_py_call("py-call", &items[1..2], out, goals)
+                    } else {
+                        let inner = Expr::List(items[1..].to_vec().into());
+                        self.b_py_call("py-call", &[inner], out, goals)
+                    }
+                }
+                Expr::Symbol(head) if head == "py-eval" => {
+                    if items.len() < 2 {
+                        goals.push(throw_host_error(
+                            "py-call: nested py-eval needs an argument",
+                        ));
+                        Ok(true)
+                    } else {
+                        self.b_py_eval("py-eval", &items[1..2], out, goals)
+                    }
+                }
+                _ => {
+                    let func_term = match &items[0] {
+                        Expr::Symbol(s) if !s.starts_with('$') => atom(s),
+                        Expr::Str(s) => Term::Compound(STR.into(), vec![atom(s)]),
+                        other => self.operand(other, goals)?.0,
+                    };
+                    let mut arg_terms = Vec::with_capacity(items.len() - 1);
+                    for a in &items[1..] {
+                        let (av, _) = self.operand(a, goals)?;
+                        arg_terms.push(av);
+                    }
+                    goals.push(Term::Compound(
+                        "$host_call".into(),
+                        vec![atom("&self"), func_term, Term::List(arg_terms), out.clone()],
+                    ));
+                    Ok(true)
+                }
+            },
+            Expr::Symbol(s) if !s.starts_with('$') => {
+                goals.push(Term::Compound(
+                    "$host_call".into(),
+                    vec![
+                        atom("&self"),
+                        Term::Compound(PY_RESOLVE.into(), vec![atom(s)]),
+                        Term::List(Vec::new()),
+                        out.clone(),
+                    ],
+                ));
+                Ok(true)
+            }
+            other => {
+                let (val, _) = self.operand(other, goals)?;
+                goals.push(Term::Compound(
+                    "$host_call".into(),
+                    vec![
+                        atom("&self"),
+                        Term::Compound(PY_VAL.into(), vec![val]),
+                        Term::List(Vec::new()),
+                        out.clone(),
+                    ],
+                ));
+                Ok(true)
+            }
+        }
     }
 
     /// `(progn a b ..)` returns the last result, `(prog1 a b ..)` the first; all run in order.
@@ -1382,7 +1935,7 @@ impl<'d> Lowerer<'d> {
         match rest {
             [e] => {
                 let mut inner = Vec::new();
-                self.body(e, out, &mut inner)?;
+                self.body_for_aggregation(e, out, &mut inner)?;
                 goals.push(Term::Compound("once".into(), vec![conjunction(inner)]));
                 Ok(true)
             }
@@ -1501,7 +2054,50 @@ impl<'d> Lowerer<'d> {
 
     /// Goals that bind the numbers of the last `fact` (floats cannot be written as terms).
     pub fn take_deferred(&mut self) -> Vec<Term> {
-        std::mem::take(&mut self.deferred)
+        let mut out = Vec::new();
+        self.drain_deferred(&mut out);
+        out
+    }
+
+    fn drain_deferred(&mut self, goals: &mut Vec<Term>) {
+        goals.append(&mut self.deferred_nums);
+        goals.append(&mut self.deferred);
+    }
+
+    /// Lowers direct `(match space (, pat...) tmpl)` children of `collapse`/`once` cleanly,
+    /// streaming pure multi-matches while falling back to standard lowering elsewhere.
+    fn body_for_aggregation(
+        &mut self,
+        e: &Expr,
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<(), String> {
+        if let Expr::List(items) = e
+            && let Some((Expr::Symbol(h), rest)) = items.split_first()
+            && h == "match"
+            && self.b_match_mode(rest, out, goals, true)?
+        {
+            return Ok(());
+        }
+        self.body(e, out, goals)
+    }
+
+    fn is_simple_data_template(&self, tmpl: &Expr) -> bool {
+        match tmpl {
+            Expr::Symbol(_) | Expr::Number(_) | Expr::Str(_) => true,
+            Expr::List(items) => match items.split_first() {
+                None => true,
+                Some((Expr::Symbol(h), args)) => {
+                    !h.starts_with('$')
+                        && !self.defs.contains(h)
+                        && !self.imported.is_some_and(|set| set.contains(h))
+                        && !self.translator_rules.is_some_and(|set| set.contains(h))
+                        && !BUILTINS.iter().any(|(n, _)| *n == h.as_str())
+                        && args.iter().all(is_simple_template_atom)
+                }
+                Some(_) => false,
+            },
+        }
     }
 
     /// `(match space pattern template)`: every stored atom unifying with `pattern`.
@@ -1512,21 +2108,40 @@ impl<'d> Lowerer<'d> {
         out: &Term,
         goals: &mut Vec<Term>,
     ) -> Result<bool, String> {
+        self.b_match_mode(rest, out, goals, false)
+    }
+
+    fn b_match_mode(
+        &mut self,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+        stream_multi: bool,
+    ) -> Result<bool, String> {
         let [space, pat, tmpl] = rest else {
             return Ok(false);
         };
         let sv = self.fresh();
         self.body(space, &sv, goals)?;
-        let pats: Vec<&Expr> = match pat {
-            Expr::List(items) if matches!(items.first(), Some(Expr::Symbol(c)) if c == ",") => {
-                items.iter().skip(1).collect()
+        if let Expr::List(items) = pat
+            && let Some(Expr::Symbol(head)) = items.first()
+            && head == ","
+        {
+            let mut patterns = Vec::with_capacity(items.len() - 1);
+            for part in &items[1..] {
+                patterns.push(self.quoted(part)?);
+                self.drain_deferred(goals);
             }
-            other => vec![other],
-        };
-        for pat in pats {
-            let p = self.quoted(pat)?;
-            goals.append(&mut self.deferred);
-            goals.push(Term::Compound("space_match_".into(), vec![sv.clone(), p]));
+            let pred = if stream_multi && self.is_simple_data_template(tmpl) {
+                "space_match_each_"
+            } else {
+                "space_match_all_"
+            };
+            goals.push(Term::compound(pred, [sv, Term::List(patterns)]));
+        } else {
+            let pattern = self.quoted(pat)?;
+            self.drain_deferred(goals);
+            goals.push(Term::compound("space_match_", [sv, pattern]));
         }
         self.body(tmpl, out, goals)?;
         Ok(true)
@@ -1546,7 +2161,7 @@ impl<'d> Lowerer<'d> {
         let sv = self.fresh();
         self.body(space, &sv, goals)?;
         let a = self.quoted(atom_e)?;
-        goals.append(&mut self.deferred);
+        self.drain_deferred(goals);
         let name = format!("space_{}_", h.trim_end_matches("-atom"));
         goals.push(Term::Compound(name, vec![sv, a, out.clone()]));
         Ok(true)
@@ -1633,6 +2248,28 @@ impl<'d> Lowerer<'d> {
             }
             _ => Ok(false),
         }
+    }
+
+    /// `(import! &self (library NAME))` / `(import! &self "path.metta")`: file loading happens
+    /// in `Wam::load`; literal MeTTa imports evaluate to `True`.
+    fn b_import(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let [space, target] = rest else {
+            return Ok(false);
+        };
+        if !matches!(space, Expr::Symbol(s) if s == "&self") {
+            return Ok(false);
+        }
+        if parse_metta_import_target(target).is_some() {
+            goals.push(unify(out.clone(), atom("True")));
+            return Ok(true);
+        }
+        Ok(false)
     }
 }
 
@@ -1859,6 +2496,643 @@ mod tests {
         assert_eq!(text.matches("\"g$num\"").count(), 1, "{text}");
         assert!(text.contains("\"g\""), "{text}");
     }
+
+    #[test]
+    fn call_and_succeeds_predicate_parity_with_bindings_and_all_solutions() {
+        let cases = [
+            (
+                "!(callPredicate (Predicate (member $x (1 2 3))))",
+                "[True, True, True]",
+            ),
+            ("!(callPredicate (member $x (1 2 3)))", "[True, True, True]"),
+            (
+                "!(callPredicate (quote (member $x (1 2 3))))",
+                "[True, True, True]",
+            ),
+            (
+                "!(collapse (let $_ (callPredicate (Predicate (member $x (1 2 3)))) $x))",
+                "[(1 2 3)]",
+            ),
+            (
+                "!(collapse (let $_ (callPredicate (member $x (1 2 3))) $x))",
+                "[(1 2 3)]",
+            ),
+            ("!(callPredicate true)", "[True]"),
+            ("!(callPredicate fail)", "[]"),
+            (
+                "!(collapse (let $_ (callPredicate (Predicate (quote (append $a $b (1 2))))) ($a $b)))",
+                "[((() (1 2)) ((1) (2)) ((1 2) ()))]",
+            ),
+            (
+                "!(collapse (let $_ (callPredicate (Predicate (, (member $x (1 2 3)) (is $y (* $x 10)) (> $y 15)))) ($x $y)))",
+                "[((2 20) (3 30))]",
+            ),
+            (
+                "!(collapse (let $_ (callPredicate (Predicate (-> (member $x (1 2)) (is $y (* $x 10))))) ($x $y)))",
+                "[((1 10))]",
+            ),
+            (
+                "!(let $_ (callPredicate (Predicate (is $z (+ 1.5 2)))) $z)",
+                "[3.5]",
+            ),
+            (
+                "!(let $_ (callPredicate (Predicate (findall $x (member $x (a b c)) $xs))) $xs)",
+                "[(a b c)]",
+            ),
+            (
+                "!(let $p (Predicate (member $x (10 20))) (collapse (let $_ (callPredicate $p) $x)))",
+                "[(10 20)]",
+            ),
+            (
+                "!(succeedsPredicate (Predicate (member 2 (1 2 3))))",
+                "[True]",
+            ),
+            ("!(succeedsPredicate (member 2 (1 2 3)))", "[True]"),
+            ("!(succeedsPredicate (member 9 (1 2 3)))", "[False]"),
+            (
+                "!(succeedsPredicate (Predicate (member 9 (1 2 3))))",
+                "[False]",
+            ),
+            ("!(succeedsPredicate true)", "[True]"),
+            ("!(succeedsPredicate fail)", "[False]"),
+            (
+                "!(collapse (succeedsPredicate (Predicate (member $x (1 2 3)))))",
+                "[(True)]",
+            ),
+            (
+                "!(if (succeedsPredicate (Predicate (member $x (a b)))) $x none)",
+                "[a]",
+            ),
+            (
+                "!(if (succeedsPredicate (Predicate (not (member 9 (1 2))))) ok fail)",
+                "[ok]",
+            ),
+        ];
+        for (src, expected) in cases {
+            assert_eq!(
+                crate::wam::run_source(src).unwrap(),
+                vec![expected],
+                "{src}"
+            );
+        }
+        let call_unknown =
+            crate::wam::run_source("!(callPredicate unknown_bare_goal)").unwrap_err();
+        assert!(call_unknown.0.contains("existence_error"), "{call_unknown}");
+        let succ_unknown =
+            crate::wam::run_source("!(succeedsPredicate unknown_bare_goal)").unwrap_err();
+        assert!(succ_unknown.0.contains("existence_error"), "{succ_unknown}");
+        let non_callable = crate::wam::run_source("!(callPredicate 123)").unwrap_err();
+        assert!(non_callable.0.contains("type_error"), "{non_callable}");
+    }
+
+    #[cfg(feature = "python-bridge")]
+    #[test]
+    fn wam_py_bridge_and_examples() {
+        let cases = [
+            ("!(py-eval \"1 + 2\")", "[3]"),
+            ("!(py-call (operator.add 2 3))", "[5]"),
+            ("!(py-call (py-eval \"10 + 5\"))", "[15]"),
+            ("!(py-call (py-call operator.mul 3 4))", "[12]"),
+            ("!(py-call (.upper \"hello\"))", "[\"HELLO\"]"),
+            (
+                "!(py-call (.replace \"hello world\" \"world\" \"metta\"))",
+                "[\"hello metta\"]",
+            ),
+            (
+                "!(py-call (.upper (py-call (.strip \"  hi  \"))))",
+                "[\"HI\"]",
+            ),
+            (
+                "!(py-call (.imag.is_integer (py-call (builtins.complex 1 2.0))))",
+                "[true]",
+            ),
+            ("!(py-call ())", "[()]"),
+            (
+                "!(let* (($o (py-call (types.SimpleNamespace))) ($t (py-call (setattr $o k 42)))) (py-call (getattr $o k)))",
+                "[42]",
+            ),
+        ];
+        for (src, expected) in cases {
+            assert_eq!(
+                crate::wam::run_source(src).unwrap(),
+                vec![expected],
+                "{src}"
+            );
+        }
+
+        let py_example = include_str!("../../examples/python.metta");
+        assert_eq!(
+            crate::wam::run_source(py_example).unwrap(),
+            vec!["[true]"],
+            "examples/python.metta"
+        );
+
+        let torch_example = include_str!("../../examples/torch.metta");
+        assert_eq!(
+            crate::wam::run_source(torch_example).unwrap(),
+            vec!["[true]"],
+            "examples/torch.metta"
+        );
+
+        let missing_recv = crate::wam::run_source("!(py-call (.tolist))").unwrap_err();
+        assert!(
+            missing_recv.0.contains("requires a receiver"),
+            "{missing_recv}"
+        );
+        let empty_method = crate::wam::run_source("!(py-call (. \"x\"))").unwrap_err();
+        assert!(empty_method.0.contains("invalid method"), "{empty_method}");
+        let py_exc = crate::wam::run_source("!(py-call (builtins.int \"nope\"))").unwrap_err();
+        assert!(py_exc.0.contains("ValueError"), "{py_exc}");
+        let bad_eval = crate::wam::run_source("!(py-eval 123)").unwrap_err();
+        assert!(bad_eval.0.contains("expected a string"), "{bad_eval}");
+    }
+
+    #[cfg(not(feature = "python-bridge"))]
+    #[test]
+    fn wam_py_disabled_returns_feature_error() {
+        let call_err = crate::wam::run_source("!(py-call (operator.add 1 2))").unwrap_err();
+        assert!(
+            call_err.0.contains("python-bridge feature not enabled"),
+            "{call_err}"
+        );
+        let eval_err = crate::wam::run_source("!(py-eval \"1 + 2\")").unwrap_err();
+        assert!(
+            eval_err.0.contains("python-bridge feature not enabled"),
+            "{eval_err}"
+        );
+    }
+
+    #[test]
+    fn prolog_assert_retract_lifecycle() {
+        let src = "\
+            !(assertzPredicate (dyn_color red))
+            !(assertzPredicate (Predicate (dyn_tag 7)))
+            !(assertzPredicate dyn_flag)
+            !(assertzPredicate (:- (dyn_has_tag $x) (dyn_tag $x)))
+            !(let $_ (callPredicate (dyn_color $c)) $c)
+            !(let $_ (callPredicate (dyn_has_tag $t)) $t)
+            !(succeedsPredicate dyn_flag)
+            !(retractPredicate (dyn_color red))
+            !(retractPredicate (Predicate (dyn_tag 7)))
+            !(retractPredicate dyn_flag)
+            !(callPredicate (dyn_color $c))
+            !(succeedsPredicate (dyn_color $c))
+            !(succeedsPredicate (dyn_has_tag $t))
+            !(succeedsPredicate dyn_flag)";
+        assert_eq!(
+            crate::wam::run_source(src).unwrap(),
+            vec![
+                "[True]", "[True]", "[True]", "[True]", "[red]", "[7]", "[True]", "[True]",
+                "[True]", "[True]", "[]", "[False]", "[False]", "[False]",
+            ]
+        );
+    }
+
+    #[test]
+    fn prolog_assert_retract_missing() {
+        let src = "\
+            !(retractPredicate (never_asserted_pred 1))
+            !(retractPredicate never_asserted_bare)
+            !(retractPredicate (Predicate (never_asserted_pred $x)))
+            !(assertzPredicate (dyn_once 10))
+            !(retractPredicate (dyn_once 10))
+            !(retractPredicate (dyn_once 10))";
+        assert_eq!(
+            crate::wam::run_source(src).unwrap(),
+            vec![
+                "[False]", "[False]", "[False]", "[True]", "[True]", "[False]",
+            ]
+        );
+    }
+
+    #[test]
+    fn prolog_assert_retract_multi_clause() {
+        let src = "\
+            !(assertzPredicate (dyn_multi a))
+            !(assertzPredicate (dyn_multi b))
+            !(assertzPredicate (dyn_multi c))
+            !(collapse (let $_ (callPredicate (dyn_multi $x)) $x))
+            !(collapse (succeedsPredicate (dyn_multi $x)))
+            !(retractPredicate (dyn_multi b))
+            !(collapse (let $_ (callPredicate (dyn_multi $x)) $x))
+            !(let $removed (retractPredicate (dyn_multi $y)) ($removed $y))
+            !(collapse (let $_ (callPredicate (dyn_multi $x)) $x))
+            !(retractPredicate (dyn_multi c))
+            !(callPredicate (dyn_multi $x))
+            !(succeedsPredicate (dyn_multi $x))";
+        assert_eq!(
+            crate::wam::run_source(src).unwrap(),
+            vec![
+                "[True]",
+                "[True]",
+                "[True]",
+                "[(a b c)]",
+                "[(True)]",
+                "[True]",
+                "[(a c)]",
+                "[(True a)]",
+                "[(c)]",
+                "[True]",
+                "[]",
+                "[False]",
+            ]
+        );
+    }
+
+    fn term_has_functor(t: &Term, target: &str) -> bool {
+        match t {
+            Term::Atom(name) => name == target,
+            Term::Compound(name, args) => {
+                name == target || args.iter().any(|arg| term_has_functor(arg, target))
+            }
+            Term::List(items) => items.iter().any(|item| term_has_functor(item, target)),
+            _ => false,
+        }
+    }
+
+    fn lower_rule_and_aux(defs: &HashMap<String, Vec<usize>>, src: &str) -> (Term, Vec<Term>) {
+        let forms = parse_forms(src).unwrap();
+        let TopForm::Definition(def) = &forms[0] else {
+            panic!("expected definition");
+        };
+        let mut lowerer = Lowerer::new(defs);
+        let (_, clause) = lowerer.rule(def).unwrap();
+        let aux = lowerer.take_aux();
+        (clause, aux)
+    }
+
+    #[test]
+    fn multi_match_pure_direct_collapse_and_once_stream() {
+        let defs = HashMap::new();
+        let (collapse_clause, collapse_aux) = lower_rule_and_aux(
+            &defs,
+            "(= (q) (collapse (match &self (, (p $x $y) (r $y $z)) (pair $x $z))))",
+        );
+        assert!(
+            collapse_aux
+                .iter()
+                .any(|t| term_has_functor(t, "space_match_each_"))
+        );
+        assert!(!term_has_functor(&collapse_clause, "space_match_all_"));
+        assert!(
+            !collapse_aux
+                .iter()
+                .any(|t| term_has_functor(t, "space_match_all_"))
+        );
+
+        let (once_clause, once_aux) = lower_rule_and_aux(
+            &defs,
+            "(= (q1) (once (match &self (, (p $x $y) (r $y $z)) (pair $x $z))))",
+        );
+        assert!(term_has_functor(&once_clause, "space_match_each_"));
+        assert!(!term_has_functor(&once_clause, "space_match_all_"));
+        assert!(once_aux.is_empty());
+
+        let runtime_src = "\
+            (p 1 k1)
+            (p 1 k2)
+            (p 2 m)
+            (r k1 z1)
+            (r k2 z1)
+            (r m z2)
+            !(collapse (match &self (, (p $x $y) (r $y $z)) (pair $x $z)))
+            !(once (match &self (, (p $x $y) (r $y $z)) (pair $x $z)))";
+        assert_eq!(
+            crate::wam::run_source(runtime_src).unwrap(),
+            vec!["[((pair 1 z1) (pair 1 z1) (pair 2 z2))]", "[(pair 1 z1)]",]
+        );
+    }
+
+    #[test]
+    fn multi_match_effectful_or_unknown_direct_collapse_retains_snapshot() {
+        let mut defs = HashMap::new();
+        defs.insert("helper".to_string(), vec![1]);
+
+        for src in [
+            "(= (f) (collapse (match &self (, (a $x) (b $x $y)) (add-atom &self (c $y)))))",
+            "(= (f) (collapse (match &self (, (a $x) (b $x $y)) (helper $y))))",
+            "(= (f) (collapse (match &self (, (a $x) (b $x $y)) (pair (sub $x) $y))))",
+            "(= (f) (collapse (match &self (, (a $x) (b $x $y)) ($fn $y))))",
+        ] {
+            let (clause, aux) = lower_rule_and_aux(&defs, src);
+            let uses_all = term_has_functor(&clause, "space_match_all_")
+                || aux.iter().any(|t| term_has_functor(t, "space_match_all_"));
+            let uses_each = term_has_functor(&clause, "space_match_each_")
+                || aux.iter().any(|t| term_has_functor(t, "space_match_each_"));
+            assert!(uses_all, "expected space_match_all_ for {src}");
+            assert!(!uses_each, "unexpected space_match_each_ for {src}");
+        }
+
+        let snapshot_runtime = "\
+            (a 1)
+            (b 1 2)
+            (b 2 3)
+            !(collapse (match &self (, (a $x) (b $x $y)) (add-atom &self (a $y))))
+            !(collapse (match &self (a $z) $z))";
+        assert_eq!(
+            crate::wam::run_source(snapshot_runtime).unwrap(),
+            vec!["[(())]", "[(1 2)]"]
+        );
+    }
+
+    #[test]
+    fn multi_match_ordinary_remains_snapshot_backed() {
+        let defs = HashMap::new();
+        let (ord_clause, ord_aux) = lower_rule_and_aux(
+            &defs,
+            "(= (ord) (match &self (, (a $x) (b $x $y)) (pair $x $y)))",
+        );
+        assert!(term_has_functor(&ord_clause, "space_match_all_"));
+        assert!(!term_has_functor(&ord_clause, "space_match_each_"));
+        assert!(ord_aux.is_empty());
+
+        let (indirect_clause, indirect_aux) = lower_rule_and_aux(
+            &defs,
+            "(= (ind) (collapse (let $r (match &self (, (a $x) (b $x $y)) (pair $x $y)) $r)))",
+        );
+        let uses_all = term_has_functor(&indirect_clause, "space_match_all_")
+            || indirect_aux
+                .iter()
+                .any(|t| term_has_functor(t, "space_match_all_"));
+        let uses_each = term_has_functor(&indirect_clause, "space_match_each_")
+            || indirect_aux
+                .iter()
+                .any(|t| term_has_functor(t, "space_match_each_"));
+        assert!(uses_all);
+        assert!(!uses_each);
+
+        let runtime_src = "\
+            (a 1)
+            (b 1 2)
+            !(match &self (, (a $x) (b $x $y)) (pair $x $y))";
+        assert_eq!(
+            crate::wam::run_source(runtime_src).unwrap(),
+            vec!["[(pair 1 2)]"]
+        );
+    }
+
+    #[test]
+    fn translate_predicate_generic_member_and_arithmetic() {
+        let cases = [
+            (
+                "!(collapse (let $_ (translatePredicate (member $x (1 2 3))) $x))",
+                "[(1 2 3)]",
+            ),
+            (
+                "!(collapse (translatePredicate (member $x (1 2 3))))",
+                "[(() () ())]",
+            ),
+            (
+                "!(collapse (let $_ (translatePredicate (append $a $b (1 2))) ($a $b)))",
+                "[((() (1 2)) ((1) (2)) ((1 2) ()))]",
+            ),
+            ("!(translatePredicate (member 9 (1 2 3)))", "[]"),
+            ("!(let $_ (translatePredicate (member 9 (1 2 3))) ok)", "[]"),
+            (
+                "!(test (progn (translatePredicate (is $x 2)) (translatePredicate (+ $x 40 $z)) $z) 42)",
+                "[true]",
+            ),
+            ("!(progn (translatePredicate (is $x (+ 1 2))) $x)", "[3]"),
+            ("!(translatePredicate 123)", "[(translatePredicate 123)]"),
+            ("!(translatePredicate ())", "[(translatePredicate ())]"),
+        ];
+        for (src, expected) in cases {
+            assert_eq!(
+                crate::wam::run_source(src).unwrap(),
+                vec![expected],
+                "{src}"
+            );
+        }
+    }
+
+    #[test]
+    fn import_prolog_function_runtime_predicate() {
+        let src = "\
+            !(assertzPredicate (imported_fun a 1))
+            !(assertzPredicate (imported_fun a 2))
+            !(import_prolog_function imported_fun)
+            !(imported_fun a)
+            !(collapse (imported_fun a))
+            !(imported_fun missing)";
+        assert_eq!(
+            crate::wam::run_source(src).unwrap(),
+            vec!["[True]", "[True]", "[True]", "[1, 2]", "[(1 2)]", "[]"]
+        );
+
+        let str_src = "\
+            !(assertzPredicate (imported_str_fun k 42))
+            !(import_prolog_function \"imported_str_fun\")
+            !(imported_str_fun k)";
+        assert_eq!(
+            crate::wam::run_source(str_src).unwrap(),
+            vec!["[True]", "[True]", "[42]"]
+        );
+
+        let bad_num = crate::wam::run_source("!(import_prolog_function 123)").unwrap_err();
+        assert!(
+            bad_num
+                .0
+                .contains("import_prolog_function expects symbol or string"),
+            "{bad_num}"
+        );
+        let bad_empty = crate::wam::run_source("!(import_prolog_function ())").unwrap_err();
+        assert!(
+            bad_empty
+                .0
+                .contains("import_prolog_function expects symbol or string"),
+            "{bad_empty}"
+        );
+    }
+
+    #[test]
+    fn add_translator_rule_expands_registered_calls() {
+        let for_rule = "\
+            (= (for $var $list $body)
+               (quote (let $var (superpose $list) $body)))";
+
+        let registered = format!(
+            "{for_rule}\n\
+            !(add-translator-rule! for)\n\
+            !(collapse (for $x (1 2) (for $y (10 20) (+ $x $y))))"
+        );
+        assert_eq!(
+            crate::wam::run_source(&registered).unwrap(),
+            vec!["[True]", "[(11 21 12 22)]"]
+        );
+
+        let unregistered = format!(
+            "{for_rule}\n\
+            !(collapse (for $x (1 2) (+ $x 1)))"
+        );
+        assert_eq!(
+            crate::wam::run_source(&unregistered).unwrap(),
+            vec!["[((let $_ (superpose (1 2)) (+ $_ 1)))]"]
+        );
+        assert_eq!(
+            crate::wam::run_source("!(for $x (1 2) (+ $x 1))").unwrap(),
+            vec!["[(for $_ (1 2) (+ $_ 1))]"]
+        );
+
+        let pattern_cases = "\
+            (= (dup $x $x (tag \"ok\" 7)) (quote (+ $x 100)))
+            !(add-translator-rule! dup)
+            !(dup 5 5 (tag \"ok\" 7))
+            !(dup 5 6 (tag \"ok\" 7))
+            !(dup 5 5 (tag \"no\" 7))
+            !(dup 5)";
+        assert_eq!(
+            crate::wam::run_source(pattern_cases).unwrap(),
+            vec!["[True]", "[105]", "[]", "[]", "[(partial dup (5))]"]
+        );
+
+        let recursive = "\
+            (= (spin $x) (quote (spin $x)))
+            !(add-translator-rule! spin)
+            !(spin 1)";
+        let rec_err = crate::wam::run_source(recursive).unwrap_err();
+        assert!(rec_err.0.contains("expansion depth"), "{rec_err}");
+
+        assert_eq!(
+            crate::wam::run_source("!(add-translator-rule! \"my_rule\")").unwrap(),
+            vec!["[True]"]
+        );
+        let bad_num = crate::wam::run_source("!(add-translator-rule! 123)").unwrap_err();
+        assert!(
+            bad_num
+                .0
+                .contains("add-translator-rule! expects symbol or string"),
+            "{bad_num}"
+        );
+        let bad_empty = crate::wam::run_source("!(add-translator-rule! ())").unwrap_err();
+        assert!(
+            bad_empty
+                .0
+                .contains("add-translator-rule! expects symbol or string"),
+            "{bad_empty}"
+        );
+    }
+
+    #[test]
+    fn dynamic_import_prolog_function() {
+        let sym_src = "\
+            !(assertzPredicate (dyn_sym_fn a 1))
+            !(assertzPredicate (dyn_sym_fn a 2))
+            !(let $name dyn_sym_fn (import_prolog_function $name))
+            !(dyn_sym_fn a)
+            !(collapse (dyn_sym_fn a))
+            !(unknown_sym 1 (+ 2 3))";
+        assert_eq!(
+            crate::wam::run_source(sym_src).unwrap(),
+            vec![
+                "[True]",
+                "[True]",
+                "[True]",
+                "[1, 2]",
+                "[(1 2)]",
+                "[(unknown_sym 1 5)]",
+            ]
+        );
+
+        let str_src = "\
+            !(assertzPredicate (dyn_str_fn 3 30))
+            !(let $name \"dyn_str_fn\" (import_prolog_function $name))
+            !(dyn_str_fn (+ 1 2))
+            !(unregistered_call x y)";
+        assert_eq!(
+            crate::wam::run_source(str_src).unwrap(),
+            vec!["[True]", "[True]", "[30]", "[(unregistered_call x y)]"]
+        );
+
+        // Verify static literal imports keep direct Prolog compound lowering.
+        let forms = parse_forms("(= (wrap $x) (static_fn $x))").unwrap();
+        let TopForm::Definition(def) = &forms[0] else {
+            panic!("expected def");
+        };
+        let defs = HashMap::new();
+        let imported = HashSet::from(["static_fn".to_string()]);
+        let (_, static_clause) = Lowerer::new(&defs)
+            .with_imported(&imported)
+            .rule(def)
+            .unwrap();
+        assert!(term_has_functor(&static_clause, "static_fn"));
+        assert!(!term_has_functor(&static_clause, "prolog_call_or_data_"));
+
+        // Verify default lowering keeps ordinary data constructors without dynamic helper.
+        let data_forms = parse_forms("(= (wrap $x) (plain_data $x))").unwrap();
+        let TopForm::Definition(data_def) = &data_forms[0] else {
+            panic!("expected def");
+        };
+        let (_, plain_clause) = Lowerer::new(&defs).rule(data_def).unwrap();
+        assert!(!term_has_functor(&plain_clause, "prolog_call_or_data_"));
+        assert!(!term_has_functor(&plain_clause, "prolog_unify_if_data_"));
+
+        // Verify lib_zar-style list iteration import (`superpose` + `$function` variable).
+        let list_import_src = "\
+            !(assertzPredicate (zar_arg_count 0))
+            !(assertzPredicate (zar_has_args false))
+            (= (import_prolog_functions_from_list $fns)
+               (let $function (superpose $fns)
+                    (import_prolog_function $function)))
+            !(collapse (import_prolog_functions_from_list (zar_has_args zar_arg_count)))
+            !(zar_arg_count)
+            !(zar_has_args)";
+        assert_eq!(
+            crate::wam::run_source(list_import_src).unwrap(),
+            vec!["[True]", "[True]", "[(True True)]", "[0]", "[False]"]
+        );
+
+        let bad_dyn =
+            crate::wam::run_source("!(let $name 123 (import_prolog_function $name))").unwrap_err();
+        assert!(
+            bad_dyn
+                .0
+                .contains("import_prolog_function expects symbol or string"),
+            "{bad_dyn}"
+        );
+    }
+}
+
+fn match_translator_expr(pat: &Expr, arg: &Expr, bindings: &mut HashMap<String, Expr>) -> bool {
+    match pat {
+        Expr::Symbol(p) if p.starts_with('$') => match bindings.get(p) {
+            Some(prev) => prev == arg,
+            None => {
+                bindings.insert(p.clone(), arg.clone());
+                true
+            }
+        },
+        Expr::List(pats) => {
+            matches!(arg, Expr::List(args) if pats.len() == args.len() && pats.iter().zip(args.iter()).all(|(p, a)| match_translator_expr(p, a, bindings)))
+        }
+        _ => pat == arg,
+    }
+}
+
+fn subst_translator_expr(expr: &Expr, bindings: &HashMap<String, Expr>) -> Expr {
+    match expr {
+        Expr::Symbol(s) if s.starts_with('$') => {
+            bindings.get(s).cloned().unwrap_or_else(|| expr.clone())
+        }
+        Expr::List(items) => {
+            let mapped: Vec<Expr> = items
+                .iter()
+                .map(|item| subst_translator_expr(item, bindings))
+                .collect();
+            Expr::List(mapped.into())
+        }
+        _ => expr.clone(),
+    }
+}
+
+fn is_simple_template_atom(e: &Expr) -> bool {
+    matches!(e, Expr::Symbol(_) | Expr::Number(_) | Expr::Str(_))
+}
+
+fn throw_host_error(msg: impl Into<String>) -> Term {
+    Term::Compound(
+        "throw".into(),
+        vec![Term::Compound(HOST_ERROR.into(), vec![atom(&msg.into())])],
+    )
 }
 
 /// Goal that binds `v` to the number `n` by parsing its text (floats and big integers
@@ -1877,4 +3151,15 @@ fn number_goal(v: &Term, n: &Numeric) -> Term {
         .map(|c| Term::Integer(u32::from(c).into()))
         .collect();
     Term::Compound("number_codes".into(), vec![v.clone(), Term::List(codes)])
+}
+
+/// Unifies a runtime value with a lowered pattern, normalizing `'$dec'(Text)` against floats.
+fn pattern_unify(pat: &Expr, val: Term, compiled: Term) -> Term {
+    if matches!(pat, Expr::Symbol(_))
+        || (matches!(pat, Expr::List(_)) && matches!(compiled, Term::Var(_)))
+    {
+        unify(val, compiled)
+    } else {
+        Term::Compound("metta_unify_".into(), vec![val, compiled])
+    }
 }

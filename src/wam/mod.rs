@@ -1,16 +1,27 @@
-//! MeTTa on the WAM: definitions compile through Scryer Prolog's code generator.
+//! MeTTa on the WAM: definitions compile through Scryer Prolog's code generator with MORK space storage.
 mod lower;
+mod mork_space;
+mod python;
 mod query;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::mem;
+use std::path::{Path, PathBuf};
 
+#[cfg(test)]
+use scryer_prolog::LeafAnswer;
 use scryer_prolog::{Machine, MachineBuilder, Term};
 
 use crate::atom::Numeric;
 use crate::parser::{Expr, TopForm, parse_forms};
-use lower::{Lowerer, STR};
+use lower::{
+    DEC, LowerConfig, Lowerer, MettaImportTarget, STR, canonical_decimal, parse_metta_import_target,
+};
+use mork_space::MorkHooks;
+use python::{GND, PyHostHooks};
+#[cfg(test)]
+use python::HOST_ERROR;
 use query::QueryEngine;
 
 /// Error from loading or evaluating MeTTa on the WAM.
@@ -31,7 +42,7 @@ impl From<String> for WamError {
     }
 }
 
-/// A MeTTa program running on an embedded Scryer machine.
+/// A MeTTa program running on an embedded Scryer machine with MORK space hooks.
 pub struct Wam {
     machine: Machine,
     defs: HashMap<String, Vec<usize>>,
@@ -40,6 +51,11 @@ pub struct Wam {
     clp: bool,
     sigs: lower::Sigs,
     query: QueryEngine,
+    imported_prolog_funcs: HashSet<String>,
+    dynamic_prolog_imports: bool,
+    translator_rules: HashSet<String>,
+    translator_eqs: Vec<Expr>,
+    imported_paths: HashSet<PathBuf>,
 }
 
 impl Wam {
@@ -47,8 +63,13 @@ impl Wam {
     #[must_use]
     pub fn new() -> Self {
         let mut machine = MachineBuilder::default().build();
+        machine.set_space_hooks(MorkHooks::default());
+        machine.set_host_call_hooks(PyHostHooks::default());
         // `append/3` and friends are used by lowered `collapse`.
         for answer in machine.run_query("use_module(library(lists)).") {
+            drop(answer);
+        }
+        for answer in machine.run_query("use_module(library(os)).") {
             drop(answer);
         }
         machine.consult_module_string("user", include_str!("prelude.pl"));
@@ -62,7 +83,26 @@ impl Wam {
             clp: false,
             sigs: HashMap::new(),
             query,
+            imported_prolog_funcs: HashSet::new(),
+            dynamic_prolog_imports: false,
+            translator_rules: HashSet::new(),
+            translator_eqs: Vec::new(),
+            imported_paths: HashSet::new(),
         }
+    }
+
+    fn lower_config(&self) -> LowerConfig<'_> {
+        LowerConfig {
+            sigs: &self.sigs,
+            imported: &self.imported_prolog_funcs,
+            allow_dynamic_imports: self.dynamic_prolog_imports,
+            translator_rules: &self.translator_rules,
+            translator_eqs: &self.translator_eqs,
+        }
+    }
+
+    fn lowerer<'a>(&'a self, defs: &'a HashMap<String, Vec<usize>>) -> Lowerer<'a> {
+        Lowerer::new(defs).with_config(self.lower_config())
     }
 
     /// Parses and compiles MeTTa `(= (f ..) body)` definitions onto the WAM.
@@ -70,6 +110,10 @@ impl Wam {
     /// # Errors
     /// Returns a `WamError` if parsing, lowering, or Prolog compilation fails.
     pub fn load(&mut self, src: &str) -> Result<(), WamError> {
+        self.load_from_dir(src, Path::new("."))
+    }
+
+    fn load_from_dir(&mut self, src: &str, current_dir: &Path) -> Result<(), WamError> {
         if src.contains("#+") && !self.clp {
             self.clp = true;
             for answer in self.machine.run_query("use_module(library(clpz)).") {
@@ -77,6 +121,29 @@ impl Wam {
             }
         }
         let forms = parse_forms(src)?;
+        let mut import_targets = Vec::new();
+        for form in &forms {
+            let (TopForm::Runnable(e) | TopForm::Definition(e)) = form;
+            collect_metta_imports(e, &mut import_targets);
+        }
+        self.preload_imports(&import_targets, current_dir)?;
+        for form in &forms {
+            match form {
+                TopForm::Runnable(e) => {
+                    collect_literal_op_names(
+                        e,
+                        "import_prolog_function",
+                        &mut self.imported_prolog_funcs,
+                    );
+                    self.dynamic_prolog_imports |= has_nonliteral_import_prolog_function(e);
+                    collect_literal_op_names(e, "add-translator-rule!", &mut self.translator_rules);
+                }
+                TopForm::Definition(e) => {
+                    self.dynamic_prolog_imports |= has_nonliteral_import_prolog_function(e);
+                    collect_literal_op_names(e, "add-translator-rule!", &mut self.translator_rules);
+                }
+            }
+        }
         for form in &forms {
             if let TopForm::Definition(Expr::List(p)) = form
                 && let [Expr::Symbol(c), Expr::Symbol(name), Expr::List(t)] = &p[..]
@@ -98,6 +165,7 @@ impl Wam {
                 _ => None,
             })
             .collect();
+        self.translator_eqs.extend(defs.iter().cloned());
 
         // Names that `add-atom` or `remove-atom` touch on `&self` become dynamic rules.
         let mut dynamic: Vec<(String, usize)> = Vec::new();
@@ -140,10 +208,11 @@ impl Wam {
         // individual group is not bounded and stays unsplit in its own chunk) before installing
         // rules, then execute them after rule installation so bootstrap keeps its original order
         // without handing a single deeply nested conjunction term downstream.
+        let cfg = self.lower_config();
         let mut fact_groups = Vec::new();
         let mut next_group_id = 0usize;
         let mut push_fact = |expr: &Expr, insert: FactInsert| -> Result<(), WamError> {
-            let group = lower_fact_group(&self.defs, &self.sigs, expr, insert, next_group_id)?;
+            let group = lower_fact_group(&self.defs, cfg, expr, insert, next_group_id)?;
             next_group_id += 1;
             fact_groups.push(group);
             Ok(())
@@ -190,10 +259,10 @@ impl Wam {
         let mut rules = Vec::with_capacity(defs.len());
         let mut aux: Vec<Term> = Vec::new();
         for def in &defs {
-            let mut lowerer = Lowerer::new(&self.defs).with_sigs(&self.sigs);
+            let mut lowerer = self.lowerer(&self.defs);
             rules.push(lowerer.rule(def)?);
             aux.append(&mut lowerer.take_aux());
-            let mut num = Lowerer::new(&self.defs).with_sigs(&self.sigs);
+            let mut num = self.lowerer(&self.defs);
             if let Some(r) = num.rule_num(def)? {
                 rules.push(r);
                 aux.append(&mut num.take_aux());
@@ -263,8 +332,21 @@ impl Wam {
     /// # Errors
     /// Returns a `WamError` if lowering, compiling, or running the query fails.
     pub fn eval(&mut self, e: &Expr) -> Result<Vec<Expr>, WamError> {
+        let mut import_targets = Vec::new();
+        collect_metta_imports(e, &mut import_targets);
+        self.preload_imports(&import_targets, Path::new("."))?;
+        collect_literal_op_names(e, "import_prolog_function", &mut self.imported_prolog_funcs);
+        self.dynamic_prolog_imports |= has_nonliteral_import_prolog_function(e);
+        collect_literal_op_names(e, "add-translator-rule!", &mut self.translator_rules);
+        let cfg = LowerConfig {
+            sigs: &self.sigs,
+            imported: &self.imported_prolog_funcs,
+            allow_dynamic_imports: self.dynamic_prolog_imports,
+            translator_rules: &self.translator_rules,
+            translator_eqs: &self.translator_eqs,
+        };
         self.query
-            .eval(&mut self.machine, &self.defs, &self.dynamic, &self.sigs, e)
+            .eval(&mut self.machine, &self.defs, &self.dynamic, cfg, e)
     }
 
     #[cfg(test)]
@@ -299,6 +381,34 @@ impl Default for Wam {
     }
 }
 
+pub(super) fn unwrap_host_error(name: &str, args: &[Term]) -> WamError {
+    if let [Term::Atom(message)] = args {
+        WamError(message.clone())
+    } else {
+        WamError(format!("{name}({args:?})"))
+    }
+}
+
+/// Converts a single `run_query` result into a `WamError` when appropriate.
+/// Silent successes (`True`, `False`, `LeafAnswer`) return `Ok(())`.
+/// `$space_error` and `$host_error` exceptions are unwrapped identically to `Wam::eval`.
+/// Other exceptions and `Err` results are reported as `WamError`.
+#[cfg(test)]
+fn run_query_item_to_result<E: std::fmt::Debug>(
+    item: Result<LeafAnswer, E>,
+) -> Result<(), WamError> {
+    match item {
+        Ok(LeafAnswer::True) | Ok(LeafAnswer::False) | Ok(LeafAnswer::LeafAnswer { .. }) => Ok(()),
+        Ok(LeafAnswer::Exception(Term::Compound(name, args)))
+            if name == "$space_error" || name == HOST_ERROR =>
+        {
+            Err(unwrap_host_error(&name, &args))
+        }
+        Ok(LeafAnswer::Exception(t)) => Err(WamError(format!("{t:?}"))),
+        Err(e) => Err(WamError(format!("{e:?}"))),
+    }
+}
+
 fn back(t: &Term) -> Result<Expr, WamError> {
     match t {
         Term::Atom(s) if s == "[]" => Ok(Expr::List(Vec::new().into())),
@@ -313,6 +423,17 @@ fn back(t: &Term) -> Result<Expr, WamError> {
         Term::Compound(h, args) if h == STR => match &args[..] {
             [Term::Atom(s)] => Ok(Expr::Str(s.clone())),
             _ => Err(WamError("malformed string term".into())),
+        },
+        Term::Compound(h, args) if h == GND => match &args[..] {
+            [Term::Integer(id)] => Ok(Expr::Symbol(format!("<PyObject#{id}>"))),
+            _ => Err(WamError("malformed grounded handle term".into())),
+        },
+        Term::Compound(h, args) if h == DEC => match &args[..] {
+            [Term::Atom(text)] if !text.contains('_') => text
+                .parse::<dashu::Decimal>()
+                .map(|d| Expr::Number(Numeric::Dec(d)))
+                .map_err(|_| WamError(format!("malformed decimal term: {text}"))),
+            _ => Err(WamError("malformed decimal term".into())),
         },
         Term::List(items) => {
             let items = items.iter().map(back).collect::<Result<Vec<_>, _>>()?;
@@ -380,6 +501,108 @@ fn collect_dynamic(e: &Expr, out: &mut Vec<(String, usize)>) {
     }
 }
 
+/// Recursively loads literal `(import! &self (library NAME))` and `.metta` file targets
+/// before compiling the caller forms, deduping canonicalized paths to stop cycles and repeats.
+impl Wam {
+    fn preload_imports(
+        &mut self,
+        targets: &[MettaImportTarget],
+        current_dir: &Path,
+    ) -> Result<(), WamError> {
+        for target in targets {
+            let candidate = match target {
+                MettaImportTarget::Library(name) => {
+                    let filename = if name.ends_with(".metta") {
+                        name.clone()
+                    } else {
+                        format!("{name}.metta")
+                    };
+                    PathBuf::from("lib").join(filename)
+                }
+                MettaImportTarget::File(path) => {
+                    let cwd_path = PathBuf::from(path);
+                    if cwd_path.exists() || current_dir == Path::new(".") {
+                        cwd_path
+                    } else {
+                        current_dir.join(path)
+                    }
+                }
+            };
+            let canonical = std::fs::canonicalize(&candidate).map_err(|e| {
+                WamError(format!(
+                    "import!: cannot find '{}': {e}",
+                    candidate.display()
+                ))
+            })?;
+            if !self.imported_paths.insert(canonical.clone()) {
+                continue;
+            }
+            let imported_src = std::fs::read_to_string(&canonical).map_err(|e| {
+                WamError(format!(
+                    "import!: cannot read '{}': {e}",
+                    canonical.display()
+                ))
+            })?;
+            let nested_dir = canonical.parent().unwrap_or(Path::new("."));
+            self.load_from_dir(&imported_src, nested_dir)?;
+        }
+        Ok(())
+    }
+}
+
+/// Finds literal `(import! &self Target)` MeTTa file/library targets inside `e`.
+fn collect_metta_imports(e: &Expr, out: &mut Vec<MettaImportTarget>) {
+    if let Expr::List(items) = e {
+        if let [Expr::Symbol(op), Expr::Symbol(space), target] = &items[..]
+            && op == "import!"
+            && space == "&self"
+            && let Some(parsed) = parse_metta_import_target(target)
+        {
+            out.push(parsed);
+        }
+        for item in items.iter() {
+            collect_metta_imports(item, out);
+        }
+    }
+}
+
+/// Finds literal `(op_name NAME)` requests anywhere inside `e`.
+fn collect_literal_op_names(e: &Expr, op_name: &str, out: &mut HashSet<String>) {
+    if let Expr::List(items) = e {
+        if let [Expr::Symbol(op), arg] = &items[..]
+            && op == op_name
+        {
+            match arg {
+                Expr::Symbol(name) if !name.starts_with('$') => {
+                    out.insert(name.clone());
+                }
+                Expr::Str(name) => {
+                    out.insert(name.clone());
+                }
+                _ => {}
+            }
+        }
+        for item in items.iter() {
+            collect_literal_op_names(item, op_name, out);
+        }
+    }
+}
+
+/// True if `e` contains `(import_prolog_function arg)` with a nonliteral `$var` or expr arg.
+fn has_nonliteral_import_prolog_function(e: &Expr) -> bool {
+    let Expr::List(items) = e else {
+        return false;
+    };
+    if let [Expr::Symbol(op), arg] = &items[..]
+        && op == "import_prolog_function"
+        && !matches!(arg, Expr::Symbol(name) if !name.starts_with('$'))
+        && !matches!(arg, Expr::Str(_))
+    {
+        return true;
+    }
+    items.iter().any(has_nonliteral_import_prolog_function)
+}
+
 /// True for `(= ..)` forms. Other top-level forms (types, facts) are handled by later tickets.
 fn is_equation(e: &Expr) -> bool {
     matches!(e, Expr::List(p) if matches!(p.first(), Some(Expr::Symbol(s)) if s == "="))
@@ -418,129 +641,177 @@ pub fn run_source(src: &str) -> Result<Vec<String>, WamError> {
     Ok(lines)
 }
 
-/// Finds calls `(f .. sym ..)` where `sym` fills an `Atom`-typed slot of `f`, and builds the
-/// `(: f_Spec_[sym] sig)` facts for every declared signature of `f`.
-fn collect_specializations(e: &Expr, sigs: &lower::Sigs, forms: &[TopForm], out: &mut Vec<Expr>) {
-    let Expr::List(items) = e else { return };
-    if let Some((Expr::Symbol(f), args)) = items.split_first()
-        && let Some(q) = sigs.get(f)
-    {
-        for (a, &quoted) in args.iter().zip(q) {
-            if let (true, Expr::Symbol(sym)) = (quoted, a) {
-                for form in forms {
-                    if let TopForm::Definition(Expr::List(p)) = form
-                        && let [Expr::Symbol(c), Expr::Symbol(n), sig] = &p[..]
-                        && c == ":"
-                        && n == f
-                    {
-                        let name = Expr::Symbol(format!("{f}_Spec_[{sym}]"));
-                        let fact =
-                            Expr::List(vec![Expr::Symbol(":".into()), name, sig.clone()].into());
-                        if !out.contains(&fact) {
-                            out.push(fact);
-                        }
-                    }
-                }
-            }
-        }
-    }
-    for i in items.iter() {
-        collect_specializations(i, sigs, forms, out);
-    }
-}
-
-/// Target goal cap per bootstrap clause when packing multiple fact groups; 512 keeps normal
-/// conjunction nesting well below the ~19k-goal Rust stack-overflow threshold (iterative
-/// `conjunction` does not recurse, so the overflow risk is hypothesized to be downstream recursive
-/// handling of deeply nested `','/2` terms) while amortizing `add_clauses` + `run_query` overhead.
-/// An oversized individual group is not bounded by this cap and is emitted unsplit in its own
-/// chunk.
-const BOOTSTRAP_CHUNK_GOALS: usize = 512;
-
-#[derive(Clone, Copy)]
-enum FactInsert {
-    Put,
-    Add,
-}
-
-/// Lowers one fact into `[deferred..., insert_goal]` with group-local variable names so
-/// distinct facts in the same chunk never collide on `T*` or `$var` names.
-fn lower_fact_group(
-    defs: &HashMap<String, Vec<usize>>,
-    sigs: &lower::Sigs,
-    expr: &Expr,
-    insert: FactInsert,
-    group_idx: usize,
-) -> Result<Vec<Term>, WamError> {
-    let mut lowerer = Lowerer::new(defs).with_sigs(sigs);
-    let term = lowerer.fact(expr)?;
-    let mut group = lowerer.take_deferred();
-    let goal = match insert {
-        FactInsert::Put => {
-            Term::Compound("space_put_".into(), vec![Term::Atom("&self".into()), term])
-        }
-        FactInsert::Add => Term::Compound(
-            "space_add_".into(),
-            vec![Term::Atom("&self".into()), term, Term::Var("_".into())],
-        ),
-    };
-    group.push(goal);
-    scope_term_vars(&mut group, group_idx);
-    Ok(group)
-}
-
-/// Prefixes named variables in `terms` with `G{group_idx}_`, leaving `_` anonymous.
-fn scope_term_vars(terms: &mut [Term], group_idx: usize) {
-    let mut stack: Vec<&mut Term> = terms.iter_mut().collect();
-    while let Some(term) = stack.pop() {
-        match term {
-            Term::Var(name) if name != "_" => {
-                *name = format!("G{group_idx}_{name}");
-            }
-            Term::List(items) | Term::Compound(_, items) => {
-                stack.extend(items.iter_mut());
-            }
-            _ => {}
-        }
-    }
-}
-
-/// Packs complete goal groups into chunks targeting at most `max_goals` goals without ever
-/// splitting a group; empty groups are skipped and an oversized individual group is not
-/// bounded by `max_goals` (it gets its own chunk).
-fn batch_fact_groups(groups: Vec<Vec<Term>>, max_goals: usize) -> Vec<Vec<Term>> {
-    let limit = max_goals.max(1);
-    let mut chunks = Vec::new();
-    let mut current = Vec::new();
-
-    for group in groups {
-        if group.is_empty() {
-            continue;
-        }
-        if !current.is_empty() && current.len() + group.len() > limit {
-            chunks.push(mem::take(&mut current));
-        }
-        current.extend(group);
-        if current.len() >= limit {
-            chunks.push(mem::take(&mut current));
-        }
-    }
-    if !current.is_empty() {
-        chunks.push(current);
-    }
-    chunks
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn goal(name: &str) -> Term {
-        Term::Atom(name.into())
+    #[test]
+    fn run_query_item_to_result_ignores_successes() {
+        assert!(run_query_item_to_result::<String>(Ok(LeafAnswer::True)).is_ok());
+        assert!(run_query_item_to_result::<String>(Ok(LeafAnswer::False)).is_ok());
+    }
+
+    #[test]
+    fn run_query_item_to_result_space_error_extracts_message() {
+        let err = run_query_item_to_result::<String>(Ok(LeafAnswer::Exception(Term::Compound(
+            "$space_error".into(),
+            vec![Term::Atom("bad space".into())],
+        ))))
+        .unwrap_err();
+        assert_eq!(err.0, "bad space");
+    }
+
+    #[test]
+    fn run_query_item_to_result_space_error_compound_message() {
+        let err = run_query_item_to_result::<String>(Ok(LeafAnswer::Exception(Term::Compound(
+            "$space_error".into(),
+            vec![Term::Atom("x".into()), Term::Atom("y".into())],
+        ))))
+        .unwrap_err();
+        assert_eq!(err.0, "$space_error([Atom(\"x\"), Atom(\"y\")])");
+    }
+
+    #[test]
+    fn run_query_item_to_result_other_exception() {
+        let err = run_query_item_to_result::<String>(Ok(LeafAnswer::Exception(Term::Compound(
+            "other_error".into(),
+            vec![],
+        ))))
+        .unwrap_err();
+        assert_eq!(err.0, "Compound(\"other_error\", [])");
+    }
+
+    #[test]
+    fn run_query_item_to_result_err() {
+        let err = run_query_item_to_result::<String>(Err("query failed".into())).unwrap_err();
+        assert_eq!(err.0, "\"query failed\"");
+    }
+
+    #[test]
+    fn wam_import_lib_and_direct_paths() {
+        let zar_src = include_str!("../../examples/prolog_lib_zar.metta");
+        let forms = parse_forms(zar_src).unwrap();
+        let mut wam = Wam::new();
+        wam.load(zar_src).unwrap();
+
+        assert!(wam.defs.contains_key("consult_file"));
+        assert!(wam.defs.contains_key("use_module_file"));
+        assert!(
+            wam.defs
+                .contains_key("import_prolog_functions_from_file_pred")
+        );
+        assert!(
+            wam.defs
+                .contains_key("import_prolog_functions_from_module_pred")
+        );
+        assert!(wam.dynamic_prolog_imports);
+        assert_eq!(wam.imported_paths.len(), 1);
+
+        let TopForm::Runnable(import_form) = &forms[0] else {
+            panic!("expected runnable import!");
+        };
+        let import_res = wam.eval(import_form).unwrap();
+        assert_eq!(
+            import_res.iter().map(show).collect::<Vec<_>>(),
+            vec!["True"]
+        );
+
+        // The Prolog bridge consults lib_zar.pl, imports both predicates and maps argv
+        // compatibility to Scryer's os:argv/1.
+        let TopForm::Runnable(import_predicates) = &forms[1] else {
+            panic!("expected runnable import_prolog_functions_from_file_pred");
+        };
+        assert_eq!(
+            wam.eval(import_predicates)
+                .unwrap()
+                .iter()
+                .map(show)
+                .collect::<Vec<_>>(),
+            vec!["True", "True"]
+        );
+        let TopForm::Runnable(cmdline_test) = &forms[2] else {
+            panic!("expected runnable cmdline_arg_count test");
+        };
+        assert_eq!(
+            wam.eval(cmdline_test)
+                .unwrap()
+                .iter()
+                .map(show)
+                .collect::<Vec<_>>(),
+            vec!["true"]
+        );
+
+        // Repeat library import and direct relative .metta path (string & symbol) deduplicate cleanly.
+        let repeat_src = "\
+            !(import! &self (library lib_zar))
+            !(import! &self (library lib_zar))
+            !(import! &self \"lib/lib_zar.metta\")
+            !(import! &self lib/lib_zar.metta)";
+        let mut repeat_wam = Wam::new();
+        repeat_wam.load(repeat_src).unwrap();
+        assert_eq!(repeat_wam.imported_paths.len(), 1);
+        assert_eq!(
+            run_source(repeat_src).unwrap(),
+            vec!["[True]", "[True]", "[True]", "[True]"]
+        );
+
+        // Unsupported/dynamic import! forms stay as ordinary expressions.
+        assert_eq!(
+            run_source(
+                "\
+                !(import! &self $dyn_path)
+                !(import! &self (library $name))
+                !(import! &other (library lib_zar))
+                !(import! &self \"helper.py\")"
+            )
+            .unwrap(),
+            vec![
+                "[(import! &self $_)]",
+                "[(import! &self (library $_))]",
+                "[(import! &other (library lib_zar))]",
+                "[(import! &self \"helper.py\")]",
+            ]
+        );
+
+        // Missing file fails cleanly.
+        let missing = run_source("!(import! &self \"lib/no_such_lib_xyz.metta\")").unwrap_err();
+        assert!(missing.0.contains("import!: cannot find"), "{missing}");
+
+        // Nested + cyclic imports terminate cleanly and make definitions callable in caller.
+        let uniq = std::process::id();
+        let dir = std::env::temp_dir().join(format!("mork_wam_import_test_{uniq}"));
+        std::fs::create_dir_all(&dir).unwrap();
+        let a_path = dir.join("a.metta");
+        let b_path = dir.join("b.metta");
+        std::fs::write(
+            &a_path,
+            format!(
+                "!(import! &self \"{}\")\n(= (imp_double $x) (* $x 2))\n",
+                b_path.display()
+            ),
+        )
+        .unwrap();
+        std::fs::write(
+            &b_path,
+            format!(
+                "!(import! &self \"{}\")\n(= (imp_inc $x) (+ $x 1))\n",
+                a_path.display()
+            ),
+        )
+        .unwrap();
+        let cycle_src = format!(
+            "!(import! &self \"{}\")\n!(import! &self \"{}\")\n!(imp_inc (imp_double 5))\n",
+            a_path.display(),
+            b_path.display()
+        );
+        let cycle_res = run_source(&cycle_src);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(cycle_res.unwrap(), vec!["[True]", "[True]", "[11]"]);
     }
 
     #[test]
     fn batch_skips_empty_groups_and_preserves_order() {
+        let goal = |name: &str| Term::Atom(name.into());
         let chunks = batch_fact_groups(
             vec![vec![], vec![goal("a"), goal("b")], vec![], vec![goal("c")]],
             4,
@@ -550,6 +821,7 @@ mod tests {
 
     #[test]
     fn batch_never_splits_group_across_chunk_boundary() {
+        let goal = |name: &str| Term::Atom(name.into());
         let chunks = batch_fact_groups(
             vec![
                 vec![goal("g1a"), goal("g1b"), goal("g1c")],
@@ -569,6 +841,7 @@ mod tests {
 
     #[test]
     fn batch_isolates_oversized_group_in_own_chunk() {
+        let goal = |name: &str| Term::Atom(name.into());
         let chunks = batch_fact_groups(
             vec![
                 vec![goal("a")],
@@ -621,4 +894,236 @@ mod tests {
             )]
         );
     }
+
+    fn eval_query(wam: &mut Wam, q: &str) -> Vec<Expr> {
+        let TopForm::Runnable(expr) = &parse_forms(q).unwrap()[0] else {
+            panic!("expected runnable in {q}");
+        };
+        wam.eval(expr).unwrap()
+    }
+
+    #[test]
+    fn failing_bootstrap_goal_at_boundary_stops_later_chunks() {
+        let mut wam = Wam::new();
+        let defs = HashMap::new();
+        let cfg = wam.lower_config();
+        let mut groups = Vec::new();
+        let before_expr = Expr::List(vec![Expr::Symbol("before".into()), Expr::Number(Numeric::Int(1.into()))].into());
+        groups.push(lower_fact_group(&defs, cfg, &before_expr, FactInsert::Put, 0).unwrap());
+        for i in 1..=510 {
+            let pad = Expr::List(vec![Expr::Symbol("pad".into()), Expr::Number(Numeric::Int(i.into()))].into());
+            groups.push(lower_fact_group(&defs, cfg, &pad, FactInsert::Put, i as usize).unwrap());
+        }
+        groups.push(vec![Term::Atom("fail".into())]);
+        let after_expr = Expr::List(vec![Expr::Symbol("after".into()), Expr::Number(Numeric::Int(2.into()))].into());
+        groups.push(lower_fact_group(&defs, cfg, &after_expr, FactInsert::Put, 512).unwrap());
+
+        let chunks = batch_fact_groups(groups, BOOTSTRAP_CHUNK_GOALS);
+        assert_eq!(chunks.len(), 2);
+        for chunk in chunks {
+            if !wam.query.run_bootstrap_chunk(&mut wam.machine, chunk).unwrap() {
+                break;
+            }
+        }
+
+        let before = eval_query(&mut wam, "!(match &self (before $x) $x)");
+        assert_eq!(before.iter().map(show).collect::<Vec<_>>(), vec!["1"]);
+
+        let after = eval_query(&mut wam, "!(match &self (after $x) $x)");
+        assert!(after.is_empty(), "later chunk must not run after chunk 1 fails: {after:?}");
+    }
+
+    #[test]
+    fn choicepoint_exhaustion_after_success_continues_later_chunks() {
+        let mut wam = Wam::new();
+        let defs = HashMap::new();
+        let cfg = wam.lower_config();
+        let mut groups = Vec::new();
+        let before_expr = Expr::List(vec![Expr::Symbol("before".into()), Expr::Number(Numeric::Int(1.into()))].into());
+        groups.push(lower_fact_group(&defs, cfg, &before_expr, FactInsert::Put, 0).unwrap());
+        for i in 1..=510 {
+            let pad = Expr::List(vec![Expr::Symbol("pad".into()), Expr::Number(Numeric::Int(i.into()))].into());
+            groups.push(lower_fact_group(&defs, cfg, &pad, FactInsert::Put, i as usize).unwrap());
+        }
+        groups.push(vec![Term::Compound(
+            ";".into(),
+            vec![Term::Atom("true".into()), Term::Atom("fail".into())],
+        )]);
+        let after_expr = Expr::List(vec![Expr::Symbol("after".into()), Expr::Number(Numeric::Int(2.into()))].into());
+        groups.push(lower_fact_group(&defs, cfg, &after_expr, FactInsert::Put, 512).unwrap());
+
+        let chunks = batch_fact_groups(groups, BOOTSTRAP_CHUNK_GOALS);
+        assert_eq!(chunks.len(), 2);
+        for chunk in chunks {
+            if !wam.query.run_bootstrap_chunk(&mut wam.machine, chunk).unwrap() {
+                break;
+            }
+        }
+
+        let before = eval_query(&mut wam, "!(match &self (before $x) $x)");
+        assert_eq!(before.iter().map(show).collect::<Vec<_>>(), vec!["1"]);
+
+        let after = eval_query(&mut wam, "!(match &self (after $x) $x)");
+        assert_eq!(after.iter().map(show).collect::<Vec<_>>(), vec!["2"]);
+    }
+}
+
+/// Finds calls `(f .. sym ..)` where `sym` fills an `Atom`-typed slot of `f`, and builds the
+/// `(: f_Spec_[sym] sig)` facts for every declared signature of `f`.
+fn collect_specializations(e: &Expr, sigs: &lower::Sigs, forms: &[TopForm], out: &mut Vec<Expr>) {
+    let Expr::List(items) = e else { return };
+    if let Some((Expr::Symbol(f), args)) = items.split_first()
+        && let Some(q) = sigs.get(f)
+    {
+        for (a, &quoted) in args.iter().zip(q) {
+            if let (true, Expr::Symbol(sym)) = (quoted, a) {
+                for form in forms {
+                    if let TopForm::Definition(Expr::List(p)) = form
+                        && let [Expr::Symbol(c), Expr::Symbol(n), sig] = &p[..]
+                        && c == ":"
+                        && n == f
+                    {
+                        let name = Expr::Symbol(format!("{f}_Spec_[{sym}]"));
+                        let fact =
+                            Expr::List(vec![Expr::Symbol(":".into()), name, sig.clone()].into());
+                        if !out.contains(&fact) {
+                            out.push(fact);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for i in items.iter() {
+        collect_specializations(i, sigs, forms, out);
+    }
+}
+
+/// Target goal cap per bootstrap clause when packing multiple fact groups; 512 keeps normal
+/// conjunction nesting well below the ~19k-goal Rust stack-overflow threshold (iterative
+/// `conjunction` does not recurse, so the overflow risk is hypothesized to be downstream recursive
+/// handling of deeply nested `','/2` terms) while amortizing `add_clauses` + `run_query` overhead.
+/// An oversized individual group is not bounded by this cap and is emitted unsplit in its own
+/// chunk.
+const BOOTSTRAP_CHUNK_GOALS: usize = 512;
+
+#[derive(Clone, Copy)]
+enum FactInsert {
+    Put,
+    Add,
+}
+
+/// Lowers one fact into `[deferred..., insert_goal]` with group-local variable names so
+/// distinct facts in the same chunk never collide on `T*` or `$var` names.
+fn lower_fact_group(
+    defs: &HashMap<String, Vec<usize>>,
+    cfg: LowerConfig<'_>,
+    expr: &Expr,
+    insert: FactInsert,
+    group_idx: usize,
+) -> Result<Vec<Term>, WamError> {
+    let mut lowerer = Lowerer::new(defs).with_config(cfg);
+    let mut term = lowerer.fact(expr)?;
+    let mut group = lowerer.take_deferred();
+    hoist_large_subterms(&mut term, &mut group);
+    let goal = match insert {
+        FactInsert::Put => {
+            Term::Compound("space_put_".into(), vec![Term::Atom("&self".into()), term])
+        }
+        FactInsert::Add => Term::Compound(
+            "space_add_".into(),
+            vec![Term::Atom("&self".into()), term, Term::Var("_".into())],
+        ),
+    };
+    group.push(goal);
+    scope_term_vars(&mut group, group_idx);
+    Ok(group)
+}
+
+/// Counts compound and list nodes in `term` (used to avoid blowing Scryer's `MAX_ARITY`
+/// temporary register budget on single facts with hundreds of `$dec`/`$str`/nested elements).
+fn count_complex_nodes(term: &Term) -> usize {
+    let mut count = 0usize;
+    let mut stack = vec![term];
+    while let Some(node) = stack.pop() {
+        match node {
+            Term::List(items) | Term::Compound(_, items) => {
+                count += 1;
+                stack.extend(items.iter());
+            }
+            _ => {}
+        }
+    }
+    count
+}
+
+/// Hoists compound/list subterms out of large fact terms into `H_i = Subterm` goals so each
+/// `QueryLine` stays well below Scryer's temporary register limit (`MAX_ARITY`).
+fn hoist_large_subterms(term: &mut Term, goals: &mut Vec<Term>) {
+    if count_complex_nodes(term) <= 64 {
+        return;
+    }
+    let mut next_id = 0usize;
+    hoist_children(term, goals, &mut next_id);
+}
+
+fn hoist_children(term: &mut Term, goals: &mut Vec<Term>, next_id: &mut usize) {
+    let children = match term {
+        Term::List(items) | Term::Compound(_, items) => items,
+        _ => return,
+    };
+    for child in children.iter_mut() {
+        if matches!(child, Term::List(_) | Term::Compound(_, _)) {
+            if count_complex_nodes(child) > 64 {
+                hoist_children(child, goals, next_id);
+            }
+            let id = *next_id;
+            *next_id += 1;
+            let var = Term::Var(format!("H{id}"));
+            let sub = std::mem::replace(child, var.clone());
+            goals.push(Term::Compound("=".into(), vec![var, sub]));
+        }
+    }
+}
+
+/// Prefixes named variables in `terms` with `G{group_idx}_`, leaving `_` anonymous.
+fn scope_term_vars(terms: &mut [Term], group_idx: usize) {
+    let mut stack: Vec<&mut Term> = terms.iter_mut().collect();
+    while let Some(term) = stack.pop() {
+        match term {
+            Term::Var(name) if name != "_" => {
+                *name = format!("G{group_idx}_{name}");
+            }
+            Term::List(items) | Term::Compound(_, items) => {
+                stack.extend(items.iter_mut());
+            }
+            _ => {}
+        }
+    }
+}
+
+/// Packs complete goal groups into chunks targeting at most `max_goals` goals without ever
+/// splitting a group; empty groups are skipped and an oversized individual group is not
+/// bounded by `max_goals` (it gets its own chunk).
+fn batch_fact_groups(groups: Vec<Vec<Term>>, max_goals: usize) -> Vec<Vec<Term>> {
+    let limit = max_goals.max(1);
+    let mut chunks = Vec::new();
+    let mut current = Vec::new();
+
+    for group in groups {
+        if group.is_empty() {
+            continue;
+        }
+        if !current.is_empty() && current.len() + group.len() > limit {
+            chunks.push(mem::take(&mut current));
+        }
+        current.extend(group);
+        if current.len() >= limit {
+            chunks.push(mem::take(&mut current));
+        }
+    }
+    if !current.is_empty() {
+        chunks.push(current);
+    }
+    chunks
 }

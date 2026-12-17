@@ -198,59 +198,86 @@ fn bootstrap_dynamic_definitions_span_chunks_and_stay_mutable() {
 
 #[test]
 fn failing_bootstrap_goal_at_boundary_stops_later_chunks() {
-    // User rules are installed before bootstrap chunks run, so overriding `sp_key_` lets `(stop)`
-    // fail cleanly (`LeafAnswer::False`) right at the 512-goal chunk boundary without throwing.
-    let mut src = String::from("(= (sp_key_ $a) (if (== $a (stop)) (empty) bucket))\n");
-    src.push_str("(before 1)\n");
+    // User rules are installed before bootstrap chunks run, so overriding `space_add_` lets
+    // `(= (stop 1) 1)` fail cleanly (`LeafAnswer::False`) right at the 512-goal chunk boundary.
+    let mut src = String::from(
+        "(= (space_add_ $s $a) (if (== $a (quote (= (stop 1) 1))) (empty) (let $_ (assertzPredicate (boot_seen_fail $a)) ())))\n",
+    );
+    src.push_str("(= (before 1) 1)\n");
     for i in 1..=510 {
-        let _ = writeln!(src, "(pad {i})");
+        let _ = writeln!(src, "(= (pad {i}) {i})");
     }
-    src.push_str("(stop)\n");
-    src.push_str("(after 2)\n");
+    src.push_str("(= (stop 1) 1)\n");
+    src.push_str("(= (after 2) 2)\n");
+    // Mark `before`, `pad`, `stop`, and `after` dynamic so they lower into `space_add_` chunks.
+    src.push_str("!(add-atom &self (= (before 0) 0))\n");
+    src.push_str("!(add-atom &self (= (pad 0) 0))\n");
+    src.push_str("!(add-atom &self (= (stop 0) 0))\n");
+    src.push_str("!(add-atom &self (= (after 0) 0))\n");
 
     let mut wam = Wam::new();
     wam.load(&src)
         .expect("bootstrap failure preserves Ok(()) return");
 
     let before = wam
-        .eval(&parse_runnable("!(match &self (before $x) $x)"))
-        .expect("before match");
-    assert_eq!(before.iter().map(show).collect::<Vec<_>>(), vec!["1"]);
+        .eval(&parse_runnable(
+            "!(succeedsPredicate (boot_seen_fail (quote (= (before 1) 1))))",
+        ))
+        .expect("before probe");
+    assert_eq!(before.iter().map(show).collect::<Vec<_>>(), vec!["True"]);
 
     let after = wam
-        .eval(&parse_runnable("!(match &self (after $x) $x)"))
-        .expect("after match");
-    assert!(
-        after.is_empty(),
-        "later chunk must not be installed after chunk 1 fails, got {after:?}"
+        .eval(&parse_runnable(
+            "!(succeedsPredicate (boot_seen_fail (quote (= (after 2) 2))))",
+        ))
+        .expect("after probe");
+    assert_eq!(
+        after.iter().map(show).collect::<Vec<_>>(),
+        vec!["False"],
+        "later chunk must not run after chunk 1 fails"
     );
 }
 
 #[test]
 fn choicepoint_exhaustion_after_success_continues_later_chunks() {
-    // `(branch)` succeeds once (`LeafAnswer::True`) and then exhausts its `(empty)` choicepoint
+    // `(= (branch 1) 1)` succeeds once and then exhausts its `(empty)` choicepoint
     // (`LeafAnswer::False`); that trailing `False` must not be treated as chunk failure.
     let mut src = String::from(
-        "(= (sp_key_ $a) (if (== $a (branch)) (superpose (bucket (empty))) bucket))\n",
+        "(= (space_add_ $s $a) (let $_ (assertzPredicate (boot_seen_branch $a)) (if (== $a (quote (= (branch 1) 1))) (superpose (() (empty))) ())))\n",
     );
-    src.push_str("(before 1)\n");
+    src.push_str("(= (before 1) 1)\n");
     for i in 1..=510 {
-        let _ = writeln!(src, "(pad {i})");
+        let _ = writeln!(src, "(= (pad {i}) {i})");
     }
-    src.push_str("(branch)\n");
-    src.push_str("(after 2)\n");
+    src.push_str("(= (branch 1) 1)\n");
+    src.push_str("(= (after 2) 2)\n");
+    src.push_str("!(add-atom &self (= (before 0) 0))\n");
+    src.push_str("!(add-atom &self (= (pad 0) 0))\n");
+    src.push_str("!(add-atom &self (= (branch 0) 0))\n");
+    src.push_str("!(add-atom &self (= (after 0) 0))\n");
 
     let mut wam = Wam::new();
     wam.load(&src)
         .expect("choicepoint exhaustion after success loads cleanly");
 
     let before = wam
-        .eval(&parse_runnable("!(match &self (before $x) $x)"))
-        .expect("before match");
-    assert_eq!(before.iter().map(show).collect::<Vec<_>>(), vec!["1"]);
+        .eval(&parse_runnable(
+            "!(succeedsPredicate (boot_seen_branch (quote (= (before 1) 1))))",
+        ))
+        .expect("before probe");
+    assert_eq!(before.iter().map(show).collect::<Vec<_>>(), vec!["True"]);
+
+    let branch = wam
+        .eval(&parse_runnable(
+            "!(succeedsPredicate (boot_seen_branch (quote (= (branch 1) 1))))",
+        ))
+        .expect("branch probe");
+    assert_eq!(branch.iter().map(show).collect::<Vec<_>>(), vec!["True"]);
 
     let after = wam
-        .eval(&parse_runnable("!(match &self (after $x) $x)"))
-        .expect("after match");
-    assert_eq!(after.iter().map(show).collect::<Vec<_>>(), vec!["2"]);
+        .eval(&parse_runnable(
+            "!(succeedsPredicate (boot_seen_branch (quote (= (after 2) 2))))",
+        ))
+        .expect("after probe");
+    assert_eq!(after.iter().map(show).collect::<Vec<_>>(), vec!["True"]);
 }

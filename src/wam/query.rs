@@ -14,8 +14,9 @@ use scryer_prolog::{CompiledQueryRegion, LeafAnswer, Machine, QueryState, Term};
 use crate::atom::Numeric;
 use crate::parser::Expr;
 
-use super::lower::{DefsView, Lowerer, STR, Sigs, conjunction, is_builtin};
-use super::{WamError, back};
+use super::lower::{DefsView, LowerConfig, Lowerer, STR, Sigs, conjunction, is_builtin};
+use super::python::HOST_ERROR;
+use super::{WamError, back, unwrap_host_error};
 
 /// Maximum number of compiled query shapes retained at once.
 const MAX_CACHED_SHAPES: usize = 128;
@@ -47,6 +48,14 @@ const UNCACHEABLE_HEADS: &[&str] = &[
     "parse",
     "import!",
     "translatePredicate",
+    "callPredicate",
+    "succeedsPredicate",
+    "assertzPredicate",
+    "retractPredicate",
+    "import_prolog_function",
+    "add-translator-rule!",
+    "py-call",
+    "py-eval",
     "bind!",
     "add-atom",
     "remove-atom",
@@ -185,29 +194,29 @@ impl QueryEngine {
         machine: &mut Machine,
         defs: &HashMap<String, Vec<usize>>,
         dynamic: &[(String, usize)],
-        sigs: &Sigs,
+        cfg: LowerConfig<'_>,
         e: &Expr,
     ) -> Result<Vec<Expr>, WamError> {
         let defs_view = DefsView::new(defs, dynamic);
 
-        if let Some((pred, args)) = try_direct_call(defs_view, sigs, e) {
+        if let Some((pred, args)) = try_direct_call(defs_view, cfg, e) {
             self.metrics.direct_calls += 1;
             return self.run_for_var_and_sync(machine, pred, &args);
         }
 
-        if self.cache_enabled && is_cache_eligible(e, dynamic) {
-            let h = compute_shape_hash(e, sigs);
-            if let Some(res) = self.try_hit_by_shape(machine, sigs, e, h)? {
+        if self.cache_enabled && is_cache_eligible(e, dynamic, cfg) {
+            let h = compute_shape_hash(e, cfg.sigs);
+            if let Some(res) = self.try_hit_by_shape(machine, cfg.sigs, e, h)? {
                 return Ok(res);
             }
             if self.should_admit_shape(h)
-                && let Some(extracted) = extract_query_shape(e, sigs)
+                && let Some(extracted) = extract_query_shape(e, cfg.sigs)
             {
-                return self.eval_cached(machine, defs, dynamic, sigs, h, extracted);
+                return self.eval_cached(machine, defs, dynamic, cfg, h, extracted);
             }
         }
 
-        self.eval_transient(machine, defs, dynamic, sigs, e)
+        self.eval_transient(machine, defs, dynamic, cfg, e)
     }
 
     fn eval_transient(
@@ -215,12 +224,12 @@ impl QueryEngine {
         machine: &mut Machine,
         defs: &HashMap<String, Vec<usize>>,
         dynamic: &[(String, usize)],
-        sigs: &Sigs,
+        cfg: LowerConfig<'_>,
         e: &Expr,
     ) -> Result<Vec<Expr>, WamError> {
         let res_var = Term::Var("Res".into());
         let mut lowerer = Lowerer::with_dynamic(defs, dynamic)
-            .with_sigs(sigs)
+            .with_config(cfg)
             .with_aux_prefix(TRANSIENT_AUX_PREFIX);
         let mut goals = Vec::new();
         lowerer.body(e, &res_var, &mut goals)?;
@@ -359,7 +368,7 @@ impl QueryEngine {
         machine: &mut Machine,
         defs: &HashMap<String, Vec<usize>>,
         dynamic: &[(String, usize)],
-        sigs: &Sigs,
+        cfg: LowerConfig<'_>,
         shape_hash: u64,
         extracted: ExtractedShape,
     ) -> Result<Vec<Expr>, WamError> {
@@ -392,7 +401,7 @@ impl QueryEngine {
         head_args.push(res_var.clone());
 
         let mut lowerer = Lowerer::with_dynamic(defs, dynamic)
-            .with_sigs(sigs)
+            .with_config(cfg)
             .with_aux_prefix(&aux_prefix);
         let mut goals = Vec::new();
         if let Err(err) = lowerer.body(&extracted.shape, &res_var, &mut goals) {
@@ -503,6 +512,11 @@ fn consume_bootstrap(state: QueryState<'_>) -> Result<bool, WamError> {
     for item in state {
         match item {
             Ok(LeafAnswer::True | LeafAnswer::LeafAnswer { .. }) => succeeded = true,
+            Ok(LeafAnswer::Exception(Term::Compound(name, args)))
+                if name == "$space_error" || name == HOST_ERROR =>
+            {
+                return Err(unwrap_host_error(&name, &args));
+            }
             Ok(LeafAnswer::Exception(t)) => return Err(WamError(format!("{t:?}"))),
             Ok(LeafAnswer::False) | Err(_) => {}
         }
@@ -522,6 +536,11 @@ fn collect_eval_results(state: QueryState<'_>) -> Result<Vec<Expr>, WamError> {
             }
             Ok(LeafAnswer::True) => return Err(WamError("Res unbound".into())),
             Ok(LeafAnswer::False) => {}
+            Ok(LeafAnswer::Exception(Term::Compound(name, args)))
+                if name == "$space_error" || name == HOST_ERROR =>
+            {
+                return Err(unwrap_host_error(&name, &args));
+            }
             Ok(LeafAnswer::Exception(t)) => return Err(WamError(format!("{t:?}"))),
             Err(e) => return Err(WamError(format!("{e:?}"))),
         }
@@ -533,7 +552,7 @@ fn collect_eval_results(state: QueryState<'_>) -> Result<Vec<Expr>, WamError> {
 /// whose arguments are simple scalar values/variables (no nested calls, no deferred goals).
 fn try_direct_call<'a>(
     defs: DefsView<'_>,
-    _sigs: &Sigs,
+    cfg: LowerConfig<'_>,
     e: &'a Expr,
 ) -> Option<(&'a str, Vec<Term>)> {
     let Expr::List(items) = e else {
@@ -542,7 +561,11 @@ fn try_direct_call<'a>(
     let (Expr::Symbol(h), rest) = items.split_first()? else {
         return None;
     };
-    if h.starts_with('$') || is_builtin(h) || !defs.has_arity(h, rest.len()) {
+    if h.starts_with('$')
+        || is_builtin(h)
+        || cfg.translator_rules.contains(h)
+        || !defs.has_arity(h, rest.len())
+    {
         return None;
     }
 
@@ -756,16 +779,24 @@ fn hash_expr(
     }
 }
 
-fn is_cache_eligible(e: &Expr, dynamic: &[(String, usize)]) -> bool {
+fn is_cache_eligible(e: &Expr, dynamic: &[(String, usize)], cfg: LowerConfig<'_>) -> bool {
+    if cfg.allow_dynamic_imports {
+        return false;
+    }
     match e {
         Expr::Symbol(s) => !dynamic.iter().any(|(d, _)| d == s),
         Expr::List(items) => {
             if let Some(Expr::Symbol(h)) = items.first()
-                && (UNCACHEABLE_HEADS.contains(&h.as_str()) || dynamic.iter().any(|(d, _)| d == h))
+                && (UNCACHEABLE_HEADS.contains(&h.as_str())
+                    || dynamic.iter().any(|(d, _)| d == h)
+                    || cfg.imported.contains(h)
+                    || cfg.translator_rules.contains(h))
             {
                 return false;
             }
-            items.iter().all(|item| is_cache_eligible(item, dynamic))
+            items
+                .iter()
+                .all(|item| is_cache_eligible(item, dynamic, cfg))
         }
         Expr::Str(_) | Expr::Number(_) => true,
     }
