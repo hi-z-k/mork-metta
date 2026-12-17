@@ -307,3 +307,20 @@ fn quoted_cons_matches_vm_oracle() {
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert_eq!(stdout.trim().trim_matches(&['[', ']'][..]).to_ascii_lowercase(), "false");
 }
+
+#[test]
+fn stored_cons_patterns_match_vm_oracle() {
+    let source = "(x (cons c4701 ()))\n!(match &self (x (c4701)) incorrect)\n!(match &self (x (cons c4701 ())) correct)\n";
+    let path = std::env::temp_dir().join(format!("mork-stored-cons-oracle-{}.metta", std::process::id()));
+    fs::write(&path, source).unwrap();
+    let mut command = Command::new(env!("CARGO_BIN_EXE_mork-metta"));
+    if std::env::var("MORK_BACKEND").as_deref() == Ok("wam") {
+        command.arg("--wam");
+    }
+    let output = command.arg(&path).output().unwrap();
+    fs::remove_file(path).unwrap();
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(!stdout.contains("incorrect"), "{stdout}");
+    assert!(stdout.contains("correct"), "{stdout}");
+}
