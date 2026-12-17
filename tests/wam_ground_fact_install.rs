@@ -400,7 +400,7 @@ fn nested_choices_across_batches_and_rule_compile_error_leave_no_leaks() {
     assert_eq!(lines[0], "[(1024 1.5)]");
     assert_eq!(lines[1], "[(18446744073709551616 true)]");
     assert_eq!(lines[2], "[hello]");
-    assert_eq!(lines[3], "[(a)]");
+    assert_eq!(lines[3], "[(cons a ())]");
     // MORK symbol tokenizer truncates >63-byte symbols (Tag::SymbolSize 1..=63). The direct
     // install and established Prolog/MORK-hook fallback both store the same truncated symbol,
     // so we assert semantic parity with the fallback (not with SpaceStore-style full bytes).

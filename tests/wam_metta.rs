@@ -528,3 +528,22 @@ fn load_other_assertion_loops_preserve_distinct_out_of_i64_integers() {
     assert_eq!(results[5], "[dyn-b]");
     assert_eq!(results[6], "[ok]");
 }
+
+#[test]
+fn quoted_cons_is_not_a_list() {
+    assert_eq!(run("", "(== (quote (cons c ())) (quote (c)))"), vec!["False"]);
+}
+
+#[test]
+fn stored_cons_is_distinct_from_list_pattern() {
+    let src = "(x (cons c ()))";
+    assert_eq!(run(src, "(match &self (x (c)) yes)"), Vec::<String>::new());
+    assert_eq!(run(src, "(match &self (x (cons c ())) yes)"), vec!["yes"]);
+}
+
+#[test]
+fn unevaluated_arguments_preserve_cons_syntax() {
+    let src = "(: identity-atom (-> Atom Atom)) (= (identity-atom $x) $x)";
+    assert_eq!(run(src, "(== (identity-atom (cons c ())) (quote (c)))"), vec!["False"]);
+    assert_eq!(run("", "(== (Predicate (cons c ())) (quote (Predicate (c))))"), vec!["False"]);
+}

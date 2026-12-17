@@ -114,6 +114,7 @@ pub struct Lowerer<'d> {
     aux_next: usize,
     /// True while lowering quoted data: patterns are not evaluated.
     quoting: bool,
+    literal_cons: bool,
     /// Per function, which argument positions are typed `Atom` or `Expression` (passed unevaluated).
     sigs: Option<&'d Sigs>,
     /// Parameters of the rule being lowered that hold unevaluated atoms.
@@ -343,6 +344,7 @@ impl<'d> Lowerer<'d> {
             aux_prefix: None,
             aux_next: 0,
             quoting: false,
+            literal_cons: false,
             sigs: None,
             atom_vars: Vec::new(),
             num_vars: Vec::new(),
@@ -487,6 +489,7 @@ impl<'d> Lowerer<'d> {
                     return Ok(v);
                 }
                 if let [Expr::Symbol(c), h, t] = &items[..]
+                    && !self.literal_cons
                     && c == "cons"
                 {
                     return Ok(Term::Compound(
@@ -534,7 +537,7 @@ impl<'d> Lowerer<'d> {
                 {
                     known_all = false;
                     let v = self.fresh();
-                    let t = self.quoted(a)?;
+                    let t = self.literal_data(a)?;
                     self.drain_deferred(goals);
                     goals.push(unify(v.clone(), t));
                     args.push(v);
@@ -1729,7 +1732,7 @@ impl<'d> Lowerer<'d> {
         let [arg] = rest else {
             return Ok(false);
         };
-        let inner = self.quoted(arg)?;
+        let inner = self.literal_data(arg)?;
         self.drain_deferred(goals);
         goals.push(unify(
             out.clone(),
@@ -2035,10 +2038,8 @@ impl<'d> Lowerer<'d> {
     ) -> Result<bool, String> {
         match rest {
             [x] => {
-                let was = std::mem::replace(&mut self.quoting, true);
-                let p = self.pattern(x);
-                self.quoting = was;
-                goals.push(unify(out.clone(), p?));
+                let p = self.literal_data(x)?;
+                goals.push(unify(out.clone(), p));
                 Ok(true)
             }
             _ => Ok(false),
@@ -2053,12 +2054,19 @@ impl<'d> Lowerer<'d> {
         p
     }
 
+    fn literal_data(&mut self, e: &Expr) -> Result<Term, String> {
+        let was = std::mem::replace(&mut self.literal_cons, true);
+        let result = self.quoted(e);
+        self.literal_cons = was;
+        result
+    }
+
     /// Lowers a top-level fact to a data term.
     ///
     /// # Errors
     /// Returns a message when the fact cannot be lowered.
     pub fn fact(&mut self, e: &Expr) -> Result<Term, String> {
-        self.quoted(e)
+        self.literal_data(e)
     }
 
     /// Goals that bind the numbers of the last `fact` (floats cannot be written as terms).
@@ -2138,7 +2146,7 @@ impl<'d> Lowerer<'d> {
         {
             let mut patterns = Vec::with_capacity(items.len() - 1);
             for part in &items[1..] {
-                patterns.push(self.quoted(part)?);
+                patterns.push(self.literal_data(part)?);
                 self.drain_deferred(goals);
             }
             let pred = if stream_multi && self.is_simple_data_template(tmpl) {
@@ -2148,7 +2156,7 @@ impl<'d> Lowerer<'d> {
             };
             goals.push(Term::compound(pred, [sv, Term::List(patterns)]));
         } else {
-            let pattern = self.quoted(pat)?;
+            let pattern = self.literal_data(pat)?;
             self.drain_deferred(goals);
             goals.push(Term::compound("space_match_", [sv, pattern]));
         }
@@ -2169,7 +2177,7 @@ impl<'d> Lowerer<'d> {
         };
         let sv = self.fresh();
         self.body(space, &sv, goals)?;
-        let a = self.quoted(atom_e)?;
+        let a = self.literal_data(atom_e)?;
         self.drain_deferred(goals);
         let name = format!("space_{}_", h.trim_end_matches("-atom"));
         goals.push(Term::Compound(name, vec![sv, a, out.clone()]));

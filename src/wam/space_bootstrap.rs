@@ -67,7 +67,7 @@ pub struct BootstrapStats {
 /// Rejects (returns `None` so the caller falls back to the established Prolog path):
 /// - Variables (`$...`)
 /// - Empty symbols (`""`), symbols > 63 bytes, and `"[]"` (which lowers as `Term::Atom("[]")` -> `()`)
-/// - `(cons h t)` forms (which lower as Prolog `[H|T]` cons cells even while quoted)
+/// - `(cons h t)` forms (kept on the established fallback path conservatively)
 /// - Decimals, integers outside `i64`, and strings
 /// - Lists exceeding MORK's 14-bit arity or nesting depth cap
 pub(super) fn ground_fact_to_atom(expr: &Expr) -> Option<Atom> {
