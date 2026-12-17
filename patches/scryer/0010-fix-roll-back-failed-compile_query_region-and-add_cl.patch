@@ -1,0 +1,596 @@
+From fb6014969581e7c7ddc1da5d518a44d5b1016d99 Mon Sep 17 00:00:00 2001
+From: mork-metta <noreply@invalid>
+Date: Mon, 14 Dec 2026 12:34:24 +0300
+Subject: [PATCH] fix: roll back failed compile_query_region and add_clauses
+ state
+
+---
+ src/machine/lib_machine/tests.rs | 245 +++++++++++++++++++++++++++++++
+ src/machine/load_state.rs        | 167 ++++++++++++---------
+ src/machine/loader.rs            |  21 ++-
+ src/machine/metta_install.rs     |  16 +-
+ 4 files changed, 372 insertions(+), 77 deletions(-)
+
+diff --git a/src/machine/lib_machine/tests.rs b/src/machine/lib_machine/tests.rs
+index 4a62c88a..f6e480f8 100644
+--- a/src/machine/lib_machine/tests.rs
++++ b/src/machine/lib_machine/tests.rs
+@@ -1054,3 +1054,248 @@ fn compact_query_regions_preserves_indexed_branching_and_aux_calls() {
+         vec![LeafAnswer::from_bindings([("Out", Term::integer(99))])]
+     );
+ }
++
++#[test]
++#[cfg_attr(miri, ignore = "it takes too long to run")]
++fn compile_query_region_rolls_back_partial_predicates_and_code_on_error() {
++    let mut machine = MachineBuilder::default().build();
++
++    let existing = machine
++        .compile_query_region(vec![Term::Compound(
++            ":-".into(),
++            vec![
++                Term::Compound("$qr_existing".into(), vec![Term::Var("Res".into())]),
++                Term::Compound("=".into(), vec![Term::Var("Res".into()), Term::integer(7)]),
++            ],
++        )])
++        .unwrap();
++    let base = machine.code_len();
++    assert_eq!(existing.end, base);
++
++    // 1. Predicate 1 succeeds (`$qr_aux_ok/1`), predicate 2 overwrites `$qr_existing/1`, and
++    // predicate 3 fails in `add_clauses` (`InadmissibleQueryTerm`) while referencing an undefined
++    // callee `$qr_missing_callee/1`. All mutations must be rolled back atomically.
++    let err = machine
++        .compile_query_region(vec![
++            Term::Compound(
++                ":-".into(),
++                vec![
++                    Term::Compound("$qr_aux_ok".into(), vec![Term::Var("Res".into())]),
++                    Term::Compound("=".into(), vec![Term::Var("Res".into()), Term::integer(11)]),
++                ],
++            ),
++            Term::Compound(
++                ":-".into(),
++                vec![
++                    Term::Compound("$qr_existing".into(), vec![Term::Var("Res".into())]),
++                    Term::Compound("=".into(), vec![Term::Var("Res".into()), Term::integer(99)]),
++                ],
++            ),
++            Term::Compound(
++                ":-".into(),
++                vec![
++                    Term::Compound("$qr_bad".into(), vec![Term::Var("Res".into())]),
++                    Term::Compound(
++                        ",".into(),
++                        vec![
++                            Term::Compound(
++                                "$qr_missing_callee".into(),
++                                vec![Term::Var("Res".into())],
++                            ),
++                            Term::integer(42),
++                        ],
++                    ),
++                ],
++            ),
++        ])
++        .unwrap_err();
++    assert!(!err.is_empty());
++    assert_eq!(machine.code_len(), base);
++
++    for (name, arity) in [("$qr_aux_ok", 1), ("$qr_bad", 1), ("$qr_missing_callee", 1)] {
++        let atom = AtomTable::build_with(&machine.machine_st.atom_tbl, name);
++        assert!(
++            !machine.indices.code_dir.contains_key(&(atom, arity)),
++            "{name}/{arity} should not remain in code_dir after failed compile_query_region"
++        );
++        assert!(
++            machine
++                .run_predicate_for_var(name, &[Term::Var("Res".into())], "Res")
++                .is_err(),
++            "{name}/{arity} should not be callable after failed compile_query_region"
++        );
++    }
++
++    let existing_res: Vec<_> = machine
++        .run_predicate_for_var("$qr_existing", &[Term::Var("Res".into())], "Res")
++        .unwrap()
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(
++        existing_res,
++        vec![LeafAnswer::from_bindings([("Res", Term::integer(7))])]
++    );
++
++    // 2. Directives (`:-/1`) must also be rejected without installing prior predicates or ops.
++    let dir_err = machine
++        .compile_query_region(vec![
++            Term::Compound(
++                ":-".into(),
++                vec![
++                    Term::Compound("$qr_before_dir".into(), vec![Term::Var("Res".into())]),
++                    Term::Compound("=".into(), vec![Term::Var("Res".into()), Term::integer(1)]),
++                ],
++            ),
++            Term::Compound(
++                ":-".into(),
++                vec![Term::Compound(
++                    "op".into(),
++                    vec![
++                        Term::integer(500),
++                        Term::atom("xfx"),
++                        Term::atom("$qr_leaked_op"),
++                    ],
++                )],
++            ),
++        ])
++        .unwrap_err();
++    assert!(!dir_err.is_empty());
++    assert_eq!(machine.code_len(), base);
++    let aux_atom = AtomTable::build_with(&machine.machine_st.atom_tbl, "$qr_before_dir");
++    assert!(!machine.indices.code_dir.contains_key(&(aux_atom, 1)));
++    let op_atom = AtomTable::build_with(&machine.machine_st.atom_tbl, "$qr_leaked_op");
++    assert!(
++        !machine
++            .indices
++            .op_dir
++            .contains_key(&(op_atom, crate::machine::Fixity::In))
++    );
++}
++
++#[test]
++#[cfg_attr(miri, ignore = "it takes too long to run")]
++fn failed_load_preserves_existing_undefined_user_code_index() {
++    let mut machine = MachineBuilder::default().build();
++
++    // 1. Prior load defines `caller/1` making a forward call to undefined `callee/1`.
++    machine
++        .add_clauses(vec![Term::Compound(
++            ":-".into(),
++            vec![
++                Term::Compound("$qr_fwd_caller".into(), vec![Term::Var("Res".into())]),
++                Term::Compound("$qr_fwd_callee".into(), vec![Term::Var("Res".into())]),
++            ],
++        )])
++        .unwrap();
++
++    let callee_atom = AtomTable::build_with(&machine.machine_st.atom_tbl, "$qr_fwd_callee");
++    let prior_idx = machine
++        .indices
++        .code_dir
++        .get(&(callee_atom, 1))
++        .map(|idx| CodeIndexOffset::from(idx).to_u64())
++        .expect("forward call should register undefined CodeIndex in user code_dir");
++
++    // 2. Later load temporarily defines `$qr_fwd_callee/1` and then fails on a later clause.
++    let err = machine
++        .add_clauses(vec![
++            Term::Compound("$qr_fwd_callee".into(), vec![Term::integer(10)]),
++            Term::Compound(
++                ":-".into(),
++                vec![
++                    Term::Compound("$qr_fwd_bad".into(), vec![Term::Var("Res".into())]),
++                    Term::integer(42),
++                ],
++            ),
++        ])
++        .unwrap_err();
++    assert!(!err.is_empty());
++
++    assert_eq!(
++        machine
++            .indices
++            .code_dir
++            .get(&(callee_atom, 1))
++            .map(|idx| CodeIndexOffset::from(idx).to_u64()),
++        Some(prior_idx),
++        "failed load must preserve prior undefined CodeIndex in user code_dir"
++    );
++
++    // 3. Subsequent definition must reuse the existing CodeIndex so `$qr_fwd_caller/1` sees it.
++    machine
++        .add_clauses(vec![Term::Compound(
++            "$qr_fwd_callee".into(),
++            vec![Term::integer(42)],
++        )])
++        .unwrap();
++
++    assert_eq!(
++        machine
++            .indices
++            .code_dir
++            .get(&(callee_atom, 1))
++            .map(|idx| CodeIndexOffset::from(idx).to_u64()),
++        Some(prior_idx),
++    );
++
++    let res: Vec<_> = machine
++        .run_predicate_for_var("$qr_fwd_caller", &[Term::Var("Res".into())], "Res")
++        .unwrap()
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(
++        res,
++        vec![LeafAnswer::from_bindings([("Res", Term::integer(42))])]
++    );
++}
++
++#[test]
++#[cfg_attr(miri, ignore = "it takes too long to run")]
++fn failed_load_preserves_existing_undefined_module_code_index() {
++    let mut machine = MachineBuilder::default().build();
++
++    // 1. Load module `fwd_target` with a forward call to undefined `m_callee/1`.
++    machine.load_module_string(
++        "fwd_target",
++        r#"
++        :- module(fwd_target, [m_caller/1, m_existing/1]).
++        m_existing(1).
++        m_caller(Res) :- m_callee(Res).
++        "#,
++    );
++
++    let target_mod = AtomTable::build_with(&machine.machine_st.atom_tbl, "fwd_target");
++    let callee_atom = AtomTable::build_with(&machine.machine_st.atom_tbl, "m_callee");
++    let prior_idx = machine
++        .indices
++        .modules
++        .get(&target_mod)
++        .expect("fwd_target module should exist")
++        .code_dir
++        .get(&(callee_atom, 1))
++        .map(|idx| CodeIndexOffset::from(idx).to_u64())
++        .expect("forward call should register undefined CodeIndex in module code_dir");
++
++    // 2. Later failed load of `fwd_target` temporarily defines `m_callee/1` before failing.
++    machine.load_module_string(
++        "fwd_target",
++        r#"
++        :- module(fwd_target, [m_caller/1, m_existing/1, m_callee/1]).
++        m_existing(1).
++        m_caller(Res) :- m_callee(Res).
++        m_callee(10).
++        m_bad(_) :- 42.
++        "#,
++    );
++
++    assert_eq!(
++        machine
++            .indices
++            .modules
++            .get(&target_mod)
++            .and_then(|m| m.code_dir.get(&(callee_atom, 1)))
++            .map(|idx| CodeIndexOffset::from(idx).to_u64()),
++        Some(prior_idx),
++        "failed module load must preserve prior undefined CodeIndex in module code_dir"
++    );
++}
+diff --git a/src/machine/load_state.rs b/src/machine/load_state.rs
+index 7e8cf44e..121b6d93 100644
+--- a/src/machine/load_state.rs
++++ b/src/machine/load_state.rs
+@@ -22,33 +22,47 @@ pub(super) fn set_code_index<'a, LS: LoadState<'a>>(
+     code_idx: CodeIndex,
+     code_ptr: IndexPtr,
+ ) {
+-    let record = LS::machine_st(payload).arena.code_index_tbl.with_entry_mut(
+-        code_idx.into(),
+-        |code_idx_ptr| match compilation_target {
+-            CompilationTarget::User => {
+-                if IndexPtrTag::Undefined == code_idx_ptr.tag() {
+-                    *code_idx_ptr = code_ptr;
+-                    RetractionRecord::AddedUserPredicate(key)
+-                } else {
+-                    let replaced = mem::replace(code_idx_ptr, code_ptr);
+-                    RetractionRecord::ReplacedUserPredicate(key, replaced)
+-                }
+-            }
+-            CompilationTarget::Module(module_name) => {
+-                if IndexPtrTag::Undefined == code_idx_ptr.tag() {
+-                    *code_idx_ptr = code_ptr;
+-                    RetractionRecord::AddedModulePredicate(*module_name, key)
+-                } else {
+-                    let replaced = mem::replace(code_idx_ptr, code_ptr);
++    let record = LS::machine_st(payload)
++        .arena
++        .code_index_tbl
++        .with_entry_mut(code_idx.into(), |code_idx_ptr| {
++            let replaced = mem::replace(code_idx_ptr, code_ptr);
++            match compilation_target {
++                CompilationTarget::User => RetractionRecord::ReplacedUserPredicate(key, replaced),
++                CompilationTarget::Module(module_name) => {
+                     RetractionRecord::ReplacedModulePredicate(*module_name, key, replaced)
+                 }
+             }
+-        },
+-    );
++        });
+ 
+     payload.retraction_info.push_record(record);
+ }
+ 
++fn get_or_insert_code_index_in_dir<'a, LS: LoadState<'a>>(
++    payload: &mut <LS as LoadState<'a>>::LoaderFieldType,
++    compilation_target: &CompilationTarget,
++    code_dir: &mut CodeDir,
++    key: PredicateKey,
++) -> CodeIndex {
++    if let Some(&idx) = code_dir.get(&key) {
++        return idx;
++    }
++
++    let idx = CodeIndex::new(
++        IndexPtr::undefined(),
++        &mut LS::machine_st(payload).arena.code_index_tbl,
++    );
++    code_dir.insert(key, idx);
++    let record = match compilation_target {
++        CompilationTarget::User => RetractionRecord::AddedUserPredicate(key),
++        CompilationTarget::Module(module_name) => {
++            RetractionRecord::AddedModulePredicate(*module_name, key)
++        }
++    };
++    payload.retraction_info.push_record(record);
++    idx
++}
++
+ fn add_op_decl_as_module_export<'a, LS: LoadState<'a>>(
+     payload: &mut LS::LoaderFieldType,
+     module_op_dir: &mut OpDir,
+@@ -136,13 +150,17 @@ pub(super) fn import_module_exports<'a, LS: LoadState<'a>>(
+                 }
+ 
+                 if let Some(src_code_index) = imported_module.code_dir.get(&key).cloned() {
+-                    let code_idx_tbl = &mut LS::machine_st(payload).arena.code_index_tbl;
++                    let target_code_index = get_or_insert_code_index_in_dir::<LS>(
++                        payload,
++                        compilation_target,
++                        code_dir,
++                        key,
++                    );
+ 
+-                    let target_code_index = *code_dir
+-                        .entry(key)
+-                        .or_insert_with(|| CodeIndex::default(code_idx_tbl));
+-
+-                    let src_code_index_ptr = code_idx_tbl.get_entry(src_code_index.into());
++                    let src_code_index_ptr = LS::machine_st(payload)
++                        .arena
++                        .code_index_tbl
++                        .get_entry(src_code_index.into());
+ 
+                     set_code_index::<LS>(
+                         payload,
+@@ -200,12 +218,17 @@ fn import_module_exports_into_module<'a, LS: LoadState<'a>>(
+                 }
+ 
+                 if let Some(src_code_index) = imported_module.code_dir.get(&key).cloned() {
+-                    let code_index_tbl = &mut LS::machine_st(payload).arena.code_index_tbl;
++                    let target_code_index = get_or_insert_code_index_in_dir::<LS>(
++                        payload,
++                        compilation_target,
++                        code_dir,
++                        key,
++                    );
+ 
+-                    let src_code_ptr = code_index_tbl.get_entry(src_code_index.into());
+-                    let target_code_index = *code_dir
+-                        .entry(key)
+-                        .or_insert_with(|| CodeIndex::default(code_index_tbl));
++                    let src_code_ptr = LS::machine_st(payload)
++                        .arena
++                        .code_index_tbl
++                        .get_entry(src_code_index.into());
+ 
+                     set_code_index::<LS>(
+                         payload,
+@@ -254,13 +277,17 @@ fn import_qualified_module_exports<'a, LS: LoadState<'a>>(
+                 }
+ 
+                 if let Some(src_code_index) = imported_module.code_dir.get(&key).cloned() {
+-                    let code_index_tbl = &mut LS::machine_st(payload).arena.code_index_tbl;
++                    let target_code_index = get_or_insert_code_index_in_dir::<LS>(
++                        payload,
++                        compilation_target,
++                        &mut wam_prelude.indices.code_dir,
++                        key,
++                    );
+ 
+-                    let src_code_ptr = code_index_tbl.get_entry(src_code_index.into());
+-                    let target_code_index =
+-                        *wam_prelude.indices.code_dir.entry(key).or_insert_with(|| {
+-                            CodeIndex::new(IndexPtr::undefined(), code_index_tbl)
+-                        });
++                    let src_code_ptr = LS::machine_st(payload)
++                        .arena
++                        .code_index_tbl
++                        .get_entry(src_code_index.into());
+ 
+                     set_code_index::<LS>(
+                         payload,
+@@ -315,12 +342,17 @@ fn import_qualified_module_exports_into_module<'a, LS: LoadState<'a>>(
+                 }
+ 
+                 if let Some(src_code_index) = imported_module.code_dir.get(&key).cloned() {
+-                    let code_index_tbl = &mut LS::machine_st(payload).arena.code_index_tbl;
++                    let target_code_index = get_or_insert_code_index_in_dir::<LS>(
++                        payload,
++                        &payload_compilation_target,
++                        code_dir,
++                        key,
++                    );
+ 
+-                    let src_code_ptr = code_index_tbl.get_entry(src_code_index.into());
+-                    let target_code_index = *code_dir
+-                        .entry(key)
+-                        .or_insert_with(|| CodeIndex::new(IndexPtr::undefined(), code_index_tbl));
++                    let src_code_ptr = LS::machine_st(payload)
++                        .arena
++                        .code_index_tbl
++                        .get_entry(src_code_index.into());
+ 
+                     set_code_index::<LS>(
+                         payload,
+@@ -670,29 +702,22 @@ fn get_or_insert_local_code_index(
+         module_name: Atom,
+         key: PredicateKey,
+     ) -> CodeIndex {
+-        match self.wam_prelude.indices.modules.get_mut(&module_name) {
+-            Some(module) => *module.code_dir.entry(key).or_insert_with(|| {
+-                CodeIndex::new(
+-                    IndexPtr::undefined(),
+-                    &mut LS::machine_st(&mut self.payload).arena.code_index_tbl,
+-                )
+-            }),
+-            None => {
+-                self.add_dynamically_generated_module(module_name);
+-
+-                match self.wam_prelude.indices.modules.get_mut(&module_name) {
+-                    Some(module) => *module.code_dir.entry(key).or_insert_with(|| {
+-                        CodeIndex::new(
+-                            IndexPtr::undefined(),
+-                            &mut LS::machine_st(&mut self.payload).arena.code_index_tbl,
+-                        )
+-                    }),
+-                    None => {
+-                        unreachable!()
+-                    }
+-                }
+-            }
++        if !self.wam_prelude.indices.modules.contains_key(&module_name) {
++            self.add_dynamically_generated_module(module_name);
+         }
++
++        let module = self
++            .wam_prelude
++            .indices
++            .modules
++            .get_mut(&module_name)
++            .unwrap();
++        get_or_insert_code_index_in_dir::<LS>(
++            &mut self.payload,
++            &CompilationTarget::Module(module_name),
++            &mut module.code_dir,
++            key,
++        )
+     }
+ 
+     pub(super) fn get_or_insert_code_index(
+@@ -700,15 +725,13 @@ pub(super) fn get_or_insert_code_index(
+         key: PredicateKey,
+         compilation_target: CompilationTarget,
+     ) -> CodeIndex {
+-        let code_index_tbl = &mut LS::machine_st(&mut self.payload).arena.code_index_tbl;
+-
+         match compilation_target {
+-            CompilationTarget::User => *self
+-                .wam_prelude
+-                .indices
+-                .code_dir
+-                .entry(key)
+-                .or_insert_with(|| CodeIndex::new(IndexPtr::undefined(), code_index_tbl)),
++            CompilationTarget::User => get_or_insert_code_index_in_dir::<LS>(
++                &mut self.payload,
++                &CompilationTarget::User,
++                &mut self.wam_prelude.indices.code_dir,
++                key,
++            ),
+             CompilationTarget::Module(module_name) => {
+                 self.get_or_insert_local_code_index(module_name, key)
+             }
+diff --git a/src/machine/loader.rs b/src/machine/loader.rs
+index c25a2672..fad8bc72 100644
+--- a/src/machine/loader.rs
++++ b/src/machine/loader.rs
+@@ -128,6 +128,11 @@ pub(crate) fn push_record(&mut self, record: RetractionRecord) {
+         self.records.push(record);
+     }
+ 
++    #[inline]
++    pub(super) fn orig_code_extent(&self) -> usize {
++        self.orig_code_extent
++    }
++
+     #[inline]
+     pub(crate) fn reset(&mut self, code_len: usize) -> Self {
+         let orig_code_extent = self.orig_code_extent;
+@@ -577,7 +582,7 @@ pub(super) fn load_decl(&mut self, decl: Declaration) -> Result<(), SessionError
+         Ok(())
+     }
+ 
+-    fn reset_machine(&mut self) {
++    pub(super) fn reset_machine(&mut self) {
+         while let Some(record) = self.payload.retraction_info.records.pop() {
+             match record {
+                 RetractionRecord::AddedMetaPredicate(target_module_name, key) => {
+@@ -712,8 +717,12 @@ fn reset_machine(&mut self) {
+                     }
+                 }
+                 RetractionRecord::AddedModulePredicate(module_name, key) => {
+-                    if let Some(module) = self.wam_prelude.indices.modules.get_mut(&module_name) {
+-                        module.code_dir.swap_remove(&key);
++                    if let Some(module) = self.wam_prelude.indices.modules.get_mut(&module_name)
++                        && let Some(code_idx) = module.code_dir.swap_remove(&key)
++                    {
++                        let code_index_tbl =
++                            &mut LS::machine_st(&mut self.payload).arena.code_index_tbl;
++                        code_idx.set(code_index_tbl, IndexPtr::undefined());
+                     }
+                 }
+                 RetractionRecord::ReplacedModulePredicate(module_name, key, old_code_idx) => {
+@@ -738,7 +747,11 @@ fn reset_machine(&mut self) {
+                     op_decl.insert_into_op_dir(&mut self.wam_prelude.indices.op_dir);
+                 }
+                 RetractionRecord::AddedUserPredicate(key) => {
+-                    self.wam_prelude.indices.code_dir.swap_remove(&key);
++                    if let Some(code_idx) = self.wam_prelude.indices.code_dir.swap_remove(&key) {
++                        let code_index_tbl =
++                            &mut LS::machine_st(&mut self.payload).arena.code_index_tbl;
++                        code_idx.set(code_index_tbl, IndexPtr::undefined());
++                    }
+                 }
+                 RetractionRecord::ReplacedUserPredicate(key, old_code_idx) => {
+                     if let Some(code_idx) = self.wam_prelude.indices.code_dir.get_mut(&key) {
+diff --git a/src/machine/metta_install.rs b/src/machine/metta_install.rs
+index 1f91655f..12016837 100644
+--- a/src/machine/metta_install.rs
++++ b/src/machine/metta_install.rs
+@@ -57,6 +57,11 @@ fn evacuate(mut loader: Loader<'a, Self>) -> Result<(), SessionError> {
+         if !loader.payload.predicates.is_empty() {
+             loader.compile_and_submit()?;
+         }
++
++        let repo_len = loader.wam_prelude.code.len();
++        loader.payload.retraction_info.reset(repo_len);
++        loader.remove_module_op_exports();
++
+         Ok(())
+     }
+ 
+@@ -64,7 +69,11 @@ fn should_drop_load_state(_: &Loader<'a, Self>) -> bool {
+         true
+     }
+ 
+-    fn reset_machine(_: &mut Loader<'a, Self>) {}
++    fn reset_machine(loader: &mut Loader<'a, Self>) {
++        let orig_code_len = loader.payload.retraction_info.orig_code_extent();
++        loader.reset_machine();
++        loader.wam_prelude.code.truncate(orig_code_len);
++    }
+ 
+     fn machine_st(s: &mut Self) -> &mut MachineState {
+         s.0
+@@ -189,6 +198,11 @@ pub fn compile_query_region(
+                 {
+                     &args[0]
+                 }
++                lib_machine::Term::Compound(functor, args)
++                    if functor == ":-" && args.len() == 1 =>
++                {
++                    return Err(format!("invalid query clause head: {clause:?}"));
++                }
+                 other => other,
+             };
+             let key = match head {
+-- 
+2.56.0
+

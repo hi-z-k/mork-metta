@@ -1,0 +1,91 @@
+From deb1d96fdbc62bd89b89a3fdeb090b9690506fd1 Mon Sep 17 00:00:00 2001
+From: "Hizkeal Y." <hizkealyeshitilab@gmail.com>
+Date: Wed, 16 Dec 2026 12:24:14 +0300
+Subject: [PATCH] fix: restore run_module_predicate registers after stub
+ cleanup
+
+---
+ src/machine/lib_machine/tests.rs | 44 ++++++++++++++++++++++++++++++++
+ src/machine/mod.rs               |  7 +++++
+ 2 files changed, 51 insertions(+)
+
+diff --git a/src/machine/lib_machine/tests.rs b/src/machine/lib_machine/tests.rs
+index f6e480f8..bcbd3b4e 100644
+--- a/src/machine/lib_machine/tests.rs
++++ b/src/machine/lib_machine/tests.rs
+@@ -1299,3 +1299,47 @@ fn failed_load_preserves_existing_undefined_module_code_index() {
+         "failed module load must preserve prior undefined CodeIndex in module code_dir"
+     );
+ }
++
++#[test]
++#[cfg_attr(miri, ignore = "it takes too long to run")]
++fn module_reload_after_failed_load_preserves_forward_refs() {
++    let mut machine = MachineBuilder::default().build();
++
++    machine.load_module_string(
++        "fwd_target",
++        r#"
++        :- module(fwd_target, [m_caller/1]).
++        m_caller(X) :- m_callee(X).
++        "#,
++    );
++
++    // Fails during load (type_error(callable, 42) in m_bad/1 body); loader
++    // reports the error but must leave machine state reusable.
++    machine.load_module_string(
++        "fwd_target",
++        r#"
++        :- module(fwd_target, [m_caller/1, m_callee/1]).
++        m_caller(X) :- m_callee(X).
++        m_callee(10).
++        m_bad(_) :- 42.
++        "#,
++    );
++
++    machine.load_module_string(
++        "fwd_target",
++        r#"
++        :- module(fwd_target, [m_caller/1, m_callee/1]).
++        m_caller(X) :- m_callee(X).
++        m_callee(42).
++        "#,
++    );
++
++    let answers = machine
++        .run_query("fwd_target:m_caller(X).")
++        .collect::<Result<Vec<_>, _>>()
++        .expect("query should execute after reload");
++    assert_eq!(
++        answers,
++        [LeafAnswer::from_bindings([("X", Term::integer(42))])]
++    );
++}
+diff --git a/src/machine/mod.rs b/src/machine/mod.rs
+index dddc5631..60203123 100644
+--- a/src/machine/mod.rs
++++ b/src/machine/mod.rs
+@@ -261,6 +261,10 @@ pub(crate) fn run_module_predicate(
+                 .get_entry(code_idx.into());
+             let p = index_ptr.local().unwrap();
+ 
++            let prev_e = self.machine_st.e;
++            let prev_cp = self.machine_st.cp;
++            let prev_block = self.machine_st.block;
++
+             // Leave a halting choice point to backtrack to in case the predicate fails or throws.
+             if self.allocate_stub_choice_point().is_err() {
+                 return ExitCode::FAILURE;
+@@ -283,6 +287,9 @@ pub(crate) fn run_module_predicate(
+ 
+                 self.machine_st.b = b;
+                 self.machine_st.b0 = b0;
++                self.machine_st.e = prev_e;
++                self.machine_st.cp = prev_cp;
++                self.machine_st.block = prev_block;
+                 self.machine_st.tr = tr;
+                 self.machine_st.trail.truncate(tr);
+                 self.machine_st.hb = h;
+-- 
+2.56.0
+

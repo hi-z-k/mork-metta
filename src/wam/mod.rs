@@ -1,15 +1,17 @@
 //! MeTTa on the WAM: definitions compile through Scryer Prolog's code generator.
 mod lower;
+mod query;
 
 use std::collections::HashMap;
 use std::fmt;
 use std::mem;
 
-use scryer_prolog::{LeafAnswer, Machine, MachineBuilder, Term};
+use scryer_prolog::{Machine, MachineBuilder, Term};
 
 use crate::atom::Numeric;
 use crate::parser::{Expr, TopForm, parse_forms};
-use lower::{Lowerer, STR, conjunction};
+use lower::{Lowerer, STR};
+use query::QueryEngine;
 
 /// Error from loading or evaluating MeTTa on the WAM.
 #[derive(Debug)]
@@ -35,9 +37,9 @@ pub struct Wam {
     defs: HashMap<String, Vec<usize>>,
     /// Names that run-time `add-atom` defines; top-level queries see them, loaded bodies do not.
     dynamic: Vec<(String, usize)>,
-    queries: usize,
     clp: bool,
     sigs: lower::Sigs,
+    query: QueryEngine,
 }
 
 impl Wam {
@@ -50,13 +52,16 @@ impl Wam {
             drop(answer);
         }
         machine.consult_module_string("user", include_str!("prelude.pl"));
+        // Default to direct invocation + transient reclaim (Step 2); keep shape reuse opt-in until
+        // clean low-load benchmarks resolve the identical-call / thrash-shape slowdowns.
+        let query = QueryEngine::new(&machine, false);
         Self {
             machine,
             defs: HashMap::new(),
             dynamic: Vec::new(),
-            queries: 0,
             clp: false,
             sigs: HashMap::new(),
+            query,
         }
     }
 
@@ -238,26 +243,14 @@ impl Wam {
                 eprintln!("{c:?}");
             }
         }
-        self.machine.add_clauses(clauses)?;
+        let add_res = self.machine.add_clauses(clauses);
+        self.query.invalidate(&mut self.machine);
+        add_res?;
         for chunk in bootstrap_chunks {
-            self.queries += 1;
-            let name = format!("$q{}", self.queries);
-            self.machine.add_clauses(vec![Term::Compound(
-                ":-".into(),
-                vec![Term::Atom(name.clone()), conjunction(chunk)],
-            )])?;
             // Preserve pre-chunking bootstrap behavior: `LeafAnswer::Exception` fails `load`,
             // while a chunk with no successful answer (pure `LeafAnswer::False` or iterator
-            // `Err`) stops remaining chunks and still returns `Ok(())`. Distinguish final
-            // choicepoint-exhaustion `False` after `True` from genuine failure.
-            let mut succeeded = false;
-            for item in self.machine.run_query(format!("'{name}'.")) {
-                match item {
-                    Ok(LeafAnswer::True | LeafAnswer::LeafAnswer { .. }) => succeeded = true,
-                    Ok(LeafAnswer::Exception(t)) => return Err(WamError(format!("{t:?}"))),
-                    Ok(LeafAnswer::False) | Err(_) => {}
-                }
-            }
+            // `Err`) stops remaining chunks and still returns `Ok(())`.
+            let succeeded = self.query.run_bootstrap_chunk(&mut self.machine, chunk)?;
             if !succeeded {
                 break;
             }
@@ -270,45 +263,33 @@ impl Wam {
     /// # Errors
     /// Returns a `WamError` if lowering, compiling, or running the query fails.
     pub fn eval(&mut self, e: &Expr) -> Result<Vec<Expr>, WamError> {
-        self.queries += 1;
-        let name = format!("$q{}", self.queries);
-        let res = Term::Var("Res".into());
-        let mut all = self.defs.clone();
-        for (name, n) in &self.dynamic {
-            let e = all.entry(name.clone()).or_default();
-            if !e.contains(n) {
-                e.push(*n);
-            }
-        }
-        let mut lowerer = Lowerer::new(&all).with_sigs(&self.sigs);
-        let mut goals = Vec::new();
-        lowerer.body(e, &res, &mut goals)?;
+        self.query
+            .eval(&mut self.machine, &self.defs, &self.dynamic, &self.sigs, e)
+    }
 
-        let clause = Term::Compound(
-            ":-".into(),
-            vec![Term::Compound(name.clone(), vec![res]), conjunction(goals)],
-        );
-        let mut cl = lowerer.take_aux();
-        cl.push(clause);
-        self.machine.add_clauses(cl)?;
+    #[cfg(test)]
+    fn set_query_cache_enabled(&mut self, enabled: bool) {
+        self.query.set_cache_enabled(&mut self.machine, enabled);
+    }
 
-        let query = format!("'{name}'(Res).");
-        let mut results = Vec::new();
-        for item in self.machine.run_query(&query) {
-            match item {
-                Ok(LeafAnswer::LeafAnswer { bindings, .. }) => {
-                    let term = bindings
-                        .get("Res")
-                        .ok_or_else(|| WamError("Res unbound".into()))?;
-                    results.push(back(term)?);
-                }
-                Ok(LeafAnswer::True) => return Err(WamError("Res unbound".into())),
-                Ok(LeafAnswer::False) => {}
-                Ok(LeafAnswer::Exception(t)) => return Err(WamError(format!("{t:?}"))),
-                Err(e) => return Err(WamError(format!("{e:?}"))),
-            }
-        }
-        Ok(results)
+    #[cfg(test)]
+    fn query_metrics(&self) -> query::QueryMetrics {
+        self.query.metrics()
+    }
+
+    #[cfg(test)]
+    fn query_cached_len(&self) -> usize {
+        self.query.cached_len()
+    }
+
+    #[cfg(test)]
+    fn code_len(&self) -> usize {
+        self.machine.code_len()
+    }
+
+    #[cfg(test)]
+    fn query_code_base(&self) -> usize {
+        self.query.query_code_base()
     }
 }
 

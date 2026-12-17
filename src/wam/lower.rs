@@ -13,14 +13,81 @@ use crate::parser::Expr;
 /// Functor encoding a MeTTa string literal: `'$str'(Atom)`.
 pub(super) const STR: &str = "$str";
 
+/// Read-only view of static definitions overlaid with dynamic definitions.
+#[derive(Clone, Copy)]
+pub(super) struct DefsView<'d> {
+    static_defs: &'d HashMap<String, Vec<usize>>,
+    dynamic: &'d [(String, usize)],
+}
+
+impl<'d> DefsView<'d> {
+    pub(super) fn new(
+        static_defs: &'d HashMap<String, Vec<usize>>,
+        dynamic: &'d [(String, usize)],
+    ) -> Self {
+        Self {
+            static_defs,
+            dynamic,
+        }
+    }
+
+    pub(super) fn contains(&self, name: &str) -> bool {
+        self.static_defs.contains_key(name) || self.dynamic.iter().any(|(n, _)| n == name)
+    }
+
+    pub(super) fn min_arity(&self, name: &str) -> Option<usize> {
+        let s = self
+            .static_defs
+            .get(name)
+            .and_then(|v| v.iter().copied().min());
+        let d = self
+            .dynamic
+            .iter()
+            .filter_map(|(n, a)| (n == name).then_some(*a))
+            .min();
+        match (s, d) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (Some(a), None) | (None, Some(a)) => Some(a),
+            (None, None) => None,
+        }
+    }
+
+    pub(super) fn max_arity(&self, name: &str) -> Option<usize> {
+        let s = self
+            .static_defs
+            .get(name)
+            .and_then(|v| v.iter().copied().max());
+        let d = self
+            .dynamic
+            .iter()
+            .filter_map(|(n, a)| (n == name).then_some(*a))
+            .max();
+        match (s, d) {
+            (Some(a), Some(b)) => Some(a.max(b)),
+            (Some(a), None) | (None, Some(a)) => Some(a),
+            (None, None) => None,
+        }
+    }
+
+    pub(super) fn has_arity(&self, name: &str, arity: usize) -> bool {
+        self.static_defs
+            .get(name)
+            .is_some_and(|v| v.contains(&arity))
+            || self.dynamic.iter().any(|(n, a)| n == name && *a == arity)
+    }
+}
+
 /// Lowers expressions given the set of user-defined function names.
 pub struct Lowerer<'d> {
-    defs: &'d HashMap<String, Vec<usize>>,
+    defs: DefsView<'d>,
     next: usize,
     /// Goals for calls found inside patterns; run after the pattern is unified.
     deferred: Vec<Term>,
     /// Auxiliary clauses made by `lift`.
     aux: Vec<Term>,
+    /// Optional per-query prefix for `lift` auxiliary predicates (`{prefix}{i}`).
+    aux_prefix: Option<&'d str>,
+    aux_next: usize,
     /// True while lowering quoted data: patterns are not evaluated.
     quoting: bool,
     /// Per function, which argument positions are typed `Atom` or `Expression` (passed unevaluated).
@@ -95,7 +162,9 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("once", |l, h, r, o, g| l.b_once(h, r, o, g)),
     ("=", |l, h, r, o, g| l.b_eq(h, r, o, g)),
     ("progn", |l, h, r, o, g| l.b_progn(h, r, o, g)),
-    ("translatePredicate", |l, h, r, o, g| l.b_translate_predicate(h, r, o, g)),
+    ("translatePredicate", |l, h, r, o, g| {
+        l.b_translate_predicate(h, r, o, g)
+    }),
     ("prog1", |l, h, r, o, g| l.b_progn(h, r, o, g)),
     ("#+", |l, h, r, o, g| l.b_clp(h, r, o, g)),
     ("foldall", |l, h, r, o, g| l.b_foldall(h, r, o, g)),
@@ -145,15 +214,31 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("Empty", |l, h, r, o, g| l.b_empty(h, r, o, g)),
 ];
 
+/// True when `name` is handled by a built-in lowering form.
+pub(super) fn is_builtin(name: &str) -> bool {
+    BUILTINS.iter().any(|(n, _)| *n == name)
+}
+
 impl<'d> Lowerer<'d> {
     /// Creates a lowerer that treats names in `defs` as function calls.
     #[must_use]
     pub fn new(defs: &'d HashMap<String, Vec<usize>>) -> Self {
+        Self::with_dynamic(defs, &[])
+    }
+
+    /// Creates a lowerer over static `defs` overlaid with `dynamic` definitions without cloning.
+    #[must_use]
+    pub(super) fn with_dynamic(
+        defs: &'d HashMap<String, Vec<usize>>,
+        dynamic: &'d [(String, usize)],
+    ) -> Self {
         Self {
-            defs,
+            defs: DefsView::new(defs, dynamic),
             next: 0,
             deferred: Vec::new(),
             aux: Vec::new(),
+            aux_prefix: None,
+            aux_next: 0,
             quoting: false,
             sigs: None,
             atom_vars: Vec::new(),
@@ -161,6 +246,13 @@ impl<'d> Lowerer<'d> {
             temp_src: Vec::new(),
             cur: None,
         }
+    }
+
+    /// Uses a caller-scoped prefix for `lift` auxiliary predicates instead of the global counter.
+    #[must_use]
+    pub(super) fn with_aux_prefix(mut self, prefix: &'d str) -> Self {
+        self.aux_prefix = Some(prefix);
+        self
     }
 
     /// Makes calls respect `(: f (-> ..))` signatures.
@@ -174,15 +266,22 @@ impl<'d> Lowerer<'d> {
     fn lift(&mut self, body: Term) -> Term {
         let mut vars = Vec::new();
         collect_vars(&body, &mut vars);
-        let n = AUX_COUNTER.fetch_add(1, Ordering::Relaxed);
-        let name = format!("$aux{n}");
+        let name = if let Some(prefix) = self.aux_prefix {
+            let n = self.aux_next;
+            self.aux_next += 1;
+            format!("{prefix}{n}")
+        } else {
+            let n = AUX_COUNTER.fetch_add(1, Ordering::Relaxed);
+            format!("$aux{n}")
+        };
         let args: Vec<Term> = vars.into_iter().map(Term::Var).collect();
         let head = if args.is_empty() {
             Term::Atom(name)
         } else {
             Term::Compound(name, args)
         };
-        self.aux.push(Term::Compound(":-".into(), vec![head.clone(), body]));
+        self.aux
+            .push(Term::Compound(":-".into(), vec![head.clone(), body]));
         head
     }
 
@@ -224,7 +323,7 @@ impl<'d> Lowerer<'d> {
                 if !self.quoting
                     && let Some(Expr::Symbol(h)) = items.first()
                     && !h.starts_with('$')
-                    && (self.defs.contains_key(h)
+                    && (self.defs.contains(h)
                         || (h != "quote"
                             && h != "empty"
                             && h != "Empty"
@@ -288,12 +387,7 @@ impl<'d> Lowerer<'d> {
                     args.push(v);
                 }
             }
-            if self
-                .defs
-                .get(h)
-                .and_then(|a| a.iter().min())
-                .is_some_and(|&n| args.len() < n)
-            {
+            if self.defs.min_arity(h).is_some_and(|n| args.len() < n) {
                 // Under-saturated call: a partial application value.
                 goals.push(unify(
                     out.clone(),
@@ -303,7 +397,7 @@ impl<'d> Lowerer<'d> {
                         Term::List(args),
                     ]),
                 ));
-            } else if let Some(&max) = self.defs.get(h).and_then(|a| a.iter().max())
+            } else if let Some(max) = self.defs.max_arity(h)
                 && args.len() > max
             {
                 // Over-saturated call: call with `max` args, then apply the result to the rest.
@@ -317,7 +411,7 @@ impl<'d> Lowerer<'d> {
                     "apply_p".into(),
                     vec![Term::List(call), out.clone()],
                 ));
-            } else if self.defs.contains_key(h) {
+            } else if self.defs.contains(h) {
                 let to_num = known_all
                     && self
                         .cur
@@ -386,7 +480,9 @@ impl<'d> Lowerer<'d> {
     /// # Errors
     /// Returns a message when `def` is not a well-formed definition.
     pub fn rule(&mut self, def: &Expr) -> Result<(String, Term), String> {
-        Ok(self.rule_impl(def, false)?.expect("non-num rule always lowers"))
+        Ok(self
+            .rule_impl(def, false)?
+            .expect("non-num rule always lowers"))
     }
 
     /// Lowers the numeric fast copy `f$num` of a definition: plain `$param`s are assumed numbers.
@@ -474,7 +570,7 @@ impl<'d> Lowerer<'d> {
             [e] => {
                 if let Expr::List(items) = e
                     && let Some(Expr::Symbol(f)) = items.first()
-                    && !self.defs.contains_key(f)
+                    && !self.defs.contains(f)
                     && !BUILTINS.iter().any(|(n, _)| n == f)
                 {
                     // Unknown head: it may be added at run time, so look it up then.
@@ -493,8 +589,8 @@ impl<'d> Lowerer<'d> {
         if let Expr::List(items) = c
             && let [Expr::Symbol(eq), x, y] = &items[..]
             && eq == "=="
-            && !self.defs.contains_key("==")
-            && !self.defs.contains_key("%")
+            && !self.defs.contains("==")
+            && !self.defs.contains("%")
         {
             let (zero_side, rem_side) = match (x, y) {
                 (Expr::Number(Numeric::Int(i)), r) if i.to_string() == "0" => (true, r),
@@ -513,7 +609,10 @@ impl<'d> Lowerer<'d> {
                 return Ok((
                     Term::Compound(
                         "=:=".into(),
-                        vec![Term::Integer(0.into()), Term::Compound("rem".into(), vec![av, bv])],
+                        vec![
+                            Term::Integer(0.into()),
+                            Term::Compound("rem".into(), vec![av, bv]),
+                        ],
                     ),
                     Vec::new(),
                 ));
@@ -522,7 +621,7 @@ impl<'d> Lowerer<'d> {
         if let Expr::List(items) = c
             && let [Expr::Symbol(sym), a, b] = &items[..]
             && matches!(sym.as_str(), "<" | ">" | "<=" | ">=" | "==")
-            && !self.defs.contains_key(sym)
+            && !self.defs.contains(sym)
         {
             let (av, _) = self.operand(a, goals)?;
             let (bv, _) = self.operand(b, goals)?;
@@ -543,7 +642,10 @@ impl<'d> Lowerer<'d> {
         }
         let cv = self.fresh();
         self.body(c, &cv, goals)?;
-        Ok((Term::Compound("==".into(), vec![cv, atom("True")]), Vec::new()))
+        Ok((
+            Term::Compound("==".into(), vec![cv, atom("True")]),
+            Vec::new(),
+        ))
     }
 
     fn b_if(
@@ -770,7 +872,7 @@ impl<'d> Lowerer<'d> {
         if let Expr::List(items) = e
             && let [Expr::Symbol(op), a, b] = &items[..]
             && matches!(op.as_str(), "+" | "-" | "*" | "%" | "min" | "max")
-            && !self.defs.contains_key(op)
+            && !self.defs.contains(op)
         {
             return self.is_num_expr(a) && self.is_num_expr(b);
         }
@@ -1233,7 +1335,8 @@ impl<'d> Lowerer<'d> {
             self.body(a, &t, goals)?;
             vals.push(t);
         }
-        let bin = |o: &str, a: &Term, b: &Term| Term::Compound(o.into(), vec![a.clone(), b.clone()]);
+        let bin =
+            |o: &str, a: &Term, b: &Term| Term::Compound(o.into(), vec![a.clone(), b.clone()]);
         let goal = match (op.as_str(), vals.as_slice()) {
             ("is", [x, e]) => unify(x.clone(), e.clone()),
             ("+" | "-" | "*", [a, b, c]) => {
@@ -1697,7 +1800,8 @@ mod tests {
         assert!(!text.contains("\"=:=\""), "{text}");
     }
 
-    const FD: &str = "(= (fd $n $t) (if (> (* $t $t) $n) $n (if (== 0 (% $n $t)) $t (fd $n (+ $t 1)))))";
+    const FD: &str =
+        "(= (fd $n $t) (if (> (* $t $t) $n) $n (if (== 0 (% $n $t)) $t (fd $n (+ $t 1)))))";
 
     fn first_def(src: &str) -> Expr {
         let forms = parse_forms(src).unwrap();
@@ -1710,7 +1814,10 @@ mod tests {
     #[test]
     fn num_copy_has_no_guards_and_recurses_to_itself() {
         let defs = HashMap::from([("fd".to_string(), vec![2usize])]);
-        let (name, clause) = Lowerer::new(&defs).rule_num(&first_def(FD)).unwrap().unwrap();
+        let (name, clause) = Lowerer::new(&defs)
+            .rule_num(&first_def(FD))
+            .unwrap()
+            .unwrap();
         assert_eq!(name, "fd$num");
         let text = format!("{clause:?}");
         assert!(!text.contains("\"number\""), "{text}");
@@ -1730,13 +1837,24 @@ mod tests {
     #[test]
     fn num_copy_none_for_arity_zero() {
         let defs = HashMap::from([("k".to_string(), vec![0usize])]);
-        assert!(Lowerer::new(&defs).rule_num(&first_def("(= (k) 1)")).unwrap().is_none());
+        assert!(
+            Lowerer::new(&defs)
+                .rule_num(&first_def("(= (k) 1)"))
+                .unwrap()
+                .is_none()
+        );
     }
 
     #[test]
     fn self_call_with_unknown_arg_stays_on_f() {
-        let defs = HashMap::from([("g".to_string(), vec![2usize]), ("h".to_string(), vec![1usize])]);
-        let (_, clause) = Lowerer::new(&defs).rule_num(&first_def("(= (g $x $y) (g $y (h $x)))")).unwrap().unwrap();
+        let defs = HashMap::from([
+            ("g".to_string(), vec![2usize]),
+            ("h".to_string(), vec![1usize]),
+        ]);
+        let (_, clause) = Lowerer::new(&defs)
+            .rule_num(&first_def("(= (g $x $y) (g $y (h $x)))"))
+            .unwrap()
+            .unwrap();
         let text = format!("{clause:?}");
         assert_eq!(text.matches("\"g$num\"").count(), 1, "{text}");
         assert!(text.contains("\"g\""), "{text}");
