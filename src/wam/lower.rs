@@ -2284,13 +2284,12 @@ impl<'d> Lowerer<'d> {
         }
         if let Some(MettaImportTarget::Python(path)) = parse_metta_import_target(target) {
             let base = self.source_dir.unwrap_or_else(|| std::path::Path::new("."));
-            let path = base.join(path);
-            let path = path.to_string_lossy().into_owned();
+            let base = base.to_string_lossy().into_owned();
             goals.push(Term::Compound(
                 "$host_call".into(),
                 vec![
                     atom("&self"),
-                    Term::Compound("$py_import".into(), vec![atom(&path)]),
+                    Term::Compound("$py_import".into(), vec![atom(&path), atom(&base)]),
                     Term::List(Vec::new()),
                     out.clone(),
                 ],

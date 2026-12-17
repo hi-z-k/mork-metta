@@ -283,10 +283,12 @@ impl HostCallHooks for PyHostHooks {
         if let Term::Compound(tag, inner) = func
             && tag == "$py_import"
         {
-            let [Term::Atom(path)] = inner.as_slice() else {
+            let [Term::Atom(path), Term::Atom(base)] = inner.as_slice() else {
                 return Err(HostCallError::new("invalid Python import path"));
             };
-            let canonical = std::fs::canonicalize(path)
+            let resolved = resolve_python_import(path, std::path::Path::new(base))
+                .ok_or_else(|| HostCallError::new(format!("import!: cannot find '{path}'")))?;
+            let canonical = std::fs::canonicalize(resolved)
                 .map_err(|e| HostCallError::new(format!("import!: cannot find '{path}': {e}")))?;
             crate::eval::python::eval_py_import_library(&canonical).map_err(HostCallError::new)?;
             return Ok(Term::Atom("True".into()));
@@ -318,3 +320,20 @@ impl HostCallHooks for PyHostHooks {
         Err(HostCallError::new(DISABLED_PY_EVAL_ERROR))
     }
 }
+
+#[cfg(feature = "python-bridge")]
+fn resolve_python_import(path: &str, import_dir: &std::path::Path) -> Option<std::path::PathBuf> {
+    let with_ext = format!("{path}.py");
+    [
+        std::path::PathBuf::from(path),
+        std::path::PathBuf::from(&with_ext),
+        import_dir.join(path),
+        import_dir.join(with_ext),
+    ]
+    .into_iter()
+    .find(|candidate| candidate.exists())
+}
+
+#[cfg(all(test, feature = "python-bridge"))]
+#[path = "python_import_resolution_tests.rs"]
+mod import_resolution_tests;
