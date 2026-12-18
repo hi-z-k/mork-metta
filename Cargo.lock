@@ -724,16 +724,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "877a4ace8713b0bcf2a4e7eec82529c029f1d0619886d18145fea96c3ffe5c0f"
 
 [[package]]
-name = "errno"
-version = "0.3.15"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
-dependencies = [
- "libc",
- "windows-sys",
-]
-
-[[package]]
 name = "eval"
 version = "0.1.0"
 source = "git+https://github.com/iCog-Labs-Dev/MORK?branch=chore%2Fcleanup#47694d1adf9ae5d7afc87a533b35b6f8f126e7b9"
@@ -2154,16 +2144,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
-name = "signal-hook-registry"
-version = "1.4.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c4db69cba1110affc0e9f7bcd48bbf87b3f4fc7c61fc9155afd4c469eb3d6c1b"
-dependencies = [
- "errno",
- "libc",
-]
-
-[[package]]
 name = "siphasher"
 version = "1.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2404,9 +2384,7 @@ dependencies = [
  "bytes",
  "libc",
  "mio",
- "parking_lot",
  "pin-project-lite",
- "signal-hook-registry",
  "socket2",
  "tokio-macros",
  "windows-sys",
@@ -2515,7 +2493,7 @@ dependencies = [
 [[package]]
 name = "wam-core"
 version = "0.10.0"
-source = "git+https://github.com/hi-z-k/WAM-Core.git?rev=dbcd3f908d5065573c9210e36a048dc864e00bad#dbcd3f908d5065573c9210e36a048dc864e00bad"
+source = "git+https://github.com/hi-z-k/WAM-Core.git?rev=4c6641fe0957aa78d38c3621e1b3831c2c7ef2f2#4c6641fe0957aa78d38c3621e1b3831c2c7ef2f2"
 dependencies = [
  "arcu",
  "base64",
@@ -2543,7 +2521,6 @@ dependencies = [
  "js-sys",
  "lexical",
  "libc",
- "libloading 0.8.9",
  "modular-bitfield",
  "num-order",
  "ordered-float",

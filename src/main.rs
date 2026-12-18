@@ -23,7 +23,7 @@ fn main() {
             eprintln!("Error: {e}");
             std::process::exit(1);
         });
-        match mork_metta::wam::run_source(&src) {
+        match mork_metta::wam::run_source_cli(&src) {
             Ok(lines) => {
                 for l in lines {
                     println!("{l}");

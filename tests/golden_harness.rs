@@ -324,3 +324,36 @@ fn stored_cons_patterns_match_vm_oracle() {
     assert!(!stdout.contains("incorrect"), "{stdout}");
     assert!(stdout.contains("correct"), "{stdout}");
 }
+
+
+#[test]
+fn file_results_and_effects_match_vm_oracle() {
+    // Archived VM evaluates both alternatives, returns the first result, and
+    // retains side effects from both alternatives.
+    let source = "(edge a)\n(edge b)\n!(let $x (match &self (edge $x) $x) (let $_ (add-atom &self (seen $x)) $x))\n!(match &self (seen b) bad)\n!(match &self (seen a) good)\n";
+    let path = std::env::temp_dir().join(format!("mork-file-oracle-{}.metta", std::process::id()));
+    fs::write(&path, source).unwrap();
+    let mut command = Command::new(env!("CARGO_BIN_EXE_mork-metta"));
+    if std::env::var("MORK_BACKEND").as_deref() == Ok("wam") {
+        command.arg("--wam");
+    }
+    let output = command.arg(&path).output().unwrap();
+    fs::remove_file(path).unwrap();
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "a\nbad\ngood\n");
+}
+
+#[test]
+fn file_empty_result_matches_vm_oracle() {
+    let source = "!(match &self (missing $x) $x)\n!(+ 1 2)\n";
+    let path = std::env::temp_dir().join(format!("mork-empty-oracle-{}.metta", std::process::id()));
+    fs::write(&path, source).unwrap();
+    let mut command = Command::new(env!("CARGO_BIN_EXE_mork-metta"));
+    if std::env::var("MORK_BACKEND").as_deref() == Ok("wam") {
+        command.arg("--wam");
+    }
+    let output = command.arg(&path).output().unwrap();
+    fs::remove_file(path).unwrap();
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "3\n");
+}

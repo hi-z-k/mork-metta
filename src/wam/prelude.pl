@@ -223,7 +223,7 @@ rt_(or, [A,B], O) :- ( ( A == 'True' ; B == 'True' ) -> O = 'True' ; O = 'False'
 rt_(not, [A], O) :- ( A == 'True' -> O = 'False' ; O = 'True' ).
 rt_bool_(G, O) :- ( call(G) -> O = 'True' ; O = 'False' ).
 
-py_eval_p('$str'(Code), O) :- atom(Code), !, '$host_eval'('&self', Code, O).
+py_eval_p('$str'(Code), O) :- atom(Code), !, '$py_host_eval'('&self', Code, O).
 py_eval_p(Other, _) :-
     repr_cs_(Other, Value), append("py-eval: expected a string, got ", Value, Chars),
     atom_chars(Message, Chars), throw('$host_error'(Message)).
@@ -239,13 +239,13 @@ rt_py_call_([H|As], O) :-
     (   As = [Code|_] -> eval_p(Code, Val), py_eval_p(Val, O)
     ;   throw('$host_error'('py-call: nested py-eval needs an argument'))
     ).
-rt_py_call_([H|As], O) :- atom(H), !, eval_args_(As, Vs), '$host_call'('&self', H, Vs, O).
-rt_py_call_(['$str'(H)|As], O) :- atom(H), !, eval_args_(As, Vs), '$host_call'('&self', '$str'(H), Vs, O).
-rt_py_call_([H|As], O) :- !, eval_p(H, HV), eval_args_(As, Vs), '$host_call'('&self', HV, Vs, O).
-rt_py_call_(X, O) :- var(X), !, '$host_call'('&self', '$py_val'(X), [], O).
-rt_py_call_([], O) :- !, '$host_call'('&self', '$py_empty_tuple', [], O).
-rt_py_call_(X, O) :- atom(X), !, '$host_call'('&self', '$py_resolve'(X), [], O).
-rt_py_call_(X, O) :- eval_p(X, Val), '$host_call'('&self', '$py_val'(Val), [], O).
+rt_py_call_([H|As], O) :- atom(H), !, eval_args_(As, Vs), '$py_host_call'('&self', H, Vs, O).
+rt_py_call_(['$str'(H)|As], O) :- atom(H), !, eval_args_(As, Vs), '$py_host_call'('&self', '$str'(H), Vs, O).
+rt_py_call_([H|As], O) :- !, eval_p(H, HV), eval_args_(As, Vs), '$py_host_call'('&self', HV, Vs, O).
+rt_py_call_(X, O) :- var(X), !, '$py_host_call'('&self', '$py_val'(X), [], O).
+rt_py_call_([], O) :- !, '$py_host_call'('&self', '$py_empty_tuple', [], O).
+rt_py_call_(X, O) :- atom(X), !, '$py_host_call'('&self', '$py_resolve'(X), [], O).
+rt_py_call_(X, O) :- eval_p(X, Val), '$py_host_call'('&self', '$py_val'(Val), [], O).
 
 % repr_p(+Value, -Str): MeTTa text of a value as a string term.
 repr_p(V, '$str'(A)) :- repr_cs_(V, Cs), atom_chars(A, Cs).
@@ -282,13 +282,13 @@ space_require_reference_(S) :- space_reference_(S), !.
 space_require_reference_(S) :-
     repr_cs_(S, Value), append("expected space reference, got ", Value, Chars),
     atom_chars(Message, Chars), throw('$space_error'(Message)).
-space_put_(S, A) :- space_require_reference_(S), '$sp_hadd'(S, A).
+space_put_(S, A) :- space_require_reference_(S), '$extension_call'(mork_space_put, [S,A], []).
 space_add_(S0, A, []) :- space_resolve_(S0, S), space_put_(S, A), rule_add_(S, A).
 space_remove_(S0, A, []) :-
     space_resolve_(S0, S), space_require_reference_(S),
-    '$sp_hadd'(S, '$host_remove'(A)), rule_remove_(S, A).
+    '$extension_call'(mork_space_remove, [S,A], []), rule_remove_(S, A).
 space_match_(S0, P) :-
-    space_resolve_(S0, S), space_reference_(S), '$sp_hmatch'(S, P, Atoms), member(A, Atoms), metta_unify_(P, A).
+    space_resolve_(S0, S), space_reference_(S), '$extension_call'(mork_space_match, [S,P], Atoms), member(A, Atoms), metta_unify_(P, A).
 % Compute all conjunction results before the template can change any space.
 space_match_all_(S, Patterns) :-
     findall(Patterns, space_match_each_(S, Patterns), Matches), member(Patterns, Matches).
@@ -296,7 +296,7 @@ space_match_each_(_, []).
 space_match_each_(S, [P|Ps]) :- space_match_(S, P), space_match_each_(S, Ps).
 space_atoms_(S0, A) :-
     space_resolve_(S0, S), space_require_reference_(S),
-    '$sp_hmatch'(S, _, Atoms), member(A, Atoms).
+    '$extension_call'(mork_space_match, [S,_], Atoms), member(A, Atoms).
 new_space_(S) :-
     ( retract('$nspaces'(N0)) -> true ; N0 = 0 ),
     N is N0 + 1, assertz('$nspaces'(N)),
@@ -675,3 +675,12 @@ prolog_op_functor_('=<').
 prolog_op_functor_('>=').
 prolog_op_functor_('=:=').
 prolog_op_functor_('=\\=').
+
+'$py_host_call'(Space, Func, Args, Result) :- atom(Space), '$py_host_list'(Args), '$extension_call'(python_call, [Space, Func, Args], Result).
+'$py_host_eval'(Space, Code, Result) :- atom(Space), (atom(Code); '$py_host_chars'(Code)), '$extension_call'(python_eval, [Space, Code], Result).
+'$py_host_list'(X) :- nonvar(X), '$py_host_list_nonvar'(X).
+'$py_host_list_nonvar'([]).
+'$py_host_list_nonvar'([_|Xs]) :- '$py_host_list'(Xs).
+'$py_host_chars'(X) :- nonvar(X), '$py_host_chars_nonvar'(X).
+'$py_host_chars_nonvar'([]).
+'$py_host_chars_nonvar'([X|Xs]) :- atom(X), atom_length(X, 1), '$py_host_chars'(Xs).

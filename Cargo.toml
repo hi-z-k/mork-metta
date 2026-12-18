@@ -21,7 +21,7 @@
     libloading = { version = "0.8", optional = true }
     dlopen2 = { version = "0.8", optional = true }
     # Dev: local fork checkout (branch mork-hooks). Switch to git + rev once pushed.
-    scryer-prolog = { package = "wam-core", git = "https://github.com/hi-z-k/WAM-Core.git", rev = "dbcd3f908d5065573c9210e36a048dc864e00bad", optional = true, default-features = false }
+    scryer-prolog = { package = "wam-core", git = "https://github.com/hi-z-k/WAM-Core.git", rev = "4c6641fe0957aa78d38c3621e1b3831c2c7ef2f2", optional = true, default-features = false, features = ["html", "xml"] }
     thiserror = "2"
     rayon = "1"
     dashu = "0.4"

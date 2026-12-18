@@ -17,8 +17,8 @@ use crate::parser::{Expr, TopForm, parse_forms};
 use lower::{
     DEC, LowerConfig, Lowerer, MettaImportTarget, STR, canonical_decimal, parse_metta_import_target,
 };
-use mork_space::{MorkHooks, SharedMorkSpaces};
-use python::{GND, HOST_ERROR, PyHostHooks};
+use mork_space::SharedMorkSpaces;
+use python::{GND, HOST_ERROR, register_python_callbacks};
 use query::QueryEngine;
 pub use space_bootstrap::BootstrapStats;
 use space_bootstrap::{FreshPredContext, SpaceAssertOp, execute_plan, plan_install_steps};
@@ -74,8 +74,10 @@ impl Wam {
             .with_toplevel(EMBEDDED_TOPLEVEL)
             .build();
         let spaces = SharedMorkSpaces::default();
-        machine.set_space_hooks(MorkHooks::with_shared(spaces.clone()));
-        machine.set_host_call_hooks(PyHostHooks::default());
+        spaces.register_add_callback(&mut machine);
+        spaces.register_remove_callback(&mut machine);
+        spaces.register_match_callback(&mut machine);
+        register_python_callbacks(&mut machine);
         // `append/3` and friends are used by lowered `collapse` and `prelude.pl`.
         let mut lists_loaded = false;
         ensure_prolog_module(
@@ -852,18 +854,26 @@ pub fn show(e: &Expr) -> String {
 /// # Errors
 /// Returns the first parse, lowering or evaluation error.
 pub fn run_source(src: &str) -> Result<Vec<String>, WamError> {
+    let results = run_source_results(src)?;
+    Ok(results.into_iter().map(|items| format!("[{}]", items.iter().map(show).collect::<Vec<_>>().join(", "))).collect())
+}
+
+/// Runs a file and formats its first answer per runnable like the VM CLI.
+pub fn run_source_cli(src: &str) -> Result<Vec<String>, WamError> {
+    Ok(run_source_results(src)?.into_iter().filter_map(|items| items.first().map(show)).collect())
+}
+
+fn run_source_results(src: &str) -> Result<Vec<Vec<Expr>>, WamError> {
     let forms = crate::parser::parse_forms(src)?;
     let mut wam = Wam::new();
     wam.load(src)?;
-    let mut lines = Vec::new();
+    let mut results = Vec::new();
     for form in &forms {
         if let crate::parser::TopForm::Runnable(e) = form {
-            let results = wam.eval(e)?;
-            let items: Vec<String> = results.iter().map(show).collect();
-            lines.push(format!("[{}]", items.join(", ")));
+            results.push(wam.eval(e)?);
         }
     }
-    Ok(lines)
+    Ok(results)
 }
 
 #[cfg(test)]

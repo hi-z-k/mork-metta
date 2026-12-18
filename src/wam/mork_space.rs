@@ -1,7 +1,7 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
-use scryer_prolog::{SpaceHookError, SpaceHooks, Term};
+use scryer_prolog::{ExtensionError, Term};
 
 use crate::atom::{Atom, Numeric};
 use crate::parser::{Expr, expr_to_atom};
@@ -14,6 +14,92 @@ use super::{DEC, STR, back, canonical_decimal};
 pub(super) struct SharedMorkSpaces(Arc<Mutex<HashMap<String, MorkSpace>>>);
 
 impl SharedMorkSpaces {
+    pub(super) fn register_add_callback(&self, machine: &mut scryer_prolog::Machine) {
+        let spaces = self.clone();
+        machine.register_foreign_call_with_bindings_typed("mork_space_put", 2, move |args| {
+            let (Term::Atom(space), atom) = (&args[0], &args[1]) else {
+                return Err(ExtensionError::Exception(Term::compound(
+                    "$space_error",
+                    [Term::atom("invalid space add arguments")],
+                )));
+            };
+            let mut hooks = MorkHooks::with_shared(spaces.clone());
+            hooks.add(space, atom).map_err(|e| {
+                ExtensionError::Exception(Term::compound(
+                    "$space_error",
+                    [Term::atom(e.to_string())],
+                ))
+            })?;
+            Ok((Term::List(vec![]), vec![]))
+        });
+    }
+
+    pub(super) fn register_remove_callback(&self, machine: &mut scryer_prolog::Machine) {
+        let spaces = self.clone();
+        machine.register_foreign_call_with_bindings_typed("mork_space_remove", 2, move |args| {
+            let (Term::Atom(space), atom) = (&args[0], &args[1]) else {
+                return Err(ExtensionError::Exception(Term::compound(
+                    "$space_error",
+                    [Term::atom("invalid space remove arguments")],
+                )));
+            };
+            let mut hooks = MorkHooks::with_shared(spaces.clone());
+            hooks.remove(space, atom).map_err(|e| {
+                ExtensionError::Exception(Term::compound(
+                    "$space_error",
+                    [Term::atom(e.to_string())],
+                ))
+            })?;
+            Ok((Term::List(vec![]), vec![]))
+        });
+    }
+
+    pub(super) fn register_match_callback(&self, machine: &mut scryer_prolog::Machine) {
+        let spaces = self.clone();
+        machine.register_foreign_call_with_bindings_typed("mork_space_match", 2, move |args| {
+            let (Term::Atom(space), pattern) = (&args[0], &args[1]) else {
+                return Err(ExtensionError::Exception(Term::compound(
+                    "$space_error",
+                    [Term::atom("invalid space match arguments")],
+                )));
+            };
+            let mut hooks = MorkHooks::with_shared(spaces.clone());
+            let mut rows = hooks.matches(space, pattern).map_err(|e| {
+                ExtensionError::Exception(Term::compound(
+                    "$space_error",
+                    [Term::atom(e.to_string())],
+                ))
+            })?;
+            let mut used = HashSet::new();
+            let mut pending: Vec<&Term> = args.iter().collect();
+            while let Some(term) = pending.pop() {
+                match term {
+                    Term::Var(name) => { used.insert(name.clone()); }
+                    Term::List(items) | Term::Compound(_, items) => pending.extend(items),
+                    _ => {}
+                }
+            }
+            let mut renamed = HashMap::new();
+            let mut next = 0usize;
+            let mut pending: Vec<&mut Term> = rows.iter_mut().collect();
+            while let Some(term) = pending.pop() {
+                match term {
+                    Term::Var(name) => {
+                        let replacement = renamed.entry(name.clone()).or_insert_with(|| loop {
+                            let candidate = format!("_mork_match_{next}");
+                            next += 1;
+                            if used.insert(candidate.clone()) { break candidate; }
+                        });
+                        *name = replacement.clone();
+                    }
+                    Term::List(items) | Term::Compound(_, items) => pending.extend(items),
+                    _ => {}
+                }
+            }
+            Ok((Term::List(rows), vec![]))
+        });
+    }
+
     pub(super) fn add_atoms_bulk(&self, space: &str, atoms: &[Atom]) -> Result<(), String> {
         if atoms.is_empty() {
             return Ok(());
@@ -42,27 +128,26 @@ impl MorkHooks {
     }
 }
 
-impl SpaceHooks for MorkHooks {
-    fn add(&mut self, space: &str, term: &Term) -> Result<(), SpaceHookError> {
+impl MorkHooks {
+    fn add(&mut self, space: &str, term: &Term) -> Result<(), String> {
         let atom = expr_to_atom(&space_expr(term)?);
         let mut spaces = self.spaces.0.lock().unwrap();
         spaces
             .entry(space.to_owned())
             .or_insert_with(MorkSpace::new)
             .add_atom(&atom)
-            .map_err(SpaceHookError::new)
     }
 
-    fn remove(&mut self, space: &str, term: &Term) -> Result<(), SpaceHookError> {
+    fn remove(&mut self, space: &str, term: &Term) -> Result<(), String> {
         let spaces = self.spaces.0.lock().unwrap();
         if let Some(space) = spaces.get(space) {
             let atom = expr_to_atom(&space_expr(term)?);
-            space.remove_atom(&atom).map_err(SpaceHookError::new)?;
+            space.remove_atom(&atom)?;
         }
         Ok(())
     }
 
-    fn matches(&mut self, space: &str, term: &Term) -> Result<Vec<Term>, SpaceHookError> {
+    fn matches(&mut self, space: &str, term: &Term) -> Result<Vec<Term>, String> {
         let spaces = self.spaces.0.lock().unwrap();
         let Some(space) = spaces.get(space) else {
             return Ok(Vec::new());
@@ -81,7 +166,7 @@ impl SpaceHooks for MorkHooks {
     }
 }
 
-fn space_expr(term: &Term) -> Result<Expr, SpaceHookError> {
+fn space_expr(term: &Term) -> Result<Expr, String> {
     match term {
         Term::Var(name) => Ok(Expr::Symbol(format!("${name}"))),
         Term::List(items) => {
@@ -90,7 +175,7 @@ fn space_expr(term: &Term) -> Result<Expr, SpaceHookError> {
         }
         // DEC and STR keep their special host-term representation via back().
         Term::Compound(h, _) if h == STR || h == DEC => {
-            back(term).map_err(|err| SpaceHookError::new(err.0))
+            back(term).map_err(|err| err.0)
         }
         // Generic compounds round-trip as Expr::List with the head first and each
         // argument recursively converted, so distinct variable names survive.
@@ -102,7 +187,7 @@ fn space_expr(term: &Term) -> Result<Expr, SpaceHookError> {
             }
             Ok(Expr::List(items.into()))
         }
-        _ => back(term).map_err(|err| SpaceHookError::new(err.0)),
+        _ => back(term).map_err(|err| err.0),
     }
 }
 
@@ -125,7 +210,7 @@ fn parse_decimal_sym(s: &str) -> Option<dashu::Decimal> {
     s.parse::<dashu::Decimal>().ok()
 }
 
-fn space_term(atom: &Atom, index: usize) -> Result<Term, SpaceHookError> {
+fn space_term(atom: &Atom, index: usize) -> Result<Term, String> {
     match atom {
         // A snapshot is written as one Prolog list. Each stored atom has its own variables.
         Atom::Sym(name) if name.starts_with('$') => Ok(Term::Var(format!("A{index}_{name}"))),
@@ -143,7 +228,7 @@ fn space_term(atom: &Atom, index: usize) -> Result<Term, SpaceHookError> {
                 .collect::<Result<Vec<_>, _>>()?;
             Ok(Term::list(items))
         }
-        Atom::Closure(_) | Atom::Gnd(_) => Err(SpaceHookError::new("unsupported WAM space atom")),
+        Atom::Closure(_) | Atom::Gnd(_) => Err("unsupported WAM space atom".to_owned()),
     }
 }
 

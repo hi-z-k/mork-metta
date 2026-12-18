@@ -1834,7 +1834,7 @@ impl<'d> Lowerer<'d> {
         match arg {
             Expr::List(items) if items.is_empty() => {
                 goals.push(Term::Compound(
-                    "$host_call".into(),
+                    "$py_host_call".into(),
                     vec![
                         atom("&self"),
                         atom(PY_EMPTY_TUPLE),
@@ -1880,7 +1880,7 @@ impl<'d> Lowerer<'d> {
                         arg_terms.push(av);
                     }
                     goals.push(Term::Compound(
-                        "$host_call".into(),
+                        "$py_host_call".into(),
                         vec![atom("&self"), func_term, Term::List(arg_terms), out.clone()],
                     ));
                     Ok(true)
@@ -1888,7 +1888,7 @@ impl<'d> Lowerer<'d> {
             },
             Expr::Symbol(s) if !s.starts_with('$') => {
                 goals.push(Term::Compound(
-                    "$host_call".into(),
+                    "$py_host_call".into(),
                     vec![
                         atom("&self"),
                         Term::Compound(PY_RESOLVE.into(), vec![atom(s)]),
@@ -1901,7 +1901,7 @@ impl<'d> Lowerer<'d> {
             other => {
                 let (val, _) = self.operand(other, goals)?;
                 goals.push(Term::Compound(
-                    "$host_call".into(),
+                    "$py_host_call".into(),
                     vec![
                         atom("&self"),
                         Term::Compound(PY_VAL.into(), vec![val]),
@@ -2286,7 +2286,7 @@ impl<'d> Lowerer<'d> {
             let base = self.source_dir.unwrap_or_else(|| std::path::Path::new("."));
             let base = base.to_string_lossy().into_owned();
             goals.push(Term::Compound(
-                "$host_call".into(),
+                "$py_host_call".into(),
                 vec![
                     atom("&self"),
                     Term::Compound("$py_import".into(), vec![atom(&path), atom(&base)]),
