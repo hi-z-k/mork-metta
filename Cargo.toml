@@ -21,7 +21,7 @@
     pyo3 = { version = "0.23", optional = true, features = ["auto-initialize"] }
     libloading = { version = "0.8", optional = true }
     dlopen2 = { version = "0.8", optional = true }
-    scryer-prolog = { package = "wam-core", git = "https://github.com/hi-z-k/WAM-Core.git", rev = "553d2d2df358968f319744be7e5668a306ff7fd7", optional = true, default-features = false }
+    scryer-prolog = { package = "wam-core", git = "https://github.com/hi-z-k/WAM-Core.git", rev = "1100c0624459f949e3433b52fd0d8b26f40dd869", optional = true, default-features = false }
     thiserror = "2"
     rayon = "1"
     dashu = "0.4"
