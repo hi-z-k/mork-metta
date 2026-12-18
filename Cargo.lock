@@ -2493,7 +2493,7 @@ dependencies = [
 [[package]]
 name = "wam-core"
 version = "0.10.0"
-source = "git+https://github.com/hi-z-k/WAM-Core.git?rev=4c6641fe0957aa78d38c3621e1b3831c2c7ef2f2#4c6641fe0957aa78d38c3621e1b3831c2c7ef2f2"
+source = "git+https://github.com/hi-z-k/WAM-Core.git?rev=553d2d2df358968f319744be7e5668a306ff7fd7#553d2d2df358968f319744be7e5668a306ff7fd7"
 dependencies = [
  "arcu",
  "base64",

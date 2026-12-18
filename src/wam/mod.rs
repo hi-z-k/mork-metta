@@ -4,15 +4,18 @@ mod mork_space;
 mod python;
 mod query;
 mod space_bootstrap;
+mod space_join;
 
 use std::collections::{HashMap, HashSet};
 use std::fmt;
+#[cfg(test)]
 use std::mem;
 use std::path::{Path, PathBuf};
 
 use scryer_prolog::{LeafAnswer, Machine, MachineBuilder, Term};
 
 use crate::atom::{Atom, Numeric};
+use crate::eval::io::resolve_import_path;
 use crate::parser::{Expr, TopForm, parse_forms};
 use lower::{
     DEC, LowerConfig, Lowerer, MettaImportTarget, STR, canonical_decimal, parse_metta_import_target,
@@ -58,7 +61,7 @@ pub struct Wam {
     dynamic_prolog_imports: bool,
     translator_rules: HashSet<String>,
     translator_eqs: Vec<Expr>,
-    imported_paths: HashSet<PathBuf>,
+    imported_runnables: HashMap<PathBuf, Vec<Expr>>,
     source_dir: PathBuf,
     spaces: SharedMorkSpaces,
     direct_ground_facts: bool,
@@ -77,6 +80,7 @@ impl Wam {
         spaces.register_add_callback(&mut machine);
         spaces.register_remove_callback(&mut machine);
         spaces.register_match_callback(&mut machine);
+        spaces.register_join_callback(&mut machine);
         register_python_callbacks(&mut machine);
         // `append/3` and friends are used by lowered `collapse` and `prelude.pl`.
         let mut lists_loaded = false;
@@ -87,8 +91,7 @@ impl Wam {
         )
         .expect("failed to load library(lists)");
         machine.consult_module_string("user", include_str!("prelude.pl"));
-        // Default to direct invocation + transient reclaim (Step 2); keep shape reuse opt-in until
-        // clean low-load benchmarks resolve the identical-call / thrash-shape slowdowns.
+        // Reuse consecutive identical queries. Parameterized shape reuse is test-only.
         let query = QueryEngine::new(&machine, false);
         Self {
             machine,
@@ -102,7 +105,7 @@ impl Wam {
             dynamic_prolog_imports: false,
             translator_rules: HashSet::new(),
             translator_eqs: Vec::new(),
-            imported_paths: HashSet::new(),
+            imported_runnables: HashMap::new(),
             source_dir: PathBuf::from("."),
             spaces,
             direct_ground_facts: true,
@@ -195,13 +198,17 @@ impl Wam {
     /// # Errors
     /// Returns a `WamError` if parsing, lowering, or Prolog compilation fails.
     pub fn load(&mut self, src: &str) -> Result<(), WamError> {
-        self.load_from_dir(src, Path::new("."))
+        self.load_forms(src, &parse_forms(src)?, Path::new("."))
     }
 
-    fn load_from_dir(&mut self, src: &str, current_dir: &Path) -> Result<(), WamError> {
-        let forms = parse_forms(src)?;
+    fn load_forms(
+        &mut self,
+        src: &str,
+        forms: &[TopForm],
+        current_dir: &Path,
+    ) -> Result<(), WamError> {
         let mut import_targets = Vec::new();
-        for form in &forms {
+        for form in forms {
             let (TopForm::Runnable(e) | TopForm::Definition(e)) = form;
             collect_metta_imports(e, &mut import_targets);
         }
@@ -216,7 +223,7 @@ impl Wam {
         }) {
             self.ensure_os()?;
         }
-        for form in &forms {
+        for form in forms {
             match form {
                 TopForm::Runnable(e) => {
                     collect_literal_op_names(
@@ -233,7 +240,7 @@ impl Wam {
                 }
             }
         }
-        for form in &forms {
+        for form in forms {
             if let TopForm::Definition(Expr::List(p)) = form
                 && let [Expr::Symbol(c), Expr::Symbol(name), Expr::List(t)] = &p[..]
                 && c == ":"
@@ -258,7 +265,7 @@ impl Wam {
 
         // Names that `add-atom` or `remove-atom` touch on `&self` become dynamic rules.
         let mut dynamic: Vec<(String, usize)> = Vec::new();
-        for form in &forms {
+        for form in forms {
             let (TopForm::Runnable(e) | TopForm::Definition(e)) = form;
             collect_dynamic(e, &mut dynamic);
         }
@@ -296,7 +303,7 @@ impl Wam {
         // Collect space assertions in prior order, then let `space_bootstrap` plan direct MORK
         // batches vs bounded-helper Prolog fallback goals.
         let mut assert_ops: Vec<(&Expr, SpaceAssertOp)> = Vec::new();
-        for form in &forms {
+        for form in forms {
             if let TopForm::Definition(e) = form
                 && !is_equation(e)
             {
@@ -307,9 +314,9 @@ impl Wam {
         // A call that passes a symbol for an `Atom`-typed argument specializes the function:
         // `(: f_Spec_[g] sig)` is added for each signature of `f`.
         let mut spec = Vec::new();
-        for form in &forms {
+        for form in forms {
             if let TopForm::Runnable(e) = form {
-                collect_specializations(e, &self.sigs, &forms, &mut spec);
+                collect_specializations(e, &self.sigs, forms, &mut spec);
             }
         }
         for fact in &spec {
@@ -318,7 +325,7 @@ impl Wam {
 
         // A `match &self (= ..)` query reads equations as data: expose them as facts.
         let mut wants_eqs = false;
-        for form in &forms {
+        for form in forms {
             let (TopForm::Runnable(e) | TopForm::Definition(e)) = form;
             wants_eqs |= matches_equations(e);
         }
@@ -426,9 +433,16 @@ impl Wam {
     /// # Errors
     /// Returns a `WamError` if lowering, compiling, or running the query fails.
     pub fn eval(&mut self, e: &Expr) -> Result<Vec<Expr>, WamError> {
+        self.eval_from_dir(e, Path::new("."))
+    }
+
+    fn eval_from_dir(&mut self, e: &Expr, current_dir: &Path) -> Result<Vec<Expr>, WamError> {
+        if let Some(MettaImportTarget::File(path)) = literal_import(e) {
+            return self.eval_file_import(&path, current_dir);
+        }
         let mut import_targets = Vec::new();
         collect_metta_imports(e, &mut import_targets);
-        self.preload_imports(&import_targets, Path::new("."))?;
+        self.preload_imports(&import_targets, current_dir)?;
         if expr_needs_os(e) {
             self.ensure_os()?;
         }
@@ -444,7 +458,7 @@ impl Wam {
             self.prolog_user_module_mutated = true;
         }
         let cfg = LowerConfig {
-            source_dir: Path::new("."),
+            source_dir: current_dir,
             sigs: &self.sigs,
             imported: &self.imported_prolog_funcs,
             allow_dynamic_imports: self.dynamic_prolog_imports,
@@ -652,18 +666,14 @@ fn collect_dynamic(e: &Expr, out: &mut Vec<(String, usize)>) {
     }
 }
 
-/// Recursively loads literal `(import! &self (library NAME))` and `.metta` file targets
-/// before compiling the caller forms, deduping canonicalized paths to stop cycles and repeats.
 impl Wam {
+    /// Preload definitions for lowering, leaving runnable effects until the import is evaluated.
     fn preload_imports(
         &mut self,
         targets: &[MettaImportTarget],
         current_dir: &Path,
     ) -> Result<(), WamError> {
         for target in targets {
-            if matches!(target, MettaImportTarget::Python(_)) {
-                continue;
-            }
             let candidate = match target {
                 MettaImportTarget::Library(name) => {
                     let filename = if name.ends_with(".metta") {
@@ -673,35 +683,74 @@ impl Wam {
                     };
                     PathBuf::from("lib").join(filename)
                 }
-                MettaImportTarget::File(path) | MettaImportTarget::Python(path) => {
-                    let cwd_path = PathBuf::from(path);
-                    if cwd_path.exists() || current_dir == Path::new(".") {
-                        cwd_path
-                    } else {
-                        current_dir.join(path)
-                    }
-                }
+                MettaImportTarget::File(path) => resolve_metta_file(path, current_dir)?,
+                MettaImportTarget::Python(_) => continue,
             };
-            let canonical = std::fs::canonicalize(&candidate).map_err(|e| {
-                WamError(format!(
-                    "import!: cannot find '{}': {e}",
-                    candidate.display()
-                ))
-            })?;
-            if !self.imported_paths.insert(canonical.clone()) {
-                continue;
-            }
-            let imported_src = std::fs::read_to_string(&canonical).map_err(|e| {
-                WamError(format!(
-                    "import!: cannot read '{}': {e}",
-                    canonical.display()
-                ))
-            })?;
-            let nested_dir = canonical.parent().unwrap_or(Path::new("."));
-            self.load_from_dir(&imported_src, nested_dir)?;
+            self.preload_import(&candidate)?;
         }
         Ok(())
     }
+
+    fn preload_import(&mut self, path: &Path) -> Result<PathBuf, WamError> {
+        let canonical = std::fs::canonicalize(path)
+            .map_err(|e| WamError(format!("import!: cannot find '{}': {e}", path.display())))?;
+        if self.imported_runnables.contains_key(&canonical) {
+            return Ok(canonical);
+        }
+        let src = std::fs::read_to_string(path)
+            .map_err(|e| WamError(format!("import!: cannot read '{}': {e}", path.display())))?;
+        let forms = parse_forms(&src)?;
+        // Insert before compiling dependencies so a cyclic import stops here.
+        self.imported_runnables
+            .insert(canonical.clone(), Vec::new());
+        if let Err(err) = self.load_forms(&src, &forms, source_directory(path)) {
+            self.imported_runnables.remove(&canonical);
+            return Err(err);
+        }
+        let runnables = forms
+            .into_iter()
+            .filter_map(|form| match form {
+                TopForm::Runnable(e) => Some(e),
+                TopForm::Definition(_) => None,
+            })
+            .collect();
+        self.imported_runnables.insert(canonical.clone(), runnables);
+        Ok(canonical)
+    }
+
+    fn eval_file_import(&mut self, path: &str, current_dir: &Path) -> Result<Vec<Expr>, WamError> {
+        let path = resolve_metta_file(path, current_dir)?;
+        let canonical = self.preload_import(&path)?;
+        let current_dir = source_directory(&path);
+        // Leave an empty entry while executing to break cycles, then restore the cached forms
+        // even on error. Each separately written import can execute them again.
+        let runnables = std::mem::take(
+            self.imported_runnables
+                .entry(canonical.clone())
+                .or_default(),
+        );
+        let result = runnables.iter().try_fold(Vec::new(), |mut answers, e| {
+            // Run all branches for their effects. The VM returns only the first answer per runnable.
+            let results = self.eval_from_dir(e, current_dir)?;
+            answers.extend(results.into_iter().take(1));
+            Ok(answers)
+        });
+        self.imported_runnables.insert(canonical, runnables);
+        result
+    }
+}
+
+fn source_directory(path: &Path) -> &Path {
+    path.parent().unwrap_or(Path::new("."))
+}
+
+fn resolve_metta_file(path: &str, current_dir: &Path) -> Result<PathBuf, WamError> {
+    resolve_import_path(path, current_dir).ok_or_else(|| {
+        WamError(format!(
+            "import!: cannot find '{path}' (searched from CWD and '{}')",
+            current_dir.display()
+        ))
+    })
 }
 
 /// True if `e` references Prolog bridge forms, `library(os)` predicates, or dynamic
@@ -777,16 +826,23 @@ fn expr_needs_clp(e: &Expr) -> bool {
     }
 }
 
+fn literal_import(e: &Expr) -> Option<MettaImportTarget> {
+    if let Expr::List(items) = e
+        && let [Expr::Symbol(op), Expr::Symbol(space), target] = &items[..]
+        && op == "import!"
+        && space == "&self"
+    {
+        return parse_metta_import_target(target);
+    }
+    None
+}
+
 /// Finds literal `(import! &self Target)` MeTTa file/library targets inside `e`.
 fn collect_metta_imports(e: &Expr, out: &mut Vec<MettaImportTarget>) {
+    if let Some(target) = literal_import(e) {
+        out.push(target);
+    }
     if let Expr::List(items) = e {
-        if let [Expr::Symbol(op), Expr::Symbol(space), target] = &items[..]
-            && op == "import!"
-            && space == "&self"
-            && let Some(parsed) = parse_metta_import_target(target)
-        {
-            out.push(parsed);
-        }
         for item in items.iter() {
             collect_metta_imports(item, out);
         }
@@ -854,23 +910,58 @@ pub fn show(e: &Expr) -> String {
 /// # Errors
 /// Returns the first parse, lowering or evaluation error.
 pub fn run_source(src: &str) -> Result<Vec<String>, WamError> {
-    let results = run_source_results(src)?;
-    Ok(results.into_iter().map(|items| format!("[{}]", items.iter().map(show).collect::<Vec<_>>().join(", "))).collect())
+    let results = run_source_results(src, None)?;
+    Ok(results
+        .into_iter()
+        .map(|items| {
+            format!(
+                "[{}]",
+                items.iter().map(show).collect::<Vec<_>>().join(", ")
+            )
+        })
+        .collect())
 }
 
-/// Runs a file and formats its first answer per runnable like the VM CLI.
+/// Runs MeTTa source and formats the first answer per runnable like the VM CLI.
 pub fn run_source_cli(src: &str) -> Result<Vec<String>, WamError> {
-    Ok(run_source_results(src)?.into_iter().filter_map(|items| items.first().map(show)).collect())
+    Ok(cli_lines(run_source_results(src, None)?))
 }
 
-fn run_source_results(src: &str) -> Result<Vec<Vec<Expr>>, WamError> {
-    let forms = crate::parser::parse_forms(src)?;
+/// Runs a file with relative imports resolved against its directory and formats CLI output.
+///
+/// # Errors
+/// Returns a `WamError` on read, parse, lowering, or evaluation failure.
+pub fn run_file_cli(path: &Path) -> Result<Vec<String>, WamError> {
+    let src = std::fs::read_to_string(path)
+        .map_err(|e| WamError(format!("cannot read '{}': {e}", path.display())))?;
+    Ok(cli_lines(run_source_results(&src, Some(path))?))
+}
+
+fn cli_lines(results: Vec<Vec<Expr>>) -> Vec<String> {
+    results
+        .into_iter()
+        .filter_map(|items| items.first().map(show))
+        .collect()
+}
+
+fn run_source_results(src: &str, path: Option<&Path>) -> Result<Vec<Vec<Expr>>, WamError> {
+    let forms = parse_forms(src)?;
+    if forms.is_empty() {
+        return Ok(Vec::new());
+    }
     let mut wam = Wam::new();
-    wam.load(src)?;
+    if let Some(path) = path {
+        let canonical = std::fs::canonicalize(path)
+            .map_err(|e| WamError(format!("cannot resolve '{}': {e}", path.display())))?;
+        // A nested import back to the CLI entry file must not re-enter its runnables.
+        wam.imported_runnables.insert(canonical, Vec::new());
+    }
+    let current_dir = path.map_or(Path::new("."), source_directory);
+    wam.load_forms(src, &forms, current_dir)?;
     let mut results = Vec::new();
     for form in &forms {
-        if let crate::parser::TopForm::Runnable(e) = form {
-            results.push(wam.eval(e)?);
+        if let TopForm::Runnable(e) = form {
+            results.push(wam.eval_from_dir(e, current_dir)?);
         }
     }
     Ok(results)
@@ -1094,7 +1185,7 @@ mod tests {
                 .contains_key("import_prolog_functions_from_module_pred")
         );
         assert!(wam.dynamic_prolog_imports);
-        assert_eq!(wam.imported_paths.len(), 1);
+        assert_eq!(wam.imported_runnables.len(), 1);
 
         let TopForm::Runnable(import_form) = &forms[0] else {
             panic!("expected runnable import!");
@@ -1138,10 +1229,10 @@ mod tests {
             !(import! &self lib/lib_zar.metta)";
         let mut repeat_wam = Wam::new();
         repeat_wam.load(repeat_src).unwrap();
-        assert_eq!(repeat_wam.imported_paths.len(), 1);
+        assert_eq!(repeat_wam.imported_runnables.len(), 1);
         assert_eq!(
             run_source(repeat_src).unwrap(),
-            vec!["[True]", "[True]", "[True]", "[True]"]
+            vec!["[True]", "[True]", "[]", "[]"]
         );
 
         // Unsupported/dynamic import! forms stay as ordinary expressions.
@@ -1193,7 +1284,7 @@ mod tests {
         );
         let cycle_res = run_source(&cycle_src);
         let _ = std::fs::remove_dir_all(&dir);
-        assert_eq!(cycle_res.unwrap(), vec!["[True]", "[True]", "[11]"]);
+        assert_eq!(cycle_res.unwrap(), vec!["[]", "[]", "[11]"]);
     }
 
     #[test]
@@ -1439,8 +1530,10 @@ fn collect_specializations(e: &Expr, sigs: &lower::Sigs, forms: &[TopForm], out:
 /// handling of deeply nested `','/2` terms) while amortizing `add_clauses` + `run_query` overhead.
 /// An oversized individual group is not bounded by this cap and is emitted unsplit in its own
 /// chunk.
+#[cfg(test)]
 const BOOTSTRAP_CHUNK_GOALS: usize = 512;
 
+#[cfg(test)]
 #[derive(Clone, Copy)]
 enum FactInsert {
     Put,
@@ -1449,6 +1542,7 @@ enum FactInsert {
 
 /// Lowers one fact into `[deferred..., insert_goal]` with group-local variable names so
 /// distinct facts in the same chunk never collide on `T*` or `$var` names.
+#[cfg(test)]
 fn lower_fact_group(
     defs: &HashMap<String, Vec<usize>>,
     cfg: LowerConfig<'_>,
@@ -1544,6 +1638,7 @@ pub(super) fn scope_term_vars(terms: &mut [Term], group_idx: usize) {
 /// Packs complete goal groups into chunks targeting at most `max_goals` goals without ever
 /// splitting a group; empty groups are skipped and an oversized individual group is not
 /// bounded by `max_goals` (it gets its own chunk).
+#[cfg(test)]
 fn batch_fact_groups(groups: Vec<Vec<Term>>, max_goals: usize) -> Vec<Vec<Term>> {
     let limit = max_goals.max(1);
     let mut chunks = Vec::new();

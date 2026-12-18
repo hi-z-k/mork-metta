@@ -63,13 +63,13 @@ impl SharedMorkSpaces {
                     [Term::atom("invalid space match arguments")],
                 )));
             };
-            let mut hooks = MorkHooks::with_shared(spaces.clone());
-            let mut rows = hooks.matches(space, pattern).map_err(|e| {
-                ExtensionError::Exception(Term::compound(
-                    "$space_error",
-                    [Term::atom(e.to_string())],
-                ))
+            let mut rows = spaces.matches(space, pattern).map_err(|e| {
+                ExtensionError::Exception(Term::compound("$space_error", [Term::atom(e)]))
             })?;
+            // A miss has no row variables to rename or protect from capture.
+            if rows.is_empty() {
+                return Ok((Term::List(rows), Vec::new()));
+            }
             let mut used = HashSet::new();
             let mut pending: Vec<&Term> = args.iter().collect();
             while let Some(term) = pending.pop() {
@@ -100,6 +100,27 @@ impl SharedMorkSpaces {
         });
     }
 
+    pub(super) fn register_join_callback(&self, machine: &mut scryer_prolog::Machine) {
+        let spaces = self.clone();
+        machine.register_foreign_call_with_bindings_typed("mork_space_join", 4, move |args| {
+            let [Term::Atom(outer_space), outer, Term::Atom(inner_space), inner] = args else {
+                return Ok((Term::atom("$match_sequentially"), Vec::new()));
+            };
+            let spaces = spaces.0.lock().unwrap();
+            let rows = match (spaces.get(outer_space), spaces.get(inner_space)) {
+                (Some(outer_store), Some(inner_store)) => {
+                    super::space_join::try_join(outer_store, outer, inner_store, inner)
+                }
+                // A missing space can be handled by the ordinary match path.
+                _ => None,
+            };
+            Ok((
+                rows.map_or_else(|| Term::atom("$match_sequentially"), Term::List),
+                Vec::new(),
+            ))
+        });
+    }
+
     pub(super) fn add_atoms_bulk(&self, space: &str, atoms: &[Atom]) -> Result<(), String> {
         if atoms.is_empty() {
             return Ok(());
@@ -114,6 +135,24 @@ impl SharedMorkSpaces {
     pub(super) fn get_atoms(&self, space: &str) -> Vec<Atom> {
         let spaces = self.0.lock().unwrap();
         spaces.get(space).map(Space::get_atoms).unwrap_or_default()
+    }
+
+    fn matches(&self, space: &str, term: &Term) -> Result<Vec<Term>, String> {
+        let spaces = self.0.lock().unwrap();
+        let Some(space) = spaces.get(space) else {
+            return Ok(Vec::new());
+        };
+        let pattern = if matches!(term, Term::Var(_)) {
+            Pattern::Any
+        } else {
+            space_pattern(term)?
+        };
+        space
+            .match_atoms(&pattern)
+            .into_iter()
+            .enumerate()
+            .map(|(index, found)| space_term(&found.atom, index))
+            .collect()
     }
 }
 
@@ -146,23 +185,38 @@ impl MorkHooks {
         }
         Ok(())
     }
+}
 
-    fn matches(&mut self, space: &str, term: &Term) -> Result<Vec<Term>, String> {
-        let spaces = self.spaces.0.lock().unwrap();
-        let Some(space) = spaces.get(space) else {
-            return Ok(Vec::new());
-        };
-        let pattern = if matches!(term, Term::Var(_)) {
-            Pattern::Any
+fn space_pattern(term: &Term) -> Result<Pattern, String> {
+    fn symbol(name: &str) -> Pattern {
+        if name.starts_with('$') {
+            Pattern::Var(name.to_owned())
         } else {
-            Pattern::from_expr(&space_expr(term)?)
-        };
-        space
-            .match_atoms(&pattern)
-            .into_iter()
-            .enumerate()
-            .map(|(index, found)| space_term(&found.atom, index))
-            .collect()
+            Pattern::Exact(Atom::sym(name))
+        }
+    }
+
+    match term {
+        Term::Var(name) => Ok(Pattern::Var(format!("${name}"))),
+        Term::Atom(name) if name == "[]" => Ok(Pattern::Expr(Vec::new())),
+        Term::Atom(name) => Ok(symbol(name)),
+        Term::Integer(value) => Ok(Pattern::Exact(Atom::Num(Numeric::Int(value.clone())))),
+        Term::List(items) => items
+            .iter()
+            .map(space_pattern)
+            .collect::<Result<Vec<_>, _>>()
+            .map(Pattern::Expr),
+        Term::Compound(head, args) if head != STR && head != DEC => {
+            let mut parts = Vec::with_capacity(1 + args.len());
+            parts.push(symbol(head));
+            for arg in args {
+                parts.push(space_pattern(arg)?);
+            }
+            Ok(Pattern::Expr(parts))
+        }
+        _ => back(term)
+            .map(|expr| Pattern::from_expr(&expr))
+            .map_err(|err| err.0),
     }
 }
 
@@ -290,5 +344,43 @@ mod tests {
         let term = Term::Compound(DEC.to_string(), vec![Term::atom(canonical_decimal(&value))]);
         let expr = space_expr(&term).unwrap();
         assert_eq!(expr, Expr::Number(Numeric::Dec(value)));
+    }
+
+    #[test]
+    fn ground_match_preserves_exact_hits_and_misses() {
+        let spaces = SharedMorkSpaces::default();
+        let mut hooks = MorkHooks::with_shared(spaces.clone());
+        let key = |n| {
+            Term::list([
+                Term::atom("record"),
+                Term::list([Term::integer(n), Term::atom("[]")]),
+                Term::compound(STR, [Term::atom("é")]),
+                Term::compound(DEC, [Term::atom("1.25")]),
+            ])
+        };
+        let record = key(1);
+        hooks.add("&self", &record).unwrap();
+        hooks.add("&self", &record).unwrap();
+        hooks
+            .add(
+                "&self",
+                &Term::list([
+                    Term::atom("record"),
+                    Term::Var("Key".into()),
+                    Term::Var("Text".into()),
+                    Term::Var("Decimal".into()),
+                ]),
+            )
+            .unwrap();
+        let rows = spaces.matches("&self", &record).unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(space_expr(&rows[0]).unwrap(), space_expr(&record).unwrap());
+        assert!(spaces.matches("&self", &key(2)).unwrap().is_empty());
+
+        let invalid = Term::compound(DEC, [Term::integer(1)]);
+        assert_eq!(
+            spaces.matches("&self", &invalid).unwrap_err(),
+            "malformed decimal term"
+        );
     }
 }

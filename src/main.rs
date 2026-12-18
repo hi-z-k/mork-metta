@@ -19,11 +19,7 @@ fn main() {
 
     #[cfg(feature = "wam")]
     if args.iter().any(|a| a == "--wam") {
-        let src = std::fs::read_to_string(&path).unwrap_or_else(|e| {
-            eprintln!("Error: {e}");
-            std::process::exit(1);
-        });
-        match mork_metta::wam::run_source_cli(&src) {
+        match mork_metta::wam::run_file_cli(std::path::Path::new(&path)) {
             Ok(lines) => {
                 for l in lines {
                     println!("{l}");

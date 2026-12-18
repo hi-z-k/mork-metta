@@ -288,7 +288,21 @@ space_remove_(S0, A, []) :-
     space_resolve_(S0, S), space_require_reference_(S),
     '$extension_call'(mork_space_remove, [S,A], []), rule_remove_(S, A).
 space_match_(S0, P) :-
-    space_resolve_(S0, S), space_reference_(S), '$extension_call'(mork_space_match, [S,P], Atoms), member(A, Atoms), metta_unify_(P, A).
+    space_resolve_(S0, S), atom(S),
+    % Check the prefix once so a failed match cannot backtrack into string splits.
+    atom_chars(S, Chars), Chars = ['&'|_],
+    '$extension_call'(mork_space_match, [S,P], [First|Rest]),
+    member(A, [First|Rest]), metta_unify_(P, A).
+% The host batches ground lookups. WAM still performs both unifications.
+space_join_(S0, P, S1, Q) :-
+    (   space_resolve_(S0, S), space_reference_(S),
+        space_resolve_(S1, T), space_reference_(T),
+        '$term_attributed_variables'([P,Q], []),
+        '$extension_call'(mork_space_join, [S,P,T,Q], Rows),
+        Rows \== '$match_sequentially'
+    ->  member([A,B], Rows), metta_unify_(P, A), metta_unify_(Q, B)
+    ;   space_match_(S0, P), space_match_(S1, Q)
+    ).
 % Compute all conjunction results before the template can change any space.
 space_match_all_(S, Patterns) :-
     findall(Patterns, space_match_each_(S, Patterns), Matches), member(Patterns, Matches).

@@ -1540,7 +1540,9 @@ impl<'d> Lowerer<'d> {
             [e] => {
                 let tv = self.fresh();
                 let mut inner = Vec::new();
-                self.body_for_aggregation(e, &tv, &mut inner)?;
+                if !self.try_collapse_join(e, &tv, &mut inner)? {
+                    self.body_for_aggregation(e, &tv, &mut inner)?;
+                }
                 let call = self.lift(conjunction(inner));
                 goals.push(Term::Compound(
                     "findall".into(),
@@ -1550,6 +1552,47 @@ impl<'d> Lowerer<'d> {
             }
             _ => Ok(false),
         }
+    }
+
+    fn try_collapse_join(
+        &mut self,
+        e: &Expr,
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        fn flat_pattern(e: &Expr) -> bool {
+            matches!(e, Expr::List(items)
+                if matches!(items.first(), Some(Expr::Symbol(head)) if head != ",")
+                    && items.iter().all(|item|
+                        matches!(item, Expr::Symbol(_) | Expr::Number(Numeric::Int(_)))))
+        }
+
+        let Expr::List(outer) = e else { return Ok(false) };
+        let [Expr::Symbol(outer_op), Expr::Symbol(s), p, Expr::List(inner)] = outer.as_ref()
+        else {
+            return Ok(false);
+        };
+        let [Expr::Symbol(inner_op), Expr::Symbol(t), q, template] = inner.as_ref() else {
+            return Ok(false);
+        };
+        if outer_op != "match"
+            || inner_op != "match"
+            || !s.starts_with('&')
+            || !t.starts_with('&')
+            || !flat_pattern(p)
+            || !flat_pattern(q)
+            || !is_simple_template_atom(template)
+        {
+            return Ok(false);
+        }
+
+        let p = self.literal_data(p)?;
+        self.drain_deferred(goals);
+        let q = self.literal_data(q)?;
+        self.drain_deferred(goals);
+        goals.push(Term::compound("space_join_", [atom(s), p, atom(t), q]));
+        self.body(template, out, goals)?;
+        Ok(true)
     }
 
     /// `(= a b)` as an expression: unify the evaluated sides, answer `True` or `False`.

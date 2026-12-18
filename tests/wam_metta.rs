@@ -1,5 +1,7 @@
 #![cfg(feature = "wam")]
 
+use std::fmt::Write as _;
+
 use mork_metta::atom::Numeric;
 use mork_metta::parser::{Expr, TopForm, parse_forms};
 use mork_metta::wam::Wam;
@@ -32,6 +34,136 @@ fn run(src_defs: &str, query: &str) -> Vec<String> {
         panic!("expected runnable form, got {:?}", forms[0]);
     };
     wam.eval(e).unwrap().iter().map(show).collect()
+}
+
+#[test]
+fn batched_nested_match_agrees_with_sequential_answers() {
+    let batched = "(collapse (match &self (left $x) (match &self (right $x) $x)))";
+    let sequential =
+        "(collapse (match &self (left $x) (match &self (right $x) (let $y $x $y))))";
+    for facts in [
+        "(left 1) (left 2) (left 3) (right 2) (right 3)",
+        "(left 1) (left 2) (left \"s\") (right 2) (right \"s\")",
+        "(left 1) (right 2)",
+    ] {
+        assert_eq!(run(facts, batched), run(facts, sequential));
+    }
+}
+
+#[test]
+fn top_level_file_import_runs_nested_queries_on_the_callers_machine() {
+    let dir = std::env::temp_dir().join(format!("wam-top-level-import-{}", std::process::id()));
+    let nested = dir.join("nested");
+    std::fs::create_dir_all(&nested).unwrap();
+    let child = nested.join("child.metta");
+    std::fs::write(
+        &child,
+        "!(superpose (7 8))\n!(empty)\n\
+         !(let $n (match &self (import-count $x) $x)\n\
+           (let $next (+ $n 1)\n\
+             (let $_ (remove-atom &self (import-count $n))\n\
+               (let $_ (add-atom &self (import-count $next)) $next))))\n\
+         (= (imported-answer) 42)\n",
+    )
+    .unwrap();
+    std::fs::write(
+        dir.join("middle.metta"),
+        "!(import! &self nested/child.metta)\n",
+    )
+    .unwrap();
+    let root = dir.join("root.metta");
+    std::fs::write(
+        &root,
+        "(import-count 0)\n\
+         (= (parent-answer) (imported-answer))\n\
+         !(match &self (import-count $n) $n)\n\
+         !(import! &self \"middle.metta\")\n\
+         !(parent-answer)\n\
+         !(match &self (import-count $n) $n)\n\
+         !(import! &self nested/child.metta)\n\
+         !(match &self (import-count $n) $n)\n",
+    )
+    .unwrap();
+
+    let cli = std::process::Command::new(env!("CARGO_BIN_EXE_mork-metta"))
+        .arg("--wam")
+        .arg(&root)
+        .output()
+        .unwrap();
+    let vm = mork_metta::Runtime::new().load_file(root.to_str().unwrap());
+    let source = format!(
+        "(import-count 0)\n!(import! &self \"{}\")\n!(imported-answer)",
+        child.display()
+    );
+    let answers = mork_metta::wam::run_source(&source);
+    std::fs::remove_dir_all(dir).unwrap();
+
+    assert!(
+        cli.status.success(),
+        "{}",
+        String::from_utf8_lossy(&cli.stderr)
+    );
+    assert_eq!(
+        String::from_utf8(cli.stdout).unwrap(),
+        "0\n7\n42\n1\n7\n2\n"
+    );
+    assert_eq!(
+        vm.unwrap()
+            .iter()
+            .map(|atom| atom.to_sexpr_string())
+            .collect::<Vec<_>>(),
+        ["0", "7", "42", "1", "7", "2"]
+    );
+    assert_eq!(answers.unwrap(), ["[7, 1]", "[42]"]);
+}
+
+#[test]
+fn file_import_keeps_effects_from_all_query_answers() {
+    let dir = std::env::temp_dir().join(format!("wam-import-effects-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(
+        dir.join("child.metta"),
+        "(edge a)\n(edge b)\n!(let $x (match &self (edge $x) $x) (let $_ (add-atom &self (seen $x)) $x))",
+    )
+    .unwrap();
+    let root = dir.join("root.metta");
+    std::fs::write(
+        &root,
+        "!(import! &self \"child.metta\")\n!(match &self (seen a) good)\n!(match &self (seen b) good)",
+    )
+    .unwrap();
+
+    let result = mork_metta::wam::run_file_cli(&root);
+    std::fs::remove_dir_all(dir).unwrap();
+    assert_eq!(result.unwrap(), ["a", "good", "good"]);
+}
+
+#[test]
+fn imported_query_error_preserves_prior_effect_and_stops_later_runnables() {
+    let path =
+        std::env::temp_dir().join(format!("wam-failing-import-{}.metta", std::process::id()));
+    std::fs::write(
+        &path,
+        "!(add-atom &self (import-marker before))\n\
+         !(add-atom bogus (import-marker bad))\n\
+         !(add-atom &self (import-marker after))\n",
+    )
+    .unwrap();
+    let forms = parse_forms(&format!("!(import! &self \"{}\")", path.display())).unwrap();
+    let [TopForm::Runnable(import)] = forms.as_slice() else {
+        panic!("expected one runnable import");
+    };
+    let mut wam = Wam::new();
+    let result = wam.eval(import);
+    std::fs::remove_file(path).unwrap();
+    assert!(result.is_err());
+    assert_eq!(
+        wam.self_space_atoms()
+            .iter()
+            .map(|atom| atom.to_sexpr_string())
+            .collect::<Vec<_>>(),
+        ["(import-marker before)"]
+    );
 }
 
 #[test]
@@ -539,6 +671,51 @@ fn stored_cons_is_distinct_from_list_pattern() {
     let src = "(x (cons c ()))";
     assert_eq!(run(src, "(match &self (x (c)) yes)"), Vec::<String>::new());
     assert_eq!(run(src, "(match &self (x (cons c ())) yes)"), vec!["yes"]);
+}
+
+#[test]
+fn match_returns_literal_cons_from_a_fact() {
+    let src = "(value (cons c ()))";
+    assert_eq!(run(src, "(match &self (value $x) $x)"), ["(cons c ())"]);
+}
+
+#[test]
+fn mixed_control_5000_matches_vm_answers() {
+    // Reproduce the benchmark input so the test also runs without local benchmark artifacts.
+    let mut src = String::from(
+        "(: lookup (-> Atom Atom))\n(= (lookup $k) (match &self (kv $k $v) $v))\n(= (dyn 1) 10)\n",
+    );
+    for i in 1..=4500 {
+        writeln!(src, "(kv {i} {})", i * 2).unwrap();
+    }
+    for i in 4501..=4700 {
+        writeln!(src, "(kv {i} {i}.5)").unwrap();
+    }
+    for i in 4701..=4850 {
+        writeln!(src, "(kv {i} (cons c{i} ()))").unwrap();
+    }
+    for i in 4851..=5000 {
+        writeln!(src, "(tag $x {i})").unwrap();
+    }
+    src.push_str(
+        "(kv 9999 18446744073709551616)\n\
+         !(lookup 1)\n\
+         !(lookup 4501)\n\
+         !(lookup 4701)\n\
+         !(lookup 9999)\n\
+         !(let $_ (add-atom &self (= (dyn 2) 20)) (dyn 2))\n",
+    );
+
+    assert_eq!(
+        mork_metta::wam::run_source(&src).unwrap(),
+        [
+            "[2]",
+            "[4501.5]",
+            "[(cons c4701 ())]",
+            "[18446744073709551616]",
+            "[20]"
+        ]
+    );
 }
 
 #[test]
