@@ -10,6 +10,14 @@ num_val_(X, N) :-
     dec_float_chars_(Cs, Cs1),
     catch(number_chars(N, Cs1), _, fail).
 
+prolog_num_(X) :- number(X).
+
+dec_arith_(Op, MOp, Av, Bv, Out) :-
+    (   num_val_(Av, An), num_val_(Bv, Bn)
+    ->  E =.. [Op, An, Bn], Out is E
+    ;   Out = [MOp, Av, Bv]
+    ).
+
 dec_float_chars_(Cs, Cs) :- member('.', Cs), !.
 dec_float_chars_(Cs, Cs1) :-
     (   append(Mantissa, [E|Exp], Cs), ( E == e ; E == 'E' )
