@@ -18,8 +18,6 @@ use crate::eval::{
 };
 use crate::func::{FnTable, NDet};
 use crate::parser::{Expr, TopForm, expr_to_atom, parse_atom_bytes, parse_forms};
-#[cfg(feature = "plugins")]
-use crate::plugin::Plugin;
 use crate::space::mutate::{add_atom, add_atoms_bulk};
 use rayon::prelude::*;
 use std::path::Path;
@@ -82,7 +80,6 @@ pub(crate) fn eval_import(args: &[Expr], env: &Env, funcs: &FnTable) -> Result<N
 /// Requires building with `--features plugins`.
 #[cfg(feature = "plugins")]
 pub(crate) fn eval_import_rs(args: &[Expr], env: &Env, funcs: &FnTable) -> Result<NDet, String> {
-    use std::path::Path;
     if args.len() != 1 {
         return Err(format!(
             "import-rs!: expected (name), got {} args",
@@ -103,14 +100,10 @@ pub(crate) fn eval_import_rs(args: &[Expr], env: &Env, funcs: &FnTable) -> Resul
         }
     };
 
-    // Search for the plugin file
     let import_dir = funcs.import_dir.lock().unwrap().clone();
-    let plugin_path = find_plugin_path(&name, &import_dir)?;
-
-    // Load and compile the plugin
-    let plugin = Plugin::new(&plugin_path)
+    let search_dirs = [PathBuf::from("."), import_dir];
+    crate::plugin::import_rs(&name, funcs, &search_dirs)
         .map_err(|e| format!("import-rs!: failed to load plugin '{}': {}", name, e))?;
-    plugin.register(funcs);
     Ok(NDet::single(Atom::sym("ok")))
 }
 
@@ -118,31 +111,6 @@ pub(crate) fn eval_import_rs(args: &[Expr], env: &Env, funcs: &FnTable) -> Resul
 #[cfg(not(feature = "plugins"))]
 pub(crate) fn eval_import_rs(_args: &[Expr], _env: &Env, _funcs: &FnTable) -> Result<NDet, String> {
     Err("import-rs!: plugins feature not enabled. Rebuild with --features plugins".into())
-}
-
-/// Find a plugin file by name, searching the import directory and CWD.
-#[cfg(feature = "plugins")]
-fn find_plugin_path(name: &str, import_dir: &Path) -> Result<PathBuf, String> {
-    // Try as-is
-    let path = Path::new(name);
-    if path.exists() {
-        return Ok(path.to_path_buf());
-    }
-    // Try with .rs extension
-    let with_rs = Path::new(name).with_extension("rs");
-    if with_rs.exists() {
-        return Ok(with_rs);
-    }
-    // Try relative to import dir
-    let rel = import_dir.join(name);
-    if rel.exists() {
-        return Ok(rel);
-    }
-    let rel_rs = import_dir.join(name).with_extension("rs");
-    if rel_rs.exists() {
-        return Ok(rel_rs);
-    }
-    Err(format!("plugin not found: {}", name))
 }
 
 /// Resolve an import path against a priority-ordered list of base directories.

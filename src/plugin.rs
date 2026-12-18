@@ -155,7 +155,7 @@ unsafe fn load_and_register_plugin(so_path: &Path, table: &FnTable) -> Result<()
     drop(call_fn);
     drop(free_fn);
 
-    // Parse function list and register each
+    let mut functions = Vec::new();
     for entry in info.split(';') {
         let entry = entry.trim();
         if entry.is_empty() {
@@ -170,8 +170,16 @@ unsafe fn load_and_register_plugin(so_path: &Path, table: &FnTable) -> Result<()
         let arity: u8 = arity_str
             .parse()
             .map_err(|e| format!("invalid arity in plugin info '{}': {}", entry, e))?;
-        let func_name = name.to_string();
+        functions.push((name.to_string(), arity));
+    }
 
+    // Callback pointers stay valid even after this call returns.
+    LOADED_LIBS
+        .lock()
+        .map_err(|e| format!("plugin registry lock: {}", e))?
+        .push(lib);
+
+    for (func_name, arity) in functions {
         table.insert_native(&func_name.clone(), arity, {
             move |args: &[Atom], _table: &FnTable| {
                 let args_sexpr: String = args
@@ -204,12 +212,6 @@ unsafe fn load_and_register_plugin(so_path: &Path, table: &FnTable) -> Result<()
         });
     }
 
-    // Keep the library alive
-    LOADED_LIBS
-        .write()
-        .map_err(|e| format!("plugin registry lock: {}", e))?
-        .push(lib);
-
     Ok(())
 }
 
@@ -228,12 +230,12 @@ fn parse_call_result(result: &str) -> Result<NDet, String> {
 fn parse_plugin_atom(input: &str) -> Result<Atom, String> {
     let input = input.trim();
     if input.is_empty() {
-        return Ok(Atom::Expr(std::sync::Arc::from([])));
+        return Ok(Atom::Expr(expr_data([])));
     }
     if input.starts_with('(') && input.ends_with(')') {
         let inner = &input[1..input.len() - 1].trim();
         if inner.is_empty() {
-            return Ok(Atom::Expr(std::sync::Arc::from([])));
+            return Ok(Atom::Expr(expr_data([])));
         }
         let mut items = Vec::new();
         let mut depth = 0i32;
