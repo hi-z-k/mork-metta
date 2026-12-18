@@ -159,6 +159,7 @@ impl Wam {
         if self.os {
             return Ok(());
         }
+        self.query.invalidate(&mut self.machine);
         let result =
             ensure_prolog_module(&mut self.machine, &mut self.os, "use_module(library(os)).");
         self.query.invalidate(&mut self.machine);
@@ -169,6 +170,7 @@ impl Wam {
         if self.clp {
             return Ok(());
         }
+        self.query.invalidate(&mut self.machine);
         let result = ensure_prolog_module(
             &mut self.machine,
             &mut self.clp,
@@ -207,6 +209,8 @@ impl Wam {
         forms: &[TopForm],
         current_dir: &Path,
     ) -> Result<(), WamError> {
+        // Reclaim query wrappers before the loader appends permanent code.
+        self.query.invalidate(&mut self.machine);
         let mut import_targets = Vec::new();
         for form in forms {
             let (TopForm::Runnable(e) | TopForm::Definition(e)) = form;

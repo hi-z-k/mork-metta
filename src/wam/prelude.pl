@@ -297,7 +297,7 @@ space_match_(S0, P) :-
 space_join_(S0, P, S1, Q) :-
     (   space_resolve_(S0, S), space_reference_(S),
         space_resolve_(S1, T), space_reference_(T),
-        '$term_attributed_variables'([P,Q], []),
+        acyclic_term([P,Q]), '$term_attributed_variables'([P,Q], []),
         '$extension_call'(mork_space_join, [S,P,T,Q], Rows),
         Rows \== '$match_sequentially'
     ->  member([A,B], Rows), metta_unify_(P, A), metta_unify_(Q, B)

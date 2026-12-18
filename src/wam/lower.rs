@@ -2843,6 +2843,12 @@ mod tests {
     }
 
     #[test]
+    fn batched_join_ignores_cyclic_inner_pattern_after_outer_miss() {
+        let source = "!(let $x (quote (cycle $x)) (collapse (match &self (left $y) (match &self (right $x) $y))))";
+        assert_eq!(crate::wam::run_source(source).unwrap(), ["[()]"]);
+    }
+
+    #[test]
     fn multi_match_pure_direct_collapse_and_once_stream() {
         let defs = HashMap::new();
         let (collapse_clause, collapse_aux) = lower_rule_and_aux(

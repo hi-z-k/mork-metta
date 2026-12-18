@@ -1048,6 +1048,25 @@ mod tests {
     }
 
     #[test]
+    fn rule_load_reclaims_identical_query_code_before_installing_rules() {
+        let mut wam = Wam::new();
+        let mut control = Wam::new();
+        for n in 0..3 {
+            let rule = format!("(= (retain-{n}) {n})");
+            wam.load(&rule).unwrap();
+            control.load(&rule).unwrap();
+            assert_eq!(wam.code_len(), control.code_len());
+            for _ in 0..2 {
+                assert_eq!(
+                    eval_str(&mut wam, "!(collapse (match &self (missing $x) $x))"),
+                    ["()"]
+                );
+            }
+            assert_eq!(wam.query_cached_len(), 1);
+        }
+    }
+
+    #[test]
     fn direct_invocation_runs_1_100_and_20k_inc_in_order() {
         for cache in [false, true] {
             let mut wam = Wam::new();
