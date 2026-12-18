@@ -1,6 +1,7 @@
 //! MeTTa on WAM-Core with MORK space storage.
 mod lower;
 mod mork_space;
+mod python;
 
 use std::collections::{HashMap, HashSet};
 use std::fmt;
@@ -14,8 +15,7 @@ use lower::{
     DEC, Lowerer, MettaImportTarget, STR, canonical_decimal, conjunction, parse_metta_import_target,
 };
 use mork_space::MorkHooks;
-
-const HOST_ERROR: &str = "$host_error";
+use python::{GND, HOST_ERROR, PyHostHooks};
 
 /// Error from loading or evaluating MeTTa on the WAM.
 #[derive(Debug)]
@@ -57,6 +57,7 @@ impl Wam {
     pub fn new() -> Self {
         let mut machine = MachineBuilder::default().build();
         machine.set_space_hooks(MorkHooks::default());
+        machine.set_host_call_hooks(PyHostHooks::default());
         // `append/3` and friends are used by lowered `collapse`.
         for answer in machine.run_query("use_module(library(lists)).") {
             drop(answer);
@@ -425,6 +426,10 @@ fn back(t: &Term) -> Result<Expr, WamError> {
         Term::Compound(h, args) if h == STR => match &args[..] {
             [Term::Atom(s)] => Ok(Expr::Str(s.clone())),
             _ => Err(WamError("malformed string term".into())),
+        },
+        Term::Compound(h, args) if h == GND => match &args[..] {
+            [Term::Integer(id)] => Ok(Expr::Symbol(format!("<PyObject#{id}>"))),
+            _ => Err(WamError("malformed grounded handle term".into())),
         },
         Term::Compound(h, args) if h == DEC => match &args[..] {
             [Term::Atom(text)] if !text.contains('_') => text
