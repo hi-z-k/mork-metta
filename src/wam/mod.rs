@@ -24,7 +24,9 @@ use mork_space::SharedMorkSpaces;
 use python::{GND, HOST_ERROR, register_python_callbacks};
 use query::QueryEngine;
 pub use space_bootstrap::BootstrapStats;
-use space_bootstrap::{FreshPredContext, SpaceAssertOp, execute_plan, plan_install_steps};
+use space_bootstrap::{
+    FreshPredContext, InstallStep, SpaceAssertOp, execute_plan, plan_install_steps,
+};
 
 /// Error from loading or evaluating MeTTa on the WAM.
 #[derive(Debug)]
@@ -47,6 +49,13 @@ impl From<String> for WamError {
 /// Minimal `$toplevel` module for embedded MeTTa execution, omitting REPL/format/files/os.
 const EMBEDDED_TOPLEVEL: &str = ":- module('$toplevel', []).\n";
 
+#[derive(Default)]
+struct ImportedFile {
+    facts: Vec<Expr>,
+    runnables: Vec<Expr>,
+    facts_installed: bool,
+}
+
 /// A MeTTa program running on an embedded Scryer machine with MORK space hooks.
 pub struct Wam {
     machine: Machine,
@@ -61,7 +70,7 @@ pub struct Wam {
     dynamic_prolog_imports: bool,
     translator_rules: HashSet<String>,
     translator_eqs: Vec<Expr>,
-    imported_runnables: HashMap<PathBuf, Vec<Expr>>,
+    imported_files: HashMap<PathBuf, ImportedFile>,
     source_dir: PathBuf,
     spaces: SharedMorkSpaces,
     direct_ground_facts: bool,
@@ -105,7 +114,7 @@ impl Wam {
             dynamic_prolog_imports: false,
             translator_rules: HashSet::new(),
             translator_eqs: Vec::new(),
-            imported_runnables: HashMap::new(),
+            imported_files: HashMap::new(),
             source_dir: PathBuf::from("."),
             spaces,
             direct_ground_facts: true,
@@ -200,7 +209,7 @@ impl Wam {
     /// # Errors
     /// Returns a `WamError` if parsing, lowering, or Prolog compilation fails.
     pub fn load(&mut self, src: &str) -> Result<(), WamError> {
-        self.load_forms(src, &parse_forms(src)?, Path::new("."))
+        self.load_forms(src, &parse_forms(src)?, Path::new("."), None)
     }
 
     fn load_forms(
@@ -208,15 +217,24 @@ impl Wam {
         src: &str,
         forms: &[TopForm],
         current_dir: &Path,
+        mut deferred_facts: Option<&mut Vec<Expr>>,
     ) -> Result<(), WamError> {
         // Reclaim query wrappers before the loader appends permanent code.
         self.query.invalidate(&mut self.machine);
-        let mut import_targets = Vec::new();
+        let mut embedded_imports = Vec::new();
         for form in forms {
             let (TopForm::Runnable(e) | TopForm::Definition(e)) = form;
-            collect_metta_imports(e, &mut import_targets);
+            if matches!(form, TopForm::Runnable(_))
+                && let Some(target) = top_level_import(e)
+            {
+                if let Some(path) = resolve_metta_import(&target, current_dir)? {
+                    self.preload_import(&path)?;
+                }
+            } else {
+                collect_metta_imports(e, &mut embedded_imports);
+                self.preload_embedded_imports(embedded_imports.drain(..), current_dir)?;
+            }
         }
-        self.preload_imports(&import_targets, current_dir)?;
         self.source_dir = current_dir.to_path_buf();
         if src.contains("#+") {
             self.ensure_clp()?;
@@ -278,7 +296,7 @@ impl Wam {
                 self.dynamic.push(k.clone());
             }
         }
-        let is_dynamic = |e: &Expr| equation_key(e).is_some_and(|k| dynamic.contains(&k));
+        let is_dynamic = |e: &Expr| equation_key(e).is_some_and(|k| self.dynamic.contains(&k));
         let (dyn_defs, defs): (Vec<Expr>, Vec<Expr>) =
             defs.into_iter().partition(|e| is_dynamic(e));
 
@@ -311,7 +329,11 @@ impl Wam {
             if let TopForm::Definition(e) = form
                 && !is_equation(e)
             {
-                assert_ops.push((e, SpaceAssertOp::Put));
+                if let Some(facts) = &mut deferred_facts {
+                    facts.push(e.clone());
+                } else {
+                    assert_ops.push((e, SpaceAssertOp::Put));
+                }
             }
         }
 
@@ -343,17 +365,7 @@ impl Wam {
             assert_ops.push((def, SpaceAssertOp::Add));
         }
 
-        let cfg = self.lower_config();
-        let mut assert_lowerer = Lowerer::new(&self.defs).with_config(cfg);
-        let direct_enabled =
-            self.direct_ground_facts && !self.space_bootstrap_predicates_shadowed();
-        let (bootstrap_steps, bootstrap_stats) =
-            plan_install_steps(assert_ops.into_iter(), &mut assert_lowerer, direct_enabled)?;
-        self.bootstrap_stats.direct_facts += bootstrap_stats.direct_facts;
-        self.bootstrap_stats.direct_batches += bootstrap_stats.direct_batches;
-        self.bootstrap_stats.fallback_units += bootstrap_stats.fallback_units;
-        self.bootstrap_stats.fallback_chunks += bootstrap_stats.fallback_chunks;
-        self.bootstrap_stats.prolog_goals_compiled += bootstrap_stats.prolog_goals_compiled;
+        let bootstrap_steps = self.plan_space_assertions(assert_ops, current_dir)?;
 
         let mut rules = Vec::with_capacity(defs.len());
         let mut aux: Vec<Term> = Vec::new();
@@ -415,21 +427,7 @@ impl Wam {
         self.query.invalidate(&mut self.machine);
         add_res?;
 
-        {
-            let spaces = self.spaces.clone();
-            let mut pred_ctx = FreshPredContext {
-                defs: &self.defs,
-                dynamic: &self.dynamic,
-                imported: &self.imported_prolog_funcs,
-                translator_rules: &self.translator_rules,
-                machine: &mut self.machine,
-                query: &mut self.query,
-                next_name_id: 0,
-                used: HashSet::new(),
-            };
-            execute_plan(bootstrap_steps, &spaces, &mut pred_ctx)?;
-        }
-        Ok(())
+        self.install_space_assertions(bootstrap_steps)
     }
 
     /// Evaluates a MeTTa expression on the WAM and returns all solution expressions.
@@ -441,12 +439,19 @@ impl Wam {
     }
 
     fn eval_from_dir(&mut self, e: &Expr, current_dir: &Path) -> Result<Vec<Expr>, WamError> {
-        if let Some(MettaImportTarget::File(path)) = literal_import(e) {
-            return self.eval_file_import(&path, current_dir);
+        if let Some(target) = top_level_import(e)
+            && let Some(path) = resolve_metta_import(&target, current_dir)?
+        {
+            let mut answers = self.replay_import(&path, true)?;
+            if answers.is_empty() && matches!(target, MettaImportTarget::Library(_)) {
+                // Preserve the existing success result for library imports with no answers.
+                answers.push(Expr::Symbol("True".into()));
+            }
+            return Ok(answers);
         }
         let mut import_targets = Vec::new();
         collect_metta_imports(e, &mut import_targets);
-        self.preload_imports(&import_targets, current_dir)?;
+        self.preload_embedded_imports(import_targets, current_dir)?;
         if expr_needs_os(e) {
             self.ensure_os()?;
         }
@@ -671,44 +676,72 @@ fn collect_dynamic(e: &Expr, out: &mut Vec<(String, usize)>) {
 }
 
 impl Wam {
-    /// Preload definitions for lowering, leaving runnable effects until the import is evaluated.
-    fn preload_imports(
+    fn plan_space_assertions<'a>(
         &mut self,
-        targets: &[MettaImportTarget],
+        ops: impl IntoIterator<Item = (&'a Expr, SpaceAssertOp)>,
+        current_dir: &Path,
+    ) -> Result<Vec<InstallStep>, WamError> {
+        let cfg = LowerConfig {
+            source_dir: current_dir,
+            ..self.lower_config()
+        };
+        let mut lowerer = Lowerer::new(&self.defs).with_config(cfg);
+        let direct_enabled =
+            self.direct_ground_facts && !self.space_bootstrap_predicates_shadowed();
+        let (steps, stats) = plan_install_steps(ops, &mut lowerer, direct_enabled)?;
+        self.bootstrap_stats.direct_facts += stats.direct_facts;
+        self.bootstrap_stats.direct_batches += stats.direct_batches;
+        self.bootstrap_stats.fallback_units += stats.fallback_units;
+        self.bootstrap_stats.fallback_chunks += stats.fallback_chunks;
+        self.bootstrap_stats.prolog_goals_compiled += stats.prolog_goals_compiled;
+        Ok(steps)
+    }
+
+    fn install_space_assertions(&mut self, steps: Vec<InstallStep>) -> Result<(), WamError> {
+        let mut pred_ctx = FreshPredContext {
+            defs: &self.defs,
+            dynamic: &self.dynamic,
+            imported: &self.imported_prolog_funcs,
+            translator_rules: &self.translator_rules,
+            machine: &mut self.machine,
+            query: &mut self.query,
+            next_name_id: 0,
+            used: HashSet::new(),
+        };
+        execute_plan(steps, &self.spaces, &mut pred_ctx)
+    }
+
+    // Imports inside a lowered expression still rely on eager fact installation.
+    fn preload_embedded_imports(
+        &mut self,
+        targets: impl IntoIterator<Item = MettaImportTarget>,
         current_dir: &Path,
     ) -> Result<(), WamError> {
         for target in targets {
-            let candidate = match target {
-                MettaImportTarget::Library(name) => {
-                    let filename = if name.ends_with(".metta") {
-                        name.clone()
-                    } else {
-                        format!("{name}.metta")
-                    };
-                    PathBuf::from("lib").join(filename)
-                }
-                MettaImportTarget::File(path) => resolve_metta_file(path, current_dir)?,
-                MettaImportTarget::Python(_) => continue,
-            };
-            self.preload_import(&candidate)?;
+            if let Some(path) = resolve_metta_import(&target, current_dir)? {
+                self.replay_import(&path, false)?;
+            }
         }
         Ok(())
     }
 
+    // Rules remain visible before the import and keep the compiled load order. Replaying
+    // an import puts its plain facts back in the space, while rule order still follows preload.
     fn preload_import(&mut self, path: &Path) -> Result<PathBuf, WamError> {
         let canonical = std::fs::canonicalize(path)
             .map_err(|e| WamError(format!("import!: cannot find '{}': {e}", path.display())))?;
-        if self.imported_runnables.contains_key(&canonical) {
+        if self.imported_files.contains_key(&canonical) {
             return Ok(canonical);
         }
         let src = std::fs::read_to_string(path)
             .map_err(|e| WamError(format!("import!: cannot read '{}': {e}", path.display())))?;
         let forms = parse_forms(&src)?;
         // Insert before compiling dependencies so a cyclic import stops here.
-        self.imported_runnables
-            .insert(canonical.clone(), Vec::new());
-        if let Err(err) = self.load_forms(&src, &forms, source_directory(path)) {
-            self.imported_runnables.remove(&canonical);
+        self.imported_files
+            .insert(canonical.clone(), ImportedFile::default());
+        let mut facts = Vec::new();
+        if let Err(err) = self.load_forms(&src, &forms, source_directory(path), Some(&mut facts)) {
+            self.imported_files.remove(&canonical);
             return Err(err);
         }
         let runnables = forms
@@ -718,34 +751,73 @@ impl Wam {
                 TopForm::Definition(_) => None,
             })
             .collect();
-        self.imported_runnables.insert(canonical.clone(), runnables);
+        self.imported_files.insert(
+            canonical.clone(),
+            ImportedFile {
+                facts,
+                runnables,
+                facts_installed: false,
+            },
+        );
         Ok(canonical)
     }
 
-    fn eval_file_import(&mut self, path: &str, current_dir: &Path) -> Result<Vec<Expr>, WamError> {
-        let path = resolve_metta_file(path, current_dir)?;
-        let canonical = self.preload_import(&path)?;
-        let current_dir = source_directory(&path);
-        // Leave an empty entry while executing to break cycles, then restore the cached forms
-        // even on error. Each separately written import can execute them again.
-        let runnables = std::mem::take(
-            self.imported_runnables
-                .entry(canonical.clone())
-                .or_default(),
-        );
-        let result = runnables.iter().try_fold(Vec::new(), |mut answers, e| {
-            // Run all branches for their effects. The VM returns only the first answer per runnable.
-            let results = self.eval_from_dir(e, current_dir)?;
-            answers.extend(results.into_iter().take(1));
+    fn replay_import(&mut self, path: &Path, run_queries: bool) -> Result<Vec<Expr>, WamError> {
+        let canonical = self.preload_import(path)?;
+        let cached = self.imported_files.entry(canonical.clone()).or_default();
+        if !run_queries && cached.facts_installed {
+            return Ok(Vec::new());
+        }
+        // Leave an empty entry to break cycles and restore the cached forms even on error.
+        let mut imported = std::mem::take(cached);
+        let current_dir = source_directory(path);
+        let result = (|| {
+            let facts = imported.facts.iter().map(|fact| (fact, SpaceAssertOp::Put));
+            let steps = self.plan_space_assertions(facts, current_dir)?;
+            self.install_space_assertions(steps)?;
+            imported.facts_installed = true;
+
+            let mut answers = Vec::new();
+            if run_queries {
+                for e in &imported.runnables {
+                    // Run all branches for their effects, returning the first answer per runnable.
+                    let results = self.eval_from_dir(e, current_dir)?;
+                    answers.extend(results.into_iter().take(1));
+                }
+            }
             Ok(answers)
-        });
-        self.imported_runnables.insert(canonical, runnables);
+        })();
+        self.imported_files.insert(canonical, imported);
         result
     }
 }
 
 fn source_directory(path: &Path) -> &Path {
     path.parent().unwrap_or(Path::new("."))
+}
+
+fn resolve_metta_import(
+    target: &MettaImportTarget,
+    current_dir: &Path,
+) -> Result<Option<PathBuf>, WamError> {
+    let path = match target {
+        MettaImportTarget::Library(name) => {
+            let filename = if name.ends_with(".metta") {
+                name.clone()
+            } else {
+                format!("{name}.metta")
+            };
+            let library = Path::new("lib").join(filename);
+            if library.is_file() {
+                library
+            } else {
+                resolve_metta_file(name, current_dir)?
+            }
+        }
+        MettaImportTarget::File(path) => resolve_metta_file(path, current_dir)?,
+        MettaImportTarget::Python(_) => return Ok(None),
+    };
+    Ok(Some(path))
 }
 
 fn resolve_metta_file(path: &str, current_dir: &Path) -> Result<PathBuf, WamError> {
@@ -830,20 +902,33 @@ fn expr_needs_clp(e: &Expr) -> bool {
     }
 }
 
-fn literal_import(e: &Expr) -> Option<MettaImportTarget> {
+fn self_import_arg(e: &Expr) -> Option<&Expr> {
     if let Expr::List(items) = e
         && let [Expr::Symbol(op), Expr::Symbol(space), target] = &items[..]
         && op == "import!"
         && space == "&self"
     {
-        return parse_metta_import_target(target);
+        return Some(target);
     }
     None
 }
 
+fn top_level_import(e: &Expr) -> Option<MettaImportTarget> {
+    let target = self_import_arg(e)?;
+    parse_metta_import_target(target).or_else(|| {
+        let path = match target {
+            Expr::Symbol(path) if !path.starts_with('$') => path,
+            Expr::Str(path) => path,
+            _ => return None,
+        };
+        (!path.is_empty() && Path::new(path).extension().is_none())
+            .then(|| MettaImportTarget::File(path.clone()))
+    })
+}
+
 /// Finds literal `(import! &self Target)` MeTTa file/library targets inside `e`.
 fn collect_metta_imports(e: &Expr, out: &mut Vec<MettaImportTarget>) {
-    if let Some(target) = literal_import(e) {
+    if let Some(target) = self_import_arg(e).and_then(parse_metta_import_target) {
         out.push(target);
     }
     if let Expr::List(items) = e {
@@ -914,16 +999,7 @@ pub fn show(e: &Expr) -> String {
 /// # Errors
 /// Returns the first parse, lowering or evaluation error.
 pub fn run_source(src: &str) -> Result<Vec<String>, WamError> {
-    let results = run_source_results(src, None)?;
-    Ok(results
-        .into_iter()
-        .map(|items| {
-            format!(
-                "[{}]",
-                items.iter().map(show).collect::<Vec<_>>().join(", ")
-            )
-        })
-        .collect())
+    Ok(format_all_answers(run_source_results(src, None)?))
 }
 
 /// Runs MeTTa source and formats the first answer per runnable like the VM CLI.
@@ -936,9 +1012,28 @@ pub fn run_source_cli(src: &str) -> Result<Vec<String>, WamError> {
 /// # Errors
 /// Returns a `WamError` on read, parse, lowering, or evaluation failure.
 pub fn run_file_cli(path: &Path) -> Result<Vec<String>, WamError> {
+    Ok(cli_lines(run_file_results(path)?))
+}
+
+/// Runs a file and formats the complete answer list for each runnable.
+///
+/// # Errors
+/// Returns a `WamError` on read, parse, lowering, or evaluation failure.
+pub fn run_file_all(path: &Path) -> Result<Vec<String>, WamError> {
+    Ok(format_all_answers(run_file_results(path)?))
+}
+
+fn run_file_results(path: &Path) -> Result<Vec<Vec<Expr>>, WamError> {
     let src = std::fs::read_to_string(path)
         .map_err(|e| WamError(format!("cannot read '{}': {e}", path.display())))?;
-    Ok(cli_lines(run_source_results(&src, Some(path))?))
+    run_source_results(&src, Some(path))
+}
+
+fn format_all_answers(results: Vec<Vec<Expr>>) -> Vec<String> {
+    results
+        .into_iter()
+        .map(|items| format!("[{}]", items.iter().map(show).collect::<Vec<_>>().join(", ")))
+        .collect()
 }
 
 fn cli_lines(results: Vec<Vec<Expr>>) -> Vec<String> {
@@ -958,10 +1053,11 @@ fn run_source_results(src: &str, path: Option<&Path>) -> Result<Vec<Vec<Expr>>, 
         let canonical = std::fs::canonicalize(path)
             .map_err(|e| WamError(format!("cannot resolve '{}': {e}", path.display())))?;
         // A nested import back to the CLI entry file must not re-enter its runnables.
-        wam.imported_runnables.insert(canonical, Vec::new());
+        wam.imported_files
+            .insert(canonical, ImportedFile::default());
     }
     let current_dir = path.map_or(Path::new("."), source_directory);
-    wam.load_forms(src, &forms, current_dir)?;
+    wam.load_forms(src, &forms, current_dir, None)?;
     let mut results = Vec::new();
     for form in &forms {
         if let TopForm::Runnable(e) = form {
@@ -1189,7 +1285,7 @@ mod tests {
                 .contains_key("import_prolog_functions_from_module_pred")
         );
         assert!(wam.dynamic_prolog_imports);
-        assert_eq!(wam.imported_runnables.len(), 1);
+        assert_eq!(wam.imported_files.len(), 1);
 
         let TopForm::Runnable(import_form) = &forms[0] else {
             panic!("expected runnable import!");
@@ -1233,7 +1329,7 @@ mod tests {
             !(import! &self lib/lib_zar.metta)";
         let mut repeat_wam = Wam::new();
         repeat_wam.load(repeat_src).unwrap();
-        assert_eq!(repeat_wam.imported_runnables.len(), 1);
+        assert_eq!(repeat_wam.imported_files.len(), 1);
         assert_eq!(
             run_source(repeat_src).unwrap(),
             vec!["[True]", "[True]", "[]", "[]"]

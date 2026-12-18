@@ -168,7 +168,7 @@ fn golden() {
     let backend = std::env::var("MORK_BACKEND").unwrap_or_else(|_| "vm".to_string());
     let extra: Vec<&'static str> = match backend.as_str() {
         "vm" => vec![],
-        "wam" => vec!["--wam"],
+        "wam" => vec!["--wam", "--all-answers"],
         other => panic!("unknown MORK_BACKEND `{other}` (expected `vm` or `wam`)"),
     };
     let timeout_s: u64 = std::env::var("MORK_GOLDEN_TIMEOUT_S")

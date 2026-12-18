@@ -150,6 +150,13 @@ fn mixed_definitions_specializations_wants_eqs_dyn_and_imports_match_prior_path(
     let mut direct = Wam::new();
     direct.load(&src).unwrap();
 
+    let imported_query = parse_runnable("!(match &self (imp-fact $x) $x)");
+    assert!(prior.eval(&imported_query).unwrap().is_empty());
+    assert!(direct.eval(&imported_query).unwrap().is_empty());
+
+    let import = parse_runnable(&format!("!(import! &self \"{}\")", imported_path.display()));
+    assert!(prior.eval(&import).unwrap().is_empty());
+    assert!(direct.eval(&import).unwrap().is_empty());
     let _ = std::fs::remove_dir_all(&dir);
 
     assert_eq!(
@@ -167,9 +174,9 @@ fn mixed_definitions_specializations_wants_eqs_dyn_and_imports_match_prior_path(
     }
 
     // Verify direct batches flushed before ineligible items:
-    // - imported: (imp-fact 1), (imp-fact 2) -> direct batch 1; (imp-var $x) -> fallback
-    // - main: (: lookup ..), (kv alpha 100), (kv beta 200) -> direct batch 2;
-    //   gamma/delta/epsilon -> fallback; (kv zeta 300) -> direct batch 3;
+    // - main: (: lookup ..), (kv alpha 100), (kv beta 200) -> direct batch;
+    //   gamma/delta/epsilon -> fallback; (kv zeta 300) -> another batch;
+    // - imported: (imp-fact 1), (imp-fact 2) -> direct batch; (imp-var $x) -> fallback.
     //   spec (: lookup_Spec_[..]) -> direct batch 4 (if before wants_eqs) or combined;
     //   (= (lookup $k) ..) (wants_eqs) + (= (dyn 1) 10) (dyn_defs) -> fallback
     let stats = direct.bootstrap_stats();

@@ -19,7 +19,13 @@ fn main() {
 
     #[cfg(feature = "wam")]
     if args.iter().any(|a| a == "--wam") {
-        match mork_metta::wam::run_file_cli(std::path::Path::new(&path)) {
+        let path = std::path::Path::new(&path);
+        let output = if args.iter().any(|arg| arg == "--all-answers") {
+            mork_metta::wam::run_file_all(path)
+        } else {
+            mork_metta::wam::run_file_cli(path)
+        };
+        match output {
             Ok(lines) => {
                 for l in lines {
                     println!("{l}");

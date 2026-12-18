@@ -118,6 +118,80 @@ fn top_level_file_import_runs_nested_queries_on_the_callers_machine() {
 }
 
 #[test]
+fn literal_imports_install_and_restore_facts_when_run() {
+    let dir = std::env::temp_dir().join(format!("wam-import-facts-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("lib")).unwrap();
+    std::fs::write(
+        dir.join("lib/wam_import_facts.metta"),
+        "(imported-fact here)\n!(match &self (imported-fact $x) $x)\n",
+    )
+    .unwrap();
+    let root = dir.join("root.metta");
+    let mut results = Vec::new();
+    for target in [
+        r#""lib/wam_import_facts.metta""#,
+        "lib/wam_import_facts",
+        "(library wam_import_facts)",
+    ] {
+        std::fs::write(
+            &root,
+            format!(
+                "!(collapse (match &self (imported-fact $x) $x))\n\
+                 !(import! &self {target})\n\
+                 !(let $_ (remove-atom &self (imported-fact here)) removed)\n\
+                 !(collapse (match &self (imported-fact $x) $x))\n\
+                 !(import! &self {target})\n\
+                 !(collapse (match &self (imported-fact $x) $x))\n"
+            ),
+        )
+        .unwrap();
+        let vm = mork_metta::Runtime::new().load_file(root.to_str().unwrap());
+        results.push((target, vm, mork_metta::wam::run_file_cli(&root)));
+    }
+    std::fs::remove_dir_all(dir).unwrap();
+
+    for (target, vm, wam) in results {
+        let vm = vm
+            .unwrap()
+            .iter()
+            .map(|atom| atom.to_sexpr_string())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            vm,
+            ["()", "here", "removed", "()", "here", "(here)"],
+            "{target}"
+        );
+        assert_eq!(wam.unwrap(), vm, "{target}");
+    }
+}
+
+#[test]
+fn imported_runnable_can_replace_a_root_rule() {
+    let dir = std::env::temp_dir().join(format!("wam-import-rule-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(
+        dir.join("child.metta"),
+        "!(remove-atom &self (= (root-import-rule) old))\n\
+         !(add-atom &self (= (root-import-rule) replacement))\n",
+    )
+    .unwrap();
+    let root = dir.join("root.metta");
+    std::fs::write(
+        &root,
+        "(= (root-import-rule) old)\n\
+         !(root-import-rule)\n\
+         !(import! &self child.metta)\n\
+         !(root-import-rule)\n",
+    )
+    .unwrap();
+
+    let wam = mork_metta::wam::run_file_cli(&root);
+    std::fs::remove_dir_all(dir).unwrap();
+
+    assert_eq!(wam.unwrap(), ["old", "()", "replacement"]);
+}
+
+#[test]
 fn file_import_keeps_effects_from_all_query_answers() {
     let dir = std::env::temp_dir().join(format!("wam-import-effects-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();

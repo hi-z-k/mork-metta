@@ -2,6 +2,10 @@
 
 Build the application with `--features wam`. Add `wam-markup` only if the program uses the HTML or XML parsers. Use the same Rust compiler, release profile and target flags for each application build.
 
+The WAM CLI prints the first answer per runnable by default, like the VM.
+Pass `--wam --all-answers` to print every answer. The golden suite uses this
+mode for the WAM. The performance harness uses the ordinary CLI.
+
 ## Cold processes
 
 Save the executable from the unchanged WAM revision before building the candidate. Use the archived VM executable as the reference. Run on a quiet host. The harness records the selected CPU, binary and input hashes, load averages, complete outputs, exit status, wall time, CPU time and peak resident memory.
