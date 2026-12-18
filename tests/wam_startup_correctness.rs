@@ -208,7 +208,8 @@ fn dynamic_parse_eval_os_and_clp_work_across_load_eval_and_imports() {
     );
     let res = run_source(&src);
     let _ = std::fs::remove_dir_all(&dir);
-    assert_eq!(res.unwrap(), vec!["[True]", "[True]"]);
+    // A definitions-only file has no runnable answer. The caller still uses its rule.
+    assert_eq!(res.unwrap(), vec!["[]", "[True]"]);
 }
 
 #[test]
