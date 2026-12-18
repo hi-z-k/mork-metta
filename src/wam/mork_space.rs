@@ -103,7 +103,13 @@ impl SharedMorkSpaces {
     pub(super) fn register_join_callback(&self, machine: &mut scryer_prolog::Machine) {
         let spaces = self.clone();
         machine.register_foreign_call_with_bindings_typed("mork_space_join", 4, move |args| {
-            let [Term::Atom(outer_space), outer, Term::Atom(inner_space), inner] = args else {
+            let [
+                Term::Atom(outer_space),
+                outer,
+                Term::Atom(inner_space),
+                inner,
+            ] = args
+            else {
                 return Ok((Term::atom("$match_sequentially"), Vec::new()));
             };
             let spaces = spaces.0.lock().unwrap();

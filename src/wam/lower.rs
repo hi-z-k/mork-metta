@@ -1567,8 +1567,15 @@ impl<'d> Lowerer<'d> {
                         matches!(item, Expr::Symbol(_) | Expr::Number(Numeric::Int(_)))))
         }
 
-        let Expr::List(outer) = e else { return Ok(false) };
-        let [Expr::Symbol(outer_op), Expr::Symbol(s), p, Expr::List(inner)] = outer.as_ref()
+        let Expr::List(outer) = e else {
+            return Ok(false);
+        };
+        let [
+            Expr::Symbol(outer_op),
+            Expr::Symbol(s),
+            p,
+            Expr::List(inner),
+        ] = outer.as_ref()
         else {
             return Ok(false);
         };
