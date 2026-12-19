@@ -1,13 +1,13 @@
-//! WAM-side host hook bridging `'$host_call'/4` and `'$host_eval'/3` to Python.
+//! WAM extension callbacks bridging Python calls and evaluation.
 //!
 //! Opaque Python objects stay stored in a Rust-side handle table keyed by
 //! monotonic `u64` IDs, surfaced on the WAM heap as `'$gnd'(Id)`.
 
-use scryer_prolog::{HostCallError, HostCallHooks, Term};
+use scryer_prolog::{ExtensionError, Term};
+use std::sync::Arc;
 
 #[cfg(feature = "python-bridge")]
 use std::collections::HashMap;
-#[cfg(feature = "python-bridge")]
 use std::sync::Mutex;
 #[cfg(feature = "python-bridge")]
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -29,22 +29,64 @@ use crate::eval::python::{
     str_or_sym_to_py, validate_leading_dot_method,
 };
 
+pub(super) fn register_python_callbacks(machine: &mut scryer_prolog::Machine) {
+    let hooks = Arc::new(Mutex::new(PyHostHooks::default()));
+    let call_hooks = Arc::clone(&hooks);
+    machine.register_foreign_call_with_bindings_typed("python_call", 3, move |args| {
+        let Term::Atom(space) = &args[0] else {
+            unreachable!("validated by Prolog")
+        };
+        let values = match &args[2] {
+            Term::List(items) => items.clone(),
+            Term::String(s) => s.chars().map(|c| Term::Atom(c.to_string())).collect(),
+            Term::Atom(s) if s == "[]" => vec![],
+            _ => unreachable!("validated by Prolog"),
+        };
+        call_hooks
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .call(space, &args[1], &values)
+            .map(|value| (value, vec![]))
+            .map_err(host_error)
+    });
+    machine.register_foreign_call_with_bindings_typed("python_eval", 2, move |args| {
+        let Term::Atom(space) = &args[0] else {
+            unreachable!("validated by Prolog")
+        };
+        let code = match &args[1] {
+            Term::Atom(s) | Term::String(s) => s.as_str(),
+            Term::List(items) if items.is_empty() => "",
+            _ => unreachable!("validated by Prolog"),
+        };
+        hooks
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .eval(space, code)
+            .map(|value| (value, vec![]))
+            .map_err(host_error)
+    });
+}
+
+fn host_error(error: String) -> ExtensionError {
+    ExtensionError::Exception(Term::compound(HOST_ERROR, [Term::atom(error)]))
+}
+
 /// WAM compound functor wrapping an opaque Python object handle: `'$gnd'(Id)`.
 pub(super) const GND: &str = "$gnd";
 
-/// Special `$host_call` target wrapper indicating name/value resolution without invocation.
+/// Special Python call target wrapper indicating name/value resolution without invocation.
 pub(super) const PY_RESOLVE: &str = "$py_resolve";
 
-/// Special `$host_call` target wrapper returning a converted MeTTa value as a Python value.
+/// Special Python call target wrapper returning a converted MeTTa value as a Python value.
 pub(super) const PY_VAL: &str = "$py_val";
 
-/// Special `$host_call` target representing an empty MeTTa tuple `()`.
+/// Special Python call target representing an empty MeTTa tuple `()`.
 pub(super) const PY_EMPTY_TUPLE: &str = "$py_empty_tuple";
 
 /// WAM exception functor thrown by host Python calls.
 pub(super) const HOST_ERROR: &str = "$host_error";
 
-/// `HostCallHooks` implementation forwarding WAM Python requests to PyO3.
+/// Bridge forwarding WAM Python requests to PyO3.
 #[cfg(feature = "python-bridge")]
 pub(super) struct PyHostHooks {
     next_id: AtomicU64,
@@ -278,32 +320,57 @@ impl PyHostHooks {
 }
 
 #[cfg(feature = "python-bridge")]
-impl HostCallHooks for PyHostHooks {
-    fn call(&mut self, _space: &str, func: &Term, args: &[Term]) -> Result<Term, HostCallError> {
-        Python::with_gil(|py| self.call_with_gil(func, args, py)).map_err(HostCallError::new)
+impl PyHostHooks {
+    fn call(&mut self, _space: &str, func: &Term, args: &[Term]) -> Result<Term, String> {
+        if let Term::Compound(tag, inner) = func
+            && tag == "$py_import"
+        {
+            let [Term::Atom(path), Term::Atom(base)] = inner.as_slice() else {
+                return Err("invalid Python import path".to_owned());
+            };
+            let resolved = resolve_python_import(path, std::path::Path::new(base))
+                .ok_or_else(|| format!("import!: cannot find '{path}'"))?;
+            let canonical = std::fs::canonicalize(resolved)
+                .map_err(|e| format!("import!: cannot find '{path}': {e}"))?;
+            crate::eval::python::eval_py_import_library(&canonical)?;
+            return Ok(Term::Atom("True".into()));
+        }
+        Python::with_gil(|py| self.call_with_gil(func, args, py))
     }
 
-    fn eval(&mut self, _space: &str, code: &str) -> Result<Term, HostCallError> {
+    fn eval(&mut self, _space: &str, code: &str) -> Result<Term, String> {
         Python::with_gil(|py| {
             let res = eval_python_code(code, py, "py-eval: invalid code string", "py-eval: error")?;
             self.py_to_term(&res)
         })
-        .map_err(HostCallError::new)
     }
 }
 
-/// Fallback `HostCallHooks` when the `python-bridge` feature is disabled.
+/// Fallback bridge when the `python-bridge` feature is disabled.
 #[cfg(not(feature = "python-bridge"))]
 #[derive(Default)]
 pub(super) struct PyHostHooks;
 
 #[cfg(not(feature = "python-bridge"))]
-impl HostCallHooks for PyHostHooks {
-    fn call(&mut self, _space: &str, _func: &Term, _args: &[Term]) -> Result<Term, HostCallError> {
-        Err(HostCallError::new(DISABLED_PY_CALL_ERROR))
+impl PyHostHooks {
+    fn call(&mut self, _space: &str, _func: &Term, _args: &[Term]) -> Result<Term, String> {
+        Err(DISABLED_PY_CALL_ERROR.to_owned())
     }
 
-    fn eval(&mut self, _space: &str, _code: &str) -> Result<Term, HostCallError> {
-        Err(HostCallError::new(DISABLED_PY_EVAL_ERROR))
+    fn eval(&mut self, _space: &str, _code: &str) -> Result<Term, String> {
+        Err(DISABLED_PY_EVAL_ERROR.to_owned())
     }
+}
+
+#[cfg(feature = "python-bridge")]
+fn resolve_python_import(path: &str, import_dir: &std::path::Path) -> Option<std::path::PathBuf> {
+    let with_ext = format!("{path}.py");
+    [
+        std::path::PathBuf::from(path),
+        std::path::PathBuf::from(&with_ext),
+        import_dir.join(path),
+        import_dir.join(with_ext),
+    ]
+    .into_iter()
+    .find(|candidate| candidate.exists())
 }

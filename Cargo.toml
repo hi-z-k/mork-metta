@@ -20,8 +20,7 @@
     pyo3 = { version = "0.23", optional = true, features = ["auto-initialize"] }
     libloading = { version = "0.8", optional = true }
     dlopen2 = { version = "0.8", optional = true }
-    # Dev: local fork checkout (branch mork-hooks). Switch to git + rev once pushed.
-    scryer-prolog = { package = "wam-core", git = "https://github.com/hi-z-k/WAM-Core.git", rev = "dbcd3f908d5065573c9210e36a048dc864e00bad", optional = true, default-features = false }
+    scryer-prolog = { package = "wam-core", git = "https://github.com/hi-z-k/WAM-Core.git", rev = "1100c0624459f949e3433b52fd0d8b26f40dd869", optional = true, default-features = false }
     thiserror = "2"
     rayon = "1"
     dashu = "0.4"

@@ -114,6 +114,7 @@ pub struct Lowerer<'d> {
     aux_next: usize,
     /// True while lowering quoted data: patterns are not evaluated.
     quoting: bool,
+    literal_cons: bool,
     /// Per function, which argument positions are typed `Atom` or `Expression` (passed unevaluated).
     sigs: Option<&'d Sigs>,
     /// Parameters of the rule being lowered that hold unevaluated atoms.
@@ -135,6 +136,7 @@ pub struct Lowerer<'d> {
     /// Source `(= (head pats...) body)` equations available for translator expansion.
     translator_eqs: Option<&'d [Expr]>,
     /// Active recursive translator expansion depth.
+    source_dir: Option<&'d std::path::Path>,
     expand_depth: usize,
 }
 
@@ -146,6 +148,7 @@ pub type Sigs = HashMap<String, Vec<bool>>;
 /// Shared lowering configuration owned by `Wam` and passed to `Lowerer`.
 #[derive(Clone, Copy)]
 pub(super) struct LowerConfig<'d> {
+    pub(super) source_dir: &'d std::path::Path,
     pub(super) sigs: &'d Sigs,
     pub(super) imported: &'d HashSet<String>,
     pub(super) allow_dynamic_imports: bool,
@@ -293,6 +296,7 @@ pub(super) fn is_builtin(name: &str) -> bool {
 pub(super) enum MettaImportTarget {
     Library(String),
     File(String),
+    Python(String),
 }
 
 pub(super) fn parse_metta_import_target(target: &Expr) -> Option<MettaImportTarget> {
@@ -306,6 +310,10 @@ pub(super) fn parse_metta_import_target(target: &Expr) -> Option<MettaImportTarg
             }
             _ => None,
         },
+        Expr::Symbol(path) if !path.starts_with('$') && path.ends_with(".py") => {
+            Some(MettaImportTarget::Python(path.clone()))
+        }
+        Expr::Str(path) if path.ends_with(".py") => Some(MettaImportTarget::Python(path.clone())),
         Expr::Symbol(path) if !path.starts_with('$') && path.ends_with(".metta") => {
             Some(MettaImportTarget::File(path.clone()))
         }
@@ -336,6 +344,7 @@ impl<'d> Lowerer<'d> {
             aux_prefix: None,
             aux_next: 0,
             quoting: false,
+            literal_cons: false,
             sigs: None,
             atom_vars: Vec::new(),
             num_vars: Vec::new(),
@@ -346,6 +355,7 @@ impl<'d> Lowerer<'d> {
             allow_dynamic_imports: false,
             translator_rules: None,
             translator_eqs: None,
+            source_dir: None,
             expand_depth: 0,
         }
     }
@@ -360,6 +370,7 @@ impl<'d> Lowerer<'d> {
     /// Applies `Wam`'s shared signatures, Prolog imports, and translator rules.
     #[must_use]
     pub(super) fn with_config(mut self, cfg: LowerConfig<'d>) -> Self {
+        self.source_dir = Some(cfg.source_dir);
         self.sigs = Some(cfg.sigs);
         self.imported = Some(cfg.imported);
         self.allow_dynamic_imports = cfg.allow_dynamic_imports;
@@ -478,6 +489,7 @@ impl<'d> Lowerer<'d> {
                     return Ok(v);
                 }
                 if let [Expr::Symbol(c), h, t] = &items[..]
+                    && !self.literal_cons
                     && c == "cons"
                 {
                     return Ok(Term::Compound(
@@ -525,7 +537,7 @@ impl<'d> Lowerer<'d> {
                 {
                     known_all = false;
                     let v = self.fresh();
-                    let t = self.quoted(a)?;
+                    let t = self.literal_data(a)?;
                     self.drain_deferred(goals);
                     goals.push(unify(v.clone(), t));
                     args.push(v);
@@ -1528,7 +1540,9 @@ impl<'d> Lowerer<'d> {
             [e] => {
                 let tv = self.fresh();
                 let mut inner = Vec::new();
-                self.body_for_aggregation(e, &tv, &mut inner)?;
+                if !self.try_collapse_join(e, &tv, &mut inner)? {
+                    self.body_for_aggregation(e, &tv, &mut inner)?;
+                }
                 let call = self.lift(conjunction(inner));
                 goals.push(Term::Compound(
                     "findall".into(),
@@ -1538,6 +1552,54 @@ impl<'d> Lowerer<'d> {
             }
             _ => Ok(false),
         }
+    }
+
+    fn try_collapse_join(
+        &mut self,
+        e: &Expr,
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        fn flat_pattern(e: &Expr) -> bool {
+            matches!(e, Expr::List(items)
+                if matches!(items.first(), Some(Expr::Symbol(head)) if head != ",")
+                    && items.iter().all(|item|
+                        matches!(item, Expr::Symbol(_) | Expr::Number(Numeric::Int(_)))))
+        }
+
+        let Expr::List(outer) = e else {
+            return Ok(false);
+        };
+        let [
+            Expr::Symbol(outer_op),
+            Expr::Symbol(s),
+            p,
+            Expr::List(inner),
+        ] = outer.as_ref()
+        else {
+            return Ok(false);
+        };
+        let [Expr::Symbol(inner_op), Expr::Symbol(t), q, template] = inner.as_ref() else {
+            return Ok(false);
+        };
+        if outer_op != "match"
+            || inner_op != "match"
+            || !s.starts_with('&')
+            || !t.starts_with('&')
+            || !flat_pattern(p)
+            || !flat_pattern(q)
+            || !is_simple_template_atom(template)
+        {
+            return Ok(false);
+        }
+
+        let p = self.literal_data(p)?;
+        self.drain_deferred(goals);
+        let q = self.literal_data(q)?;
+        self.drain_deferred(goals);
+        goals.push(Term::compound("space_join_", [atom(s), p, atom(t), q]));
+        self.body(template, out, goals)?;
+        Ok(true)
     }
 
     /// `(= a b)` as an expression: unify the evaluated sides, answer `True` or `False`.
@@ -1720,7 +1782,7 @@ impl<'d> Lowerer<'d> {
         let [arg] = rest else {
             return Ok(false);
         };
-        let inner = self.quoted(arg)?;
+        let inner = self.literal_data(arg)?;
         self.drain_deferred(goals);
         goals.push(unify(
             out.clone(),
@@ -1822,7 +1884,7 @@ impl<'d> Lowerer<'d> {
         match arg {
             Expr::List(items) if items.is_empty() => {
                 goals.push(Term::Compound(
-                    "$host_call".into(),
+                    "$py_host_call".into(),
                     vec![
                         atom("&self"),
                         atom(PY_EMPTY_TUPLE),
@@ -1868,7 +1930,7 @@ impl<'d> Lowerer<'d> {
                         arg_terms.push(av);
                     }
                     goals.push(Term::Compound(
-                        "$host_call".into(),
+                        "$py_host_call".into(),
                         vec![atom("&self"), func_term, Term::List(arg_terms), out.clone()],
                     ));
                     Ok(true)
@@ -1876,7 +1938,7 @@ impl<'d> Lowerer<'d> {
             },
             Expr::Symbol(s) if !s.starts_with('$') => {
                 goals.push(Term::Compound(
-                    "$host_call".into(),
+                    "$py_host_call".into(),
                     vec![
                         atom("&self"),
                         Term::Compound(PY_RESOLVE.into(), vec![atom(s)]),
@@ -1889,7 +1951,7 @@ impl<'d> Lowerer<'d> {
             other => {
                 let (val, _) = self.operand(other, goals)?;
                 goals.push(Term::Compound(
-                    "$host_call".into(),
+                    "$py_host_call".into(),
                     vec![
                         atom("&self"),
                         Term::Compound(PY_VAL.into(), vec![val]),
@@ -2026,10 +2088,8 @@ impl<'d> Lowerer<'d> {
     ) -> Result<bool, String> {
         match rest {
             [x] => {
-                let was = std::mem::replace(&mut self.quoting, true);
-                let p = self.pattern(x);
-                self.quoting = was;
-                goals.push(unify(out.clone(), p?));
+                let p = self.literal_data(x)?;
+                goals.push(unify(out.clone(), p));
                 Ok(true)
             }
             _ => Ok(false),
@@ -2044,12 +2104,19 @@ impl<'d> Lowerer<'d> {
         p
     }
 
+    fn literal_data(&mut self, e: &Expr) -> Result<Term, String> {
+        let was = std::mem::replace(&mut self.literal_cons, true);
+        let result = self.quoted(e);
+        self.literal_cons = was;
+        result
+    }
+
     /// Lowers a top-level fact to a data term.
     ///
     /// # Errors
     /// Returns a message when the fact cannot be lowered.
     pub fn fact(&mut self, e: &Expr) -> Result<Term, String> {
-        self.quoted(e)
+        self.literal_data(e)
     }
 
     /// Goals that bind the numbers of the last `fact` (floats cannot be written as terms).
@@ -2129,7 +2196,7 @@ impl<'d> Lowerer<'d> {
         {
             let mut patterns = Vec::with_capacity(items.len() - 1);
             for part in &items[1..] {
-                patterns.push(self.quoted(part)?);
+                patterns.push(self.literal_data(part)?);
                 self.drain_deferred(goals);
             }
             let pred = if stream_multi && self.is_simple_data_template(tmpl) {
@@ -2139,7 +2206,7 @@ impl<'d> Lowerer<'d> {
             };
             goals.push(Term::compound(pred, [sv, Term::List(patterns)]));
         } else {
-            let pattern = self.quoted(pat)?;
+            let pattern = self.literal_data(pat)?;
             self.drain_deferred(goals);
             goals.push(Term::compound("space_match_", [sv, pattern]));
         }
@@ -2160,7 +2227,7 @@ impl<'d> Lowerer<'d> {
         };
         let sv = self.fresh();
         self.body(space, &sv, goals)?;
-        let a = self.quoted(atom_e)?;
+        let a = self.literal_data(atom_e)?;
         self.drain_deferred(goals);
         let name = format!("space_{}_", h.trim_end_matches("-atom"));
         goals.push(Term::Compound(name, vec![sv, a, out.clone()]));
@@ -2264,6 +2331,20 @@ impl<'d> Lowerer<'d> {
         };
         if !matches!(space, Expr::Symbol(s) if s == "&self") {
             return Ok(false);
+        }
+        if let Some(MettaImportTarget::Python(path)) = parse_metta_import_target(target) {
+            let base = self.source_dir.unwrap_or_else(|| std::path::Path::new("."));
+            let base = base.to_string_lossy().into_owned();
+            goals.push(Term::Compound(
+                "$py_host_call".into(),
+                vec![
+                    atom("&self"),
+                    Term::Compound("$py_import".into(), vec![atom(&path), atom(&base)]),
+                    Term::List(Vec::new()),
+                    out.clone(),
+                ],
+            ));
+            return Ok(true);
         }
         if parse_metta_import_target(target).is_some() {
             goals.push(unify(out.clone(), atom("True")));
