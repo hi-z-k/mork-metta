@@ -12,7 +12,6 @@
     plugins = ["dep:libloading"]
     prolog-bridge = ["dep:dlopen2"]
     wam = ["dep:scryer-prolog"]
-    wam-markup = ["wam", "scryer-prolog/html", "scryer-prolog/xml"]
 [dependencies]
     mork = { git = "https://github.com/iCog-Labs-Dev/MORK", branch = "chore/cleanup" }
     mork-expr = { git = "https://github.com/iCog-Labs-Dev/MORK", branch = "chore/cleanup" }
