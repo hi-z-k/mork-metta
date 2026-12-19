@@ -2408,6 +2408,777 @@ pub(super) fn conjunction(mut goals: Vec<Term>) -> Term {
     acc
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::parser::{TopForm, parse_forms};
+
+    #[test]
+    fn lowers_identity_rule() {
+        let forms = parse_forms("(= (id $x) $x)").unwrap();
+        let TopForm::Definition(def) = &forms[0] else {
+            panic!("expected definition");
+        };
+        let defs = HashMap::new();
+        let mut lowerer = Lowerer::new(&defs);
+        let (name, clause) = lowerer.rule(def).unwrap();
+        assert_eq!(name, "id");
+        let expected = Term::compound(
+            ":-",
+            [
+                Term::compound("id", [Term::Var("V_x".into()), Term::Var("Out".into())]),
+                Term::compound("=", [Term::Var("Out".into()), Term::Var("V_x".into())]),
+            ],
+        );
+        assert_eq!(clause, expected);
+    }
+
+    #[test]
+    fn lowers_call_rule() {
+        let forms = parse_forms("(= (g $x) (h $x))").unwrap();
+        let TopForm::Definition(def) = &forms[0] else {
+            panic!("expected definition");
+        };
+        let defs = HashMap::from([("h".to_string(), vec![1usize])]);
+        let mut lowerer = Lowerer::new(&defs);
+        let (name, clause) = lowerer.rule(def).unwrap();
+        assert_eq!(name, "g");
+        let expected = Term::compound(
+            ":-",
+            [
+                Term::compound("g", [Term::Var("V_x".into()), Term::Var("Out".into())]),
+                Term::compound("h", [Term::Var("V_x".into()), Term::Var("Out".into())]),
+            ],
+        );
+        assert_eq!(clause, expected);
+    }
+
+    #[test]
+    fn lowers_if_to_if_then_else() {
+        let forms = parse_forms("(= (p $x) (if (< $x 2) $x 0))").unwrap();
+        let TopForm::Definition(def) = &forms[0] else {
+            panic!("expected definition");
+        };
+        let defs = HashMap::new();
+        let (_, clause) = Lowerer::new(&defs).rule(def).unwrap();
+        let text = format!("{clause:?}");
+        assert!(text.contains("\"->\""), "{text}");
+        assert!(text.contains("\"<\""), "{text}");
+    }
+
+    #[test]
+    fn lowers_addition_to_is() {
+        let forms = parse_forms("(= (p $x) (+ $x 1))").unwrap();
+        let TopForm::Definition(def) = &forms[0] else {
+            panic!("expected definition");
+        };
+        let defs = HashMap::new();
+        let (_, clause) = Lowerer::new(&defs).rule(def).unwrap();
+        assert!(format!("{clause:?}").contains("\"is\""));
+    }
+
+    #[test]
+    fn comparison_on_temp_proves_source_numeric() {
+        let src = "(= (f $n $t) (if (> (* $t $t) $n) $n (+ $t 1)))";
+        let forms = parse_forms(src).unwrap();
+        let TopForm::Definition(def) = &forms[0] else {
+            panic!("expected definition");
+        };
+        let defs = HashMap::new();
+        let (_, clause) = Lowerer::new(&defs).rule(def).unwrap();
+        let text = format!("{clause:?}");
+        // one number check (for `* t t`), none for `+ t 1`
+        assert_eq!(text.matches("\"number\"").count(), 1, "{text}");
+    }
+
+    #[test]
+    fn fuses_zero_rem_test() {
+        let src = "(= (f $n $t) (if (> (* $t $t) $n) $n (if (== 0 (% $n $t)) $t (f $n (+ $t 1)))))";
+        let forms = parse_forms(src).unwrap();
+        let TopForm::Definition(def) = &forms[0] else {
+            panic!("expected definition");
+        };
+        let defs: HashMap<String, Vec<usize>> = HashMap::from([("f".to_string(), vec![2])]);
+        let (_, clause) = Lowerer::new(&defs).rule(def).unwrap();
+        let text = format!("{clause:?}");
+        assert!(text.contains("\"=:=\""), "{text}");
+        assert_eq!(text.matches("\"number\"").count(), 1, "{text}");
+    }
+
+    #[test]
+    fn keeps_zero_rem_test_when_operand_unknown() {
+        let src = "(= (g $n $t) (if (== 0 (% $n $t)) 1 2))";
+        let forms = parse_forms(src).unwrap();
+        let TopForm::Definition(def) = &forms[0] else {
+            panic!("expected definition");
+        };
+        let defs = HashMap::new();
+        let (_, clause) = Lowerer::new(&defs).rule(def).unwrap();
+        let text = format!("{clause:?}");
+        assert!(!text.contains("\"=:=\""), "{text}");
+    }
+
+    const FD: &str =
+        "(= (fd $n $t) (if (> (* $t $t) $n) $n (if (== 0 (% $n $t)) $t (fd $n (+ $t 1)))))";
+
+    fn first_def(src: &str) -> Expr {
+        let forms = parse_forms(src).unwrap();
+        let TopForm::Definition(def) = &forms[0] else {
+            panic!("expected definition");
+        };
+        def.clone()
+    }
+
+    #[test]
+    fn num_copy_has_no_guards_and_recurses_to_itself() {
+        let defs = HashMap::from([("fd".to_string(), vec![2usize])]);
+        let (name, clause) = Lowerer::new(&defs)
+            .rule_num(&first_def(FD))
+            .unwrap()
+            .unwrap();
+        assert_eq!(name, "fd$num");
+        let text = format!("{clause:?}");
+        assert!(!text.contains("\"number\""), "{text}");
+        assert_eq!(text.matches("\"fd$num\"").count(), 2, "{text}");
+    }
+
+    #[test]
+    fn guarded_rule_calls_num_copy_after_proof() {
+        let defs = HashMap::from([("fd".to_string(), vec![2usize])]);
+        let (name, clause) = Lowerer::new(&defs).rule(&first_def(FD)).unwrap();
+        assert_eq!(name, "fd");
+        let text = format!("{clause:?}");
+        assert!(text.contains("\"number\""), "{text}");
+        assert!(text.contains("\"fd$num\""), "{text}");
+    }
+
+    #[test]
+    fn num_copy_none_for_arity_zero() {
+        let defs = HashMap::from([("k".to_string(), vec![0usize])]);
+        assert!(
+            Lowerer::new(&defs)
+                .rule_num(&first_def("(= (k) 1)"))
+                .unwrap()
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn self_call_with_unknown_arg_stays_on_f() {
+        let defs = HashMap::from([
+            ("g".to_string(), vec![2usize]),
+            ("h".to_string(), vec![1usize]),
+        ]);
+        let (_, clause) = Lowerer::new(&defs)
+            .rule_num(&first_def("(= (g $x $y) (g $y (h $x)))"))
+            .unwrap()
+            .unwrap();
+        let text = format!("{clause:?}");
+        assert_eq!(text.matches("\"g$num\"").count(), 1, "{text}");
+        assert!(text.contains("\"g\""), "{text}");
+    }
+
+    #[test]
+    fn call_and_succeeds_predicate_parity_with_bindings_and_all_solutions() {
+        let cases = [
+            (
+                "!(callPredicate (Predicate (member $x (1 2 3))))",
+                "[True, True, True]",
+            ),
+            ("!(callPredicate (member $x (1 2 3)))", "[True, True, True]"),
+            (
+                "!(callPredicate (quote (member $x (1 2 3))))",
+                "[True, True, True]",
+            ),
+            (
+                "!(collapse (let $_ (callPredicate (Predicate (member $x (1 2 3)))) $x))",
+                "[(1 2 3)]",
+            ),
+            (
+                "!(collapse (let $_ (callPredicate (member $x (1 2 3))) $x))",
+                "[(1 2 3)]",
+            ),
+            ("!(callPredicate true)", "[True]"),
+            ("!(callPredicate fail)", "[]"),
+            (
+                "!(collapse (let $_ (callPredicate (Predicate (quote (append $a $b (1 2))))) ($a $b)))",
+                "[((() (1 2)) ((1) (2)) ((1 2) ()))]",
+            ),
+            (
+                "!(collapse (let $_ (callPredicate (Predicate (, (member $x (1 2 3)) (is $y (* $x 10)) (> $y 15)))) ($x $y)))",
+                "[((2 20) (3 30))]",
+            ),
+            (
+                "!(collapse (let $_ (callPredicate (Predicate (-> (member $x (1 2)) (is $y (* $x 10))))) ($x $y)))",
+                "[((1 10))]",
+            ),
+            (
+                "!(let $_ (callPredicate (Predicate (is $z (+ 1.5 2)))) $z)",
+                "[3.5]",
+            ),
+            (
+                "!(let $_ (callPredicate (Predicate (findall $x (member $x (a b c)) $xs))) $xs)",
+                "[(a b c)]",
+            ),
+            (
+                "!(let $p (Predicate (member $x (10 20))) (collapse (let $_ (callPredicate $p) $x)))",
+                "[(10 20)]",
+            ),
+            (
+                "!(succeedsPredicate (Predicate (member 2 (1 2 3))))",
+                "[True]",
+            ),
+            ("!(succeedsPredicate (member 2 (1 2 3)))", "[True]"),
+            ("!(succeedsPredicate (member 9 (1 2 3)))", "[False]"),
+            (
+                "!(succeedsPredicate (Predicate (member 9 (1 2 3))))",
+                "[False]",
+            ),
+            ("!(succeedsPredicate true)", "[True]"),
+            ("!(succeedsPredicate fail)", "[False]"),
+            (
+                "!(collapse (succeedsPredicate (Predicate (member $x (1 2 3)))))",
+                "[(True)]",
+            ),
+            (
+                "!(if (succeedsPredicate (Predicate (member $x (a b)))) $x none)",
+                "[a]",
+            ),
+            (
+                "!(if (succeedsPredicate (Predicate (not (member 9 (1 2))))) ok fail)",
+                "[ok]",
+            ),
+        ];
+        for (src, expected) in cases {
+            assert_eq!(
+                crate::wam::run_source(src).unwrap(),
+                vec![expected],
+                "{src}"
+            );
+        }
+        let call_unknown =
+            crate::wam::run_source("!(callPredicate unknown_bare_goal)").unwrap_err();
+        assert!(call_unknown.0.contains("existence_error"), "{call_unknown}");
+        let succ_unknown =
+            crate::wam::run_source("!(succeedsPredicate unknown_bare_goal)").unwrap_err();
+        assert!(succ_unknown.0.contains("existence_error"), "{succ_unknown}");
+        let non_callable = crate::wam::run_source("!(callPredicate 123)").unwrap_err();
+        assert!(non_callable.0.contains("type_error"), "{non_callable}");
+    }
+
+    #[cfg(feature = "python-bridge")]
+    #[test]
+    fn wam_py_bridge_and_examples() {
+        let cases = [
+            ("!(py-eval \"1 + 2\")", "[3]"),
+            ("!(py-call (operator.add 2 3))", "[5]"),
+            ("!(py-call (py-eval \"10 + 5\"))", "[15]"),
+            ("!(py-call (py-call operator.mul 3 4))", "[12]"),
+            ("!(py-call (.upper \"hello\"))", "[\"HELLO\"]"),
+            (
+                "!(py-call (.replace \"hello world\" \"world\" \"metta\"))",
+                "[\"hello metta\"]",
+            ),
+            (
+                "!(py-call (.upper (py-call (.strip \"  hi  \"))))",
+                "[\"HI\"]",
+            ),
+            (
+                "!(py-call (.imag.is_integer (py-call (builtins.complex 1 2.0))))",
+                "[true]",
+            ),
+            ("!(py-call ())", "[()]"),
+            (
+                "!(let* (($o (py-call (types.SimpleNamespace))) ($t (py-call (setattr $o k 42)))) (py-call (getattr $o k)))",
+                "[42]",
+            ),
+        ];
+        for (src, expected) in cases {
+            assert_eq!(
+                crate::wam::run_source(src).unwrap(),
+                vec![expected],
+                "{src}"
+            );
+        }
+
+        let py_example = include_str!("../../examples/python.metta");
+        assert_eq!(
+            crate::wam::run_source(py_example).unwrap(),
+            vec!["[true]"],
+            "examples/python.metta"
+        );
+
+        let torch_example = include_str!("../../examples/torch.metta");
+        assert_eq!(
+            crate::wam::run_source(torch_example).unwrap(),
+            vec!["[true]"],
+            "examples/torch.metta"
+        );
+
+        let missing_recv = crate::wam::run_source("!(py-call (.tolist))").unwrap_err();
+        assert!(
+            missing_recv.0.contains("requires a receiver"),
+            "{missing_recv}"
+        );
+        let empty_method = crate::wam::run_source("!(py-call (. \"x\"))").unwrap_err();
+        assert!(empty_method.0.contains("invalid method"), "{empty_method}");
+        let py_exc = crate::wam::run_source("!(py-call (builtins.int \"nope\"))").unwrap_err();
+        assert!(py_exc.0.contains("ValueError"), "{py_exc}");
+        let bad_eval = crate::wam::run_source("!(py-eval 123)").unwrap_err();
+        assert!(bad_eval.0.contains("expected a string"), "{bad_eval}");
+    }
+
+    #[cfg(not(feature = "python-bridge"))]
+    #[test]
+    fn wam_py_disabled_returns_feature_error() {
+        let call_err = crate::wam::run_source("!(py-call (operator.add 1 2))").unwrap_err();
+        assert!(
+            call_err.0.contains("python-bridge feature not enabled"),
+            "{call_err}"
+        );
+        let eval_err = crate::wam::run_source("!(py-eval \"1 + 2\")").unwrap_err();
+        assert!(
+            eval_err.0.contains("python-bridge feature not enabled"),
+            "{eval_err}"
+        );
+    }
+
+    #[test]
+    fn prolog_assert_retract_lifecycle() {
+        let src = "\
+            !(assertzPredicate (dyn_color red))
+            !(assertzPredicate (Predicate (dyn_tag 7)))
+            !(assertzPredicate dyn_flag)
+            !(assertzPredicate (:- (dyn_has_tag $x) (dyn_tag $x)))
+            !(let $_ (callPredicate (dyn_color $c)) $c)
+            !(let $_ (callPredicate (dyn_has_tag $t)) $t)
+            !(succeedsPredicate dyn_flag)
+            !(retractPredicate (dyn_color red))
+            !(retractPredicate (Predicate (dyn_tag 7)))
+            !(retractPredicate dyn_flag)
+            !(callPredicate (dyn_color $c))
+            !(succeedsPredicate (dyn_color $c))
+            !(succeedsPredicate (dyn_has_tag $t))
+            !(succeedsPredicate dyn_flag)";
+        assert_eq!(
+            crate::wam::run_source(src).unwrap(),
+            vec![
+                "[True]", "[True]", "[True]", "[True]", "[red]", "[7]", "[True]", "[True]",
+                "[True]", "[True]", "[]", "[False]", "[False]", "[False]",
+            ]
+        );
+    }
+
+    #[test]
+    fn prolog_assert_retract_missing() {
+        let src = "\
+            !(retractPredicate (never_asserted_pred 1))
+            !(retractPredicate never_asserted_bare)
+            !(retractPredicate (Predicate (never_asserted_pred $x)))
+            !(assertzPredicate (dyn_once 10))
+            !(retractPredicate (dyn_once 10))
+            !(retractPredicate (dyn_once 10))";
+        assert_eq!(
+            crate::wam::run_source(src).unwrap(),
+            vec![
+                "[False]", "[False]", "[False]", "[True]", "[True]", "[False]",
+            ]
+        );
+    }
+
+    #[test]
+    fn prolog_assert_retract_multi_clause() {
+        let src = "\
+            !(assertzPredicate (dyn_multi a))
+            !(assertzPredicate (dyn_multi b))
+            !(assertzPredicate (dyn_multi c))
+            !(collapse (let $_ (callPredicate (dyn_multi $x)) $x))
+            !(collapse (succeedsPredicate (dyn_multi $x)))
+            !(retractPredicate (dyn_multi b))
+            !(collapse (let $_ (callPredicate (dyn_multi $x)) $x))
+            !(let $removed (retractPredicate (dyn_multi $y)) ($removed $y))
+            !(collapse (let $_ (callPredicate (dyn_multi $x)) $x))
+            !(retractPredicate (dyn_multi c))
+            !(callPredicate (dyn_multi $x))
+            !(succeedsPredicate (dyn_multi $x))";
+        assert_eq!(
+            crate::wam::run_source(src).unwrap(),
+            vec![
+                "[True]",
+                "[True]",
+                "[True]",
+                "[(a b c)]",
+                "[(True)]",
+                "[True]",
+                "[(a c)]",
+                "[(True a)]",
+                "[(c)]",
+                "[True]",
+                "[]",
+                "[False]",
+            ]
+        );
+    }
+
+    fn term_has_functor(t: &Term, target: &str) -> bool {
+        match t {
+            Term::Atom(name) => name == target,
+            Term::Compound(name, args) => {
+                name == target || args.iter().any(|arg| term_has_functor(arg, target))
+            }
+            Term::List(items) => items.iter().any(|item| term_has_functor(item, target)),
+            _ => false,
+        }
+    }
+
+    fn lower_rule_and_aux(defs: &HashMap<String, Vec<usize>>, src: &str) -> (Term, Vec<Term>) {
+        let forms = parse_forms(src).unwrap();
+        let TopForm::Definition(def) = &forms[0] else {
+            panic!("expected definition");
+        };
+        let mut lowerer = Lowerer::new(defs);
+        let (_, clause) = lowerer.rule(def).unwrap();
+        let aux = lowerer.take_aux();
+        (clause, aux)
+    }
+
+    #[test]
+    fn batched_join_ignores_cyclic_inner_pattern_after_outer_miss() {
+        let source = "!(let $x (quote (cycle $x)) (collapse (match &self (left $y) (match &self (right $x) $y))))";
+        assert_eq!(crate::wam::run_source(source).unwrap(), ["[()]"]);
+    }
+
+    #[test]
+    fn multi_match_pure_direct_collapse_and_once_stream() {
+        let defs = HashMap::new();
+        let (collapse_clause, collapse_aux) = lower_rule_and_aux(
+            &defs,
+            "(= (q) (collapse (match &self (, (p $x $y) (r $y $z)) (pair $x $z))))",
+        );
+        assert!(
+            collapse_aux
+                .iter()
+                .any(|t| term_has_functor(t, "space_match_each_"))
+        );
+        assert!(!term_has_functor(&collapse_clause, "space_match_all_"));
+        assert!(
+            !collapse_aux
+                .iter()
+                .any(|t| term_has_functor(t, "space_match_all_"))
+        );
+
+        let (once_clause, once_aux) = lower_rule_and_aux(
+            &defs,
+            "(= (q1) (once (match &self (, (p $x $y) (r $y $z)) (pair $x $z))))",
+        );
+        assert!(term_has_functor(&once_clause, "space_match_each_"));
+        assert!(!term_has_functor(&once_clause, "space_match_all_"));
+        assert!(once_aux.is_empty());
+
+        let runtime_src = "\
+            (p 1 k1)
+            (p 1 k2)
+            (p 2 m)
+            (r k1 z1)
+            (r k2 z1)
+            (r m z2)
+            !(collapse (match &self (, (p $x $y) (r $y $z)) (pair $x $z)))
+            !(once (match &self (, (p $x $y) (r $y $z)) (pair $x $z)))";
+        assert_eq!(
+            crate::wam::run_source(runtime_src).unwrap(),
+            vec!["[((pair 1 z1) (pair 1 z1) (pair 2 z2))]", "[(pair 1 z1)]",]
+        );
+    }
+
+    #[test]
+    fn multi_match_effectful_or_unknown_direct_collapse_retains_snapshot() {
+        let mut defs = HashMap::new();
+        defs.insert("helper".to_string(), vec![1]);
+
+        for src in [
+            "(= (f) (collapse (match &self (, (a $x) (b $x $y)) (add-atom &self (c $y)))))",
+            "(= (f) (collapse (match &self (, (a $x) (b $x $y)) (helper $y))))",
+            "(= (f) (collapse (match &self (, (a $x) (b $x $y)) (pair (sub $x) $y))))",
+            "(= (f) (collapse (match &self (, (a $x) (b $x $y)) ($fn $y))))",
+        ] {
+            let (clause, aux) = lower_rule_and_aux(&defs, src);
+            let uses_all = term_has_functor(&clause, "space_match_all_")
+                || aux.iter().any(|t| term_has_functor(t, "space_match_all_"));
+            let uses_each = term_has_functor(&clause, "space_match_each_")
+                || aux.iter().any(|t| term_has_functor(t, "space_match_each_"));
+            assert!(uses_all, "expected space_match_all_ for {src}");
+            assert!(!uses_each, "unexpected space_match_each_ for {src}");
+        }
+
+        let snapshot_runtime = "\
+            (a 1)
+            (b 1 2)
+            (b 2 3)
+            !(collapse (match &self (, (a $x) (b $x $y)) (add-atom &self (a $y))))
+            !(collapse (match &self (a $z) $z))";
+        assert_eq!(
+            crate::wam::run_source(snapshot_runtime).unwrap(),
+            vec!["[(())]", "[(1 2)]"]
+        );
+    }
+
+    #[test]
+    fn multi_match_ordinary_remains_snapshot_backed() {
+        let defs = HashMap::new();
+        let (ord_clause, ord_aux) = lower_rule_and_aux(
+            &defs,
+            "(= (ord) (match &self (, (a $x) (b $x $y)) (pair $x $y)))",
+        );
+        assert!(term_has_functor(&ord_clause, "space_match_all_"));
+        assert!(!term_has_functor(&ord_clause, "space_match_each_"));
+        assert!(ord_aux.is_empty());
+
+        let (indirect_clause, indirect_aux) = lower_rule_and_aux(
+            &defs,
+            "(= (ind) (collapse (let $r (match &self (, (a $x) (b $x $y)) (pair $x $y)) $r)))",
+        );
+        let uses_all = term_has_functor(&indirect_clause, "space_match_all_")
+            || indirect_aux
+                .iter()
+                .any(|t| term_has_functor(t, "space_match_all_"));
+        let uses_each = term_has_functor(&indirect_clause, "space_match_each_")
+            || indirect_aux
+                .iter()
+                .any(|t| term_has_functor(t, "space_match_each_"));
+        assert!(uses_all);
+        assert!(!uses_each);
+
+        let runtime_src = "\
+            (a 1)
+            (b 1 2)
+            !(match &self (, (a $x) (b $x $y)) (pair $x $y))";
+        assert_eq!(
+            crate::wam::run_source(runtime_src).unwrap(),
+            vec!["[(pair 1 2)]"]
+        );
+    }
+
+    #[test]
+    fn translate_predicate_generic_member_and_arithmetic() {
+        let cases = [
+            (
+                "!(collapse (let $_ (translatePredicate (member $x (1 2 3))) $x))",
+                "[(1 2 3)]",
+            ),
+            (
+                "!(collapse (translatePredicate (member $x (1 2 3))))",
+                "[(() () ())]",
+            ),
+            (
+                "!(collapse (let $_ (translatePredicate (append $a $b (1 2))) ($a $b)))",
+                "[((() (1 2)) ((1) (2)) ((1 2) ()))]",
+            ),
+            ("!(translatePredicate (member 9 (1 2 3)))", "[]"),
+            ("!(let $_ (translatePredicate (member 9 (1 2 3))) ok)", "[]"),
+            (
+                "!(test (progn (translatePredicate (is $x 2)) (translatePredicate (+ $x 40 $z)) $z) 42)",
+                "[true]",
+            ),
+            ("!(progn (translatePredicate (is $x (+ 1 2))) $x)", "[3]"),
+            ("!(translatePredicate 123)", "[(translatePredicate 123)]"),
+            ("!(translatePredicate ())", "[(translatePredicate ())]"),
+        ];
+        for (src, expected) in cases {
+            assert_eq!(
+                crate::wam::run_source(src).unwrap(),
+                vec![expected],
+                "{src}"
+            );
+        }
+    }
+
+    #[test]
+    fn import_prolog_function_runtime_predicate() {
+        let src = "\
+            !(assertzPredicate (imported_fun a 1))
+            !(assertzPredicate (imported_fun a 2))
+            !(import_prolog_function imported_fun)
+            !(imported_fun a)
+            !(collapse (imported_fun a))
+            !(imported_fun missing)";
+        assert_eq!(
+            crate::wam::run_source(src).unwrap(),
+            vec!["[True]", "[True]", "[True]", "[1, 2]", "[(1 2)]", "[]"]
+        );
+
+        let str_src = "\
+            !(assertzPredicate (imported_str_fun k 42))
+            !(import_prolog_function \"imported_str_fun\")
+            !(imported_str_fun k)";
+        assert_eq!(
+            crate::wam::run_source(str_src).unwrap(),
+            vec!["[True]", "[True]", "[42]"]
+        );
+
+        let bad_num = crate::wam::run_source("!(import_prolog_function 123)").unwrap_err();
+        assert!(
+            bad_num
+                .0
+                .contains("import_prolog_function expects symbol or string"),
+            "{bad_num}"
+        );
+        let bad_empty = crate::wam::run_source("!(import_prolog_function ())").unwrap_err();
+        assert!(
+            bad_empty
+                .0
+                .contains("import_prolog_function expects symbol or string"),
+            "{bad_empty}"
+        );
+    }
+
+    #[test]
+    fn add_translator_rule_expands_registered_calls() {
+        let for_rule = "\
+            (= (for $var $list $body)
+               (quote (let $var (superpose $list) $body)))";
+
+        let registered = format!(
+            "{for_rule}\n\
+            !(add-translator-rule! for)\n\
+            !(collapse (for $x (1 2) (for $y (10 20) (+ $x $y))))"
+        );
+        assert_eq!(
+            crate::wam::run_source(&registered).unwrap(),
+            vec!["[True]", "[(11 21 12 22)]"]
+        );
+
+        let unregistered = format!(
+            "{for_rule}\n\
+            !(collapse (for $x (1 2) (+ $x 1)))"
+        );
+        assert_eq!(
+            crate::wam::run_source(&unregistered).unwrap(),
+            vec!["[((let $_ (superpose (1 2)) (+ $_ 1)))]"]
+        );
+        assert_eq!(
+            crate::wam::run_source("!(for $x (1 2) (+ $x 1))").unwrap(),
+            vec!["[(for $_ (1 2) (+ $_ 1))]"]
+        );
+
+        let pattern_cases = "\
+            (= (dup $x $x (tag \"ok\" 7)) (quote (+ $x 100)))
+            !(add-translator-rule! dup)
+            !(dup 5 5 (tag \"ok\" 7))
+            !(dup 5 6 (tag \"ok\" 7))
+            !(dup 5 5 (tag \"no\" 7))
+            !(dup 5)";
+        assert_eq!(
+            crate::wam::run_source(pattern_cases).unwrap(),
+            vec!["[True]", "[105]", "[]", "[]", "[(partial dup (5))]"]
+        );
+
+        let recursive = "\
+            (= (spin $x) (quote (spin $x)))
+            !(add-translator-rule! spin)
+            !(spin 1)";
+        let rec_err = crate::wam::run_source(recursive).unwrap_err();
+        assert!(rec_err.0.contains("expansion depth"), "{rec_err}");
+
+        assert_eq!(
+            crate::wam::run_source("!(add-translator-rule! \"my_rule\")").unwrap(),
+            vec!["[True]"]
+        );
+        let bad_num = crate::wam::run_source("!(add-translator-rule! 123)").unwrap_err();
+        assert!(
+            bad_num
+                .0
+                .contains("add-translator-rule! expects symbol or string"),
+            "{bad_num}"
+        );
+        let bad_empty = crate::wam::run_source("!(add-translator-rule! ())").unwrap_err();
+        assert!(
+            bad_empty
+                .0
+                .contains("add-translator-rule! expects symbol or string"),
+            "{bad_empty}"
+        );
+    }
+
+    #[test]
+    fn dynamic_import_prolog_function() {
+        let sym_src = "\
+            !(assertzPredicate (dyn_sym_fn a 1))
+            !(assertzPredicate (dyn_sym_fn a 2))
+            !(let $name dyn_sym_fn (import_prolog_function $name))
+            !(dyn_sym_fn a)
+            !(collapse (dyn_sym_fn a))
+            !(unknown_sym 1 (+ 2 3))";
+        assert_eq!(
+            crate::wam::run_source(sym_src).unwrap(),
+            vec![
+                "[True]",
+                "[True]",
+                "[True]",
+                "[1, 2]",
+                "[(1 2)]",
+                "[(unknown_sym 1 5)]",
+            ]
+        );
+
+        let str_src = "\
+            !(assertzPredicate (dyn_str_fn 3 30))
+            !(let $name \"dyn_str_fn\" (import_prolog_function $name))
+            !(dyn_str_fn (+ 1 2))
+            !(unregistered_call x y)";
+        assert_eq!(
+            crate::wam::run_source(str_src).unwrap(),
+            vec!["[True]", "[True]", "[30]", "[(unregistered_call x y)]"]
+        );
+
+        // Verify static literal imports keep direct Prolog compound lowering.
+        let forms = parse_forms("(= (wrap $x) (static_fn $x))").unwrap();
+        let TopForm::Definition(def) = &forms[0] else {
+            panic!("expected def");
+        };
+        let defs = HashMap::new();
+        let imported = HashSet::from(["static_fn".to_string()]);
+        let (_, static_clause) = Lowerer::new(&defs)
+            .with_imported(&imported)
+            .rule(def)
+            .unwrap();
+        assert!(term_has_functor(&static_clause, "static_fn"));
+        assert!(!term_has_functor(&static_clause, "prolog_call_or_data_"));
+
+        // Verify default lowering keeps ordinary data constructors without dynamic helper.
+        let data_forms = parse_forms("(= (wrap $x) (plain_data $x))").unwrap();
+        let TopForm::Definition(data_def) = &data_forms[0] else {
+            panic!("expected def");
+        };
+        let (_, plain_clause) = Lowerer::new(&defs).rule(data_def).unwrap();
+        assert!(!term_has_functor(&plain_clause, "prolog_call_or_data_"));
+        assert!(!term_has_functor(&plain_clause, "prolog_unify_if_data_"));
+
+        // Verify lib_zar-style list iteration import (`superpose` + `$function` variable).
+        let list_import_src = "\
+            !(assertzPredicate (zar_arg_count 0))
+            !(assertzPredicate (zar_has_args false))
+            (= (import_prolog_functions_from_list $fns)
+               (let $function (superpose $fns)
+                    (import_prolog_function $function)))
+            !(collapse (import_prolog_functions_from_list (zar_has_args zar_arg_count)))
+            !(zar_arg_count)
+            !(zar_has_args)";
+        assert_eq!(
+            crate::wam::run_source(list_import_src).unwrap(),
+            vec!["[True]", "[True]", "[(True True)]", "[0]", "[False]"]
+        );
+
+        let bad_dyn =
+            crate::wam::run_source("!(let $name 123 (import_prolog_function $name))").unwrap_err();
+        assert!(
+            bad_dyn
+                .0
+                .contains("import_prolog_function expects symbol or string"),
+            "{bad_dyn}"
+        );
+    }
+}
+
 fn match_translator_expr(pat: &Expr, arg: &Expr, bindings: &mut HashMap<String, Expr>) -> bool {
     match pat {
         Expr::Symbol(p) if p.starts_with('$') => match bindings.get(p) {

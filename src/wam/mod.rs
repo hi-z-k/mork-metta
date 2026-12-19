@@ -8,6 +8,8 @@ mod space_join;
 
 use std::collections::{HashMap, HashSet};
 use std::fmt;
+#[cfg(test)]
+use std::mem;
 use std::path::{Path, PathBuf};
 
 use scryer_prolog::{LeafAnswer, Machine, MachineBuilder, Term};
@@ -474,6 +476,31 @@ impl Wam {
         };
         self.query
             .eval(&mut self.machine, &self.defs, &self.dynamic, cfg, e)
+    }
+
+    #[cfg(test)]
+    fn set_query_cache_enabled(&mut self, enabled: bool) {
+        self.query.set_cache_enabled(&mut self.machine, enabled);
+    }
+
+    #[cfg(test)]
+    fn query_metrics(&self) -> query::QueryMetrics {
+        self.query.metrics()
+    }
+
+    #[cfg(test)]
+    fn query_cached_len(&self) -> usize {
+        self.query.cached_len()
+    }
+
+    #[cfg(test)]
+    fn code_len(&self) -> usize {
+        self.machine.code_len()
+    }
+
+    #[cfg(test)]
+    fn query_code_base(&self) -> usize {
+        self.query.query_code_base()
     }
 }
 
@@ -1040,6 +1067,532 @@ fn run_source_results(src: &str, path: Option<&Path>) -> Result<Vec<Vec<Expr>>, 
     Ok(results)
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dynamic_call_and_reduce_disable_direct_bootstrap() {
+        for source in ["!(call (unknown))", "!(reduce (unknown))"] {
+            let forms = parse_forms(source).unwrap();
+            let (TopForm::Runnable(expr) | TopForm::Definition(expr)) = &forms[0];
+            assert!(expr_may_mutate_prolog_user_module(expr), "{source}");
+        }
+    }
+
+    #[test]
+    fn ensure_prolog_module_sets_loaded_only_after_success_and_retries_after_failure() {
+        let mut wam = Wam::new();
+        assert!(!wam.os);
+
+        let fail_err = ensure_prolog_module(&mut wam.machine, &mut wam.os, "fail.").unwrap_err();
+        assert!(fail_err.0.contains("failed"), "{fail_err}");
+        assert!(!wam.os);
+
+        let throw_err =
+            ensure_prolog_module(&mut wam.machine, &mut wam.os, "throw(os_import_boom).")
+                .unwrap_err();
+        assert!(throw_err.0.contains("os_import_boom"), "{throw_err}");
+        assert!(!wam.os);
+
+        let missing_err = ensure_prolog_module(
+            &mut wam.machine,
+            &mut wam.os,
+            "use_module(library(no_such_module_startup16)).",
+        )
+        .unwrap_err();
+        assert!(!missing_err.0.is_empty());
+        assert!(!wam.os);
+
+        // Retrying after prior failures succeeds and marks `os` loaded only after import.
+        wam.ensure_os().unwrap();
+        assert!(wam.os);
+        wam.ensure_os().unwrap();
+        assert!(wam.os);
+    }
+
+    #[test]
+    fn ensure_prolog_module_allows_trailing_false_after_success_and_preserves_errors() {
+        let mut wam = Wam::new();
+
+        let mut loaded_true_then_false = false;
+        ensure_prolog_module(
+            &mut wam.machine,
+            &mut loaded_true_then_false,
+            "(true ; fail).",
+        )
+        .expect("trailing LeafAnswer::False after LeafAnswer::True should succeed");
+        assert!(loaded_true_then_false);
+
+        let mut loaded_binding_then_false = false;
+        ensure_prolog_module(
+            &mut wam.machine,
+            &mut loaded_binding_then_false,
+            "(X = 1 ; fail).",
+        )
+        .expect("trailing LeafAnswer::False after LeafAnswer::LeafAnswer should succeed");
+        assert!(loaded_binding_then_false);
+
+        let mut loaded_true_then_throw = false;
+        let exc_err = ensure_prolog_module(
+            &mut wam.machine,
+            &mut loaded_true_then_throw,
+            "(true ; throw(os_import_boom)).",
+        )
+        .unwrap_err();
+        assert!(exc_err.0.contains("os_import_boom"), "{exc_err}");
+        assert!(!loaded_true_then_throw);
+
+        let mut loaded_binding_then_error = false;
+        let eval_err = ensure_prolog_module(
+            &mut wam.machine,
+            &mut loaded_binding_then_error,
+            "(X = 1 ; _ is bogus).",
+        )
+        .unwrap_err();
+        assert!(!eval_err.0.is_empty());
+        assert!(!loaded_binding_then_error);
+
+        let mut loaded_empty = false;
+        let empty_err = ensure_prolog_module_answers(
+            std::iter::empty::<Result<LeafAnswer, String>>(),
+            &mut loaded_empty,
+            "empty_query.",
+        )
+        .unwrap_err();
+        assert!(empty_err.0.contains("no solution"), "{empty_err}");
+        assert!(!loaded_empty);
+
+        let mut loaded_stream_err = false;
+        let stream_err = ensure_prolog_module_answers(
+            [Ok(LeafAnswer::True), Err("late stream failure")],
+            &mut loaded_stream_err,
+            "late_err.",
+        )
+        .unwrap_err();
+        assert!(stream_err.0.contains("late stream failure"), "{stream_err}");
+        assert!(!loaded_stream_err);
+
+        let mut already_loaded = true;
+        ensure_prolog_module_answers(
+            [Err("should not be evaluated")],
+            &mut already_loaded,
+            "cached.",
+        )
+        .unwrap();
+        assert!(already_loaded);
+    }
+
+    #[test]
+    fn expr_needs_os_detects_dynamic_parse_eval_and_direct_os_forms() {
+        let check = |src: &str| {
+            let forms = parse_forms(src).unwrap();
+            let (TopForm::Runnable(e) | TopForm::Definition(e)) = &forms[0];
+            expr_needs_os(e)
+        };
+        assert!(check("!(eval (parse \"(succeedsPredicate (argv ()))\"))"));
+        assert!(check("!(let $f (parse \"pid\") ($f))"));
+        assert!(check("!(call (parse \"(pid)\"))"));
+        assert!(check("!(succeedsPredicate (: os (argv ())))"));
+        assert!(check("!(let $f pid ($f))"));
+        assert!(check("!(getenv \"PATH\" $v)"));
+        assert!(!check("!(+ 1 2)"));
+        assert!(!check("!(collapse (superpose (1 2 3)))"));
+    }
+
+    #[test]
+    fn run_query_item_to_result_ignores_successes() {
+        assert!(run_query_item_to_result::<String>(Ok(LeafAnswer::True)).is_ok());
+        assert!(run_query_item_to_result::<String>(Ok(LeafAnswer::False)).is_ok());
+    }
+
+    #[test]
+    fn run_query_item_to_result_space_error_extracts_message() {
+        let err = run_query_item_to_result::<String>(Ok(LeafAnswer::Exception(Term::Compound(
+            "$space_error".into(),
+            vec![Term::Atom("bad space".into())],
+        ))))
+        .unwrap_err();
+        assert_eq!(err.0, "bad space");
+    }
+
+    #[test]
+    fn run_query_item_to_result_space_error_compound_message() {
+        let err = run_query_item_to_result::<String>(Ok(LeafAnswer::Exception(Term::Compound(
+            "$space_error".into(),
+            vec![Term::Atom("x".into()), Term::Atom("y".into())],
+        ))))
+        .unwrap_err();
+        assert_eq!(err.0, "$space_error([Atom(\"x\"), Atom(\"y\")])");
+    }
+
+    #[test]
+    fn run_query_item_to_result_other_exception() {
+        let err = run_query_item_to_result::<String>(Ok(LeafAnswer::Exception(Term::Compound(
+            "other_error".into(),
+            vec![],
+        ))))
+        .unwrap_err();
+        assert_eq!(err.0, "Compound(\"other_error\", [])");
+    }
+
+    #[test]
+    fn run_query_item_to_result_err() {
+        let err = run_query_item_to_result::<String>(Err("query failed".into())).unwrap_err();
+        assert_eq!(err.0, "\"query failed\"");
+    }
+
+    #[cfg(not(feature = "python-bridge"))]
+    #[test]
+    fn wam_import_python_file_requires_bridge() {
+        let err = run_source("!(import! &self \"examples/python_import_file.py\")").unwrap_err();
+        assert!(
+            err.0.contains("python-bridge feature not enabled"),
+            "{err:?}"
+        );
+    }
+
+    #[test]
+    fn wam_skips_python_import_in_false_branch() {
+        assert_eq!(
+            run_source("!(if False (import! &self \"missing_python_import.py\") 1)").unwrap(),
+            vec!["[1]"]
+        );
+    }
+
+    #[cfg(feature = "python-bridge")]
+    #[test]
+    fn wam_import_python_file() {
+        let src = "!(import! &self \"examples/python_import_file.py\")\n!(py-call (python_import_file.add 10 20))";
+        assert_eq!(run_source(src).unwrap(), vec!["[True]", "[30]"]);
+    }
+
+    #[test]
+    fn wam_import_lib_and_direct_paths() {
+        let zar_src = include_str!("../../examples/prolog_lib_zar.metta");
+        let forms = parse_forms(zar_src).unwrap();
+        let mut wam = Wam::new();
+        wam.load(zar_src).unwrap();
+
+        assert!(wam.defs.contains_key("consult_file"));
+        assert!(wam.defs.contains_key("use_module_file"));
+        assert!(
+            wam.defs
+                .contains_key("import_prolog_functions_from_file_pred")
+        );
+        assert!(
+            wam.defs
+                .contains_key("import_prolog_functions_from_module_pred")
+        );
+        assert!(wam.dynamic_prolog_imports);
+        assert_eq!(wam.imported_files.len(), 1);
+
+        let TopForm::Runnable(import_form) = &forms[0] else {
+            panic!("expected runnable import!");
+        };
+        let import_res = wam.eval(import_form).unwrap();
+        assert_eq!(
+            import_res.iter().map(show).collect::<Vec<_>>(),
+            vec!["True"]
+        );
+
+        // The Prolog bridge consults lib_zar.pl, imports both predicates and maps argv
+        // compatibility to Scryer's os:argv/1.
+        let TopForm::Runnable(import_predicates) = &forms[1] else {
+            panic!("expected runnable import_prolog_functions_from_file_pred");
+        };
+        assert_eq!(
+            wam.eval(import_predicates)
+                .unwrap()
+                .iter()
+                .map(show)
+                .collect::<Vec<_>>(),
+            vec!["True", "True"]
+        );
+        let TopForm::Runnable(cmdline_test) = &forms[2] else {
+            panic!("expected runnable cmdline_arg_count test");
+        };
+        assert_eq!(
+            wam.eval(cmdline_test)
+                .unwrap()
+                .iter()
+                .map(show)
+                .collect::<Vec<_>>(),
+            vec!["true"]
+        );
+
+        // Repeat library import and direct relative .metta path (string & symbol) deduplicate cleanly.
+        let repeat_src = "\
+            !(import! &self (library lib_zar))
+            !(import! &self (library lib_zar))
+            !(import! &self \"lib/lib_zar.metta\")
+            !(import! &self lib/lib_zar.metta)";
+        let mut repeat_wam = Wam::new();
+        repeat_wam.load(repeat_src).unwrap();
+        assert_eq!(repeat_wam.imported_files.len(), 1);
+        assert_eq!(
+            run_source(repeat_src).unwrap(),
+            vec!["[True]", "[True]", "[]", "[]"]
+        );
+
+        // Unsupported/dynamic import! forms stay as ordinary expressions.
+        assert_eq!(
+            run_source(
+                "\
+                !(import! &self $dyn_path)
+                !(import! &self (library $name))
+                !(import! &other (library lib_zar))"
+            )
+            .unwrap(),
+            vec![
+                "[(import! &self $_)]",
+                "[(import! &self (library $_))]",
+                "[(import! &other (library lib_zar))]",
+            ]
+        );
+
+        // Missing file fails cleanly.
+        let missing = run_source("!(import! &self \"lib/no_such_lib_xyz.metta\")").unwrap_err();
+        assert!(missing.0.contains("import!: cannot find"), "{missing}");
+
+        // Nested + cyclic imports terminate cleanly and make definitions callable in caller.
+        let uniq = std::process::id();
+        let dir = std::env::temp_dir().join(format!("mork_wam_import_test_{uniq}"));
+        std::fs::create_dir_all(&dir).unwrap();
+        let a_path = dir.join("a.metta");
+        let b_path = dir.join("b.metta");
+        std::fs::write(
+            &a_path,
+            format!(
+                "!(import! &self \"{}\")\n(= (imp_double $x) (* $x 2))\n",
+                b_path.display()
+            ),
+        )
+        .unwrap();
+        std::fs::write(
+            &b_path,
+            format!(
+                "!(import! &self \"{}\")\n(= (imp_inc $x) (+ $x 1))\n",
+                a_path.display()
+            ),
+        )
+        .unwrap();
+        let cycle_src = format!(
+            "!(import! &self \"{}\")\n!(import! &self \"{}\")\n!(imp_inc (imp_double 5))\n",
+            a_path.display(),
+            b_path.display()
+        );
+        let cycle_res = run_source(&cycle_src);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(cycle_res.unwrap(), vec!["[]", "[]", "[11]"]);
+    }
+
+    #[test]
+    fn batch_skips_empty_groups_and_preserves_order() {
+        let goal = |name: &str| Term::Atom(name.into());
+        let chunks = batch_fact_groups(
+            vec![vec![], vec![goal("a"), goal("b")], vec![], vec![goal("c")]],
+            4,
+        );
+        assert_eq!(chunks, vec![vec![goal("a"), goal("b"), goal("c")]]);
+    }
+
+    #[test]
+    fn batch_never_splits_group_across_chunk_boundary() {
+        let goal = |name: &str| Term::Atom(name.into());
+        let chunks = batch_fact_groups(
+            vec![
+                vec![goal("g1a"), goal("g1b"), goal("g1c")],
+                vec![goal("g2a"), goal("g2b")],
+                vec![goal("g3a")],
+            ],
+            4,
+        );
+        assert_eq!(
+            chunks,
+            vec![
+                vec![goal("g1a"), goal("g1b"), goal("g1c")],
+                vec![goal("g2a"), goal("g2b"), goal("g3a")],
+            ]
+        );
+    }
+
+    #[test]
+    fn batch_isolates_oversized_group_in_own_chunk() {
+        let goal = |name: &str| Term::Atom(name.into());
+        let chunks = batch_fact_groups(
+            vec![
+                vec![goal("a")],
+                vec![goal("b1"), goal("b2"), goal("b3"), goal("b4"), goal("b5")],
+                vec![goal("c")],
+            ],
+            3,
+        );
+        assert_eq!(
+            chunks,
+            vec![
+                vec![goal("a")],
+                vec![goal("b1"), goal("b2"), goal("b3"), goal("b4"), goal("b5")],
+                vec![goal("c")],
+            ]
+        );
+    }
+
+    #[test]
+    fn scope_term_vars_isolates_groups_and_keeps_underscore() {
+        let mut g0 = vec![
+            Term::Compound("number_codes".into(), vec![Term::Var("T1".into())]),
+            Term::Compound(
+                "space_add_".into(),
+                vec![Term::Var("T1".into()), Term::Var("_".into())],
+            ),
+        ];
+        let mut g1 = vec![Term::Compound(
+            "number_codes".into(),
+            vec![Term::Var("T1".into())],
+        )];
+        scope_term_vars(&mut g0, 0);
+        scope_term_vars(&mut g1, 1);
+
+        assert_eq!(
+            g0,
+            vec![
+                Term::Compound("number_codes".into(), vec![Term::Var("G0_T1".into())]),
+                Term::Compound(
+                    "space_add_".into(),
+                    vec![Term::Var("G0_T1".into()), Term::Var("_".into())],
+                ),
+            ]
+        );
+        assert_eq!(
+            g1,
+            vec![Term::Compound(
+                "number_codes".into(),
+                vec![Term::Var("G1_T1".into())],
+            )]
+        );
+    }
+
+    fn eval_query(wam: &mut Wam, q: &str) -> Vec<Expr> {
+        let TopForm::Runnable(expr) = &parse_forms(q).unwrap()[0] else {
+            panic!("expected runnable in {q}");
+        };
+        wam.eval(expr).unwrap()
+    }
+
+    #[test]
+    fn failing_bootstrap_goal_at_boundary_stops_later_chunks() {
+        let mut wam = Wam::new();
+        let defs = HashMap::new();
+        let cfg = wam.lower_config();
+        let mut groups = Vec::new();
+        let before_expr = Expr::List(
+            vec![
+                Expr::Symbol("before".into()),
+                Expr::Number(Numeric::Int(1.into())),
+            ]
+            .into(),
+        );
+        groups.push(lower_fact_group(&defs, cfg, &before_expr, FactInsert::Put, 0).unwrap());
+        for i in 1..=510 {
+            let pad = Expr::List(
+                vec![
+                    Expr::Symbol("pad".into()),
+                    Expr::Number(Numeric::Int(i.into())),
+                ]
+                .into(),
+            );
+            groups.push(lower_fact_group(&defs, cfg, &pad, FactInsert::Put, i as usize).unwrap());
+        }
+        groups.push(vec![Term::Atom("fail".into())]);
+        let after_expr = Expr::List(
+            vec![
+                Expr::Symbol("after".into()),
+                Expr::Number(Numeric::Int(2.into())),
+            ]
+            .into(),
+        );
+        groups.push(lower_fact_group(&defs, cfg, &after_expr, FactInsert::Put, 512).unwrap());
+
+        let chunks = batch_fact_groups(groups, BOOTSTRAP_CHUNK_GOALS);
+        assert_eq!(chunks.len(), 2);
+        for chunk in chunks {
+            if !wam
+                .query
+                .run_bootstrap_chunk(&mut wam.machine, chunk)
+                .unwrap()
+            {
+                break;
+            }
+        }
+
+        let before = eval_query(&mut wam, "!(match &self (before $x) $x)");
+        assert_eq!(before.iter().map(show).collect::<Vec<_>>(), vec!["1"]);
+
+        let after = eval_query(&mut wam, "!(match &self (after $x) $x)");
+        assert!(
+            after.is_empty(),
+            "later chunk must not run after chunk 1 fails: {after:?}"
+        );
+    }
+
+    #[test]
+    fn choicepoint_exhaustion_after_success_continues_later_chunks() {
+        let mut wam = Wam::new();
+        let defs = HashMap::new();
+        let cfg = wam.lower_config();
+        let mut groups = Vec::new();
+        let before_expr = Expr::List(
+            vec![
+                Expr::Symbol("before".into()),
+                Expr::Number(Numeric::Int(1.into())),
+            ]
+            .into(),
+        );
+        groups.push(lower_fact_group(&defs, cfg, &before_expr, FactInsert::Put, 0).unwrap());
+        for i in 1..=510 {
+            let pad = Expr::List(
+                vec![
+                    Expr::Symbol("pad".into()),
+                    Expr::Number(Numeric::Int(i.into())),
+                ]
+                .into(),
+            );
+            groups.push(lower_fact_group(&defs, cfg, &pad, FactInsert::Put, i as usize).unwrap());
+        }
+        groups.push(vec![Term::Compound(
+            ";".into(),
+            vec![Term::Atom("true".into()), Term::Atom("fail".into())],
+        )]);
+        let after_expr = Expr::List(
+            vec![
+                Expr::Symbol("after".into()),
+                Expr::Number(Numeric::Int(2.into())),
+            ]
+            .into(),
+        );
+        groups.push(lower_fact_group(&defs, cfg, &after_expr, FactInsert::Put, 512).unwrap());
+
+        let chunks = batch_fact_groups(groups, BOOTSTRAP_CHUNK_GOALS);
+        assert_eq!(chunks.len(), 2);
+        for chunk in chunks {
+            if !wam
+                .query
+                .run_bootstrap_chunk(&mut wam.machine, chunk)
+                .unwrap()
+            {
+                break;
+            }
+        }
+
+        let before = eval_query(&mut wam, "!(match &self (before $x) $x)");
+        assert_eq!(before.iter().map(show).collect::<Vec<_>>(), vec!["1"]);
+
+        let after = eval_query(&mut wam, "!(match &self (after $x) $x)");
+        assert_eq!(after.iter().map(show).collect::<Vec<_>>(), vec!["2"]);
+    }
+}
+
 /// Finds calls `(f .. sym ..)` where `sym` fills an `Atom`-typed slot of `f`, and builds the
 /// `(: f_Spec_[sym] sig)` facts for every declared signature of `f`.
 fn collect_specializations(e: &Expr, sigs: &lower::Sigs, forms: &[TopForm], out: &mut Vec<Expr>) {
@@ -1069,6 +1622,50 @@ fn collect_specializations(e: &Expr, sigs: &lower::Sigs, forms: &[TopForm], out:
     for i in items.iter() {
         collect_specializations(i, sigs, forms, out);
     }
+}
+
+/// Target goal cap per bootstrap clause when packing multiple fact groups; 512 keeps normal
+/// conjunction nesting well below the ~19k-goal Rust stack-overflow threshold (iterative
+/// `conjunction` does not recurse, so the overflow risk is hypothesized to be downstream recursive
+/// handling of deeply nested `','/2` terms) while amortizing `add_clauses` + `run_query` overhead.
+/// An oversized individual group is not bounded by this cap and is emitted unsplit in its own
+/// chunk.
+#[cfg(test)]
+const BOOTSTRAP_CHUNK_GOALS: usize = 512;
+
+#[cfg(test)]
+#[derive(Clone, Copy)]
+enum FactInsert {
+    Put,
+    Add,
+}
+
+/// Lowers one fact into `[deferred..., insert_goal]` with group-local variable names so
+/// distinct facts in the same chunk never collide on `T*` or `$var` names.
+#[cfg(test)]
+fn lower_fact_group(
+    defs: &HashMap<String, Vec<usize>>,
+    cfg: LowerConfig<'_>,
+    expr: &Expr,
+    insert: FactInsert,
+    group_idx: usize,
+) -> Result<Vec<Term>, WamError> {
+    let mut lowerer = Lowerer::new(defs).with_config(cfg);
+    let mut term = lowerer.fact(expr)?;
+    let mut group = lowerer.take_deferred();
+    hoist_large_subterms(&mut term, &mut group);
+    let goal = match insert {
+        FactInsert::Put => {
+            Term::Compound("space_put_".into(), vec![Term::Atom("&self".into()), term])
+        }
+        FactInsert::Add => Term::Compound(
+            "space_add_".into(),
+            vec![Term::Atom("&self".into()), term, Term::Var("_".into())],
+        ),
+    };
+    group.push(goal);
+    scope_term_vars(&mut group, group_idx);
+    Ok(group)
 }
 
 /// Counts compound and list nodes in `term` (used to avoid blowing Scryer's `MAX_ARITY`
@@ -1136,4 +1733,31 @@ pub(super) fn scope_term_vars(terms: &mut [Term], group_idx: usize) {
             _ => {}
         }
     }
+}
+
+/// Packs complete goal groups into chunks targeting at most `max_goals` goals without ever
+/// splitting a group; empty groups are skipped and an oversized individual group is not
+/// bounded by `max_goals` (it gets its own chunk).
+#[cfg(test)]
+fn batch_fact_groups(groups: Vec<Vec<Term>>, max_goals: usize) -> Vec<Vec<Term>> {
+    let limit = max_goals.max(1);
+    let mut chunks = Vec::new();
+    let mut current = Vec::new();
+
+    for group in groups {
+        if group.is_empty() {
+            continue;
+        }
+        if !current.is_empty() && current.len() + group.len() > limit {
+            chunks.push(mem::take(&mut current));
+        }
+        current.extend(group);
+        if current.len() >= limit {
+            chunks.push(mem::take(&mut current));
+        }
+    }
+    if !current.is_empty() {
+        chunks.push(current);
+    }
+    chunks
 }

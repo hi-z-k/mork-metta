@@ -1,0 +1,7 @@
+# source: test-verdict + hyperon-0.2.10
+["Matched!", "Matched!"]
+["Didn't match", "Matched!"]
+[true]
+[true]
+[true]
+[true]

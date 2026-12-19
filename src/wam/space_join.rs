@@ -131,3 +131,136 @@ fn candidate_term(items: &[Atom]) -> Option<Term> {
         .collect::<Option<Vec<_>>>()
         .map(Term::List)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::try_join;
+    use crate::atom::{Atom, Numeric};
+    use crate::space::{MorkSpace, Pattern, Space};
+    use scryer_prolog::Term;
+
+    fn fact(head: &str, fields: impl IntoIterator<Item = Atom>) -> Atom {
+        Atom::expr(
+            std::iter::once(Atom::sym(head))
+                .chain(fields)
+                .collect::<Vec<_>>(),
+        )
+    }
+
+    fn term(head: &str, fields: impl IntoIterator<Item = Term>) -> Term {
+        Term::list(std::iter::once(Term::atom(head)).chain(fields))
+    }
+
+    fn integer(value: i32) -> Atom {
+        Atom::Num(Numeric::Int(value.into()))
+    }
+
+    #[test]
+    fn keeps_outer_match_order_and_omits_misses() {
+        let outer_store = MorkSpace::new();
+        let inner_store = MorkSpace::new();
+        for value in [7, 31, -2] {
+            outer_store
+                .add_atom(&fact("left", [integer(value), Atom::sym("tag")]))
+                .unwrap();
+        }
+        for value in [-2, 7] {
+            inner_store
+                .add_atom(&fact(
+                    "right",
+                    [Atom::sym("tag"), integer(value), integer(value)],
+                ))
+                .unwrap();
+        }
+        let outer = term("left", [Term::variable("X"), Term::variable("Tag")]);
+        let inner = term(
+            "right",
+            [
+                Term::variable("Tag"),
+                Term::variable("X"),
+                Term::variable("X"),
+            ],
+        );
+        let expected = outer_store
+            .match_atoms(&Pattern::Expr(vec![
+                Pattern::Exact(Atom::sym("left")),
+                Pattern::Var("$X".into()),
+                Pattern::Var("$Tag".into()),
+            ]))
+            .into_iter()
+            .filter_map(|matched| {
+                let Atom::Expr(items) = matched.atom else {
+                    panic!("expected a flat stored expression")
+                };
+                let Atom::Num(Numeric::Int(value)) = &items[1] else {
+                    panic!("expected an integer key")
+                };
+                let value = i32::try_from(value).unwrap();
+                (value != 31).then(|| {
+                    Term::list([
+                        term("left", [Term::integer(value), Term::atom("tag")]),
+                        term(
+                            "right",
+                            [
+                                Term::atom("tag"),
+                                Term::integer(value),
+                                Term::integer(value),
+                            ],
+                        ),
+                    ])
+                })
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(expected.len(), 2);
+        assert_eq!(
+            try_join(&outer_store, &outer, &inner_store, &inner),
+            Some(expected)
+        );
+    }
+
+    #[test]
+    fn ground_probes_do_not_match_variable_stored_keys() {
+        let store = MorkSpace::new();
+        store.add_atom(&fact("left", [integer(7)])).unwrap();
+        store.add_atom(&fact("right", [Atom::sym("$key")])).unwrap();
+        let outer = term("left", [Term::variable("X")]);
+        let inner = term("right", [Term::variable("X")]);
+        assert_eq!(try_join(&store, &outer, &store, &inner), Some(vec![]));
+    }
+
+    #[test]
+    fn declines_unsupported_patterns_even_when_no_outer_rows_exist() {
+        let store = MorkSpace::new();
+        let x = Term::variable("X");
+        let outer = term("left", [x.clone()]);
+        let inner = term("right", [x.clone()]);
+        let aliases = term("left", [x.clone(), x]);
+        assert!(try_join(&store, &aliases, &store, &inner).is_none());
+        for slot in [
+            Term::variable("Unbound"),
+            Term::list([Term::integer(7)]),
+            Term::compound("$str", [Term::atom("text")]),
+            Term::compound("$gnd", [Term::integer(7)]),
+            Term::atom("$literal"),
+            Term::atom("1.25"),
+        ] {
+            assert!(try_join(&store, &outer, &store, &term("right", [slot])).is_none());
+        }
+    }
+
+    #[test]
+    fn declines_unsupported_outer_candidates() {
+        let outer = term("left", [Term::variable("X")]);
+        let inner = term("right", [Term::variable("X")]);
+        for atom in [
+            Atom::sym("$stored"),
+            Atom::str_val("text"),
+            Atom::sym("1.25"),
+            Atom::expr(vec![integer(7)]),
+        ] {
+            let store = MorkSpace::new();
+            store.add_atom(&fact("left", [atom])).unwrap();
+            assert!(try_join(&store, &outer, &store, &inner).is_none());
+        }
+    }
+}

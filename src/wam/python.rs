@@ -374,3 +374,7 @@ fn resolve_python_import(path: &str, import_dir: &std::path::Path) -> Option<std
     .into_iter()
     .find(|candidate| candidate.exists())
 }
+
+#[cfg(all(test, feature = "python-bridge"))]
+#[path = "python_import_resolution_tests.rs"]
+mod import_resolution_tests;
