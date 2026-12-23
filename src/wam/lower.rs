@@ -17,6 +17,70 @@ pub(super) const STR: &str = "$str";
 /// Functor encoding a quoted MeTTa decimal literal: `'$dec'(CanonicalTextAtom)`.
 pub(super) const DEC: &str = "$dec";
 
+/// Read-only view of static definitions overlaid with dynamic definitions.
+#[derive(Clone, Copy)]
+pub(super) struct DefsView<'d> {
+    static_defs: &'d HashMap<String, Vec<usize>>,
+    dynamic: &'d [(String, usize)],
+}
+
+impl<'d> DefsView<'d> {
+    pub(super) fn new(
+        static_defs: &'d HashMap<String, Vec<usize>>,
+        dynamic: &'d [(String, usize)],
+    ) -> Self {
+        Self {
+            static_defs,
+            dynamic,
+        }
+    }
+
+    pub(super) fn contains(&self, name: &str) -> bool {
+        self.static_defs.contains_key(name) || self.dynamic.iter().any(|(n, _)| n == name)
+    }
+
+    pub(super) fn min_arity(&self, name: &str) -> Option<usize> {
+        let s = self
+            .static_defs
+            .get(name)
+            .and_then(|v| v.iter().copied().min());
+        let d = self
+            .dynamic
+            .iter()
+            .filter_map(|(n, a)| (n == name).then_some(*a))
+            .min();
+        match (s, d) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (Some(a), None) | (None, Some(a)) => Some(a),
+            (None, None) => None,
+        }
+    }
+
+    pub(super) fn max_arity(&self, name: &str) -> Option<usize> {
+        let s = self
+            .static_defs
+            .get(name)
+            .and_then(|v| v.iter().copied().max());
+        let d = self
+            .dynamic
+            .iter()
+            .filter_map(|(n, a)| (n == name).then_some(*a))
+            .max();
+        match (s, d) {
+            (Some(a), Some(b)) => Some(a.max(b)),
+            (Some(a), None) | (None, Some(a)) => Some(a),
+            (None, None) => None,
+        }
+    }
+
+    pub(super) fn has_arity(&self, name: &str, arity: usize) -> bool {
+        self.static_defs
+            .get(name)
+            .is_some_and(|v| v.contains(&arity))
+            || self.dynamic.iter().any(|(n, a)| n == name && *a == arity)
+    }
+}
+
 /// Canonical decimal text matching `dashu::Decimal` numeric equality.
 pub(super) fn canonical_decimal(d: &dashu::Decimal) -> String {
     if *d == dashu::Decimal::ZERO {
@@ -37,7 +101,7 @@ pub(super) fn canonical_decimal(d: &dashu::Decimal) -> String {
 
 /// Lowers expressions given the set of user-defined function names.
 pub struct Lowerer<'d> {
-    defs: &'d HashMap<String, Vec<usize>>,
+    defs: DefsView<'d>,
     next: usize,
     /// Goals for calls found inside patterns; run after the pattern is unified.
     deferred: Vec<Term>,
@@ -45,6 +109,9 @@ pub struct Lowerer<'d> {
     deferred_nums: Vec<Term>,
     /// Auxiliary clauses made by `lift`.
     aux: Vec<Term>,
+    /// Optional per-query prefix for `lift` auxiliary predicates (`{prefix}{i}`).
+    aux_prefix: Option<&'d str>,
+    aux_next: usize,
     /// True while lowering quoted data: patterns are not evaluated.
     quoting: bool,
     /// Per function, which argument positions are typed `Atom` or `Expression` (passed unevaluated).
@@ -73,6 +140,16 @@ const MAX_TRANSLATOR_EXPAND_DEPTH: usize = 64;
 
 /// Argument positions typed `Atom` or `Expression`, per function name.
 pub type Sigs = HashMap<String, Vec<bool>>;
+
+/// Shared lowering configuration owned by `Wam` and passed to `Lowerer`.
+#[derive(Clone, Copy)]
+pub(super) struct LowerConfig<'d> {
+    pub(super) sigs: &'d Sigs,
+    pub(super) imported: &'d HashSet<String>,
+    pub(super) allow_dynamic_imports: bool,
+    pub(super) translator_rules: &'d HashSet<String>,
+    pub(super) translator_eqs: &'d [Expr],
+}
 
 /// Lowers one builtin form. `Ok(true)`: handled. `Ok(false)`: shape does not match; use the generic call path.
 type Builtin = fn(&mut Lowerer<'_>, &str, &[Expr], &Term, &mut Vec<Term>) -> Result<bool, String>;
@@ -205,6 +282,11 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("import!", |l, h, r, o, g| l.b_import(h, r, o, g)),
 ];
 
+/// True when `name` is handled by a built-in lowering form.
+pub(super) fn is_builtin(name: &str) -> bool {
+    BUILTINS.iter().any(|(n, _)| *n == name)
+}
+
 /// Literal MeTTa `import!` targets handled during `Wam::load`.
 pub(super) enum MettaImportTarget {
     Library(String),
@@ -234,12 +316,23 @@ impl<'d> Lowerer<'d> {
     /// Creates a lowerer that treats names in `defs` as function calls.
     #[must_use]
     pub fn new(defs: &'d HashMap<String, Vec<usize>>) -> Self {
+        Self::with_dynamic(defs, &[])
+    }
+
+    /// Creates a lowerer over static `defs` overlaid with `dynamic` definitions without cloning.
+    #[must_use]
+    pub(super) fn with_dynamic(
+        defs: &'d HashMap<String, Vec<usize>>,
+        dynamic: &'d [(String, usize)],
+    ) -> Self {
         Self {
-            defs,
+            defs: DefsView::new(defs, dynamic),
             next: 0,
             deferred: Vec::new(),
             deferred_nums: Vec::new(),
             aux: Vec::new(),
+            aux_prefix: None,
+            aux_next: 0,
             quoting: false,
             sigs: None,
             atom_vars: Vec::new(),
@@ -254,8 +347,27 @@ impl<'d> Lowerer<'d> {
         }
     }
 
+    /// Uses a caller-scoped prefix for `lift` auxiliary predicates instead of the global counter.
+    #[must_use]
+    pub(super) fn with_aux_prefix(mut self, prefix: &'d str) -> Self {
+        self.aux_prefix = Some(prefix);
+        self
+    }
+
+    /// Applies `Wam`'s shared signatures, Prolog imports, and translator rules.
+    #[must_use]
+    pub(super) fn with_config(mut self, cfg: LowerConfig<'d>) -> Self {
+        self.sigs = Some(cfg.sigs);
+        self.imported = Some(cfg.imported);
+        self.allow_dynamic_imports = cfg.allow_dynamic_imports;
+        self.translator_rules = Some(cfg.translator_rules);
+        self.translator_eqs = Some(cfg.translator_eqs);
+        self
+    }
+
     /// Makes calls respect `(: f (-> ..))` signatures.
     #[must_use]
+    #[allow(dead_code)]
     pub fn with_sigs(mut self, sigs: &'d Sigs) -> Self {
         self.sigs = Some(sigs);
         self
@@ -263,6 +375,7 @@ impl<'d> Lowerer<'d> {
 
     /// Lowers calls whose head is in `imported` directly to Prolog predicates with trailing output.
     #[must_use]
+    #[allow(dead_code)]
     pub fn with_imported(mut self, imported: &'d HashSet<String>) -> Self {
         self.imported = Some(imported);
         self
@@ -270,6 +383,7 @@ impl<'d> Lowerer<'d> {
 
     /// Enables runtime dynamic import fallback on unknown-head calls.
     #[must_use]
+    #[allow(dead_code)]
     pub fn with_dynamic_imports(mut self, enabled: bool) -> Self {
         self.allow_dynamic_imports = enabled;
         self
@@ -277,6 +391,7 @@ impl<'d> Lowerer<'d> {
 
     /// Enables compile-time macro expansion for registered `(add-translator-rule! NAME)` heads.
     #[must_use]
+    #[allow(dead_code)]
     pub fn with_translator_rules(mut self, rules: &'d HashSet<String>, eqs: &'d [Expr]) -> Self {
         self.translator_rules = Some(rules);
         self.translator_eqs = Some(eqs);
@@ -287,8 +402,14 @@ impl<'d> Lowerer<'d> {
     fn lift(&mut self, body: Term) -> Term {
         let mut vars = Vec::new();
         collect_vars(&body, &mut vars);
-        let n = AUX_COUNTER.fetch_add(1, Ordering::Relaxed);
-        let name = format!("$aux{n}");
+        let name = if let Some(prefix) = self.aux_prefix {
+            let n = self.aux_next;
+            self.aux_next += 1;
+            format!("{prefix}{n}")
+        } else {
+            let n = AUX_COUNTER.fetch_add(1, Ordering::Relaxed);
+            format!("$aux{n}")
+        };
         let args: Vec<Term> = vars.into_iter().map(Term::Var).collect();
         let head = if args.is_empty() {
             Term::Atom(name)
@@ -341,7 +462,7 @@ impl<'d> Lowerer<'d> {
                 if !self.quoting
                     && let Some(Expr::Symbol(h)) = items.first()
                     && !h.starts_with('$')
-                    && (self.defs.contains_key(h)
+                    && (self.defs.contains(h)
                         || (h != "quote"
                             && h != "empty"
                             && h != "Empty"
@@ -411,12 +532,7 @@ impl<'d> Lowerer<'d> {
                     args.push(v);
                 }
             }
-            if self
-                .defs
-                .get(h)
-                .and_then(|a| a.iter().min())
-                .is_some_and(|&n| args.len() < n)
-            {
+            if self.defs.min_arity(h).is_some_and(|n| args.len() < n) {
                 // Under-saturated call: a partial application value.
                 goals.push(unify(
                     out.clone(),
@@ -426,7 +542,7 @@ impl<'d> Lowerer<'d> {
                         Term::List(args),
                     ]),
                 ));
-            } else if let Some(&max) = self.defs.get(h).and_then(|a| a.iter().max())
+            } else if let Some(max) = self.defs.max_arity(h)
                 && args.len() > max
             {
                 // Over-saturated call: call with `max` args, then apply the result to the rest.
@@ -440,7 +556,7 @@ impl<'d> Lowerer<'d> {
                     "apply_p".into(),
                     vec![Term::List(call), out.clone()],
                 ));
-            } else if self.defs.contains_key(h) {
+            } else if self.defs.contains(h) {
                 let to_num = known_all
                     && self
                         .cur
@@ -625,7 +741,7 @@ impl<'d> Lowerer<'d> {
             [e] => {
                 if let Expr::List(items) = e
                     && let Some(Expr::Symbol(f)) = items.first()
-                    && !self.defs.contains_key(f)
+                    && !self.defs.contains(f)
                     && !BUILTINS.iter().any(|(n, _)| n == f)
                 {
                     // Unknown head: it may be added at run time, so look it up then.
@@ -644,8 +760,8 @@ impl<'d> Lowerer<'d> {
         if let Expr::List(items) = c
             && let [Expr::Symbol(eq), x, y] = &items[..]
             && eq == "=="
-            && !self.defs.contains_key("==")
-            && !self.defs.contains_key("%")
+            && !self.defs.contains("==")
+            && !self.defs.contains("%")
         {
             let (zero_side, rem_side) = match (x, y) {
                 (Expr::Number(Numeric::Int(i)), r) if i.to_string() == "0" => (true, r),
@@ -677,7 +793,7 @@ impl<'d> Lowerer<'d> {
         if let Expr::List(items) = c
             && let [Expr::Symbol(sym), a, b] = &items[..]
             && matches!(sym.as_str(), "<" | ">" | "<=" | ">=" | "==")
-            && !self.defs.contains_key(sym)
+            && !self.defs.contains(sym)
         {
             let (av, _) = self.operand(a, goals)?;
             let (bv, _) = self.operand(b, goals)?;
@@ -935,7 +1051,7 @@ impl<'d> Lowerer<'d> {
         if let Expr::List(items) = e
             && let [Expr::Symbol(op), a, b] = &items[..]
             && matches!(op.as_str(), "+" | "-" | "*" | "%" | "min" | "max")
-            && !self.defs.contains_key(op)
+            && !self.defs.contains(op)
         {
             return self.is_num_expr(a) && self.is_num_expr(b);
         }
@@ -1620,7 +1736,7 @@ impl<'d> Lowerer<'d> {
                                     | "call"
                                     | "reduce"
                                     | "chain"
-                            ) || self.defs.contains_key(h)
+                            ) || self.defs.contains(h)
                     ),
                     _ => true,
                 };
@@ -1943,7 +2059,7 @@ impl<'d> Lowerer<'d> {
                 None => true,
                 Some((Expr::Symbol(h), args)) => {
                     !h.starts_with('$')
-                        && !self.defs.contains_key(h)
+                        && !self.defs.contains(h)
                         && !self.imported.is_some_and(|set| set.contains(h))
                         && !self.translator_rules.is_some_and(|set| set.contains(h))
                         && !BUILTINS.iter().any(|(n, _)| *n == h.as_str())
