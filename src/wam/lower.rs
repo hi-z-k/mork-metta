@@ -7,6 +7,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use wam_core::Term;
 
+use super::python::{HOST_ERROR, PY_EMPTY_TUPLE, PY_RESOLVE, PY_VAL};
 use crate::atom::Numeric;
 use crate::parser::Expr;
 
@@ -152,6 +153,8 @@ const BUILTINS: &[(&str, Builtin)] = &[
     ("add-translator-rule!", |l, _h, r, o, g| {
         l.b_register_name_builtin("add_translator_rule_p", r, o, g, false)
     }),
+    ("py-call", |l, h, r, o, g| l.b_py_call(h, r, o, g)),
+    ("py-eval", |l, h, r, o, g| l.b_py_eval(h, r, o, g)),
     ("prog1", |l, h, r, o, g| l.b_progn(h, r, o, g)),
     ("#+", |l, h, r, o, g| l.b_clp(h, r, o, g)),
     ("foldall", |l, h, r, o, g| l.b_foldall(h, r, o, g)),
@@ -1635,6 +1638,124 @@ impl<'d> Lowerer<'d> {
         Ok(true)
     }
 
+    /// `(py-eval code)`: evaluates a Python expression string on the host Python interpreter.
+    fn b_py_eval(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let [code] = rest else {
+            goals.push(throw_host_error(format!(
+                "py-eval: expected 1 arg (a string of Python code), got {}",
+                rest.len()
+            )));
+            return Ok(true);
+        };
+        let (cv, _) = self.operand(code, goals)?;
+        goals.push(Term::Compound("py_eval_p".into(), vec![cv, out.clone()]));
+        Ok(true)
+    }
+
+    /// `(py-call expr)`: resolves/calls Python objects or leading-dot methods on the host.
+    fn b_py_call(
+        &mut self,
+        _h: &str,
+        rest: &[Expr],
+        out: &Term,
+        goals: &mut Vec<Term>,
+    ) -> Result<bool, String> {
+        let [arg] = rest else {
+            goals.push(throw_host_error(format!(
+                "py-call: expected 1 arg (a Python expression), got {}",
+                rest.len()
+            )));
+            return Ok(true);
+        };
+        match arg {
+            Expr::List(items) if items.is_empty() => {
+                goals.push(Term::Compound(
+                    "$host_call".into(),
+                    vec![
+                        atom("&self"),
+                        atom(PY_EMPTY_TUPLE),
+                        Term::List(Vec::new()),
+                        out.clone(),
+                    ],
+                ));
+                Ok(true)
+            }
+            Expr::List(items) => match &items[0] {
+                Expr::Symbol(head) if head == "py-call" => {
+                    if items.len() < 2 {
+                        goals.push(throw_host_error(
+                            "py-call: nested py-call needs an argument",
+                        ));
+                        Ok(true)
+                    } else if items.len() == 2 {
+                        self.b_py_call("py-call", &items[1..2], out, goals)
+                    } else {
+                        let inner = Expr::List(items[1..].to_vec().into());
+                        self.b_py_call("py-call", &[inner], out, goals)
+                    }
+                }
+                Expr::Symbol(head) if head == "py-eval" => {
+                    if items.len() < 2 {
+                        goals.push(throw_host_error(
+                            "py-call: nested py-eval needs an argument",
+                        ));
+                        Ok(true)
+                    } else {
+                        self.b_py_eval("py-eval", &items[1..2], out, goals)
+                    }
+                }
+                _ => {
+                    let func_term = match &items[0] {
+                        Expr::Symbol(s) if !s.starts_with('$') => atom(s),
+                        Expr::Str(s) => Term::Compound(STR.into(), vec![atom(s)]),
+                        other => self.operand(other, goals)?.0,
+                    };
+                    let mut arg_terms = Vec::with_capacity(items.len() - 1);
+                    for a in &items[1..] {
+                        let (av, _) = self.operand(a, goals)?;
+                        arg_terms.push(av);
+                    }
+                    goals.push(Term::Compound(
+                        "$host_call".into(),
+                        vec![atom("&self"), func_term, Term::List(arg_terms), out.clone()],
+                    ));
+                    Ok(true)
+                }
+            },
+            Expr::Symbol(s) if !s.starts_with('$') => {
+                goals.push(Term::Compound(
+                    "$host_call".into(),
+                    vec![
+                        atom("&self"),
+                        Term::Compound(PY_RESOLVE.into(), vec![atom(s)]),
+                        Term::List(Vec::new()),
+                        out.clone(),
+                    ],
+                ));
+                Ok(true)
+            }
+            other => {
+                let (val, _) = self.operand(other, goals)?;
+                goals.push(Term::Compound(
+                    "$host_call".into(),
+                    vec![
+                        atom("&self"),
+                        Term::Compound(PY_VAL.into(), vec![val]),
+                        Term::List(Vec::new()),
+                        out.clone(),
+                    ],
+                ));
+                Ok(true)
+            }
+        }
+    }
+
     /// `(progn a b ..)` returns the last result, `(prog1 a b ..)` the first; all run in order.
     fn b_progn(
         &mut self,
@@ -2094,6 +2215,13 @@ fn subst_translator_expr(expr: &Expr, bindings: &HashMap<String, Expr>) -> Expr 
 
 fn is_simple_template_atom(e: &Expr) -> bool {
     matches!(e, Expr::Symbol(_) | Expr::Number(_) | Expr::Str(_))
+}
+
+fn throw_host_error(msg: impl Into<String>) -> Term {
+    Term::Compound(
+        "throw".into(),
+        vec![Term::Compound(HOST_ERROR.into(), vec![atom(&msg.into())])],
+    )
 }
 
 /// Goal that binds `v` to the number `n` by parsing its text (floats and big integers
