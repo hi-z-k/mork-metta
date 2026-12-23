@@ -87,6 +87,8 @@ struct CachedQuery {
 /// Manages compiled query wrappers, direct predicate invocation, and cache invalidation.
 pub(super) struct QueryEngine {
     cache_enabled: bool,
+    reuse_identical: bool,
+    previous_query: Option<Expr>,
     query_code_base: usize,
     epoch: u64,
     use_counter: u64,
@@ -109,6 +111,8 @@ impl QueryEngine {
         free_slots.shrink_to_fit();
         Self {
             cache_enabled,
+            reuse_identical: !cache_enabled,
+            previous_query: None,
             query_code_base: machine.code_len(),
             epoch: 0,
             use_counter: 0,
@@ -138,6 +142,7 @@ impl QueryEngine {
 
     /// Invalidates and reclaims all cached query wrappers (e.g. after `Wam::load`).
     pub(super) fn invalidate(&mut self, machine: &mut Machine) {
+        self.previous_query = None;
         self.epoch += 1;
         self.metrics.invalidations += 1;
 
@@ -185,6 +190,7 @@ impl QueryEngine {
         let defs_view = DefsView::new(defs, dynamic);
 
         if let Some((pred, args)) = try_direct_call(defs_view, cfg, e) {
+            self.previous_query = None;
             self.metrics.direct_calls += 1;
             return self.run_for_var_and_sync(machine, pred, &args);
         }
@@ -199,6 +205,22 @@ impl QueryEngine {
             {
                 return self.eval_cached(machine, defs, dynamic, cfg, h, extracted);
             }
+        }
+
+        if self.reuse_identical && is_cache_eligible(e, dynamic, cfg) {
+            if self.previous_query.as_ref() == Some(e) {
+                // Zero is reserved for exact queries. Keep the original
+                // expression so quoted terms retain their compile-time meaning.
+                let extracted = ExtractedShape {
+                    shape: e.clone(),
+                    args: Vec::new(),
+                    param_count: 0,
+                };
+                return self.eval_cached(machine, defs, dynamic, cfg, 0, extracted);
+            }
+            self.previous_query = Some(e.clone());
+        } else {
+            self.previous_query = None;
         }
 
         self.eval_transient(machine, defs, dynamic, cfg, e)

@@ -98,8 +98,7 @@ impl Wam {
         )
         .expect("failed to load library(lists)");
         machine.consult_module_string("user", include_str!("prelude.pl"));
-        // Default to direct invocation + transient reclaim (Step 2); keep shape reuse opt-in until
-        // clean low-load benchmarks resolve the identical-call / thrash-shape slowdowns.
+        // Reuse consecutive identical queries. Parameterized shape reuse is test-only.
         let query = QueryEngine::new(&machine, false);
         Self {
             machine,
