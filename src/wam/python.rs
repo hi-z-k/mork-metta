@@ -164,4 +164,48 @@ impl PyHostHooks {
         terms.iter().map(|t| self.term_to_py(t, py)).collect()
     }
 
+    fn py_to_term(&self, obj: &Bound<'_, PyAny>) -> Result<Term, String> {
+        if obj.is_none() {
+            return Ok(Term::List(Vec::new()));
+        }
+        if let Ok(b) = obj.extract::<bool>() {
+            return Ok(Term::Atom(if b { "true" } else { "false" }.to_string()));
+        }
+        if let Ok(i) = obj.extract::<i128>() {
+            return Ok(Term::Integer(i.into()));
+        }
+        if let Ok(f) = obj.extract::<f64>() {
+            if f.is_finite() {
+                return Ok(Term::Float(f));
+            }
+            return Ok(Term::Atom(f.to_string()));
+        }
+        if let Ok(s) = obj.extract::<String>() {
+            // `space_term_to_ast` in WAM-Core rejects `Term::String`, so use MeTTa's `$str(Atom)`.
+            return Ok(Term::Compound(STR.into(), vec![Term::Atom(s)]));
+        }
+        if let Ok(list) = obj.downcast::<PyList>() {
+            let mut items = Vec::with_capacity(list.len());
+            for item in list.iter() {
+                items.push(self.py_to_term(&item)?);
+            }
+            return Ok(Term::List(items));
+        }
+        if let Ok(tuple) = obj.downcast::<PyTuple>() {
+            let mut items = Vec::with_capacity(tuple.len());
+            for item in tuple.iter() {
+                items.push(self.py_to_term(&item)?);
+            }
+            return Ok(Term::List(items));
+        }
+        if let Ok(dict) = obj.downcast::<PyDict>() {
+            let mut items = Vec::with_capacity(dict.len());
+            for (k, v) in dict.iter() {
+                items.push(Term::List(vec![self.py_to_term(&k)?, self.py_to_term(&v)?]));
+            }
+            return Ok(Term::List(items));
+        }
+        Ok(self.insert_object(obj))
+    }
+
 }
