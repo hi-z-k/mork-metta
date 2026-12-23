@@ -1,0 +1,4 @@
+# source: test-verdict + hyperon-0.2.10
+[(bar 42)]
+[(bar 43)]
+[true]
