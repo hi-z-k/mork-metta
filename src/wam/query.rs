@@ -264,3 +264,358 @@ fn scalar_arg_to_term(e: &Expr) -> Option<Term> {
     }
 }
 
+struct ExtractedShape {
+    shape: Expr,
+    args: Vec<Term>,
+    param_count: usize,
+}
+
+fn extract_query_shape(e: &Expr, sigs: &Sigs) -> Option<ExtractedShape> {
+    let mut args = Vec::new();
+    let shape = extract_expr(e, sigs, &mut args, false)?;
+    let param_count = args.len();
+    Some(ExtractedShape {
+        shape,
+        args,
+        param_count,
+    })
+}
+
+fn compute_shape_hash(e: &Expr, sigs: &Sigs) -> u64 {
+    let mut h = FxHasher::default();
+    let mut count = 0usize;
+    hash_expr(e, sigs, &mut h, false, &mut count);
+    let val = h.finish();
+    if val == 0 { 1 } else { val }
+}
+
+fn hash_expr(
+    e: &Expr,
+    sigs: &Sigs,
+    h: &mut impl Hasher,
+    in_arg_pos: bool,
+    param_count: &mut usize,
+) {
+    match e {
+        Expr::Number(Numeric::Int(i)) if in_arg_pos && i64::try_from(i).is_ok() => {
+            if *param_count < MAX_SHAPE_PARAMS {
+                *param_count += 1;
+                0xA1u8.hash(h);
+            } else {
+                0x11u8.hash(h);
+                i.hash(h);
+            }
+        }
+        Expr::Str(_) if in_arg_pos => {
+            if *param_count < MAX_SHAPE_PARAMS {
+                *param_count += 1;
+                0xA1u8.hash(h);
+            } else {
+                0x12u8.hash(h);
+                e.hash(h);
+            }
+        }
+        Expr::Symbol(s)
+            if in_arg_pos
+                && s != "Empty"
+                && s != "true"
+                && s != "false"
+                && !s.starts_with('$')
+                && !s.starts_with('&') =>
+        {
+            if *param_count < MAX_SHAPE_PARAMS {
+                *param_count += 1;
+                0xA1u8.hash(h);
+            } else {
+                0x13u8.hash(h);
+                s.hash(h);
+            }
+        }
+        Expr::List(items) => {
+            0x20u8.hash(h);
+            items.len().hash(h);
+            let Some((head, rest)) = items.split_first() else {
+                return;
+            };
+            if let Expr::Symbol(sym) = head {
+                match sym.as_str() {
+                    "quote" | "|->" => {
+                        e.hash(h);
+                        return;
+                    }
+                    "let" if rest.len() == 3 => {
+                        head.hash(h);
+                        rest[0].hash(h);
+                        hash_expr(&rest[1], sigs, h, true, param_count);
+                        hash_expr(&rest[2], sigs, h, true, param_count);
+                        return;
+                    }
+                    "let*" if rest.len() == 2 => {
+                        head.hash(h);
+                        if let Expr::List(bindings) = &rest[0] {
+                            bindings.len().hash(h);
+                            for b in bindings.iter() {
+                                if let Expr::List(pair) = b
+                                    && pair.len() == 2
+                                {
+                                    pair[0].hash(h);
+                                    hash_expr(&pair[1], sigs, h, true, param_count);
+                                } else {
+                                    b.hash(h);
+                                }
+                            }
+                        } else {
+                            rest[0].hash(h);
+                        }
+                        hash_expr(&rest[1], sigs, h, true, param_count);
+                        return;
+                    }
+                    "case" if rest.len() == 2 => {
+                        head.hash(h);
+                        hash_expr(&rest[0], sigs, h, true, param_count);
+                        if let Expr::List(arms) = &rest[1] {
+                            arms.len().hash(h);
+                            for arm in arms.iter() {
+                                if let Expr::List(pair) = arm
+                                    && pair.len() == 2
+                                {
+                                    pair[0].hash(h);
+                                    hash_expr(&pair[1], sigs, h, true, param_count);
+                                } else {
+                                    arm.hash(h);
+                                }
+                            }
+                        } else {
+                            rest[1].hash(h);
+                        }
+                        return;
+                    }
+                    "if" if rest.len() == 2 || rest.len() == 3 => {
+                        head.hash(h);
+                        if is_zero_mod_cond(&rest[0]) {
+                            rest[0].hash(h);
+                        } else {
+                            hash_expr(&rest[0], sigs, h, true, param_count);
+                        }
+                        for branch in &rest[1..] {
+                            hash_expr(branch, sigs, h, true, param_count);
+                        }
+                        return;
+                    }
+                    "match" if rest.len() == 3 => {
+                        head.hash(h);
+                        if matches!(&rest[0], Expr::Symbol(s) if s.starts_with('&')) {
+                            rest[0].hash(h);
+                        } else {
+                            hash_expr(&rest[0], sigs, h, true, param_count);
+                        }
+                        hash_expr(&rest[1], sigs, h, true, param_count);
+                        hash_expr(&rest[2], sigs, h, true, param_count);
+                        return;
+                    }
+                    _ => {}
+                }
+            }
+            head.hash(h);
+            let sig = match head {
+                Expr::Symbol(sym) => sigs.get(sym.as_str()),
+                _ => None,
+            };
+            for (idx, item) in rest.iter().enumerate() {
+                let is_quoted_slot = sig.and_then(|q| q.get(idx).copied()).unwrap_or(false);
+                if is_quoted_slot
+                    && !matches!(item, Expr::Number(_) | Expr::Str(_) | Expr::Symbol(_))
+                {
+                    item.hash(h);
+                } else {
+                    hash_expr(item, sigs, h, true, param_count);
+                }
+            }
+        }
+        _ => e.hash(h),
+    }
+}
+
+fn is_cache_eligible(e: &Expr, dynamic: &[(String, usize)], cfg: LowerConfig<'_>) -> bool {
+    if cfg.allow_dynamic_imports {
+        return false;
+    }
+    match e {
+        Expr::Symbol(s) => !dynamic.iter().any(|(d, _)| d == s),
+        Expr::List(items) => {
+            if let Some(Expr::Symbol(h)) = items.first()
+                && (UNCACHEABLE_HEADS.contains(&h.as_str())
+                    || dynamic.iter().any(|(d, _)| d == h)
+                    || cfg.imported.contains(h)
+                    || cfg.translator_rules.contains(h))
+            {
+                return false;
+            }
+            items
+                .iter()
+                .all(|item| is_cache_eligible(item, dynamic, cfg))
+        }
+        Expr::Str(_) | Expr::Number(_) => true,
+    }
+}
+
+fn extract_expr(e: &Expr, sigs: &Sigs, args: &mut Vec<Term>, in_arg_pos: bool) -> Option<Expr> {
+    match e {
+        Expr::Number(Numeric::Int(i)) if in_arg_pos && i64::try_from(i).is_ok() => {
+            push_param(Term::Integer(i.clone()), args)
+        }
+        Expr::Str(s) if in_arg_pos => push_param(
+            Term::Compound(STR.into(), vec![Term::Atom(s.clone())]),
+            args,
+        ),
+        Expr::Symbol(s)
+            if in_arg_pos
+                && s != "Empty"
+                && s != "true"
+                && s != "false"
+                && !s.starts_with('$')
+                && !s.starts_with('&') =>
+        {
+            push_param(Term::Atom(s.clone()), args)
+        }
+        Expr::List(items) => {
+            if items.is_empty() {
+                return Some(e.clone());
+            }
+            let Some((head, rest)) = items.split_first() else {
+                return Some(e.clone());
+            };
+            if let Expr::Symbol(h) = head {
+                match h.as_str() {
+                    // Keep quoted bodies and lambda bodies literal to avoid altering data structure.
+                    "quote" | "|->" => return Some(e.clone()),
+                    // Keep `let`/`let*` binding patterns literal; parameterize values and body.
+                    "let" if rest.len() == 3 => {
+                        let pat = rest[0].clone();
+                        let val = extract_expr(&rest[1], sigs, args, true)?;
+                        let body = extract_expr(&rest[2], sigs, args, true)?;
+                        return Some(Expr::List(Arc::from([head.clone(), pat, val, body])));
+                    }
+                    "let*" if rest.len() == 2 => {
+                        let Expr::List(bindings) = &rest[0] else {
+                            return None;
+                        };
+                        let mut new_bindings = Vec::with_capacity(bindings.len());
+                        for b in bindings.iter() {
+                            let Expr::List(pair) = b else {
+                                return None;
+                            };
+                            if pair.len() != 2 {
+                                return None;
+                            }
+                            let val = extract_expr(&pair[1], sigs, args, true)?;
+                            new_bindings.push(Expr::List(Arc::from([pair[0].clone(), val])));
+                        }
+                        let body = extract_expr(&rest[1], sigs, args, true)?;
+                        return Some(Expr::List(Arc::from([
+                            head.clone(),
+                            Expr::List(new_bindings.into()),
+                            body,
+                        ])));
+                    }
+                    // Keep `case` arm patterns literal; parameterize scrutinee and arm results.
+                    "case" if rest.len() == 2 => {
+                        let scrut = extract_expr(&rest[0], sigs, args, true)?;
+                        let Expr::List(arms) = &rest[1] else {
+                            return None;
+                        };
+                        let mut new_arms = Vec::with_capacity(arms.len());
+                        for arm in arms.iter() {
+                            let Expr::List(pair) = arm else {
+                                return None;
+                            };
+                            if pair.len() != 2 {
+                                return None;
+                            }
+                            let res_expr = extract_expr(&pair[1], sigs, args, true)?;
+                            new_arms.push(Expr::List(Arc::from([pair[0].clone(), res_expr])));
+                        }
+                        return Some(Expr::List(Arc::from([
+                            head.clone(),
+                            scrut,
+                            Expr::List(new_arms.into()),
+                        ])));
+                    }
+                    // Keep `if` condition literal when it is `(== 0 (% ...))` so the =:= opt stays intact;
+                    // otherwise parameterize condition, then, and else normally.
+                    "if" if rest.len() == 2 || rest.len() == 3 => {
+                        let cond = if is_zero_mod_cond(&rest[0]) {
+                            rest[0].clone()
+                        } else {
+                            extract_expr(&rest[0], sigs, args, true)?
+                        };
+                        let then_e = extract_expr(&rest[1], sigs, args, true)?;
+                        let mut new_items = Vec::with_capacity(1 + rest.len());
+                        new_items.push(head.clone());
+                        new_items.push(cond);
+                        new_items.push(then_e);
+                        if rest.len() == 3 {
+                            new_items.push(extract_expr(&rest[2], sigs, args, true)?);
+                        }
+                        return Some(Expr::List(new_items.into()));
+                    }
+                    // For `match`, keep space literal if `&...`, parameterize pattern/template.
+                    "match" if rest.len() == 3 => {
+                        let space = if matches!(&rest[0], Expr::Symbol(s) if s.starts_with('&')) {
+                            rest[0].clone()
+                        } else {
+                            extract_expr(&rest[0], sigs, args, true)?
+                        };
+                        let pat = extract_expr(&rest[1], sigs, args, true)?;
+                        let tmpl = extract_expr(&rest[2], sigs, args, true)?;
+                        return Some(Expr::List(Arc::from([head.clone(), space, pat, tmpl])));
+                    }
+                    _ => {}
+                }
+            }
+
+            let mut new_items = Vec::with_capacity(items.len());
+            // Keep list heads un-parameterized (they select callees, builtins, or data tags).
+            new_items.push(head.clone());
+            let sig = match head {
+                Expr::Symbol(h) => sigs.get(h.as_str()),
+                _ => None,
+            };
+            for (idx, item) in rest.iter().enumerate() {
+                let is_quoted_slot = sig.and_then(|q| q.get(idx).copied()).unwrap_or(false);
+                // If an `Atom`/`Expression` slot holds a non-scalar expression, keep it literal so
+                // `Lowerer::quoted` preserves unevaluated structure.
+                if is_quoted_slot
+                    && !matches!(item, Expr::Number(_) | Expr::Str(_) | Expr::Symbol(_))
+                {
+                    new_items.push(item.clone());
+                } else {
+                    new_items.push(extract_expr(item, sigs, args, true)?);
+                }
+            }
+            Some(Expr::List(new_items.into()))
+        }
+        _ => Some(e.clone()),
+    }
+}
+
+fn is_zero_mod_cond(e: &Expr) -> bool {
+    if let Expr::List(items) = e
+        && let [Expr::Symbol(eq), a, b] = &items[..]
+        && eq == "=="
+    {
+        let is_zero = |x: &Expr| matches!(x, Expr::Number(Numeric::Int(i)) if i.to_string() == "0");
+        let is_mod = |x: &Expr| matches!(x, Expr::List(ri) if matches!(ri.first(), Some(Expr::Symbol(s)) if s == "%"));
+        return (is_zero(a) && is_mod(b)) || (is_mod(a) && is_zero(b));
+    }
+    false
+}
+
+fn push_param(term: Term, args: &mut Vec<Term>) -> Option<Expr> {
+    if args.len() >= MAX_SHAPE_PARAMS {
+        return None;
+    }
+    let idx = args.len();
+    args.push(term);
+    Some(Expr::Symbol(format!("$__qp{idx}")))
+}
