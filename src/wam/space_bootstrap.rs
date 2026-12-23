@@ -207,3 +207,278 @@ fn validate_fallback_expr(expr: &Expr) -> Result<(), WamError> {
     Ok(())
 }
 
+fn collect_term_vars_iter(root: &Term, out: &mut Vec<String>, seen: &mut HashSet<String>) {
+    let mut stack = vec![root];
+    while let Some(term) = stack.pop() {
+        match term {
+            // Keep `"_"` as a named variable: `wam-core`'s `to_ast` maps `Term::Var("_")` to
+            // `VarPtr::from("_")` rather than `AnonVar`, so unchunked conjunctions share `"_"`
+            // across goals (e.g. `space_add_` output arg).
+            Term::Var(v) => {
+                if seen.insert(v.clone()) {
+                    out.push(v.clone());
+                }
+            }
+            Term::List(items) | Term::Compound(_, items) => {
+                for item in items.iter().rev() {
+                    stack.push(item);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+fn pack_var_tree(mut terms: Vec<Term>, max_len: usize) -> Term {
+    while terms.len() > max_len {
+        let mut next = Vec::with_capacity(terms.len().div_ceil(max_len));
+        let mut iter = terms.into_iter();
+        loop {
+            let chunk: Vec<Term> = iter.by_ref().take(max_len).collect();
+            if chunk.is_empty() {
+                break;
+            }
+            next.push(Term::List(chunk));
+        }
+        terms = next;
+    }
+    Term::List(terms)
+}
+
+/// Allocates fresh arity-0/1 Prolog predicate names that never collide with user definitions,
+/// dynamic rules, imported Prolog predicates, translator rules, or loaded `user` predicates.
+pub(super) struct FreshPredContext<'a> {
+    pub defs: &'a HashMap<String, Vec<usize>>,
+    pub dynamic: &'a [(String, usize)],
+    pub imported: &'a HashSet<String>,
+    pub translator_rules: &'a HashSet<String>,
+    pub machine: &'a mut Machine,
+    pub query: &'a mut QueryEngine,
+    pub next_name_id: usize,
+    pub used: HashSet<String>,
+}
+
+impl FreshPredContext<'_> {
+    pub(super) fn alloc_name(&mut self, prefix: &str) -> Result<String, WamError> {
+        loop {
+            self.next_name_id += 1;
+            let cand = format!("{prefix}{}", self.next_name_id);
+            if self.is_taken(&cand)? {
+                continue;
+            }
+            self.used.insert(cand.clone());
+            return Ok(cand);
+        }
+    }
+
+    fn is_taken(&mut self, name: &str) -> Result<bool, WamError> {
+        if self.used.contains(name)
+            || self.defs.contains_key(name)
+            || self.dynamic.iter().any(|(n, _)| n == name)
+            || self.imported.contains(name)
+            || self.translator_rules.contains(name)
+        {
+            return Ok(true);
+        }
+        let escaped = name.replace('\\', "\\\\").replace('\'', "''");
+        let query = format!(
+            "current_predicate(user:'{escaped}'/0) ; current_predicate(user:'{escaped}'/1)."
+        );
+        for item in self.machine.run_query(&query) {
+            match item {
+                Ok(LeafAnswer::True | LeafAnswer::LeafAnswer { .. }) => return Ok(true),
+                Ok(LeafAnswer::False) => {}
+                Ok(LeafAnswer::Exception(e)) => {
+                    return Err(WamError(format!("predicate probe failed: {e:?}")));
+                }
+                Err(e) => return Err(WamError(format!("predicate probe failed: {e:?}"))),
+            }
+        }
+        Ok(false)
+    }
+}
+
+/// Compiles `goals` under `name` without ever building a conjunction longer than `max_goals`.
+///
+/// Oversized groups are factored recursively into helper predicates (allocated via `alloc_helper`)
+/// that each share at most `MAX_HELPER_SHARED_VARS` variables with the rest of the group (keeping
+/// `DebrayAllocator` well below `MAX_ARITY = 255`), while any single goal referencing more than
+/// `MAX_HELPER_SHARED_VARS` shared variables stays in the enclosing goal list.
+pub(super) fn compile_bounded_chunk_clauses(
+    name: &str,
+    mut goals: Vec<Term>,
+    max_goals: usize,
+    alloc_helper: &mut impl FnMut() -> Result<String, WamError>,
+) -> Result<Vec<Term>, WamError> {
+    let mut clauses = Vec::new();
+    while goals.len() > max_goals {
+        let prev_len = goals.len();
+        let mut goal_vars: Vec<Vec<String>> = Vec::with_capacity(goals.len());
+        let mut var_total_goals: HashMap<String, usize> = HashMap::new();
+        for goal in &goals {
+            let mut vars = Vec::new();
+            let mut seen = HashSet::new();
+            collect_term_vars_iter(goal, &mut vars, &mut seen);
+            for v in &vars {
+                *var_total_goals.entry(v.clone()).or_default() += 1;
+            }
+            goal_vars.push(vars);
+        }
+
+        let mut top_goals = Vec::new();
+        let mut slice: Vec<Term> = Vec::new();
+        let mut slice_var_counts: HashMap<String, usize> = HashMap::new();
+
+        let flush_slice = |slice: &mut Vec<Term>,
+                           slice_var_counts: &mut HashMap<String, usize>,
+                           clauses: &mut Vec<Term>,
+                           top_goals: &mut Vec<Term>,
+                           alloc_helper: &mut dyn FnMut() -> Result<String, WamError>|
+         -> Result<(), WamError> {
+            if slice.is_empty() {
+                return Ok(());
+            }
+            let mut shared: Vec<Term> = slice_var_counts
+                .iter()
+                .filter_map(|(v, &cnt)| {
+                    if var_total_goals.get(v).copied().unwrap_or(0) > cnt {
+                        Some(Term::Var(v.clone()))
+                    } else {
+                        None
+                    }
+                })
+                .collect();
+            shared.sort_by(|a, b| match (a, b) {
+                (Term::Var(x), Term::Var(y)) => x.cmp(y),
+                _ => std::cmp::Ordering::Equal,
+            });
+
+            let taken = std::mem::take(slice);
+            slice_var_counts.clear();
+            if taken.len() == 1 {
+                top_goals.extend(taken);
+                return Ok(());
+            }
+
+            let helper_name = alloc_helper()?;
+            let head = if shared.is_empty() {
+                Term::Atom(helper_name)
+            } else {
+                Term::Compound(helper_name, vec![pack_var_tree(shared, max_goals)])
+            };
+            clauses.push(Term::Compound(
+                ":-".into(),
+                vec![head.clone(), conjunction(taken)],
+            ));
+            top_goals.push(head);
+            Ok(())
+        };
+
+        for (goal, vars) in goals.into_iter().zip(goal_vars) {
+            let goal_shared_count = vars
+                .iter()
+                .filter(|v| var_total_goals.get(*v).copied().unwrap_or(0) > 1)
+                .count();
+
+            if goal_shared_count > MAX_HELPER_SHARED_VARS {
+                flush_slice(
+                    &mut slice,
+                    &mut slice_var_counts,
+                    &mut clauses,
+                    &mut top_goals,
+                    alloc_helper,
+                )?;
+                top_goals.push(goal);
+                continue;
+            }
+
+            let mut projected_shared = slice_var_counts
+                .iter()
+                .filter(|(v, cnt)| var_total_goals.get(*v).copied().unwrap_or(0) > **cnt)
+                .count();
+            for v in &vars {
+                let total = var_total_goals.get(v).copied().unwrap_or(0);
+                if total > 1 && !slice_var_counts.contains_key(v) {
+                    projected_shared += 1;
+                }
+            }
+
+            if !slice.is_empty()
+                && (slice.len() >= max_goals || projected_shared > MAX_HELPER_SHARED_VARS)
+            {
+                flush_slice(
+                    &mut slice,
+                    &mut slice_var_counts,
+                    &mut clauses,
+                    &mut top_goals,
+                    alloc_helper,
+                )?;
+            }
+
+            for v in vars {
+                *slice_var_counts.entry(v).or_default() += 1;
+            }
+            slice.push(goal);
+        }
+
+        flush_slice(
+            &mut slice,
+            &mut slice_var_counts,
+            &mut clauses,
+            &mut top_goals,
+            alloc_helper,
+        )?;
+
+        if top_goals.len() >= prev_len {
+            return Err(WamError(format!(
+                "oversized space assertion requires {} bounded helper goals (limit {max_goals})",
+                top_goals.len()
+            )));
+        }
+        goals = top_goals;
+    }
+
+    clauses.push(Term::Compound(
+        ":-".into(),
+        vec![Term::Atom(name.to_owned()), conjunction(goals)],
+    ));
+    Ok(clauses)
+}
+
+/// Executes planned bootstrap steps sequentially against the shared `&self` store and `Machine`.
+///
+/// Each contiguous `Fallback` step runs as a single `run_query` (factored via bounded helpers when
+/// > `FALLBACK_CHUNK_GOALS`), preserving Prolog backtracking across all fallback units while
+/// bounding conjunction depth. Must only be called after rule compilation (`add_clauses`) succeeds.
+pub(super) fn execute_plan(
+    steps: Vec<InstallStep>,
+    spaces: &SharedMorkSpaces,
+    pred_ctx: &mut FreshPredContext<'_>,
+) -> Result<(), WamError> {
+    for step in steps {
+        match step {
+            InstallStep::DirectBatch(atoms) => {
+                // On encoding error, `add_atoms_bulk` leaves any already-inserted prefix in `&self`
+                // and returns `Err`; propagate immediately without retrying the written prefix.
+                spaces.add_atoms_bulk("&self", &atoms).map_err(WamError)?;
+            }
+            InstallStep::Fallback(goals) => {
+                let name = pred_ctx.alloc_name("$wam_boot_q")?;
+                let mut alloc_helper = || pred_ctx.alloc_name("$wam_boot_h");
+                let clauses = compile_bounded_chunk_clauses(
+                    &name,
+                    goals,
+                    FALLBACK_CHUNK_GOALS,
+                    &mut alloc_helper,
+                )?;
+                if !pred_ctx
+                    .query
+                    .run_bootstrap_region(pred_ctx.machine, &name, clauses)?
+                {
+                    return Ok(());
+                }
+            }
+        }
+    }
+    Ok(())
+}
