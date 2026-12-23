@@ -158,6 +158,122 @@ impl QueryEngine {
         self.query_code_base = machine.code_len();
     }
 
+    /// Compiles and executes one bootstrap chunk at zero arity, then reclaims its code.
+    pub(super) fn run_bootstrap_chunk(
+        &mut self,
+        machine: &mut Machine,
+        chunk: Vec<Term>,
+    ) -> Result<bool, WamError> {
+        let clause = Term::Compound(
+            ":-".into(),
+            vec![Term::Atom(BOOTSTRAP_PRED.into()), conjunction(chunk)],
+        );
+        self.compile_and_run_transient(machine, vec![clause], |m| {
+            m.run_predicate(BOOTSTRAP_PRED, &[])
+                .map_err(WamError)
+                .and_then(consume_bootstrap)
+        })
+    }
+
+    /// Evaluates a MeTTa expression `e` against `machine` and returns all solutions.
+    pub(super) fn eval(
+        &mut self,
+        machine: &mut Machine,
+        defs: &HashMap<String, Vec<usize>>,
+        dynamic: &[(String, usize)],
+        cfg: LowerConfig<'_>,
+        e: &Expr,
+    ) -> Result<Vec<Expr>, WamError> {
+        let defs_view = DefsView::new(defs, dynamic);
+
+        if let Some((pred, args)) = try_direct_call(defs_view, cfg, e) {
+            self.metrics.direct_calls += 1;
+            return self.run_for_var_and_sync(machine, pred, &args);
+        }
+
+        if self.cache_enabled && is_cache_eligible(e, dynamic, cfg) {
+            let h = compute_shape_hash(e, cfg.sigs);
+            if let Some(res) = self.try_hit_by_shape(machine, cfg.sigs, e, h)? {
+                return Ok(res);
+            }
+            if self.should_admit_shape(h)
+                && let Some(extracted) = extract_query_shape(e, cfg.sigs)
+            {
+                return self.eval_cached(machine, defs, dynamic, cfg, h, extracted);
+            }
+        }
+
+        self.eval_transient(machine, defs, dynamic, cfg, e)
+    }
+
+    fn eval_transient(
+        &mut self,
+        machine: &mut Machine,
+        defs: &HashMap<String, Vec<usize>>,
+        dynamic: &[(String, usize)],
+        cfg: LowerConfig<'_>,
+        e: &Expr,
+    ) -> Result<Vec<Expr>, WamError> {
+        let res_var = Term::Var("Res".into());
+        let mut lowerer = Lowerer::with_dynamic(defs, dynamic)
+            .with_config(cfg)
+            .with_aux_prefix(TRANSIENT_AUX_PREFIX);
+        let mut goals = Vec::new();
+        lowerer.body(e, &res_var, &mut goals)?;
+
+        let clause = Term::Compound(
+            ":-".into(),
+            vec![
+                Term::Compound(TRANSIENT_PRED.into(), vec![res_var]),
+                conjunction(goals),
+            ],
+        );
+        let mut clauses = lowerer.take_aux();
+        clauses.push(clause);
+
+        self.compile_and_run_transient(machine, clauses, |m| {
+            m.run_predicate_for_var(TRANSIENT_PRED, &[Term::Var("Res".into())], "Res")
+                .map_err(WamError)
+                .and_then(collect_eval_results)
+        })
+    }
+
+    fn compile_and_run_transient<T>(
+        &mut self,
+        machine: &mut Machine,
+        clauses: Vec<Term>,
+        run: impl FnOnce(&mut Machine) -> Result<T, WamError>,
+    ) -> Result<T, WamError> {
+        let pre_len = machine.code_len();
+        let region = match machine.compile_query_region(clauses) {
+            Ok(region) => region,
+            Err(err) => {
+                self.sync_code_base_after_run(machine, pre_len);
+                return Err(WamError(err));
+            }
+        };
+        self.metrics.compiles += 1;
+
+        let res = run(machine);
+        self.reclaim_transient(machine, &region);
+        res
+    }
+
+    fn run_for_var_and_sync(
+        &mut self,
+        machine: &mut Machine,
+        pred: &str,
+        args: &[Term],
+    ) -> Result<Vec<Expr>, WamError> {
+        let pre_len = machine.code_len();
+        let res = machine
+            .run_predicate_for_var(pred, args, "Res")
+            .map_err(WamError)
+            .and_then(collect_eval_results);
+        self.sync_code_base_after_run(machine, pre_len);
+        res
+    }
+
     fn evict_lru(&mut self, machine: &mut Machine) {
         let Some((victim_idx, _)) = self
             .cache
@@ -203,6 +319,63 @@ impl QueryEngine {
         self.dead_insns = 0;
     }
 
+    fn reclaim_transient(&mut self, machine: &mut Machine, region: &CompiledQueryRegion) {
+        if machine.reclaim_query_region(region, &mut [], self.query_code_base) {
+            self.metrics.reclaimed_regions += 1;
+        } else {
+            self.query_code_base = self.query_code_base.max(machine.code_len());
+        }
+    }
+
+    fn sync_code_base_after_run(&mut self, machine: &Machine, pre_len: usize) {
+        let post_len = machine.code_len();
+        if post_len > pre_len {
+            // An `assertz` / dynamic mutation appended instructions during query execution;
+            // protect everything up to `post_len` from future query-code compaction.
+            self.query_code_base = self.query_code_base.max(post_len);
+        }
+    }
+}
+
+fn consume_bootstrap(state: QueryState<'_>) -> Result<bool, WamError> {
+    let mut succeeded = false;
+    for item in state {
+        match item {
+            Ok(LeafAnswer::True | LeafAnswer::LeafAnswer { .. }) => succeeded = true,
+            Ok(LeafAnswer::Exception(Term::Compound(name, args)))
+                if name == "$space_error" || name == HOST_ERROR =>
+            {
+                return Err(unwrap_host_error(&name, &args));
+            }
+            Ok(LeafAnswer::Exception(t)) => return Err(WamError(format!("{t:?}"))),
+            Ok(LeafAnswer::False) | Err(_) => {}
+        }
+    }
+    Ok(succeeded)
+}
+
+fn collect_eval_results(state: QueryState<'_>) -> Result<Vec<Expr>, WamError> {
+    let mut results = Vec::new();
+    for item in state {
+        match item {
+            Ok(LeafAnswer::LeafAnswer { bindings, .. }) => {
+                let term = bindings
+                    .get("Res")
+                    .ok_or_else(|| WamError("Res unbound".into()))?;
+                results.push(back(term)?);
+            }
+            Ok(LeafAnswer::True) => return Err(WamError("Res unbound".into())),
+            Ok(LeafAnswer::False) => {}
+            Ok(LeafAnswer::Exception(Term::Compound(name, args)))
+                if name == "$space_error" || name == HOST_ERROR =>
+            {
+                return Err(unwrap_host_error(&name, &args));
+            }
+            Ok(LeafAnswer::Exception(t)) => return Err(WamError(format!("{t:?}"))),
+            Err(e) => return Err(WamError(format!("{e:?}"))),
+        }
+    }
+    Ok(results)
 }
 
 /// Checks if `e` is a direct call `(h arg1 .. argN)` to an installed user predicate `h/(N+1)`
