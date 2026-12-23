@@ -307,3 +307,16 @@ impl HostCallHooks for PyHostHooks {
         Err(HostCallError::new(DISABLED_PY_EVAL_ERROR))
     }
 }
+
+#[cfg(feature = "python-bridge")]
+fn resolve_python_import(path: &str, import_dir: &std::path::Path) -> Option<std::path::PathBuf> {
+    let with_ext = format!("{path}.py");
+    [
+        std::path::PathBuf::from(path),
+        std::path::PathBuf::from(&with_ext),
+        import_dir.join(path),
+        import_dir.join(with_ext),
+    ]
+    .into_iter()
+    .find(|candidate| candidate.exists())
+}
