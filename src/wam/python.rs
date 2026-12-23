@@ -208,4 +208,102 @@ impl PyHostHooks {
         Ok(self.insert_object(obj))
     }
 
+    fn call_with_gil(&self, func: &Term, args: &[Term], py: Python<'_>) -> Result<Term, String> {
+        match func {
+            Term::Atom(tag) if tag == PY_EMPTY_TUPLE => Ok(Term::List(Vec::new())),
+            Term::Compound(tag, inner) if tag == PY_EMPTY_TUPLE && inner.is_empty() => {
+                Ok(Term::List(Vec::new()))
+            }
+            Term::Compound(tag, inner) if tag == PY_VAL => {
+                let [val] = inner.as_slice() else {
+                    return Err(format!("py-call: malformed value wrapper {func:?}"));
+                };
+                let py_val = self.term_to_py(val, py)?;
+                self.py_to_term(&py_val)
+            }
+            Term::Compound(tag, inner) if tag == PY_RESOLVE => {
+                let [target] = inner.as_slice() else {
+                    return Err(format!("py-call: malformed resolve wrapper {func:?}"));
+                };
+                if matches!(target, Term::Compound(h, _) if h == GND) {
+                    return Ok(target.clone());
+                }
+                match target {
+                    Term::Atom(name) => {
+                        let resolved = resolve_python_name(name, py)?;
+                        self.py_to_term(&resolved)
+                    }
+                    Term::Compound(h, parts) if h == STR => {
+                        let [Term::Atom(name)] = parts.as_slice() else {
+                            return Err(format!("py-call: malformed string term {target:?}"));
+                        };
+                        let resolved = resolve_python_name(name, py)?;
+                        self.py_to_term(&resolved)
+                    }
+                    other => {
+                        let py_val = self.term_to_py(other, py)?;
+                        self.py_to_term(&py_val)
+                    }
+                }
+            }
+            Term::Atom(head) => {
+                if let Some(method_name) = validate_leading_dot_method(head, args.len())? {
+                    let py_args = self.terms_to_py(args, py)?;
+                    let res = call_leading_dot_method(head, method_name, &py_args, py)?;
+                    self.py_to_term(&res)
+                } else {
+                    let callee = resolve_python_name(head, py)?;
+                    let py_args = self.terms_to_py(args, py)?;
+                    let res = call_python_callable(&callee, &py_args, py)?;
+                    self.py_to_term(&res)
+                }
+            }
+            Term::Compound(h, parts) if h == STR => {
+                let [Term::Atom(name)] = parts.as_slice() else {
+                    return Err(format!("py-call: malformed string term {func:?}"));
+                };
+                let callee = resolve_python_name(name, py)?;
+                let py_args = self.terms_to_py(args, py)?;
+                let res = call_python_callable(&callee, &py_args, py)?;
+                self.py_to_term(&res)
+            }
+            other => {
+                let callee = self.term_to_py(other, py)?;
+                let py_args = self.terms_to_py(args, py)?;
+                let res = call_python_callable(&callee, &py_args, py)?;
+                self.py_to_term(&res)
+            }
+        }
+    }
+}
+
+#[cfg(feature = "python-bridge")]
+impl HostCallHooks for PyHostHooks {
+    fn call(&mut self, _space: &str, func: &Term, args: &[Term]) -> Result<Term, HostCallError> {
+        Python::with_gil(|py| self.call_with_gil(func, args, py)).map_err(HostCallError::new)
+    }
+
+    fn eval(&mut self, _space: &str, code: &str) -> Result<Term, HostCallError> {
+        Python::with_gil(|py| {
+            let res = eval_python_code(code, py, "py-eval: invalid code string", "py-eval: error")?;
+            self.py_to_term(&res)
+        })
+        .map_err(HostCallError::new)
+    }
+}
+
+/// Fallback `HostCallHooks` when the `python-bridge` feature is disabled.
+#[cfg(not(feature = "python-bridge"))]
+#[derive(Default)]
+pub(super) struct PyHostHooks;
+
+#[cfg(not(feature = "python-bridge"))]
+impl HostCallHooks for PyHostHooks {
+    fn call(&mut self, _space: &str, _func: &Term, _args: &[Term]) -> Result<Term, HostCallError> {
+        Err(HostCallError::new(DISABLED_PY_CALL_ERROR))
+    }
+
+    fn eval(&mut self, _space: &str, _code: &str) -> Result<Term, HostCallError> {
+        Err(HostCallError::new(DISABLED_PY_EVAL_ERROR))
+    }
 }
