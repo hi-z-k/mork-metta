@@ -274,6 +274,163 @@ impl QueryEngine {
         res
     }
 
+    fn try_hit_by_shape(
+        &mut self,
+        machine: &mut Machine,
+        sigs: &Sigs,
+        e: &Expr,
+        shape_hash: u64,
+    ) -> Result<Option<Vec<Expr>>, WamError> {
+        // Fast check: only extract shape + args if any cached entry has matching hash or structure.
+        // Note: `CachedQuery` stores `shape_hash` to reject non-matching entries in O(1) without allocating.
+        let mut matched_pos = None;
+        for (idx, entry) in self.cache.iter().enumerate() {
+            if entry.shape_hash == shape_hash {
+                matched_pos = Some(idx);
+                break;
+            }
+        }
+        let Some(pos) = matched_pos else {
+            return Ok(None);
+        };
+        let Some(extracted) = extract_query_shape(e, sigs) else {
+            return Ok(None);
+        };
+        if self.cache[pos].shape != extracted.shape {
+            // Hash collision fallback: linear scan by full structural equality.
+            let Some(exact_pos) = self
+                .cache
+                .iter()
+                .position(|entry| entry.shape_hash == shape_hash && entry.shape == extracted.shape)
+            else {
+                return Ok(None);
+            };
+            return self
+                .run_cache_hit(machine, exact_pos, extracted.args)
+                .map(Some);
+        }
+        self.run_cache_hit(machine, pos, extracted.args).map(Some)
+    }
+
+    fn run_cache_hit(
+        &mut self,
+        machine: &mut Machine,
+        pos: usize,
+        mut call_args: Vec<Term>,
+    ) -> Result<Vec<Expr>, WamError> {
+        self.use_counter += 1;
+        self.cache[pos].last_used = self.use_counter;
+        self.misses_since_hit = 0;
+        self.admit_cooldown = 0;
+        let pred_name = self.cache[pos].pred_name.clone();
+        self.metrics.cache_hits += 1;
+
+        call_args.push(Term::Var("Res".into()));
+        self.run_for_var_and_sync(machine, &pred_name, &call_args)
+    }
+
+    fn should_admit_shape(&mut self, shape_hash: u64) -> bool {
+        if self.admit_cooldown > 0 {
+            self.admit_cooldown -= 1;
+            return false;
+        }
+        if !self.seen_hashes.contains(&shape_hash) {
+            self.seen_hashes[self.seen_pos] = shape_hash;
+            self.seen_pos = (self.seen_pos + 1) % SEEN_RING_LEN;
+            return false;
+        }
+        if self.cache.len() >= MAX_CACHED_SHAPES {
+            self.misses_since_hit += 1;
+            if self.misses_since_hit >= THRASH_MISS_LIMIT {
+                self.admit_cooldown = THRASH_COOLDOWN_QUERIES;
+                self.misses_since_hit = 0;
+                return false;
+            }
+        }
+        true
+    }
+
+    fn eval_cached(
+        &mut self,
+        machine: &mut Machine,
+        defs: &HashMap<String, Vec<usize>>,
+        dynamic: &[(String, usize)],
+        cfg: LowerConfig<'_>,
+        shape_hash: u64,
+        extracted: ExtractedShape,
+    ) -> Result<Vec<Expr>, WamError> {
+        self.use_counter += 1;
+        let stamp = self.use_counter;
+
+        if let Some(pos) = self
+            .cache
+            .iter()
+            .position(|entry| entry.shape_hash == shape_hash && entry.shape == extracted.shape)
+        {
+            return self.run_cache_hit(machine, pos, extracted.args);
+        }
+
+        if self.cache.len() >= MAX_CACHED_SHAPES {
+            self.evict_lru(machine);
+        }
+
+        let slot_id = self
+            .free_slots
+            .pop()
+            .expect("free slot available after eviction");
+        let pred_name = format!("$qc_{slot_id}");
+        let aux_prefix = format!("$qc_{slot_id}_a");
+
+        let mut head_args: Vec<Term> = (0..extracted.param_count)
+            .map(|i| Term::Var(format!("V___qp{i}")))
+            .collect();
+        let res_var = Term::Var("Res".into());
+        head_args.push(res_var.clone());
+
+        let mut lowerer = Lowerer::with_dynamic(defs, dynamic)
+            .with_config(cfg)
+            .with_aux_prefix(&aux_prefix);
+        let mut goals = Vec::new();
+        if let Err(err) = lowerer.body(&extracted.shape, &res_var, &mut goals) {
+            self.free_slots.push(slot_id);
+            return Err(WamError(err));
+        }
+
+        let clause = Term::Compound(
+            ":-".into(),
+            vec![
+                Term::Compound(pred_name.clone(), head_args),
+                conjunction(goals),
+            ],
+        );
+        let mut clauses = lowerer.take_aux();
+        clauses.push(clause);
+
+        let pre_compile_len = machine.code_len();
+        let region = match machine.compile_query_region(clauses) {
+            Ok(r) => r,
+            Err(err) => {
+                self.sync_code_base_after_run(machine, pre_compile_len);
+                self.free_slots.push(slot_id);
+                return Err(WamError(err));
+            }
+        };
+        self.metrics.compiles += 1;
+
+        self.cache.push(CachedQuery {
+            shape_hash,
+            shape: extracted.shape,
+            slot_id,
+            pred_name: pred_name.clone(),
+            region,
+            last_used: stamp,
+        });
+
+        let mut call_args = extracted.args;
+        call_args.push(Term::Var("Res".into()));
+        self.run_for_var_and_sync(machine, &pred_name, &call_args)
+    }
+
     fn evict_lru(&mut self, machine: &mut Machine) {
         let Some((victim_idx, _)) = self
             .cache
