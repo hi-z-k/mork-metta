@@ -162,7 +162,7 @@ apply_p(L, L).
 
 rt_special_(quote). rt_special_(if). rt_special_(let). rt_special_(chain).
 rt_special_(superpose). rt_special_(collapse). rt_special_(empty). rt_special_('|->').
-rt_special_('Predicate').
+rt_special_('Predicate'). rt_special_('py-call'). rt_special_('py-eval').
 
 rt_value_('+'). rt_value_('-'). rt_value_('*'). rt_value_('/'). rt_value_('%').
 rt_value_('<'). rt_value_('>'). rt_value_('<='). rt_value_('>='). rt_value_('==').
@@ -180,6 +180,16 @@ rt_(retractPredicate, [P], O) :- retract_predicate_p(P, O).
 rt_(translatePredicate, [P], O) :- translate_predicate_p(P, O).
 rt_(import_prolog_function, [P], O) :- import_prolog_function_p(P, O).
 rt_('add-translator-rule!', [P], O) :- add_translator_rule_p(P, O).
+rt_('py-eval', [Arg], O) :- !, eval_p(Arg, Val), py_eval_p(Val, O).
+rt_('py-eval', Args, _) :- !,
+    length(Args, N), number_chars(N, NCs),
+    append("py-eval: expected 1 arg (a string of Python code), got ", NCs, Chars),
+    atom_chars(Message, Chars), throw('$host_error'(Message)).
+rt_('py-call', [Arg], O) :- !, rt_py_call_(Arg, O).
+rt_('py-call', Args, _) :- !,
+    length(Args, N), number_chars(N, NCs),
+    append("py-call: expected 1 arg (a Python expression), got ", NCs, Chars),
+    atom_chars(Message, Chars), throw('$host_error'(Message)).
 
 rt_(quote, [X], X).
 rt_(empty, _, _) :- fail.
@@ -207,12 +217,37 @@ rt_(or, [A,B], O) :- ( ( A == 'True' ; B == 'True' ) -> O = 'True' ; O = 'False'
 rt_(not, [A], O) :- ( A == 'True' -> O = 'False' ; O = 'True' ).
 rt_bool_(G, O) :- ( call(G) -> O = 'True' ; O = 'False' ).
 
+py_eval_p('$str'(Code), O) :- atom(Code), !, '$host_eval'('&self', Code, O).
+py_eval_p(Other, _) :-
+    repr_cs_(Other, Value), append("py-eval: expected a string, got ", Value, Chars),
+    atom_chars(Message, Chars), throw('$host_error'(Message)).
+
+rt_py_call_([H|As], O) :-
+    atom(H), H == 'py-call', !,
+    (   As = [Inner] -> rt_py_call_(Inner, O)
+    ;   As \== [] -> rt_py_call_(As, O)
+    ;   throw('$host_error'('py-call: nested py-call needs an argument'))
+    ).
+rt_py_call_([H|As], O) :-
+    atom(H), H == 'py-eval', !,
+    (   As = [Code|_] -> eval_p(Code, Val), py_eval_p(Val, O)
+    ;   throw('$host_error'('py-call: nested py-eval needs an argument'))
+    ).
+rt_py_call_([H|As], O) :- atom(H), !, eval_args_(As, Vs), '$host_call'('&self', H, Vs, O).
+rt_py_call_(['$str'(H)|As], O) :- atom(H), !, eval_args_(As, Vs), '$host_call'('&self', '$str'(H), Vs, O).
+rt_py_call_([H|As], O) :- !, eval_p(H, HV), eval_args_(As, Vs), '$host_call'('&self', HV, Vs, O).
+rt_py_call_(X, O) :- var(X), !, '$host_call'('&self', '$py_val'(X), [], O).
+rt_py_call_([], O) :- !, '$host_call'('&self', '$py_empty_tuple', [], O).
+rt_py_call_(X, O) :- atom(X), !, '$host_call'('&self', '$py_resolve'(X), [], O).
+rt_py_call_(X, O) :- eval_p(X, Val), '$host_call'('&self', '$py_val'(Val), [], O).
+
 % repr_p(+Value, -Str): MeTTa text of a value as a string term.
 repr_p(V, '$str'(A)) :- repr_cs_(V, Cs), atom_chars(A, Cs).
 repr_cs_(V, "$_") :- var(V), !.
 repr_cs_(V, Cs) :- number(V), !, number_chars(V, Cs).
 repr_cs_('$dec'(A), Cs) :- !, atom_chars(A, Cs).
 repr_cs_('$str'(A), Cs) :- !, atom_chars(A, Inner), append(["\"", Inner, "\""], Cs).
+repr_cs_('$gnd'(Id), Cs) :- integer(Id), !, number_chars(Id, NCs), append(["<PyObject#", NCs, ">"], Cs).
 repr_cs_([], "()") :- !.
 repr_cs_(A, Cs) :- atom(A), !, atom_chars(A, Cs).
 repr_cs_(L, Cs) :- L = [_|_], !, repr_items_(L, Parts), append(Parts, Body), append(["(", Body, ")"], Cs).
@@ -379,6 +414,7 @@ gt_(X, '%Undefined%') :- var(X), !.
 gt_(X, 'Number') :- number(X), !.
 gt_('$dec'(A), 'Number') :- atom(A), !.
 gt_('$str'(_), 'String') :- !.
+gt_('$gnd'(_), '%Undefined%') :- !.
 gt_(X, 'Bool') :- atom(X), memberchk(X, ['True','False',true,false]), !.
 gt_(X, T) :- atom(X), X \== [], !,
     findall(Ty, ( space_match_('&self', [':', X, Ty]) ; builtin_type_(X, Ty) ), Tys),
@@ -405,6 +441,7 @@ get_metatype_p(X, 'Variable') :- var(X), !.
 get_metatype_p(X, 'Grounded') :- number(X), !.
 get_metatype_p('$dec'(A), 'Grounded') :- atom(A), !.
 get_metatype_p('$str'(_), 'Grounded') :- !.
+get_metatype_p('$gnd'(Id), 'Grounded') :- integer(Id), !.
 get_metatype_p(X, 'Grounded') :- atom(X), memberchk(X, ['True','False',true,false,+,-,*,/,<,>,<=,>=,==,and,or,not]), !.
 get_metatype_p(X, 'Expression') :- ( X == [] ; X = [_|_] ), !.
 get_metatype_p(_, 'Symbol').
