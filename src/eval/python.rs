@@ -334,6 +334,22 @@ pub(crate) fn eval_python_code<'py>(
         .map_err(|e| format!("{eval_prefix}: {e}"))
 }
 
+/// Convert a MeTTa symbol or string payload to a Python int, float, or str matching `atom_to_py`.
+#[cfg(feature = "python-bridge")]
+pub(crate) fn str_or_sym_to_py<'py>(
+    s: &str,
+    py: pyo3::Python<'py>,
+) -> pyo3::Bound<'py, pyo3::types::PyAny> {
+    use pyo3::prelude::*;
+    if let Ok(val) = s.parse::<i64>() {
+        val.into_py(py).into_bound(py)
+    } else if let Ok(val) = s.parse::<f64>() {
+        val.into_py(py).into_bound(py)
+    } else {
+        pyo3::types::PyString::new(py, s).into_any()
+    }
+}
+
 /// Convert a MeTTa Atom to a Python object.
 #[cfg(feature = "python-bridge")]
 fn atom_to_py<'py>(
@@ -342,27 +358,8 @@ fn atom_to_py<'py>(
 ) -> Result<pyo3::Bound<'py, pyo3::types::PyAny>, String> {
     use pyo3::prelude::*;
     match atom {
-        Atom::Sym(sym) => {
-            let s = sym.as_str();
-            if let Ok(val) = s.parse::<i64>() {
-                Ok(val.into_py(py).into_bound(py))
-            } else if let Ok(val) = s.parse::<f64>() {
-                Ok(val.into_py(py).into_bound(py))
-            } else {
-                let ps: pyo3::Bound<'_, pyo3::types::PyString> = pyo3::types::PyString::new(py, s);
-                Ok(ps.into_any())
-            }
-        }
-        Atom::Str(s) => {
-            if let Ok(val) = s.parse::<i64>() {
-                Ok(val.into_py(py).into_bound(py))
-            } else if let Ok(val) = s.parse::<f64>() {
-                Ok(val.into_py(py).into_bound(py))
-            } else {
-                let ps: pyo3::Bound<'_, pyo3::types::PyString> = pyo3::types::PyString::new(py, s);
-                Ok(ps.into_any())
-            }
-        }
+        Atom::Sym(sym) => Ok(str_or_sym_to_py(sym.as_str(), py)),
+        Atom::Str(s) => Ok(str_or_sym_to_py(s, py)),
         Atom::Num(n) => match n {
             Int(i) => {
                 let is = i.to_string();
