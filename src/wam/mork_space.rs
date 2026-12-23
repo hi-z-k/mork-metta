@@ -291,3 +291,102 @@ fn space_term(atom: &Atom, index: usize) -> Result<Term, String> {
         Atom::Closure(_) | Atom::Gnd(_) => Err("unsupported WAM space atom".to_owned()),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use dashu::Decimal;
+
+    #[test]
+    fn space_expr_compound_preserves_distinct_variables() {
+        let term = Term::Compound(
+            "pair".into(),
+            vec![Term::Var("X".into()), Term::Var("Y".into())],
+        );
+        let expr = space_expr(&term).unwrap();
+        assert_eq!(
+            expr,
+            Expr::List(
+                vec![
+                    Expr::Symbol("pair".into()),
+                    Expr::Symbol("$X".into()),
+                    Expr::Symbol("$Y".into()),
+                ]
+                .into()
+            )
+        );
+    }
+
+    #[test]
+    fn space_expr_compound_preserves_repeated_variable() {
+        let term = Term::Compound(
+            "dup".into(),
+            vec![Term::Var("X".into()), Term::Var("X".into())],
+        );
+        let expr = space_expr(&term).unwrap();
+        assert_eq!(
+            expr,
+            Expr::List(
+                vec![
+                    Expr::Symbol("dup".into()),
+                    Expr::Symbol("$X".into()),
+                    Expr::Symbol("$X".into()),
+                ]
+                .into()
+            )
+        );
+    }
+
+    #[test]
+    fn space_expr_string_via_back() {
+        let term = Term::Compound(STR.to_string(), vec![Term::atom("hello")]);
+        let expr = space_expr(&term).unwrap();
+        assert_eq!(expr, Expr::Str("hello".into()));
+    }
+
+    #[test]
+    fn space_expr_decimal_via_back() {
+        let value: Decimal = "1.234567890123456789".parse().unwrap();
+        let term = Term::Compound(DEC.to_string(), vec![Term::atom(canonical_decimal(&value))]);
+        let expr = space_expr(&term).unwrap();
+        assert_eq!(expr, Expr::Number(Numeric::Dec(value)));
+    }
+
+    #[test]
+    fn ground_match_preserves_exact_hits_and_misses() {
+        let spaces = SharedMorkSpaces::default();
+        let mut hooks = MorkHooks::with_shared(spaces.clone());
+        let key = |n| {
+            Term::list([
+                Term::atom("record"),
+                Term::list([Term::integer(n), Term::atom("[]")]),
+                Term::compound(STR, [Term::atom("é")]),
+                Term::compound(DEC, [Term::atom("1.25")]),
+            ])
+        };
+        let record = key(1);
+        hooks.add("&self", &record).unwrap();
+        hooks.add("&self", &record).unwrap();
+        hooks
+            .add(
+                "&self",
+                &Term::list([
+                    Term::atom("record"),
+                    Term::Var("Key".into()),
+                    Term::Var("Text".into()),
+                    Term::Var("Decimal".into()),
+                ]),
+            )
+            .unwrap();
+        let rows = spaces.matches("&self", &record).unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(space_expr(&rows[0]).unwrap(), space_expr(&record).unwrap());
+        assert!(spaces.matches("&self", &key(2)).unwrap().is_empty());
+
+        let invalid = Term::compound(DEC, [Term::integer(1)]);
+        assert_eq!(
+            spaces.matches("&self", &invalid).unwrap_err(),
+            "malformed decimal term"
+        );
+    }
+}
