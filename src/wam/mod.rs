@@ -972,18 +972,72 @@ pub fn show(e: &Expr) -> String {
 /// # Errors
 /// Returns the first parse, lowering or evaluation error.
 pub fn run_source(src: &str) -> Result<Vec<String>, WamError> {
-    let forms = crate::parser::parse_forms(src)?;
+    Ok(format_all_answers(run_source_results(src, None)?))
+}
+
+/// Runs MeTTa source and formats the first answer per runnable like the VM CLI.
+pub fn run_source_cli(src: &str) -> Result<Vec<String>, WamError> {
+    Ok(cli_lines(run_source_results(src, None)?))
+}
+
+/// Runs a file with relative imports resolved against its directory and formats CLI output.
+///
+/// # Errors
+/// Returns a `WamError` on read, parse, lowering, or evaluation failure.
+pub fn run_file_cli(path: &Path) -> Result<Vec<String>, WamError> {
+    Ok(cli_lines(run_file_results(path)?))
+}
+
+/// Runs a file and formats the complete answer list for each runnable.
+///
+/// # Errors
+/// Returns a `WamError` on read, parse, lowering, or evaluation failure.
+pub fn run_file_all(path: &Path) -> Result<Vec<String>, WamError> {
+    Ok(format_all_answers(run_file_results(path)?))
+}
+
+fn run_file_results(path: &Path) -> Result<Vec<Vec<Expr>>, WamError> {
+    let src = std::fs::read_to_string(path)
+        .map_err(|e| WamError(format!("cannot read '{}': {e}", path.display())))?;
+    run_source_results(&src, Some(path))
+}
+
+fn format_all_answers(results: Vec<Vec<Expr>>) -> Vec<String> {
+    results
+        .into_iter()
+        .map(|items| format!("[{}]", items.iter().map(show).collect::<Vec<_>>().join(", ")))
+        .collect()
+}
+
+fn cli_lines(results: Vec<Vec<Expr>>) -> Vec<String> {
+    results
+        .into_iter()
+        .filter_map(|items| items.first().map(show))
+        .collect()
+}
+
+fn run_source_results(src: &str, path: Option<&Path>) -> Result<Vec<Vec<Expr>>, WamError> {
+    let forms = parse_forms(src)?;
+    if forms.is_empty() {
+        return Ok(Vec::new());
+    }
     let mut wam = Wam::new();
-    wam.load(src)?;
-    let mut lines = Vec::new();
+    if let Some(path) = path {
+        let canonical = std::fs::canonicalize(path)
+            .map_err(|e| WamError(format!("cannot resolve '{}': {e}", path.display())))?;
+        // A nested import back to the CLI entry file must not re-enter its runnables.
+        wam.imported_files
+            .insert(canonical, ImportedFile::default());
+    }
+    let current_dir = path.map_or(Path::new("."), source_directory);
+    wam.load_forms(src, &forms, current_dir, None)?;
+    let mut results = Vec::new();
     for form in &forms {
-        if let crate::parser::TopForm::Runnable(e) = form {
-            let results = wam.eval(e)?;
-            let items: Vec<String> = results.iter().map(show).collect();
-            lines.push(format!("[{}]", items.join(", ")));
+        if let TopForm::Runnable(e) = form {
+            results.push(wam.eval_from_dir(e, current_dir)?);
         }
     }
-    Ok(lines)
+    Ok(results)
 }
 
 /// Finds calls `(f .. sym ..)` where `sym` fills an `Atom`-typed slot of `f`, and builds the
