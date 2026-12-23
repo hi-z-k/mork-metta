@@ -205,3 +205,62 @@ impl QueryEngine {
 
 }
 
+/// Checks if `e` is a direct call `(h arg1 .. argN)` to an installed user predicate `h/(N+1)`
+/// whose arguments are simple scalar values/variables (no nested calls, no deferred goals).
+fn try_direct_call<'a>(
+    defs: DefsView<'_>,
+    cfg: LowerConfig<'_>,
+    e: &'a Expr,
+) -> Option<(&'a str, Vec<Term>)> {
+    let Expr::List(items) = e else {
+        return None;
+    };
+    let (Expr::Symbol(h), rest) = items.split_first()? else {
+        return None;
+    };
+    if h.starts_with('$')
+        || is_builtin(h)
+        || cfg.translator_rules.contains(h)
+        || !defs.has_arity(h, rest.len())
+    {
+        return None;
+    }
+
+    // Check `rest.len() + 1` fits within Scryer's register file.
+    if rest.len() >= 1023 {
+        return None;
+    }
+
+    let mut args = Vec::with_capacity(rest.len() + 1);
+    for a in rest {
+        let term = scalar_arg_to_term(a)?;
+        args.push(term);
+    }
+    args.push(Term::Var("Res".into()));
+    Some((h.as_str(), args))
+}
+
+/// Converts a scalar/variable MeTTa argument to a Prolog `Term` if it behaves identically
+/// under both quoted (`Atom`/`Expression` sig) and evaluated (`operand`) lowering.
+fn scalar_arg_to_term(e: &Expr) -> Option<Term> {
+    match e {
+        Expr::Number(Numeric::Int(i)) if i64::try_from(i).is_ok() => Some(Term::Integer(i.clone())),
+        Expr::Str(s) => Some(Term::Compound(STR.into(), vec![Term::Atom(s.clone())])),
+        Expr::Symbol(s) => {
+            if let Some(name) = s.strip_prefix('$') {
+                Some(Term::Var(format!("V_{name}")))
+            } else if s == "Empty" {
+                None
+            } else {
+                let atom = match s.as_str() {
+                    "true" => "True",
+                    "false" => "False",
+                    other => other,
+                };
+                Some(Term::Atom(atom.to_string()))
+            }
+        }
+        _ => None,
+    }
+}
+
