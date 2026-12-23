@@ -120,6 +120,8 @@ pub struct Lowerer<'d> {
     atom_vars: Vec<String>,
     /// Variable names known to hold numbers at this point (proved by a comparison).
     num_vars: Vec<String>,
+    /// True when lowering the numeric fast copy `f$num` whose `num_vars` are guaranteed Prolog numbers.
+    in_num_copy: bool,
     /// Arithmetic temp var name -> the `V_` vars whose number/1 check guards it.
     temp_src: Vec<(String, Vec<String>)>,
     /// The rule being lowered: (name, arity without Out). Self-calls whose args are all numbers go to `num_name(name)`.
@@ -337,6 +339,7 @@ impl<'d> Lowerer<'d> {
             sigs: None,
             atom_vars: Vec::new(),
             num_vars: Vec::new(),
+            in_num_copy: false,
             temp_src: Vec::new(),
             cur: None,
             imported: None,
@@ -562,9 +565,30 @@ impl<'d> Lowerer<'d> {
                         .cur
                         .as_ref()
                         .is_some_and(|(n, a)| n == h && *a == args.len());
-                let callee = if to_num { num_name(h) } else { h.clone() };
-                args.push(out.clone());
-                goals.push(Term::Compound(callee, args));
+                if to_num && !self.in_num_copy {
+                    let guards: Vec<Term> = args
+                        .iter()
+                        .filter(|t| !matches!(t, Term::Integer(_)))
+                        .map(|t| Term::Compound("prolog_num_".into(), vec![t.clone()]))
+                        .collect();
+                    if guards.is_empty() {
+                        args.push(out.clone());
+                        goals.push(Term::Compound(num_name(h), args));
+                    } else {
+                        let mut num_args = args.clone();
+                        num_args.push(out.clone());
+                        args.push(out.clone());
+                        goals.push(if_then_else(
+                            conjunction(guards),
+                            Term::Compound(num_name(h), num_args),
+                            Term::Compound(h.clone(), args),
+                        ));
+                    }
+                } else {
+                    let callee = if to_num { num_name(h) } else { h.clone() };
+                    args.push(out.clone());
+                    goals.push(Term::Compound(callee, args));
+                }
             } else if self.imported.is_some_and(|set| set.contains(h)) {
                 args.push(out.clone());
                 goals.push(Term::Compound(h.clone(), args));
@@ -689,6 +713,7 @@ impl<'d> Lowerer<'d> {
         if num && pats.is_empty() {
             return Ok(None);
         }
+        self.in_num_copy = num;
         self.cur = (!pats.is_empty()).then(|| (name.clone(), pats.len()));
         if num {
             for p in pats {
@@ -777,6 +802,18 @@ impl<'d> Lowerer<'d> {
             {
                 let (av, _) = self.operand(a, goals)?;
                 let (bv, _) = self.operand(b, goals)?;
+                if self.in_num_copy {
+                    return Ok((
+                        Term::Compound(
+                            "=:=".into(),
+                            vec![
+                                Term::Integer(0.into()),
+                                Term::Compound("rem".into(), vec![av, bv]),
+                            ],
+                        ),
+                        Vec::new(),
+                    ));
+                }
                 let mut cond_goals = Vec::new();
                 let an = self.num_operand(av, &mut cond_goals);
                 let bn = self.num_operand(bv, &mut cond_goals);
@@ -795,13 +832,13 @@ impl<'d> Lowerer<'d> {
             && matches!(sym.as_str(), "<" | ">" | "<=" | ">=" | "==")
             && !self.defs.contains(sym)
         {
-            let (av, _) = self.operand(a, goals)?;
-            let (bv, _) = self.operand(b, goals)?;
+            let (av, ak) = self.operand(a, goals)?;
+            let (bv, bk) = self.operand(b, goals)?;
             let mut proved = Vec::new();
             if sym != "==" {
                 for t in [&av, &bv] {
                     if let Term::Var(n) = t {
-                        if n.starts_with("V_") {
+                        if n.starts_with("V_") && !self.in_num_copy {
                             proved.push(n.clone());
                         } else if let Some((_, srcs)) = self.temp_src.iter().find(|(k, _)| k == n) {
                             proved.extend(srcs.iter().cloned());
@@ -812,6 +849,9 @@ impl<'d> Lowerer<'d> {
             let op = if sym == "<=" { "=<" } else { sym.as_str() };
             if sym == "==" {
                 return Ok((Term::Compound("metta_eq_".into(), vec![av, bv]), proved));
+            }
+            if self.in_num_copy && ak && bk {
+                return Ok((Term::Compound(op.into(), vec![av, bv]), proved));
             }
             let mut cond_goals = Vec::new();
             let an = self.num_operand(av, &mut cond_goals);
@@ -1108,7 +1148,9 @@ impl<'d> Lowerer<'d> {
                     ],
                 );
                 if ak && bk {
-                    if matches!(av, Term::Integer(_)) && matches!(bv, Term::Integer(_)) {
+                    if self.in_num_copy
+                        || (matches!(av, Term::Integer(_)) && matches!(bv, Term::Integer(_)))
+                    {
                         goals.push(eval);
                     } else {
                         let an = self.num_operand(av.clone(), goals);
@@ -1145,34 +1187,22 @@ impl<'d> Lowerer<'d> {
                     })
                     .collect();
                 let both_numbers = conjunction(checks);
-                let mut dec_goals = Vec::new();
-                let an = self.num_operand(av.clone(), &mut dec_goals);
-                let bn = if bv == av {
-                    an.clone()
-                } else {
-                    self.num_operand(bv.clone(), &mut dec_goals)
-                };
-                let dec_eval = Term::Compound(
-                    "is".into(),
+                let fallback = Term::Compound(
+                    "dec_arith_".into(),
                     vec![
+                        Term::Atom(op_name.to_string()),
+                        Term::Atom(h.to_string()),
+                        av,
+                        bv,
                         out.clone(),
-                        Term::Compound(op_name.to_string(), vec![an, bn]),
                     ],
-                );
-                let data = unify(
-                    out.clone(),
-                    Term::List(vec![Term::Atom(h.to_string()), av, bv]),
                 );
                 if let Term::Var(on) = out
                     && !guarded.is_empty()
                 {
                     self.temp_src.push((on.clone(), guarded));
                 }
-                goals.push(if_then_else(
-                    both_numbers,
-                    eval,
-                    if_then_else(conjunction(dec_goals), dec_eval, data),
-                ));
+                goals.push(if_then_else(both_numbers, eval, fallback));
                 Ok(true)
             }
             _ => Ok(false),
