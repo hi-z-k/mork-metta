@@ -5,7 +5,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use wam_core::Term;
+use scryer_prolog::Term;
 
 use super::python::{HOST_ERROR, PY_EMPTY_TUPLE, PY_RESOLVE, PY_VAL};
 use crate::atom::Numeric;

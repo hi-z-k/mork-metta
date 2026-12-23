@@ -3,7 +3,7 @@
 //! Opaque Python objects stay stored in a Rust-side handle table keyed by
 //! monotonic `u64` IDs, surfaced on the WAM heap as `'$gnd'(Id)`.
 
-use wam_core::{HostCallError, HostCallHooks, Term};
+use scryer_prolog::{HostCallError, HostCallHooks, Term};
 
 #[cfg(feature = "python-bridge")]
 use std::collections::HashMap;

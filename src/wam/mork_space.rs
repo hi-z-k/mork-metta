@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use wam_core::{SpaceHookError, SpaceHooks, Term};
+use scryer_prolog::{SpaceHookError, SpaceHooks, Term};
 
 use crate::atom::{Atom, Numeric};
 use crate::parser::{Expr, expr_to_atom};
