@@ -39,6 +39,9 @@ const MAX_SHAPE_PARAMS: usize = 64;
 /// Transient predicate name for one-shot queries and bootstrap chunks.
 const TRANSIENT_PRED: &str = "$qt";
 const TRANSIENT_AUX_PREFIX: &str = "$qt_a";
+#[cfg(test)]
+const BOOTSTRAP_PRED: &str = "$qb";
+
 /// Non-cacheable forms: runtime evaluation/parsing, imports, dynamic space/rule/state mutations,
 /// or CLP constraints.
 const UNCACHEABLE_HEADS: &[&str] = &[
@@ -140,6 +143,21 @@ impl QueryEngine {
         self.cache.len()
     }
 
+    #[cfg(test)]
+    pub(super) fn query_code_base(&self) -> usize {
+        self.query_code_base
+    }
+
+    #[cfg(test)]
+    pub(super) fn set_cache_enabled(&mut self, machine: &mut Machine, enabled: bool) {
+        if !enabled {
+            self.invalidate(machine);
+        }
+        self.cache_enabled = enabled;
+        self.reuse_identical = false;
+        self.previous_query = None;
+    }
+
     /// Invalidates and reclaims all cached query wrappers (e.g. after `Wam::load`).
     pub(super) fn invalidate(&mut self, machine: &mut Machine) {
         self.previous_query = None;
@@ -159,6 +177,24 @@ impl QueryEngine {
         self.misses_since_hit = 0;
         self.admit_cooldown = 0;
         self.query_code_base = machine.code_len();
+    }
+
+    /// Compiles and executes one bootstrap chunk at zero arity, then reclaims its code.
+    #[cfg(test)]
+    pub(super) fn run_bootstrap_chunk(
+        &mut self,
+        machine: &mut Machine,
+        chunk: Vec<Term>,
+    ) -> Result<bool, WamError> {
+        let clause = Term::Compound(
+            ":-".into(),
+            vec![Term::Atom(BOOTSTRAP_PRED.into()), conjunction(chunk)],
+        );
+        self.compile_and_run_transient(machine, vec![clause], |m| {
+            m.run_predicate(BOOTSTRAP_PRED, &[])
+                .map_err(WamError)
+                .and_then(consume_bootstrap)
+        })
     }
 
     /// Compiles and executes a named zero-arity bootstrap region, then reclaims its code.
@@ -968,4 +1004,485 @@ fn push_param(term: Term, args: &mut Vec<Term>) -> Option<Expr> {
     let idx = args.len();
     args.push(term);
     Some(Expr::Symbol(format!("$__qp{idx}")))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::parser::{TopForm, parse_forms};
+    use crate::wam::{Wam, show};
+
+    fn parse_runnable(src: &str) -> Expr {
+        let forms = parse_forms(src).expect("valid runnable");
+        let TopForm::Runnable(e) = &forms[0] else {
+            panic!("expected runnable in {src:?}");
+        };
+        e.clone()
+    }
+
+    fn eval_str(wam: &mut Wam, q: &str) -> Vec<String> {
+        let e = parse_runnable(q);
+        wam.eval(&e)
+            .expect("eval succeeds")
+            .iter()
+            .map(show)
+            .collect()
+    }
+
+    #[test]
+    fn consecutive_identical_queries_reuse_code_and_reload_invalidates_it() {
+        let mut wam = Wam::new();
+        wam.load("(item 1 42)").unwrap();
+        for _ in 0..4 {
+            assert_eq!(
+                eval_str(&mut wam, "!(collapse (match &self (item 1 $x) $x))"),
+                ["(42)"]
+            );
+        }
+        assert_eq!(wam.query_cached_len(), 1);
+        assert_eq!(wam.query_metrics().compiles, 2);
+        wam.load("(item 1 43)").unwrap();
+        assert_eq!(wam.query_cached_len(), 0);
+        let rows = eval_str(&mut wam, "!(collapse (match &self (item 1 $x) $x))");
+        assert!(rows == ["(42 43)"] || rows == ["(43 42)"]);
+    }
+
+    #[test]
+    fn rule_load_reclaims_identical_query_code_before_installing_rules() {
+        let mut wam = Wam::new();
+        let mut control = Wam::new();
+        for n in 0..3 {
+            let rule = format!("(= (retain-{n}) {n})");
+            wam.load(&rule).unwrap();
+            control.load(&rule).unwrap();
+            assert_eq!(wam.code_len(), control.code_len());
+            for _ in 0..2 {
+                assert_eq!(
+                    eval_str(&mut wam, "!(collapse (match &self (missing $x) $x))"),
+                    ["()"]
+                );
+            }
+            assert_eq!(wam.query_cached_len(), 1);
+        }
+    }
+
+    #[test]
+    fn direct_invocation_runs_1_100_and_20k_inc_in_order() {
+        for cache in [false, true] {
+            let mut wam = Wam::new();
+            wam.set_query_cache_enabled(cache);
+            wam.load("(= (inc $x) (+ $x 1))").unwrap();
+            let base_code = wam.code_len();
+
+            for n in [1usize, 100, 20_000] {
+                let q = parse_runnable(&format!("!(inc {n})"));
+                let got = wam.eval(&q).unwrap();
+                assert_eq!(
+                    got.iter().map(show).collect::<Vec<_>>(),
+                    vec![(n + 1).to_string()]
+                );
+            }
+
+            let m = wam.query_metrics();
+            assert_eq!(m.direct_calls, 3);
+            assert_eq!(m.compiles, 0);
+            assert_eq!(wam.code_len(), base_code);
+        }
+    }
+
+    #[test]
+    fn alternating_constants_and_repeated_variables_preserve_semantics() {
+        for cache in [false, true] {
+            let mut wam = Wam::new();
+            wam.set_query_cache_enabled(cache);
+            wam.load(
+                "\
+(= (pick a) 1)
+(= (pick b) 2)
+(= (eqpair $x $x) same)
+(= (pair $x $y) (p $x $y))
+(= (id $x) $x)
+",
+            )
+            .unwrap();
+
+            for i in 0..100 {
+                let k = if i % 2 == 0 { "a" } else { "b" };
+                let want = if i % 2 == 0 { "1" } else { "2" };
+                assert_eq!(eval_str(&mut wam, &format!("!(pick {k})")), vec![want]);
+            }
+
+            assert_eq!(eval_str(&mut wam, "!(eqpair $x $x)"), vec!["same"]);
+            assert!(eval_str(&mut wam, "!(eqpair 1 2)").is_empty());
+            assert_eq!(eval_str(&mut wam, "!(id 42)"), vec!["42"]);
+            assert_eq!(eval_str(&mut wam, "!(pair $x $x)"), vec!["(p $_ $_)"]);
+            assert_eq!(eval_str(&mut wam, "!(+ $x $y)"), vec!["(+ $_ $_)"]);
+            assert!(wam.eval(&parse_runnable("!(id $x)")).is_err());
+        }
+    }
+
+    #[test]
+    fn zero_one_many_cut_error_and_next_query() {
+        for cache in [false, true] {
+            let mut wam = Wam::new();
+            wam.set_query_cache_enabled(cache);
+            wam.load(
+                "\
+(= (inc $x) (+ $x 1))
+(= (c) (superpose (1 2)))
+(= (c_cut) (let $_ (cut) ok))
+",
+            )
+            .unwrap();
+
+            assert!(eval_str(&mut wam, "!(Empty)").is_empty());
+            assert_eq!(eval_str(&mut wam, "!(inc 1)"), vec!["2"]);
+            assert_eq!(eval_str(&mut wam, "!(c)"), vec!["1", "2"]);
+            assert_eq!(eval_str(&mut wam, "!(c_cut)"), vec!["ok"]);
+            assert_eq!(eval_str(&mut wam, "!(let $_ (cut) 99)"), vec!["99"]);
+
+            // Division by zero throws an error in Scryer; the next query must still succeed cleanly.
+            let err = wam.eval(&parse_runnable("!(+ 1 (/ 1 0))"));
+            assert!(
+                err.is_err(),
+                "expected error on division by zero, got {err:?}"
+            );
+            assert_eq!(eval_str(&mut wam, "!(inc 41)"), vec!["42"]);
+        }
+    }
+
+    #[test]
+    fn rule_change_and_space_mutation_between_identical_calls() {
+        for cache in [false, true] {
+            let mut wam = Wam::new();
+            wam.set_query_cache_enabled(cache);
+            wam.load("(= (f $x) (+ $x 1))\n(= (d 1) 10)\n!(add-atom &self (= (d 2) 20))\n")
+                .unwrap();
+
+            assert_eq!(eval_str(&mut wam, "!(+ (f 10) 0)"), vec!["11"]);
+            assert_eq!(eval_str(&mut wam, "!(+ (f 10) 0)"), vec!["11"]);
+            // Redefining `f` via `load` must invalidate any cached query wrapper.
+            wam.load("(= (f $x) (+ $x 100))").unwrap();
+            assert_eq!(eval_str(&mut wam, "!(+ (f 10) 0)"), vec!["110"]);
+
+            // Mutating `&self` between identical queries must keep effects live.
+            assert_eq!(eval_str(&mut wam, "!(add-atom &self (fact a))"), vec!["()"]);
+            assert_eq!(eval_str(&mut wam, "!(match &self (fact $x) $x)"), vec!["a"]);
+            assert_eq!(eval_str(&mut wam, "!(add-atom &self (fact b))"), vec!["()"]);
+            assert_eq!(
+                eval_str(&mut wam, "!(match &self (fact $x) $x)"),
+                vec!["a", "b"]
+            );
+
+            // Dynamic definitions skip caching and see runtime add/remove-atom.
+            assert_eq!(eval_str(&mut wam, "!(d 1)"), vec!["10"]);
+            assert_eq!(
+                eval_str(&mut wam, "!(add-atom &self (= (d 2) 20))"),
+                vec!["()"]
+            );
+            assert_eq!(eval_str(&mut wam, "!(d 2)"), vec!["20"]);
+            assert_eq!(
+                eval_str(&mut wam, "!(remove-atom &self (= (d 1) 10))"),
+                vec!["()"]
+            );
+            assert_eq!(eval_str(&mut wam, "!(d 1)"), vec!["(d 1)"]);
+        }
+    }
+
+    #[test]
+    fn cache_reuse_and_eviction_reclaim_code_bounds() {
+        let mut wam = Wam::new();
+        wam.set_query_cache_enabled(true);
+        wam.load("(= (id $x) $x)").unwrap();
+        let base_code = wam.code_len();
+
+        // Same-shape distinct arithmetic queries admit on 2nd occurrence and hit thereafter.
+        for i in 1..=50 {
+            assert_eq!(
+                eval_str(&mut wam, &format!("!(+ {i} 1000)")),
+                vec![(i + 1000).to_string()]
+            );
+        }
+        assert_eq!(wam.query_cached_len(), 1);
+        assert_eq!(wam.query_metrics().compiles, 2);
+        assert_eq!(wam.query_metrics().cache_hits, 48);
+
+        // Exceed MAX_CACHED_SHAPES by repeating distinct structural shapes across batches of 200
+        // (< SEEN_RING_LEN) and verify bounded code, eviction, and batch compaction.
+        let mut max_code_seen = base_code;
+        for batch_start in [0usize, 200] {
+            for s in batch_start..batch_start + 200 {
+                let mut expr = format!("{}", s + 1);
+                let mut want = s + 1;
+                for b in 0..9 {
+                    if (s >> b) & 1 == 1 {
+                        expr = format!("(+ {expr} 1)");
+                        want += 1;
+                    } else {
+                        expr = format!("(id {expr})");
+                    }
+                }
+                // Run twice so 2-hit admission admits the shape.
+                assert_eq!(
+                    eval_str(&mut wam, &format!("!{expr}")),
+                    vec![want.to_string()]
+                );
+                assert_eq!(
+                    eval_str(&mut wam, &format!("!{expr}")),
+                    vec![want.to_string()]
+                );
+                max_code_seen = max_code_seen.max(wam.code_len());
+            }
+        }
+
+        let m = wam.query_metrics();
+        assert_eq!(wam.query_cached_len(), MAX_CACHED_SHAPES);
+        assert!(m.evictions > 0);
+        assert!(m.reclaimed_regions > 0);
+        assert!(
+            wam.code_len() <= base_code + 25_000,
+            "code_len exceeded expected bounded budget: base={base_code}, now={}, max={max_code_seen}",
+            wam.code_len()
+        );
+    }
+
+    #[test]
+    fn uncacheable_forms_skip_reuse_and_reclaim_transient_code() {
+        let mut wam = Wam::new();
+        wam.set_query_cache_enabled(true);
+        wam.load("(= (id $x) $x)").unwrap();
+        // Startup loads OS lazily; eval/parse may trigger it. Snapshot after explicit load.
+        wam.ensure_os().unwrap();
+        let before_code = wam.code_len();
+
+        assert_eq!(eval_str(&mut wam, "!(eval (id 7))"), vec!["7"]);
+        assert_eq!(eval_str(&mut wam, "!(parse \"(a 1)\")"), vec!["(a 1)"]);
+        assert_eq!(wam.query_cached_len(), 0);
+        assert_eq!(wam.code_len(), before_code);
+    }
+
+    #[test]
+    fn diagnostic_counts_step2_vs_step3() {
+        for cache in [false, true] {
+            let mut wam = Wam::new();
+            let mut defs_src = String::from("(= (inc $x) (+ $x 1))\n(= (id $x) $x)\n");
+            for i in 0..200 {
+                defs_src.push_str(&format!("(= (f_{i} $x) (+ $x {i}))\n"));
+            }
+            wam.load(&defs_src).unwrap();
+            wam.set_query_cache_enabled(cache);
+            let base_insns = wam.code_len();
+            let base_bytes = wam.machine.instruction_bytes();
+
+            // 1. Identical rule calls (200x !(inc 1))
+            for _ in 0..200 {
+                assert_eq!(eval_str(&mut wam, "!(inc 1)"), vec!["2"]);
+            }
+            let after_id_rule = (wam.code_len() - base_insns, wam.query_metrics());
+
+            // 2. Same-shape distinct rule calls (200x !(inc i))
+            for i in 1..=200 {
+                assert_eq!(
+                    eval_str(&mut wam, &format!("!(inc {i})")),
+                    vec![(i + 1).to_string()]
+                );
+            }
+            let after_dist_rule = (wam.code_len() - base_insns, wam.query_metrics());
+
+            // 3. Same-shape distinct builtin arithmetic (200x !( + i 1000 ))
+            for i in 1..=200 {
+                assert_eq!(
+                    eval_str(&mut wam, &format!("!(+ {i} 1000)")),
+                    vec![(i + 1000).to_string()]
+                );
+            }
+            let after_dist_arith = (wam.code_len() - base_insns, wam.query_metrics());
+
+            // 4. Unrelated rule calls (200x !(f_i i))
+            for i in 0..200 {
+                assert_eq!(
+                    eval_str(&mut wam, &format!("!(f_{i} {i})")),
+                    vec![(2 * i).to_string()]
+                );
+            }
+            let after_unrel_rules = (wam.code_len() - base_insns, wam.query_metrics());
+
+            // 5. Unrelated compound shapes repeated (2 rounds of 200 shapes > 128)
+            for _ in 0..2 {
+                for s in 0..200usize {
+                    let mut expr = format!("{}", s + 1);
+                    let mut want = s + 1;
+                    for b in 0..9 {
+                        if (s >> b) & 1 == 1 {
+                            expr = format!("(+ {expr} 1)");
+                            want += 1;
+                        } else {
+                            expr = format!("(id {expr})");
+                        }
+                    }
+                    assert_eq!(
+                        eval_str(&mut wam, &format!("!{expr}")),
+                        vec![want.to_string()]
+                    );
+                }
+            }
+            let final_insns = wam.code_len() - base_insns;
+            let final_bytes = wam.machine.instruction_bytes() - base_bytes;
+            let m = wam.query_metrics();
+            eprintln!(
+                "DIAG cache={cache}: base_bytes={base_bytes} id_rule={after_id_rule:?} dist_rule={after_dist_rule:?} dist_arith={after_dist_arith:?} unrel_rules={after_unrel_rules:?} final_retained_insns={final_insns} final_retained_bytes={final_bytes} final_metrics={m:?}"
+            );
+            assert!(
+                final_insns <= 20_000,
+                "retained insns bounded: {final_insns}"
+            );
+        }
+    }
+
+    #[test]
+    fn default_wam_disables_shape_cache_until_opted_in() {
+        let mut wam = Wam::new();
+        wam.load("(= (id $x) $x)").unwrap();
+        let base_code = wam.code_len();
+
+        for i in 1..=10 {
+            assert_eq!(
+                eval_str(&mut wam, &format!("!(+ {i} 100)")),
+                vec![(i + 100).to_string()]
+            );
+        }
+        assert_eq!(wam.query_cached_len(), 0);
+        assert_eq!(wam.query_metrics().cache_hits, 0);
+        assert_eq!(wam.code_len(), base_code);
+    }
+
+    #[test]
+    fn transient_region_reclaims_when_run_predicate_errors() {
+        let mut wam = Wam::new();
+        wam.load("(= (inc $x) (+ $x 1))").unwrap();
+        let base_code = wam.code_len();
+
+        let clause = Term::Compound(
+            ":-".into(),
+            vec![
+                Term::Compound(TRANSIENT_PRED.into(), vec![Term::Var("Res".into())]),
+                Term::Compound("=".into(), vec![Term::Var("Res".into()), Term::integer(7)]),
+            ],
+        );
+
+        let err = wam
+            .query
+            .compile_and_run_transient(&mut wam.machine, vec![clause], |m| {
+                // Force `run_predicate_for_var` to return `Err` after `compile_query_region` succeeded.
+                m.run_predicate_for_var("$missing_pred", &[Term::Var("Res".into())], "Res")
+                    .map_err(WamError)
+                    .and_then(collect_eval_results)
+            });
+        assert!(err.is_err());
+        assert_eq!(wam.code_len(), base_code);
+        assert!(
+            wam.machine
+                .run_predicate_for_var(TRANSIENT_PRED, &[Term::Var("Res".into())], "Res")
+                .is_err(),
+            "transient predicate must be unregistered after run_predicate error"
+        );
+        assert_eq!(eval_str(&mut wam, "!(+ 40 2)"), vec!["42"]);
+        assert_eq!(wam.code_len(), base_code);
+    }
+
+    #[test]
+    fn dynamic_code_sync_runs_when_query_errors_after_assertz() {
+        // 1. Direct call error after `add-atom` (`assertz`): `query_code_base` must advance.
+        {
+            let mut wam = Wam::new();
+            wam.load(
+                "(= (assert_then_boom $x) (progn (add-atom &self (= (dyn-direct) $x)) (/ 1 0)))",
+            )
+            .unwrap();
+            let pre_len = wam.code_len();
+            let err = wam.eval(&parse_runnable("!(assert_then_boom 77)"));
+            assert!(err.is_err(), "expected error from division by zero");
+            assert!(
+                wam.code_len() > pre_len,
+                "expected assertz to append dynamic code before throwing"
+            );
+            assert!(
+                wam.query_code_base() >= wam.code_len(),
+                "query_code_base ({}) must cover dynamic code ({}) after direct-call error",
+                wam.query_code_base(),
+                wam.code_len()
+            );
+            assert_eq!(eval_str(&mut wam, "!(dyn-direct)"), vec!["77"]);
+        }
+
+        // 2. Cached query error after `add-atom` (`assertz`) inside callee: `query_code_base` must
+        // advance so later cache eviction/compaction does not corrupt dynamic code.
+        {
+            let mut wam = Wam::new();
+            wam.set_query_cache_enabled(true);
+            wam.load(
+                "(= (id $x) $x)\n(= (mutate_and_fail $x) (progn (add-atom &self (= (dyn-cached) $x)) (/ 1 0)))",
+            )
+            .unwrap();
+
+            // Populate one cached shape before the failing dynamic mutation.
+            assert_eq!(eval_str(&mut wam, "!(+ 1 10)"), vec!["11"]);
+            assert_eq!(eval_str(&mut wam, "!(+ 2 10)"), vec!["12"]);
+            assert_eq!(wam.query_cached_len(), 1);
+
+            // Admit and execute `(id (mutate_and_fail <arg>))`: 1st is transient, 2nd compiles cached,
+            // 3rd hits cache; all mutate `&self` via `assertz` and then throw `(/ 1 0)`.
+            for v in [11, 22, 33] {
+                let pre_len = wam.code_len();
+                let err = wam.eval(&parse_runnable(&format!("!(id (mutate_and_fail {v}))")));
+                assert!(err.is_err());
+                assert!(wam.code_len() > pre_len);
+                assert!(
+                    wam.query_code_base() >= wam.code_len(),
+                    "query_code_base ({}) must cover dynamic code ({}) after query error",
+                    wam.query_code_base(),
+                    wam.code_len()
+                );
+            }
+
+            // Trigger cache invalidation/compaction and verify asserted dynamic rules stay intact.
+            wam.set_query_cache_enabled(false);
+            assert_eq!(eval_str(&mut wam, "!(dyn-cached)"), vec!["11", "22", "33"]);
+        }
+    }
+
+    #[test]
+    fn eval_rolls_back_lifted_aux_when_query_compilation_fails() {
+        let mut wam = Wam::new();
+        wam.load("(= (id $x) $x)").unwrap();
+        let base_code = wam.code_len();
+        let base_qcb = wam.query_code_base();
+
+        // `(collapse 7)` lowers via `Lowerer::lift` into `$qt_a0/1` before `$qt/1`, while
+        // referencing > `MAX_ARITY` (255) distinct variables in a second lifted `collapse` forces
+        // `ExceededMaxArity` inside `add_clauses` after `$qt_a0/1` has already been submitted.
+        let vars = (0..260)
+            .map(|i| format!("$x{i}"))
+            .collect::<Vec<_>>()
+            .join(" ");
+        let query = format!("!(progn (collapse 7) (collapse ({vars})))");
+        let err = wam.eval(&parse_runnable(&query)).unwrap_err();
+        assert!(!err.0.is_empty());
+        assert_eq!(wam.code_len(), base_code);
+        assert_eq!(wam.query_code_base(), base_qcb);
+        assert!(
+            wam.machine
+                .run_predicate_for_var("$qt_a0", &[Term::Var("Res".into())], "Res")
+                .is_err(),
+            "lifted auxiliary predicate must not remain installed after compile failure"
+        );
+        assert!(
+            wam.machine
+                .run_predicate_for_var("$qt", &[Term::Var("Res".into())], "Res")
+                .is_err(),
+            "failed transient wrapper must not remain installed"
+        );
+        assert_eq!(eval_str(&mut wam, "!(+ 40 2)"), vec!["42"]);
+        assert_eq!(wam.code_len(), base_code);
+    }
 }
