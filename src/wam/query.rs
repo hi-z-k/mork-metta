@@ -39,8 +39,6 @@ const MAX_SHAPE_PARAMS: usize = 64;
 /// Transient predicate name for one-shot queries and bootstrap chunks.
 const TRANSIENT_PRED: &str = "$qt";
 const TRANSIENT_AUX_PREFIX: &str = "$qt_a";
-const BOOTSTRAP_PRED: &str = "$qb";
-
 /// Non-cacheable forms: runtime evaluation/parsing, imports, dynamic space/rule/state mutations,
 /// or CLP constraints.
 const UNCACHEABLE_HEADS: &[&str] = &[
@@ -158,18 +156,18 @@ impl QueryEngine {
         self.query_code_base = machine.code_len();
     }
 
-    /// Compiles and executes one bootstrap chunk at zero arity, then reclaims its code.
-    pub(super) fn run_bootstrap_chunk(
+    /// Compiles and executes a named zero-arity bootstrap region, then reclaims its code.
+    ///
+    /// Used by space bootstrap bounded-helper fallback chunks so transient helper clauses do not
+    /// leak into the permanent code area.
+    pub(super) fn run_bootstrap_region(
         &mut self,
         machine: &mut Machine,
-        chunk: Vec<Term>,
+        pred_name: &str,
+        clauses: Vec<Term>,
     ) -> Result<bool, WamError> {
-        let clause = Term::Compound(
-            ":-".into(),
-            vec![Term::Atom(BOOTSTRAP_PRED.into()), conjunction(chunk)],
-        );
-        self.compile_and_run_transient(machine, vec![clause], |m| {
-            m.run_predicate(BOOTSTRAP_PRED, &[])
+        self.compile_and_run_transient(machine, clauses, |m| {
+            m.run_predicate(pred_name, &[])
                 .map_err(WamError)
                 .and_then(consume_bootstrap)
         })
