@@ -14,6 +14,13 @@ use crate::parser::Expr;
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
 
+#[cfg(not(feature = "python-bridge"))]
+pub(crate) const DISABLED_PY_CALL_ERROR: &str =
+    "py-call: python-bridge feature not enabled. Rebuild with --features python-bridge";
+#[cfg(not(feature = "python-bridge"))]
+pub(crate) const DISABLED_PY_EVAL_ERROR: &str =
+    "py-eval: python-bridge feature not enabled. Rebuild with --features python-bridge";
+
 /// Evaluate `(py-call expr)` — single-expression Python call.
 pub(crate) fn eval_py_call(args: &[Expr], env: &Env, _funcs: &FnTable) -> Result<NDet, String> {
     if args.len() != 1 {
@@ -25,7 +32,6 @@ pub(crate) fn eval_py_call(args: &[Expr], env: &Env, _funcs: &FnTable) -> Result
     #[cfg(feature = "python-bridge")]
     {
         use pyo3::prelude::*;
-        use pyo3::types::PyAnyMethods;
         Python::with_gil(|py| {
             let py_obj = expr_to_py(&args[0], env, _funcs, py)?;
             // expr_to_py already evaluates function calls for list expressions
@@ -36,10 +42,7 @@ pub(crate) fn eval_py_call(args: &[Expr], env: &Env, _funcs: &FnTable) -> Result
     }
     #[cfg(not(feature = "python-bridge"))]
     {
-        Err(
-            "py-call: python-bridge feature not enabled. Rebuild with --features python-bridge"
-                .into(),
-        )
+        Err(DISABLED_PY_CALL_ERROR.into())
     }
 }
 
@@ -69,10 +72,7 @@ pub(crate) fn eval_py_eval(args: &[Expr], _env: &Env, _funcs: &FnTable) -> Resul
     }
     #[cfg(not(feature = "python-bridge"))]
     {
-        Err(
-            "py-eval: python-bridge feature not enabled. Rebuild with --features python-bridge"
-                .into(),
-        )
+        Err(DISABLED_PY_EVAL_ERROR.into())
     }
 }
 
