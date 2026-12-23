@@ -5,6 +5,7 @@ mod python;
 
 use std::collections::{HashMap, HashSet};
 use std::fmt;
+use std::mem;
 use std::path::{Path, PathBuf};
 
 use scryer_prolog::{LeafAnswer, Machine, MachineBuilder, Term};
@@ -673,4 +674,133 @@ fn collect_specializations(e: &Expr, sigs: &lower::Sigs, forms: &[TopForm], out:
     for i in items.iter() {
         collect_specializations(i, sigs, forms, out);
     }
+}
+
+/// Target goal cap per bootstrap clause when packing multiple fact groups; 512 keeps normal
+/// conjunction nesting well below the ~19k-goal Rust stack-overflow threshold (iterative
+/// `conjunction` does not recurse, so the overflow risk is hypothesized to be downstream recursive
+/// handling of deeply nested `','/2` terms) while amortizing `add_clauses` + `run_query` overhead.
+/// An oversized individual group is not bounded by this cap and is emitted unsplit in its own
+/// chunk.
+const BOOTSTRAP_CHUNK_GOALS: usize = 512;
+
+#[derive(Clone, Copy)]
+enum FactInsert {
+    Put,
+    Add,
+}
+
+/// Lowers one fact into `[deferred..., insert_goal]` with group-local variable names so
+/// distinct facts in the same chunk never collide on `T*` or `$var` names.
+fn lower_fact_group(
+    defs: &HashMap<String, Vec<usize>>,
+    cfg: LowerConfig<'_>,
+    expr: &Expr,
+    insert: FactInsert,
+    group_idx: usize,
+) -> Result<Vec<Term>, WamError> {
+    let mut lowerer = Lowerer::new(defs).with_config(cfg);
+    let mut term = lowerer.fact(expr)?;
+    let mut group = lowerer.take_deferred();
+    hoist_large_subterms(&mut term, &mut group);
+    let goal = match insert {
+        FactInsert::Put => {
+            Term::Compound("space_put_".into(), vec![Term::Atom("&self".into()), term])
+        }
+        FactInsert::Add => Term::Compound(
+            "space_add_".into(),
+            vec![Term::Atom("&self".into()), term, Term::Var("_".into())],
+        ),
+    };
+    group.push(goal);
+    scope_term_vars(&mut group, group_idx);
+    Ok(group)
+}
+
+/// Counts compound and list nodes in `term` (used to avoid blowing Scryer's `MAX_ARITY`
+/// temporary register budget on single facts with hundreds of `$dec`/`$str`/nested elements).
+fn count_complex_nodes(term: &Term) -> usize {
+    let mut count = 0usize;
+    let mut stack = vec![term];
+    while let Some(node) = stack.pop() {
+        match node {
+            Term::List(items) | Term::Compound(_, items) => {
+                count += 1;
+                stack.extend(items.iter());
+            }
+            _ => {}
+        }
+    }
+    count
+}
+
+/// Hoists compound/list subterms out of large fact terms into `H_i = Subterm` goals so each
+/// `QueryLine` stays well below Scryer's temporary register limit (`MAX_ARITY`).
+fn hoist_large_subterms(term: &mut Term, goals: &mut Vec<Term>) {
+    if count_complex_nodes(term) <= 64 {
+        return;
+    }
+    let mut next_id = 0usize;
+    hoist_children(term, goals, &mut next_id);
+}
+
+fn hoist_children(term: &mut Term, goals: &mut Vec<Term>, next_id: &mut usize) {
+    let children = match term {
+        Term::List(items) | Term::Compound(_, items) => items,
+        _ => return,
+    };
+    for child in children.iter_mut() {
+        if matches!(child, Term::List(_) | Term::Compound(_, _)) {
+            if count_complex_nodes(child) > 64 {
+                hoist_children(child, goals, next_id);
+            }
+            let id = *next_id;
+            *next_id += 1;
+            let var = Term::Var(format!("H{id}"));
+            let sub = std::mem::replace(child, var.clone());
+            goals.push(Term::Compound("=".into(), vec![var, sub]));
+        }
+    }
+}
+
+/// Prefixes named variables in `terms` with `G{group_idx}_`, leaving `_` anonymous.
+fn scope_term_vars(terms: &mut [Term], group_idx: usize) {
+    let mut stack: Vec<&mut Term> = terms.iter_mut().collect();
+    while let Some(term) = stack.pop() {
+        match term {
+            Term::Var(name) if name != "_" => {
+                *name = format!("G{group_idx}_{name}");
+            }
+            Term::List(items) | Term::Compound(_, items) => {
+                stack.extend(items.iter_mut());
+            }
+            _ => {}
+        }
+    }
+}
+
+/// Packs complete goal groups into chunks targeting at most `max_goals` goals without ever
+/// splitting a group; empty groups are skipped and an oversized individual group is not
+/// bounded by `max_goals` (it gets its own chunk).
+fn batch_fact_groups(groups: Vec<Vec<Term>>, max_goals: usize) -> Vec<Vec<Term>> {
+    let limit = max_goals.max(1);
+    let mut chunks = Vec::new();
+    let mut current = Vec::new();
+
+    for group in groups {
+        if group.is_empty() {
+            continue;
+        }
+        if !current.is_empty() && current.len() + group.len() > limit {
+            chunks.push(mem::take(&mut current));
+        }
+        current.extend(group);
+        if current.len() >= limit {
+            chunks.push(mem::take(&mut current));
+        }
+    }
+    if !current.is_empty() {
+        chunks.push(current);
+    }
+    chunks
 }
