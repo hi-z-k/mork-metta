@@ -62,11 +62,8 @@ pub(crate) fn eval_py_eval(args: &[Expr], _env: &Env, _funcs: &FnTable) -> Resul
     {
         use pyo3::prelude::*;
         Python::with_gil(|py| {
-            let c_code = std::ffi::CString::new(code)
-                .map_err(|e| format!("py-eval: invalid code string: {}", e))?;
-            let result = py
-                .eval(&c_code, None, None)
-                .map_err(|e| format!("py-eval: error: {}", e))?;
+            let result =
+                eval_python_code(&code, py, "py-eval: invalid code string", "py-eval: error")?;
             Ok(NDet::single(atom_from_py(&result)))
         })
     }
@@ -324,6 +321,19 @@ impl Grounded for PyObjectGrounded {
     }
 }
 
+/// Evaluate a Python expression string via `py.eval`, attaching caller-specific error prefixes.
+#[cfg(feature = "python-bridge")]
+pub(crate) fn eval_python_code<'py>(
+    code: &str,
+    py: pyo3::Python<'py>,
+    cstr_prefix: &str,
+    eval_prefix: &str,
+) -> Result<pyo3::Bound<'py, pyo3::types::PyAny>, String> {
+    let c_code = std::ffi::CString::new(code).map_err(|e| format!("{cstr_prefix}: {e}"))?;
+    py.eval(&c_code, None, None)
+        .map_err(|e| format!("{eval_prefix}: {e}"))
+}
+
 /// Convert a MeTTa Atom to a Python object.
 #[cfg(feature = "python-bridge")]
 fn atom_to_py<'py>(
@@ -478,12 +488,12 @@ fn expr_to_py<'py>(
                                 ));
                             }
                         };
-                        let c_code = std::ffi::CString::new(code).map_err(|e| {
-                            format!("py-call: invalid code in nested py-eval: {}", e)
-                        })?;
-                        let result = py
-                            .eval(&c_code, None, None)
-                            .map_err(|e| format!("py-call: nested py-eval failed: {}", e))?;
+                        let result = eval_python_code(
+                            &code,
+                            py,
+                            "py-call: invalid code in nested py-eval",
+                            "py-call: nested py-eval failed",
+                        )?;
                         Ok(result)
                     }
                     _ => {
