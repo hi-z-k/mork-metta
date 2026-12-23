@@ -84,4 +84,84 @@ impl PyHostHooks {
         Ok(obj.bind(py).clone())
     }
 
+    fn term_to_py<'py>(&self, term: &Term, py: Python<'py>) -> Result<Bound<'py, PyAny>, String> {
+        match term {
+            Term::Compound(name, args) if name == GND => match args.as_slice() {
+                [Term::Integer(id)] => {
+                    let handle = u64::try_from(id)
+                        .map_err(|_| format!("py-call: invalid Python object handle {id}"))?;
+                    self.lookup_object(handle, py)
+                }
+                _ => Err(format!("py-call: malformed handle term {term:?}")),
+            },
+            Term::Compound(name, args) if name == STR => match args.as_slice() {
+                [Term::Atom(s)] => Ok(str_or_sym_to_py(s, py)),
+                _ => Err(format!("py-call: malformed string term {term:?}")),
+            },
+            Term::Compound(name, args) if name == DEC => match args.as_slice() {
+                [Term::Atom(s)] => {
+                    if let Ok(val) = s.parse::<f64>() {
+                        Ok(pyo3::types::PyFloat::new(py, val).into_any())
+                    } else {
+                        Ok(pyo3::types::PyString::new(py, s).into_any())
+                    }
+                }
+                _ => Err(format!("py-call: malformed decimal term {term:?}")),
+            },
+            Term::Integer(i) => {
+                let s = i.to_string();
+                if let Ok(val) = s.parse::<i64>() {
+                    Ok(val
+                        .into_pyobject(py)
+                        .expect("i64 conversion to Python int is infallible")
+                        .into_any())
+                } else {
+                    Ok(pyo3::types::PyString::new(py, &s).into_any())
+                }
+            }
+            Term::Float(f) => Ok(pyo3::types::PyFloat::new(py, *f).into_any()),
+            Term::Atom(s) if s == "[]" => Ok(PyList::empty(py).into_any()),
+            Term::Atom(s) => Ok(str_or_sym_to_py(s, py)),
+            Term::List(items) => {
+                let list = PyList::empty(py);
+                for item in items {
+                    list.append(self.term_to_py(item, py)?)
+                        .map_err(|e| e.to_string())?;
+                }
+                Ok(list.into_any())
+            }
+            // Scryer WAM represents lists of one-character atoms as Term::String.
+            Term::String(s) => {
+                let list = PyList::empty(py);
+                let mut buf = [0u8; 4];
+                for ch in s.chars() {
+                    let piece = ch.encode_utf8(&mut buf);
+                    list.append(str_or_sym_to_py(piece, py))
+                        .map_err(|e| e.to_string())?;
+                }
+                Ok(list.into_any())
+            }
+            Term::Compound(head, args) => {
+                let list = PyList::empty(py);
+                list.append(str_or_sym_to_py(head, py))
+                    .map_err(|e| e.to_string())?;
+                for arg in args {
+                    list.append(self.term_to_py(arg, py)?)
+                        .map_err(|e| e.to_string())?;
+                }
+                Ok(list.into_any())
+            }
+            Term::Var(name) => Err(format!("py-call: unbound variable '{name}'")),
+            other => Err(format!("py-call: unsupported WAM term {other:?}")),
+        }
+    }
+
+    fn terms_to_py<'py>(
+        &self,
+        terms: &[Term],
+        py: Python<'py>,
+    ) -> Result<Vec<Bound<'py, PyAny>>, String> {
+        terms.iter().map(|t| self.term_to_py(t, py)).collect()
+    }
+
 }
