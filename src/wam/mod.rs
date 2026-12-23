@@ -1,22 +1,24 @@
-//! MeTTa on WAM-Core with MORK space storage.
+//! MeTTa on the WAM: definitions compile through Scryer Prolog's code generator with MORK space storage.
 mod lower;
 mod mork_space;
 mod python;
+mod query;
 
 use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::mem;
 use std::path::{Path, PathBuf};
 
-use scryer_prolog::{LeafAnswer, Machine, MachineBuilder, Term};
+use scryer_prolog::{Machine, MachineBuilder, Term};
 
 use crate::atom::Numeric;
 use crate::parser::{Expr, TopForm, parse_forms};
 use lower::{
-    DEC, Lowerer, MettaImportTarget, STR, canonical_decimal, conjunction, parse_metta_import_target,
+    DEC, LowerConfig, Lowerer, MettaImportTarget, STR, canonical_decimal, parse_metta_import_target,
 };
 use mork_space::MorkHooks;
-use python::{GND, HOST_ERROR, PyHostHooks};
+use python::{GND, PyHostHooks};
+use query::QueryEngine;
 
 /// Error from loading or evaluating MeTTa on the WAM.
 #[derive(Debug)]
@@ -36,15 +38,15 @@ impl From<String> for WamError {
     }
 }
 
-/// A MeTTa program running on an embedded WAM-Core machine.
+/// A MeTTa program running on an embedded Scryer machine with MORK space hooks.
 pub struct Wam {
     machine: Machine,
     defs: HashMap<String, Vec<usize>>,
     /// Names that run-time `add-atom` defines; top-level queries see them, loaded bodies do not.
     dynamic: Vec<(String, usize)>,
-    queries: usize,
     clp: bool,
     sigs: lower::Sigs,
+    query: QueryEngine,
     imported_prolog_funcs: HashSet<String>,
     dynamic_prolog_imports: bool,
     translator_rules: HashSet<String>,
@@ -67,13 +69,16 @@ impl Wam {
             drop(answer);
         }
         machine.consult_module_string("user", include_str!("prelude.pl"));
+        // Default to direct invocation + transient reclaim (Step 2); keep shape reuse opt-in until
+        // clean low-load benchmarks resolve the identical-call / thrash-shape slowdowns.
+        let query = QueryEngine::new(&machine, false);
         Self {
             machine,
             defs: HashMap::new(),
             dynamic: Vec::new(),
-            queries: 0,
             clp: false,
             sigs: HashMap::new(),
+            query,
             imported_prolog_funcs: HashSet::new(),
             dynamic_prolog_imports: false,
             translator_rules: HashSet::new(),
@@ -82,12 +87,18 @@ impl Wam {
         }
     }
 
+    fn lower_config(&self) -> LowerConfig<'_> {
+        LowerConfig {
+            sigs: &self.sigs,
+            imported: &self.imported_prolog_funcs,
+            allow_dynamic_imports: self.dynamic_prolog_imports,
+            translator_rules: &self.translator_rules,
+            translator_eqs: &self.translator_eqs,
+        }
+    }
+
     fn lowerer<'a>(&'a self, defs: &'a HashMap<String, Vec<usize>>) -> Lowerer<'a> {
-        Lowerer::new(defs)
-            .with_sigs(&self.sigs)
-            .with_imported(&self.imported_prolog_funcs)
-            .with_dynamic_imports(self.dynamic_prolog_imports)
-            .with_translator_rules(&self.translator_rules, &self.translator_eqs)
+        Lowerer::new(defs).with_config(self.lower_config())
     }
 
     /// Parses and compiles MeTTa `(= (f ..) body)` definitions onto the WAM.
@@ -189,19 +200,26 @@ impl Wam {
             }
         }
 
+        // Collect per-fact `(deferred..., insert)` groups into chunked goals (an oversized
+        // individual group is not bounded and stays unsplit in its own chunk) before installing
+        // rules, then execute them after rule installation so bootstrap keeps its original order
+        // without handing a single deeply nested conjunction term downstream.
+        let cfg = self.lower_config();
+        let mut fact_groups = Vec::new();
+        let mut next_group_id = 0usize;
+        let mut push_fact = |expr: &Expr, insert: FactInsert| -> Result<(), WamError> {
+            let group = lower_fact_group(&self.defs, cfg, expr, insert, next_group_id)?;
+            next_group_id += 1;
+            fact_groups.push(group);
+            Ok(())
+        };
+
         // Top-level atoms that are not equations are facts of `&self`.
-        let mut asserts = Vec::new();
         for form in &forms {
             if let TopForm::Definition(e) = form
                 && !is_equation(e)
             {
-                let mut lowerer = self.lowerer(&self.defs);
-                let term = lowerer.fact(e)?;
-                asserts.append(&mut lowerer.take_deferred());
-                asserts.push(Term::Compound(
-                    "space_put_".into(),
-                    vec![Term::Atom("&self".into()), term],
-                ));
+                push_fact(e, FactInsert::Put)?;
             }
         }
 
@@ -214,13 +232,7 @@ impl Wam {
             }
         }
         for fact in &spec {
-            let mut lowerer = self.lowerer(&self.defs);
-            let term = lowerer.fact(fact)?;
-            asserts.append(&mut lowerer.take_deferred());
-            asserts.push(Term::Compound(
-                "space_put_".into(),
-                vec![Term::Atom("&self".into()), term],
-            ));
+            push_fact(fact, FactInsert::Put)?;
         }
 
         // A `match &self (= ..)` query reads equations as data: expose them as facts.
@@ -231,25 +243,14 @@ impl Wam {
         }
         if wants_eqs {
             for def in &defs {
-                let mut lowerer = self.lowerer(&self.defs);
-                let term = lowerer.fact(def)?;
-                asserts.append(&mut lowerer.take_deferred());
-                asserts.push(Term::Compound(
-                    "space_put_".into(),
-                    vec![Term::Atom("&self".into()), term],
-                ));
+                push_fact(def, FactInsert::Put)?;
             }
         }
 
         for def in &dyn_defs {
-            let mut lowerer = self.lowerer(&self.defs);
-            let term = lowerer.fact(def)?;
-            asserts.append(&mut lowerer.take_deferred());
-            asserts.push(Term::Compound(
-                "space_add_".into(),
-                vec![Term::Atom("&self".into()), term, Term::Var("_".into())],
-            ));
+            push_fact(def, FactInsert::Add)?;
         }
+        let bootstrap_chunks = batch_fact_groups(fact_groups, BOOTSTRAP_CHUNK_GOALS);
 
         let mut rules = Vec::with_capacity(defs.len());
         let mut aux: Vec<Term> = Vec::new();
@@ -307,16 +308,16 @@ impl Wam {
                 eprintln!("{c:?}");
             }
         }
-        self.machine.add_clauses(clauses)?;
-        if !asserts.is_empty() {
-            self.queries += 1;
-            let name = format!("$q{}", self.queries);
-            self.machine.add_clauses(vec![Term::Compound(
-                ":-".into(),
-                vec![Term::Atom(name.clone()), conjunction(asserts)],
-            )])?;
-            for item in self.machine.run_query(format!("'{name}'.")) {
-                run_query_item_to_result(item)?;
+        let add_res = self.machine.add_clauses(clauses);
+        self.query.invalidate(&mut self.machine);
+        add_res?;
+        for chunk in bootstrap_chunks {
+            // Preserve pre-chunking bootstrap behavior: `LeafAnswer::Exception` fails `load`,
+            // while a chunk with no successful answer (pure `LeafAnswer::False` or iterator
+            // `Err`) stops remaining chunks and still returns `Ok(())`.
+            let succeeded = self.query.run_bootstrap_chunk(&mut self.machine, chunk)?;
+            if !succeeded {
+                break;
             }
         }
         Ok(())
@@ -333,50 +334,15 @@ impl Wam {
         collect_literal_op_names(e, "import_prolog_function", &mut self.imported_prolog_funcs);
         self.dynamic_prolog_imports |= has_nonliteral_import_prolog_function(e);
         collect_literal_op_names(e, "add-translator-rule!", &mut self.translator_rules);
-        self.queries += 1;
-        let name = format!("$q{}", self.queries);
-        let res = Term::Var("Res".into());
-        let mut all = self.defs.clone();
-        for (name, n) in &self.dynamic {
-            let e = all.entry(name.clone()).or_default();
-            if !e.contains(n) {
-                e.push(*n);
-            }
-        }
-        let mut lowerer = self.lowerer(&all);
-        let mut goals = Vec::new();
-        lowerer.body(e, &res, &mut goals)?;
-
-        let clause = Term::Compound(
-            ":-".into(),
-            vec![Term::Compound(name.clone(), vec![res]), conjunction(goals)],
-        );
-        let mut cl = lowerer.take_aux();
-        cl.push(clause);
-        self.machine.add_clauses(cl)?;
-
-        let query = format!("'{name}'(Res).");
-        let mut results = Vec::new();
-        for item in self.machine.run_query(&query) {
-            match item {
-                Ok(LeafAnswer::LeafAnswer { bindings, .. }) => {
-                    let term = bindings
-                        .get("Res")
-                        .ok_or_else(|| WamError("Res unbound".into()))?;
-                    results.push(back(term)?);
-                }
-                Ok(LeafAnswer::True) => return Err(WamError("Res unbound".into())),
-                Ok(LeafAnswer::False) => {}
-                Ok(LeafAnswer::Exception(Term::Compound(name, args)))
-                    if name == "$space_error" || name == HOST_ERROR =>
-                {
-                    return Err(unwrap_host_error(&name, &args));
-                }
-                Ok(LeafAnswer::Exception(t)) => return Err(WamError(format!("{t:?}"))),
-                Err(e) => return Err(WamError(format!("{e:?}"))),
-            }
-        }
-        Ok(results)
+        let cfg = LowerConfig {
+            sigs: &self.sigs,
+            imported: &self.imported_prolog_funcs,
+            allow_dynamic_imports: self.dynamic_prolog_imports,
+            translator_rules: &self.translator_rules,
+            translator_eqs: &self.translator_eqs,
+        };
+        self.query
+            .eval(&mut self.machine, &self.defs, &self.dynamic, cfg, e)
     }
 }
 
@@ -386,30 +352,11 @@ impl Default for Wam {
     }
 }
 
-fn unwrap_host_error(name: &str, args: &[Term]) -> WamError {
+pub(super) fn unwrap_host_error(name: &str, args: &[Term]) -> WamError {
     if let [Term::Atom(message)] = args {
         WamError(message.clone())
     } else {
         WamError(format!("{name}({args:?})"))
-    }
-}
-
-/// Converts a single `run_query` result into a `WamError` when appropriate.
-/// Silent successes (`True`, `False`, `LeafAnswer`) return `Ok(())`.
-/// `$space_error` and `$host_error` exceptions are unwrapped identically to `Wam::eval`.
-/// Other exceptions and `Err` results are reported as `WamError`.
-fn run_query_item_to_result<E: std::fmt::Debug>(
-    item: Result<LeafAnswer, E>,
-) -> Result<(), WamError> {
-    match item {
-        Ok(LeafAnswer::True) | Ok(LeafAnswer::False) | Ok(LeafAnswer::LeafAnswer { .. }) => Ok(()),
-        Ok(LeafAnswer::Exception(Term::Compound(name, args)))
-            if name == "$space_error" || name == HOST_ERROR =>
-        {
-            Err(unwrap_host_error(&name, &args))
-        }
-        Ok(LeafAnswer::Exception(t)) => Err(WamError(format!("{t:?}"))),
-        Err(e) => Err(WamError(format!("{e:?}"))),
     }
 }
 
