@@ -334,6 +334,60 @@ pub(crate) fn eval_python_code<'py>(
         .map_err(|e| format!("{eval_prefix}: {e}"))
 }
 
+/// Validate a leading-dot method head (`".method"`) and check that a receiver exists.
+#[cfg(feature = "python-bridge")]
+pub(crate) fn validate_leading_dot_method(
+    head: &str,
+    arg_count: usize,
+) -> Result<Option<&str>, String> {
+    if !head.starts_with('.') {
+        return Ok(None);
+    }
+    let name = &head[1..];
+    if name.is_empty() || name.split('.').any(str::is_empty) {
+        return Err(format!("py-call: invalid method name '{head}'"));
+    }
+    if arg_count == 0 {
+        return Err(format!(
+            "py-call: method '{head}' requires a receiver argument"
+        ));
+    }
+    Ok(Some(name))
+}
+
+/// Invoke a callable Python object with positional arguments.
+#[cfg(feature = "python-bridge")]
+pub(crate) fn call_python_callable<'py>(
+    callee: &pyo3::Bound<'py, pyo3::types::PyAny>,
+    args: &[pyo3::Bound<'py, pyo3::types::PyAny>],
+    py: pyo3::Python<'py>,
+) -> Result<pyo3::Bound<'py, pyo3::types::PyAny>, String> {
+    use pyo3::types::PyAnyMethods;
+    let args_tuple = pyo3::types::PyTuple::new(py, args)
+        .map_err(|e| format!("py-call: failed to create args tuple: {e}"))?;
+    callee
+        .call1(&args_tuple)
+        .map_err(|e| format!("py-call: call failed: {e}"))
+}
+
+/// Resolve and call a leading-dot method chain (`args[0].method(&args[1..])`).
+#[cfg(feature = "python-bridge")]
+pub(crate) fn call_leading_dot_method<'py>(
+    head: &str,
+    method_name: &str,
+    args: &[pyo3::Bound<'py, pyo3::types::PyAny>],
+    py: pyo3::Python<'py>,
+) -> Result<pyo3::Bound<'py, pyo3::types::PyAny>, String> {
+    use pyo3::types::PyAnyMethods;
+    let mut current = args[0].clone();
+    for part in method_name.split('.') {
+        current = current
+            .getattr(part)
+            .map_err(|e| format!("py-call: cannot resolve method '{head}': {e}"))?;
+    }
+    call_python_callable(&current, &args[1..], py)
+}
+
 /// Convert a MeTTa symbol or string payload to a Python int, float, or str matching `atom_to_py`.
 #[cfg(feature = "python-bridge")]
 pub(crate) fn str_or_sym_to_py<'py>(
@@ -494,11 +548,20 @@ fn expr_to_py<'py>(
                         Ok(result)
                     }
                     _ => {
-                        // Normal function call: (func arg1 arg2 ...)
-                        let func_obj = if let Expr::Str(name) = &items[0] {
-                            resolve_python_name(name, py)?
+                        // Leading-dot method call `(.method receiver arg...)` or normal `(func arg...)`.
+                        let method = match &items[0] {
+                            Expr::Symbol(head) => {
+                                validate_leading_dot_method(head, items.len() - 1)?
+                                    .map(|name| (head.as_str(), name))
+                            }
+                            _ => None,
+                        };
+                        let func_obj = if method.is_some() {
+                            None
+                        } else if let Expr::Str(name) = &items[0] {
+                            Some(resolve_python_name(name, py)?)
                         } else {
-                            expr_to_py(&items[0], env, funcs, py)?
+                            Some(expr_to_py(&items[0], env, funcs, py)?)
                         };
                         let mut args: Vec<pyo3::Bound<'_, pyo3::types::PyAny>> = Vec::new();
                         for arg in &items[1..] {
@@ -515,11 +578,12 @@ fn expr_to_py<'py>(
                             .unwrap_or_else(|| Atom::sym("()"));
                             args.push(atom_to_py(&atom, py)?);
                         }
-                        let args_tuple = pyo3::types::PyTuple::new(py, args.as_slice())
-                            .map_err(|e| format!("py-call: failed to create args tuple: {}", e))?;
-                        func_obj
-                            .call1(&args_tuple)
-                            .map_err(|e| format!("py-call: call failed: {}", e))
+                        if let Some((head, name)) = method {
+                            call_leading_dot_method(head, name, &args, py)
+                        } else {
+                            let callee = func_obj.expect("non-method branch resolves callee");
+                            call_python_callable(&callee, &args, py)
+                        }
                     }
                 }
             }
@@ -529,7 +593,7 @@ fn expr_to_py<'py>(
 
 /// Resolve a dotted Python name (e.g. `"operator.add"`, `"builtins.index"`).
 #[cfg(feature = "python-bridge")]
-fn resolve_python_name<'py>(
+pub(crate) fn resolve_python_name<'py>(
     name: &str,
     py: pyo3::Python<'py>,
 ) -> Result<pyo3::Bound<'py, pyo3::types::PyAny>, String> {
