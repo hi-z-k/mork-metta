@@ -124,23 +124,9 @@ impl MorkSpace {
 
         let (tx, rx) = sync_channel(32768);
 
-        if let Some(atom) = pattern.as_ground_atom() {
-            let encoded: Vec<u8> = MORK_SPACE_ENCODE_BUF.with(|cell| {
-                let mut buf = cell.borrow_mut();
-                let inner = self.inner.read().unwrap();
-                match Self::encode_atom_direct(&atom, &*inner, &mut buf) {
-                    Ok(len) => buf[..len].to_vec(),
-                    Err(_) => vec![],
-                }
-            });
-            if !encoded.is_empty() {
-                let inner = self.inner.read().unwrap();
-                if inner.btm.get_val_at(&encoded).is_some() {
-                    let _ = tx.send(MatchResult {
-                        atom,
-                        bindings: vec![],
-                    });
-                }
+        if pattern.is_pure_space_lookup() {
+            if let Some(found) = self.match_ground_pattern(pattern) {
+                let _ = tx.send(found);
             }
             return rx;
         }
@@ -225,6 +211,22 @@ impl MorkSpace {
         });
 
         rx
+    }
+
+    fn match_ground_pattern(&self, pattern: &Pattern) -> Option<MatchResult> {
+        let found = MORK_SPACE_ENCODE_BUF.with(|cell| {
+            let mut buf = cell.borrow_mut();
+            let inner = self.inner.read().unwrap();
+            Self::encode_pattern_direct(pattern, &inner, &mut buf)
+                .is_ok_and(|len| len != 0 && inner.btm.get_val_at(&buf[..len]).is_some())
+        });
+        if !found {
+            return None;
+        }
+        Some(MatchResult {
+            atom: pattern.as_ground_atom()?,
+            bindings: Vec::new(),
+        })
     }
 
     fn encode_atom_direct(
@@ -418,29 +420,8 @@ impl Space for MorkSpace {
     }
 
     fn match_atoms(&self, pattern: &Pattern) -> Vec<MatchResult> {
-        if let Some(atom) = pattern.as_ground_atom() {
-            // Phase 1: encode (read lock — concurrent with other readers).
-            let encoded: Vec<u8> = MORK_SPACE_ENCODE_BUF.with(|cell| {
-                let mut buf = cell.borrow_mut();
-                let inner = self.inner.read().unwrap();
-                match Self::encode_atom_direct(&atom, &*inner, &mut buf) {
-                    Ok(len) => buf[..len].to_vec(),
-                    Err(_) => vec![],
-                }
-            });
-            if encoded.is_empty() {
-                return vec![];
-            }
-            // Phase 2: lookup (read lock, concurrent with other readers).
-            let inner = self.inner.read().unwrap();
-            return if inner.btm.get_val_at(&encoded).is_some() {
-                vec![MatchResult {
-                    atom,
-                    bindings: vec![],
-                }]
-            } else {
-                vec![]
-            };
+        if pattern.is_pure_space_lookup() {
+            return self.match_ground_pattern(pattern).into_iter().collect();
         }
 
         // Phase 1: encode prefix (read lock — concurrent with other readers).
