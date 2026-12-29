@@ -1,0 +1,28 @@
+=== Binary ldd ===
+	linux-vdso.so.1 (0x00007f2189cbc000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007f2189c05000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007f2188776000)
+	libpython3.13.so.1.0 => /usr/local/lib/libpython3.13.so.1.0 (0x00007f2188201000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f2189be5000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f2188121000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f2187f3f000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f2189cbe000)
+=== Python + Torch + NumPy smoke ===
+py 3.13.18 torch 2.15.0+cpu numpy 2.5.5
+=== SWI-Prolog smoke ===
+swi(9,0,4,[])
+=== VM python.metta ===
+true
+is 3.141592653589793, should 3.141592653589793. ✅ 
+=== WAM python.metta ===
+[true]
+=== VM torch.metta ===
+is (((74 80 86 92) (173 188 203 218)) (2 4)), should (((74 80 86 92) (173 188 203 218)) (2 4)). ✅ 
+true
+=== WAM torch.metta ===
+[true]
+=== VM translatepredicate.metta ===
+is 42, should 42. ✅ 
+true
+=== WAM translatepredicate.metta ===
+[true]

@@ -1,0 +1,8 @@
+prolog_lib_zar vm exit=1 stdout=0 stderr=5
+prolog_lib_zar wam exit=0 stdout=3 stderr=0
+translatepredicate vm exit=1 stdout=0 stderr=5
+translatepredicate wam exit=0 stdout=1 stderr=0
+python_import vm exit=0 stdout=18 stderr=2
+python_import wam exit=0 stdout=3 stderr=0
+prolog_lib_zar vm exit=0 stdout=26 stderr=1
+translatepredicate vm exit=0 stdout=15 stderr=1

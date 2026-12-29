@@ -1,0 +1,179 @@
+warning: Missing auto-load script at offset 0 in section .debug_gdb_scripts
+of file /home/hi-z-k/Projects/mork-metta/.scratch/wam-golden-parity/diagnostics/baseline-bin.
+Use `info auto-load python-scripts [REGEXP]' to list them.
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.archlinux.org>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/libthread_db.so.1".
+[New Thread 0x7fffbbbff6c0 (LWP 1591718) (id 2)]
+[New Thread 0x7fffbb9fe6c0 (LWP 1591719) (id 3)]
+[New Thread 0x7fffbb1ff6c0 (LWP 1591720) (id 4)]
+[New Thread 0x7fffba9ff6c0 (LWP 1591721) (id 5)]
+
+Thread 1 "baseline-bin" received signal SIGSEGV, Segmentation fault.
+0x0000555556118367 in arena_bin_slabs_nonfull_insert (bin=0x7ffff70147c8, slab=0x7ffff7145900) at src/arena.c:579
+579		edata_heap_insert(&bin->slabs_nonfull, slab);
+#0  0x0000555556118367 in arena_bin_slabs_nonfull_insert (bin=0x7ffff70147c8, slab=0x7ffff7145900) at src/arena.c:579
+#1  arena_bin_lower_slab (tsdn=<error reading variable: Cannot access memory at address 0x7fffff7fefb0>, arena=<error reading variable: Cannot access memory at address 0x7fffff7fef88>, slab=0x7ffff7145880, bin=0x7ffff70147c8) at src/arena.c:1330
+#2  _rjem_je_arena_dalloc_bin_locked_handle_newly_nonempty (tsdn=tsdn@entry=0x7ffff7e13818, arena=arena@entry=0x7ffff70010c0, slab=0x7ffff7145880, bin=bin@entry=0x7ffff70147c8) at src/arena.c:1364
+#3  0x0000555556155df5 in arena_dalloc_bin_locked_step (tsdn=<optimized out>, arena=<optimized out>, bin=0x7ffff70147c8, info=<synthetic pointer>, binind=<optimized out>, slab=<optimized out>, ptr=<optimized out>) at include/jemalloc/internal/arena_inlines_b.h:528
+#4  tcache_bin_flush_impl (tsd=<optimized out>, tcache=<optimized out>, cache_bin=<optimized out>, binind=<optimized out>, ptrs=0x7fffff7ff710, nflush=<optimized out>, small=true) at src/tcache.c:448
+#5  tcache_bin_flush_bottom (tsd=0x7ffff7014808, tcache=<optimized out>, cache_bin=<optimized out>, binind=<optimized out>, rem=<optimized out>, small=true) at src/tcache.c:519
+#6  _rjem_je_tcache_bin_flush_small (tsd=tsd@entry=0x7ffff7e13818, tcache=<optimized out>, cache_bin=<optimized out>, binind=<optimized out>, rem=<optimized out>) at src/tcache.c:529
+#7  0x0000555556113db4 in tcache_dalloc_small (tsd=<optimized out>, tcache=<optimized out>, ptr=<optimized out>, binind=<optimized out>, slow_path=<optimized out>) at include/jemalloc/internal/tcache_inlines.h:157
+#8  arena_sdalloc (tsdn=<optimized out>, ptr=<optimized out>, size=<optimized out>, tcache=<optimized out>, caller_alloc_ctx=<optimized out>, slow_path=<optimized out>) at include/jemalloc/internal/arena_inlines_b.h:418
+#9  isdalloct (tsdn=<optimized out>, ptr=<optimized out>, size=<optimized out>, tcache=<optimized out>, alloc_ctx=<optimized out>, slow_path=<optimized out>) at include/jemalloc/internal/jemalloc_internal_inlines_c.h:133
+#10 isfree (tsd=<optimized out>, ptr=<optimized out>, usize=<optimized out>, tcache=<optimized out>, slow_path=<optimized out>) at src/jemalloc.c:2988
+#11 _rjem_je_sdallocx_default (ptr=0x7fff9a8d66b0, size=<optimized out>, flags=<optimized out>) at src/jemalloc.c:3928
+#12 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#13 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#14 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#15 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#16 0x0000555555b07068 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#17 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#18 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#19 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#20 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#21 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#22 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#23 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#24 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#25 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#26 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#27 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#28 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#29 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#30 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#31 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#32 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#33 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#34 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#35 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#36 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#37 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#38 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#39 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#40 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#41 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#42 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#43 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#44 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#45 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#46 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#47 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#48 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#49 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#50 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#51 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#52 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#53 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#54 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#55 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#56 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#57 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#58 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#59 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#60 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#61 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#62 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#63 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#64 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#65 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#66 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#67 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#68 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#69 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#70 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#71 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#72 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#73 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#74 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#75 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#76 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#77 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#78 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#79 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#80 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#81 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#82 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#83 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#84 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#85 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#86 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#87 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#88 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#89 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#90 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#91 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#92 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#93 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#94 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#95 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#96 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#97 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#98 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#99 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#100 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#101 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#102 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#103 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#104 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#105 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#106 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#107 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#108 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#109 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#110 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#111 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#112 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#113 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#114 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#115 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#116 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#117 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#118 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#119 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#120 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#121 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#122 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#123 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#124 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#125 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#126 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#127 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#128 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#129 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#130 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#131 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#132 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#133 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#134 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#135 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#136 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#137 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#138 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#139 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#140 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#141 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#142 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#143 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#144 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#145 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#146 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#147 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#148 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#149 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#150 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#151 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#152 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#153 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#154 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#155 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#156 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#157 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#158 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#159 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823

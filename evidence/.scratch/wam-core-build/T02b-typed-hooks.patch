@@ -1,0 +1,302 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -50,7 +50,7 @@
+ pub use machine::Machine;
+ pub use machine::config::*;
+ pub use machine::lib_machine::*;
+-pub use machine::space_hooks::SpaceHooks;
++pub use machine::space_hooks::{SpaceHookError, SpaceHooks};
+ 
+ #[cfg(target_arch = "wasm32")]
+ pub mod wasm;
+--- a/src/machine/space_hooks.rs
++++ b/src/machine/space_hooks.rs
+@@ -1,13 +1,47 @@
+-//! Host callback trait for external MeTTa space storage and matching.
++//! Host callbacks for space storage and matching.
+ 
+-use std::fmt;
++use std::{error::Error, fmt};
+ 
+-/// Host callbacks invoked by `'$sp_hadd'/2` and `'$sp_hmatch'/3`.
++use crate::Term;
++
++/// An error from a host space operation.
++#[derive(Debug)]
++pub struct SpaceHookError(String);
++
++impl SpaceHookError {
++    /// Creates a space error with the host's diagnostic message.
++    pub fn new(message: impl Into<String>) -> Self {
++        Self(message.into())
++    }
++}
++
++impl fmt::Display for SpaceHookError {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        f.write_str(&self.0)
++    }
++}
++
++impl Error for SpaceHookError {}
++
++/// Host callbacks that the machine uses to store and match terms.
+ pub trait SpaceHooks: Send {
+-    /// Add one atom. `atom_text` is a Prolog term in canonical write form.
+-    fn add(&mut self, space: &str, atom_text: &str) -> Result<(), String>;
+-    /// Return Prolog text of a list: `[T1,T2,...]` of every stored atom that unifies-candidate with the pattern.
+-    fn matches(&mut self, space: &str, pattern_text: &str) -> Result<String, String>;
++    /// Adds a term to the selected space.
++    ///
++    /// # Errors
++    /// Returns a host error if the term cannot be stored.
++    fn add(&mut self, space: &str, term: &Term) -> Result<(), SpaceHookError>;
++
++    /// Removes a term from the selected space. An absent term is a success.
++    ///
++    /// # Errors
++    /// Returns a host error if the term cannot be removed.
++    fn remove(&mut self, space: &str, term: &Term) -> Result<(), SpaceHookError>;
++
++    /// Takes a snapshot of matching terms in host result order.
++    ///
++    /// # Errors
++    /// Returns a host error if the lookup cannot be performed.
++    fn matches(&mut self, space: &str, pattern: &Term) -> Result<Vec<Term>, SpaceHookError>;
+ }
+ 
+ impl fmt::Debug for dyn SpaceHooks {
+--- a/src/machine/metta_install.rs
++++ b/src/machine/metta_install.rs
+@@ -14,6 +14,7 @@
+ use crate::machine::machine_indices::{CodeIndex, IndexPtr};
+ use crate::machine::machine_state::MachineState;
+ use crate::machine::term_stream::{LiveTermStream, LoadStatePayload};
++use crate::offset_table::OffsetTable;
+ use crate::parser::ast::{self, Fixnum, Literal, VarPtr};
+ 
+ struct ClauseLoadState<'a>(&'a mut MachineState, LoadStatePayload<LiveTermStream>);
+@@ -63,7 +64,20 @@
+     }
+ }
+ 
+-fn to_ast(atom_tbl: &AtomTable, arena: &mut Arena, t: &lib_machine::Term) -> Result<ast::Term, String> {
++pub(super) fn space_term_to_ast(
++    atom_tbl: &AtomTable,
++    arena: &mut Arena,
++    term: &lib_machine::Term,
++) -> Result<ast::Term, String> {
++    to_ast(atom_tbl, arena, term, true)
++}
++
++fn to_ast(
++    atom_tbl: &AtomTable,
++    arena: &mut Arena,
++    t: &lib_machine::Term,
++    allow_float: bool,
++) -> Result<ast::Term, String> {
+     let c = Cell::default();
+     match t {
+         lib_machine::Term::Atom(s) => Ok(ast::Term::Literal(
+@@ -89,15 +103,15 @@
+         lib_machine::Term::Compound(name, args) if name == "[|]" && args.len() == 2 => {
+             Ok(ast::Term::ConsCell(
+                 Cell::default(),
+-                Box::new(to_ast(atom_tbl, arena, &args[0])?),
+-                Box::new(to_ast(atom_tbl, arena, &args[1])?),
++                Box::new(to_ast(atom_tbl, arena, &args[0], allow_float)?),
++                Box::new(to_ast(atom_tbl, arena, &args[1], allow_float)?),
+             ))
+         }
+         lib_machine::Term::Compound(name, args) => {
+             let atom = AtomTable::build_with(atom_tbl, name);
+             let mut mapped = Vec::with_capacity(args.len());
+             for arg in args {
+-                mapped.push(to_ast(atom_tbl, arena, arg)?);
++                mapped.push(to_ast(atom_tbl, arena, arg, allow_float)?);
+             }
+             Ok(ast::Term::Clause(c, atom, mapped))
+         }
+@@ -106,11 +120,16 @@
+             for item in items.iter().rev() {
+                 tail = ast::Term::ConsCell(
+                     Cell::default(),
+-                    Box::new(to_ast(atom_tbl, arena, item)?),
++                    Box::new(to_ast(atom_tbl, arena, item, allow_float)?),
+                     Box::new(tail),
+                 );
+             }
+             Ok(tail)
++        }
++        lib_machine::Term::Float(value) if allow_float => {
++            let value = ordered_float::OrderedFloat(*value);
++            let offset = arena.f64_tbl.build_with(value);
++            Ok(ast::Term::Literal(c, Literal::F64(offset, value)))
+         }
+         lib_machine::Term::Float(_)
+         | lib_machine::Term::Rational(_)
+@@ -136,6 +155,7 @@
+                 &self.machine_st.atom_tbl,
+                 &mut self.machine_st.arena,
+                 c,
++                false,
+             )?);
+         }
+         let mut stream = LiveTermStream::new(ListingSource::User);
+@@ -146,8 +166,8 @@
+     }
+ 
+     /// Registers host callbacks for `'$sp_hadd'/2` and `'$sp_hmatch'/3`.
+-    pub fn set_space_hooks(&mut self, h: Box<dyn crate::machine::space_hooks::SpaceHooks>) {
+-        self.indices.space_hooks = Some(h);
++    pub fn set_space_hooks(&mut self, hooks: impl crate::SpaceHooks + 'static) {
++        self.indices.space_hooks = Some(Box::new(hooks));
+     }
+ 
+     /// Installs the unit fact `name(value).` as hand-built WAM code.
+--- a/src/machine/system_calls.rs
++++ b/src/machine/system_calls.rs
+@@ -7462,10 +7462,20 @@
+         st.atoms[i] = None;
+     }
+ 
+-    /// '$sp_hadd'(+Space, +Text): invoke SpaceHooks::add; fail if unset or Err.
++    fn space_hook_input(&mut self) -> Option<(String, crate::Term)> {
++        let space = self.deref_register(1);
++        if space.get_tag() != HeapCellValueTag::Atom {
++            return None;
++        }
++        let name = cell_as_atom!(space).as_str().to_string();
++        let input = self.deref_register(2);
++        let term = crate::Term::from_heapcell(self, input, &mut indexmap::IndexMap::new());
++        Some((name, term))
++    }
++
++    /// Invoke the host add or remove callback for a term.
+     pub(crate) fn sp_hadd(&mut self) {
+-        let space = cell_as_atom!(self.deref_register(1));
+-        let Some(text) = self.machine_st.value_to_str_like(self.deref_register(2)) else {
++        let Some((space, term)) = self.space_hook_input() else {
+             self.machine_st.fail = true;
+             return;
+         };
+@@ -7473,15 +7483,19 @@
+             self.machine_st.fail = true;
+             return;
+         };
+-        if hooks.add(&space.as_str(), &text.as_str()).is_err() {
+-            self.machine_st.fail = true;
+-        }
+-    }
+-
+-    /// '$sp_hmatch'(+Space, +PatText, -ListText): invoke SpaceHooks::matches; fail if unset or Err.
++        let result = match &term {
++            crate::Term::Compound(name, fields) if name == "$host_remove" => match fields.as_slice() {
++                [atom] => hooks.remove(&space, atom),
++                _ => Err(crate::SpaceHookError::new("invalid host remove request")),
++            },
++            _ => hooks.add(&space, &term),
++        };
++        self.machine_st.fail = result.is_err();
++    }
++
++    /// Unify the output with the host's ordered snapshot of matching terms.
+     pub(crate) fn sp_hmatch(&mut self) {
+-        let space = cell_as_atom!(self.deref_register(1));
+-        let Some(pat) = self.machine_st.value_to_str_like(self.deref_register(2)) else {
++        let Some((space, pattern)) = self.space_hook_input() else {
+             self.machine_st.fail = true;
+             return;
+         };
+@@ -7489,13 +7503,24 @@
+             self.machine_st.fail = true;
+             return;
+         };
+-        let Ok(list_text) = hooks.matches(&space.as_str(), &pat.as_str()) else {
++        let Ok(matches) = hooks.matches(&space, &pattern) else {
+             self.machine_st.fail = true;
+             return;
+         };
+-        let target = self.deref_register(3);
+-        let atom = AtomTable::build_with(&self.machine_st.atom_tbl, &list_text);
+-        self.machine_st.unify_atom(atom, target);
++        let term = crate::Term::List(matches);
++        let ast = super::metta_install::space_term_to_ast(
++            &self.machine_st.atom_tbl,
++            &mut self.machine_st.arena,
++            &term,
++        );
++        let Ok(value) = ast.and_then(|ast| {
++            write_term_to_heap(&ast, &mut self.machine_st.heap).map_err(|err| format!("{err:?}"))
++        }) else {
++            self.machine_st.fail = true;
++            return;
++        };
++        let value = self.machine_st.heap[value.heap_loc];
++        unify!(self.machine_st, self.machine_st.registers[3], value);
+     }
+ 
+     #[inline(always)]
+--- a/tests/space_hooks.rs
++++ b/tests/space_hooks.rs
+@@ -1,36 +1,41 @@
+-use wam_core::{LeafAnswer, MachineBuilder, SpaceHooks, Term};
++use wam_core::{LeafAnswer, MachineBuilder, SpaceHookError, SpaceHooks, Term};
+ 
+-struct Mem(Vec<String>);
++struct Mem(Vec<Term>);
+ 
+ impl SpaceHooks for Mem {
+-    fn add(&mut self, _space: &str, atom_text: &str) -> Result<(), String> {
+-        self.0.push(atom_text.to_string());
++    fn add(&mut self, _space: &str, term: &Term) -> Result<(), SpaceHookError> {
++        self.0.push(term.clone());
+         Ok(())
+     }
+ 
+-    fn matches(&mut self, _space: &str, _pattern_text: &str) -> Result<String, String> {
+-        Ok(format!("[{}]", self.0.join(",")))
++    fn remove(&mut self, _space: &str, term: &Term) -> Result<(), SpaceHookError> {
++        self.0.retain(|stored| stored != term);
++        Ok(())
++    }
++
++    fn matches(&mut self, _space: &str, _pattern: &Term) -> Result<Vec<Term>, SpaceHookError> {
++        Ok(self.0.clone())
+     }
+ }
+ 
+ #[test]
+ fn space_hooks_add_and_match() {
+     let mut m = MachineBuilder::default().build();
+-    m.set_space_hooks(Box::new(Mem(Vec::new())));
++    m.set_space_hooks(Mem(Vec::new()));
+ 
+     let add_ans: Vec<_> = m
+-        .run_query("'$sp_hadd'(s, \"foo(1)\").")
++        .run_query("'$sp_hadd'(s, foo(1)).")
+         .collect::<Result<Vec<_>, _>>()
+         .unwrap();
+     assert_eq!(add_ans, vec![LeafAnswer::True]);
+ 
+     let match_ans: Vec<_> = m
+-        .run_query("'$sp_hmatch'(s, \"foo(X)\", T).")
++        .run_query("'$sp_hmatch'(s, foo(X), T).")
+         .collect::<Result<Vec<_>, _>>()
+         .unwrap();
+     assert_eq!(
+         match_ans,
+-        vec![LeafAnswer::from_bindings([("T", Term::atom("[foo(1)]"))])]
++        vec![LeafAnswer::from_bindings([("T", Term::list([Term::compound("foo", [Term::integer(1)])]))])]
+     );
+ }
+ 
+@@ -38,7 +43,7 @@
+ fn space_hooks_unset_fails() {
+     let mut m = MachineBuilder::default().build();
+     let ans: Vec<_> = m
+-        .run_query("'$sp_hadd'(s, \"foo(1)\").")
++        .run_query("'$sp_hadd'(s, foo(1)).")
+         .collect::<Result<Vec<_>, _>>()
+         .unwrap();
+     assert_eq!(ans, vec![LeafAnswer::False]);

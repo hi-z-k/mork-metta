@@ -1,0 +1,154 @@
+{
+  "schema": 2,
+  "suite": "matched-probes",
+  "run_id": "20261210T045146Z",
+  "created_at_utc": "2026-12-10T04:53:18Z",
+  "finished_at_utc": "2026-12-10T04:53:18Z",
+  "elapsed_s": 27.170953808003105,
+  "iterations": 7,
+  "timeout_cap_s": 30.0,
+  "oracle": "strict-duplicate-order",
+  "matched_probes": [
+    "01_superpose_dup.metta",
+    "04_superpose_order.metta",
+    "05_empty.metta",
+    "06_nested.metta",
+    "07_two_queries.metta"
+  ],
+  "excluded_not_scored": {
+    "02_collapse_match.metta": "duplicate/order mismatch",
+    "03_match_multi.metta": "count+format mismatch; VM bare match returns first only",
+    "02b_collapse_match_nodup.metta": "VM order differs",
+    "03b_match_multi_nodup.metta": "VM returns only first answer"
+  },
+  "semantics": {
+    "condition": "probe",
+    "cold": "Every probe is a separate fresh process (one or two queries per file), so each sample includes process startup. There is no batch variant here; the timing suite covers cold versus batch."
+  },
+  "per_role": {
+    "historical_wam": {
+      "median_block_wall_s": 1.7960577859776095,
+      "cpu_total_s_median_block": 1.768774,
+      "peak_rss_kb_median_block_max": 22220.0,
+      "n_blocks": 6
+    },
+    "current_wam": {
+      "median_block_wall_s": 1.9660981324705062,
+      "cpu_total_s_median_block": 1.934345,
+      "peak_rss_kb_median_block_max": 25140.0,
+      "n_blocks": 6
+    },
+    "vm": {
+      "median_block_wall_s": 0.04784013952303212,
+      "cpu_total_s_median_block": 0.041929499999999995,
+      "peak_rss_kb_median_block_max": 22220.0,
+      "n_blocks": 6
+    }
+  },
+  "per_probe_role": {
+    "01_superpose_dup.metta__historical_wam": {
+      "median_wall_s": 0.3533976529870415,
+      "median_cpu_total_s": 0.346856,
+      "median_peak_rss_kb": 22220.0,
+      "n": 6
+    },
+    "01_superpose_dup.metta__current_wam": {
+      "median_wall_s": 0.39051479448971804,
+      "median_cpu_total_s": 0.38435199999999997,
+      "median_peak_rss_kb": 24860.0,
+      "n": 6
+    },
+    "01_superpose_dup.metta__vm": {
+      "median_wall_s": 0.00939416149049066,
+      "median_cpu_total_s": 0.0080695,
+      "median_peak_rss_kb": 22220.0,
+      "n": 6
+    },
+    "04_superpose_order.metta__historical_wam": {
+      "median_wall_s": 0.35304554099275265,
+      "median_cpu_total_s": 0.348118,
+      "median_peak_rss_kb": 22220.0,
+      "n": 6
+    },
+    "04_superpose_order.metta__current_wam": {
+      "median_wall_s": 0.3802058924920857,
+      "median_cpu_total_s": 0.375393,
+      "median_peak_rss_kb": 24866.0,
+      "n": 6
+    },
+    "04_superpose_order.metta__vm": {
+      "median_wall_s": 0.009246695000911132,
+      "median_cpu_total_s": 0.008157999999999999,
+      "median_peak_rss_kb": 22220.0,
+      "n": 6
+    },
+    "05_empty.metta__historical_wam": {
+      "median_wall_s": 0.3603763639985118,
+      "median_cpu_total_s": 0.355342,
+      "median_peak_rss_kb": 22220.0,
+      "n": 6
+    },
+    "05_empty.metta__current_wam": {
+      "median_wall_s": 0.402344569505658,
+      "median_cpu_total_s": 0.3963565,
+      "median_peak_rss_kb": 24782.0,
+      "n": 6
+    },
+    "05_empty.metta__vm": {
+      "median_wall_s": 0.010353211997426115,
+      "median_cpu_total_s": 0.0088285,
+      "median_peak_rss_kb": 22220.0,
+      "n": 6
+    },
+    "06_nested.metta__historical_wam": {
+      "median_wall_s": 0.3506253390223719,
+      "median_cpu_total_s": 0.345711,
+      "median_peak_rss_kb": 22220.0,
+      "n": 6
+    },
+    "06_nested.metta__current_wam": {
+      "median_wall_s": 0.3872471205104375,
+      "median_cpu_total_s": 0.380856,
+      "median_peak_rss_kb": 24910.0,
+      "n": 6
+    },
+    "06_nested.metta__vm": {
+      "median_wall_s": 0.009267582499887794,
+      "median_cpu_total_s": 0.008330500000000001,
+      "median_peak_rss_kb": 22220.0,
+      "n": 6
+    },
+    "07_two_queries.metta__historical_wam": {
+      "median_wall_s": 0.35303891501098406,
+      "median_cpu_total_s": 0.34740849999999995,
+      "median_peak_rss_kb": 22220.0,
+      "n": 6
+    },
+    "07_two_queries.metta__current_wam": {
+      "median_wall_s": 0.3997082875139313,
+      "median_cpu_total_s": 0.393597,
+      "median_peak_rss_kb": 24794.0,
+      "n": 6
+    },
+    "07_two_queries.metta__vm": {
+      "median_wall_s": 0.009413012012373656,
+      "median_cpu_total_s": 0.008435999999999999,
+      "median_peak_rss_kb": 22220.0,
+      "n": 6
+    }
+  },
+  "status_counts": {
+    "ok": 105
+  },
+  "sample_count": 105,
+  "blocks_total": 21,
+  "blocks_correct": 21,
+  "blocks_failed": 0,
+  "measured_blocks_correct": 18,
+  "measured_blocks_total": 18,
+  "failures": [],
+  "provenance_path": "provenance.json",
+  "oracle_path": "oracle.json",
+  "samples_path": "samples.jsonl",
+  "blocks_path": "blocks.jsonl"
+}

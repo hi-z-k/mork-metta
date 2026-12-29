@@ -1,0 +1,692 @@
+diff -ruN /tmp/t21-bench-work/_82d2901_clean/build/instructions_template.rs /tmp/t21-bench-work/a_only/peano-core/build/instructions_template.rs
+--- /tmp/t21-bench-work/_82d2901_clean/build/instructions_template.rs	2026-12-04 19:57:11.020554285 +0300
++++ /tmp/t21-bench-work/a_only/peano-core/build/instructions_template.rs	2026-12-07 19:48:48.865148948 +0300
+@@ -417,6 +417,8 @@
+     SpHAdd,
+     #[strum_discriminants(strum(props(Arity = "3", Name = "$sp_hmatch")))]
+     SpHMatch,
++    #[strum_discriminants(strum(props(Arity = "3", Name = "$sp_hexists")))]
++    SpHExists,
+     #[strum_discriminants(strum(props(Arity = "4", Name = "$host_call")))]
+     HostCall,
+     #[strum_discriminants(strum(props(Arity = "3", Name = "$host_eval")))]
+diff -ruN /tmp/t21-bench-work/_82d2901_clean/Cargo.lock /tmp/t21-bench-work/a_only/peano-core/Cargo.lock
+--- /tmp/t21-bench-work/_82d2901_clean/Cargo.lock	2026-12-04 19:57:11.017053367 +0300
++++ /tmp/t21-bench-work/a_only/peano-core/Cargo.lock	2026-12-07 19:48:48.865858673 +0300
+@@ -2766,85 +2766,6 @@
+ ]
+ 
+ [[package]]
+-name = "wam-core"
+-version = "0.10.0"
+-dependencies = [
+- "arcu",
+- "base64 0.22.1",
+- "bit-set",
+- "bitvec",
+- "blake2",
+- "bstr",
+- "bytes",
+- "chrono",
+- "compact_str",
+- "console_error_panic_hook",
+- "cpu-time",
+- "criterion",
+- "crossterm",
+- "crrl",
+- "ctrlc",
+- "current_platform",
+- "dashu",
+- "derive_more",
+- "dirs-next",
+- "divrem",
+- "ego-tree",
+- "futures",
+- "fxhash",
+- "getrandom 0.2.17",
+- "git-version",
+- "hashbrown",
+- "hostname",
+- "iai-callgrind",
+- "indexmap",
+- "js-sys",
+- "lexical",
+- "libc",
+- "libffi",
+- "libloading",
+- "maplit",
+- "modular-bitfield",
+- "native-tls",
+- "num-order",
+- "ordered-float",
+- "ouroboros",
+- "parking_lot",
+- "phf",
+- "pprof",
+- "proc-macro2",
+- "puruspe",
+- "quote",
+- "rand",
+- "reqwest",
+- "ring",
+- "ripemd",
+- "roxmltree",
+- "rustyline",
+- "ryu",
+- "scraper",
+- "serde",
+- "serde-wasm-bindgen",
+- "serde_json",
+- "serial_test",
+- "sha3",
+- "smallvec",
+- "static_assertions",
+- "strum",
+- "strum_macros",
+- "syn 2.0.119",
+- "to-syn-value",
+- "to-syn-value_derive",
+- "tokio",
+- "trycmd",
+- "walkdir",
+- "warp",
+- "wasm-bindgen",
+- "wasm-bindgen-futures",
+- "web-sys",
+-]
+-
+-[[package]]
+ name = "security-framework"
+ version = "3.7.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -3699,6 +3620,85 @@
+ ]
+ 
+ [[package]]
++name = "wam-core"
++version = "0.10.0"
++dependencies = [
++ "arcu",
++ "base64 0.22.1",
++ "bit-set",
++ "bitvec",
++ "blake2",
++ "bstr",
++ "bytes",
++ "chrono",
++ "compact_str",
++ "console_error_panic_hook",
++ "cpu-time",
++ "criterion",
++ "crossterm",
++ "crrl",
++ "ctrlc",
++ "current_platform",
++ "dashu",
++ "derive_more",
++ "dirs-next",
++ "divrem",
++ "ego-tree",
++ "futures",
++ "fxhash",
++ "getrandom 0.2.17",
++ "git-version",
++ "hashbrown",
++ "hostname",
++ "iai-callgrind",
++ "indexmap",
++ "js-sys",
++ "lexical",
++ "libc",
++ "libffi",
++ "libloading",
++ "maplit",
++ "modular-bitfield",
++ "native-tls",
++ "num-order",
++ "ordered-float",
++ "ouroboros",
++ "parking_lot",
++ "phf",
++ "pprof",
++ "proc-macro2",
++ "puruspe",
++ "quote",
++ "rand",
++ "reqwest",
++ "ring",
++ "ripemd",
++ "roxmltree",
++ "rustyline",
++ "ryu",
++ "scraper",
++ "serde",
++ "serde-wasm-bindgen",
++ "serde_json",
++ "serial_test",
++ "sha3",
++ "smallvec",
++ "static_assertions",
++ "strum",
++ "strum_macros",
++ "syn 2.0.119",
++ "to-syn-value",
++ "to-syn-value_derive",
++ "tokio",
++ "trycmd",
++ "walkdir",
++ "warp",
++ "wasm-bindgen",
++ "wasm-bindgen-futures",
++ "web-sys",
++]
++
++[[package]]
+ name = "want"
+ version = "0.3.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+diff -ruN /tmp/t21-bench-work/_82d2901_clean/src/instructions.rs /tmp/t21-bench-work/a_only/peano-core/src/instructions.rs
+--- /tmp/t21-bench-work/_82d2901_clean/src/instructions.rs	2026-12-04 19:57:11.047026287 +0300
++++ /tmp/t21-bench-work/a_only/peano-core/src/instructions.rs	2026-12-07 19:48:48.866564227 +0300
+@@ -1044,6 +1044,7 @@
+             | &Instruction::CallSpBdel
+             | &Instruction::CallSpHAdd
+             | &Instruction::CallSpHMatch
++            | &Instruction::CallSpHExists
+             | &Instruction::CallHostCall
+             | &Instruction::CallHostEval
+             | &Instruction::CallStreamProperty
+@@ -1313,6 +1314,7 @@
+             | &Instruction::ExecuteSpBdel
+             | &Instruction::ExecuteSpHAdd
+             | &Instruction::ExecuteSpHMatch
++            | &Instruction::ExecuteSpHExists
+             | &Instruction::ExecuteHostCall
+             | &Instruction::ExecuteHostEval
+             | &Instruction::ExecuteStreamProperty
+diff -ruN /tmp/t21-bench-work/_82d2901_clean/src/machine/dispatch.rs /tmp/t21-bench-work/a_only/peano-core/src/machine/dispatch.rs
+--- /tmp/t21-bench-work/_82d2901_clean/src/machine/dispatch.rs	2026-12-04 19:57:11.088516157 +0300
++++ /tmp/t21-bench-work/a_only/peano-core/src/machine/dispatch.rs	2026-12-07 19:48:48.868076514 +0300
+@@ -4507,6 +4507,14 @@
+                         self.sp_hmatch();
+                         step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
+                     }
++                    Instruction::CallSpHExists => {
++                        self.sp_hexists();
++                        step_or_fail!(self.machine_st, self.machine_st.p += 1);
++                    }
++                    Instruction::ExecuteSpHExists => {
++                        self.sp_hexists();
++                        step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
++                    }
+                     Instruction::CallHostCall => {
+                         self.sp_host_call();
+                         step_or_fail!(self.machine_st, self.machine_st.p += 1);
+diff -ruN /tmp/t21-bench-work/_82d2901_clean/src/machine/metta_install.rs /tmp/t21-bench-work/a_only/peano-core/src/machine/metta_install.rs
+--- /tmp/t21-bench-work/_82d2901_clean/src/machine/metta_install.rs	2026-12-04 19:57:11.142655854 +0300
++++ /tmp/t21-bench-work/a_only/peano-core/src/machine/metta_install.rs	2026-12-07 19:48:48.869521385 +0300
+@@ -165,7 +165,7 @@
+             .map_err(|e| format!("{e:?}"))
+     }
+ 
+-    /// Registers host callbacks for `'$sp_hadd'/2` and `'$sp_hmatch'/3`.
++    /// Registers host callbacks for `'$sp_hadd'/2`, `'$sp_hmatch'/3`, and `'$sp_hexists'/3`.
+     pub fn set_space_hooks(&mut self, hooks: impl crate::SpaceHooks + 'static) {
+         self.indices.space_hooks = Some(Box::new(hooks));
+     }
+diff -ruN /tmp/t21-bench-work/_82d2901_clean/src/machine/mod.rs /tmp/t21-bench-work/a_only/peano-core/src/machine/mod.rs
+--- /tmp/t21-bench-work/_82d2901_clean/src/machine/mod.rs	2026-12-04 19:57:11.143822423 +0300
++++ /tmp/t21-bench-work/a_only/peano-core/src/machine/mod.rs	2026-12-07 19:48:48.869900380 +0300
+@@ -199,6 +199,7 @@
+         (atom!("var"), 1),
+         (atom!("$sp_hadd"), 2),
+         (atom!("$sp_hmatch"), 3),
++        (atom!("$sp_hexists"), 3),
+         (atom!("$host_call"), 4),
+         (atom!("$host_eval"), 3),
+     ];
+@@ -486,6 +487,7 @@
+             Instruction::ExecuteIsVar(temp_v!(1)),
+             Instruction::ExecuteSpHAdd,
+             Instruction::ExecuteSpHMatch,
++            Instruction::ExecuteSpHExists,
+             Instruction::ExecuteHostCall,
+             Instruction::ExecuteHostEval,
+         ]);
+diff -ruN /tmp/t21-bench-work/_82d2901_clean/src/machine/space_hooks.rs /tmp/t21-bench-work/a_only/peano-core/src/machine/space_hooks.rs
+--- /tmp/t21-bench-work/_82d2901_clean/src/machine/space_hooks.rs	2026-12-04 19:57:11.144925993 +0300
++++ /tmp/t21-bench-work/a_only/peano-core/src/machine/space_hooks.rs	2026-12-07 19:48:48.870352275 +0300
+@@ -42,6 +42,20 @@
+     /// # Errors
+     /// Returns a host error if the lookup cannot be performed.
+     fn matches(&mut self, space: &str, pattern: &Term) -> Result<Vec<Term>, SpaceHookError>;
++
++    /// Checks exact ground membership of `pattern` in `space`.
++    ///
++    /// Returning `Ok(None)` delegates to snapshot matching via [`SpaceHooks::matches`].
++    ///
++    /// # Errors
++    /// Returns a host error if the lookup cannot be performed.
++    fn contains_exact(
++        &mut self,
++        _space: &str,
++        _pattern: &Term,
++    ) -> Result<Option<bool>, SpaceHookError> {
++        Ok(None)
++    }
+ }
+ 
+ impl fmt::Debug for dyn SpaceHooks {
+diff -ruN /tmp/t21-bench-work/_82d2901_clean/src/machine/system_calls.rs /tmp/t21-bench-work/a_only/peano-core/src/machine/system_calls.rs
+--- /tmp/t21-bench-work/_82d2901_clean/src/machine/system_calls.rs	2026-12-04 19:57:11.150812388 +0300
++++ /tmp/t21-bench-work/a_only/peano-core/src/machine/system_calls.rs	2026-12-07 19:48:48.871076509 +0300
+@@ -7557,6 +7557,32 @@
+         unify!(self.machine_st, self.machine_st.registers[3], value);
+     }
+ 
++    /// Unify the output with `yes`, `no`, or `fallback` from `SpaceHooks::contains_exact`.
++    pub(crate) fn sp_hexists(&mut self) {
++        let Some((space, pattern)) = self.space_hook_input() else {
++            self.machine_st.fail = true;
++            return;
++        };
++        let Some(hooks) = self.indices.space_hooks.as_mut() else {
++            self.machine_st.fail = true;
++            return;
++        };
++        let result = match hooks.contains_exact(&space, &pattern) {
++            Ok(Some(true)) => atom!("yes"),
++            Ok(Some(false)) => atom!("no"),
++            Ok(None) => atom!("fallback"),
++            Err(err) => {
++                self.throw_space_error(&err.to_string());
++                return;
++            }
++        };
++        unify!(
++            self.machine_st,
++            self.machine_st.registers[3],
++            atom_as_cell!(result)
++        );
++    }
++
+     fn deref_host_space(&mut self) -> Option<String> {
+         let space = self.deref_register(1);
+         if space.get_tag() != HeapCellValueTag::Atom {
+diff -ruN /tmp/t21-bench-work/_82d2901_clean/tests/space_hooks.rs /tmp/t21-bench-work/a_only/peano-core/tests/space_hooks.rs
+--- /tmp/t21-bench-work/_82d2901_clean/tests/space_hooks.rs	2026-12-04 19:57:11.187039355 +0300
++++ /tmp/t21-bench-work/a_only/peano-core/tests/space_hooks.rs	2026-12-07 19:48:48.873359891 +0300
+@@ -155,3 +155,373 @@
+         ))]
+     );
+ }
++
++#[test]
++fn space_hooks_contains_exact_default_and_unset() {
++    let mut m = MachineBuilder::default().build();
++    let unset: Vec<_> = m
++        .run_query("'$sp_hexists'(s, foo(1), R).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(unset, vec![LeafAnswer::False]);
++
++    m.set_space_hooks(Mem(vec![Term::atom("alpha")]));
++    let default_ans: Vec<_> = m
++        .run_query("'$sp_hexists'(s, alpha, R).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(
++        default_ans,
++        vec![LeafAnswer::from_bindings([("R", Term::atom("fallback"))])]
++    );
++
++    let bad_space: Vec<_> = m
++        .run_query("'$sp_hexists'(1, alpha, R).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(bad_space, vec![LeafAnswer::False]);
++}
++
++struct ExactHooks {
++    items: Vec<Term>,
++    fail_on_space: Option<String>,
++}
++
++impl SpaceHooks for ExactHooks {
++    fn add(&mut self, _space: &str, term: &Term) -> Result<(), SpaceHookError> {
++        self.items.push(term.clone());
++        Ok(())
++    }
++
++    fn remove(&mut self, _space: &str, term: &Term) -> Result<(), SpaceHookError> {
++        self.items.retain(|stored| stored != term);
++        Ok(())
++    }
++
++    fn matches(&mut self, _space: &str, _pattern: &Term) -> Result<Vec<Term>, SpaceHookError> {
++        Ok(self.items.clone())
++    }
++
++    fn contains_exact(
++        &mut self,
++        space: &str,
++        pattern: &Term,
++    ) -> Result<Option<bool>, SpaceHookError> {
++        if self.fail_on_space.as_deref() == Some(space) {
++            return Err(SpaceHookError::new("exists failed: invalid space"));
++        }
++        match pattern {
++            Term::Atom(_) | Term::Integer(_) | Term::List(_) => {
++                Ok(Some(self.items.contains(pattern)))
++            }
++            _ => Ok(None),
++        }
++    }
++}
++
++#[test]
++fn space_hooks_contains_exact_unifies_yes_no_fallback_and_errors() {
++    let mut m = MachineBuilder::default().build();
++    m.set_space_hooks(ExactHooks {
++        items: vec![Term::atom("present"), Term::integer(-7)],
++        fail_on_space: Some("bad".to_string()),
++    });
++
++    let hit: Vec<_> = m
++        .run_query("'$sp_hexists'(s, present, R).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(
++        hit,
++        vec![LeafAnswer::from_bindings([("R", Term::atom("yes"))])]
++    );
++
++    let hit_bound: Vec<_> = m
++        .run_query("'$sp_hexists'(s, -7, yes).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(hit_bound, vec![LeafAnswer::True]);
++
++    let miss: Vec<_> = m
++        .run_query("'$sp_hexists'(s, missing, R).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(
++        miss,
++        vec![LeafAnswer::from_bindings([("R", Term::atom("no"))])]
++    );
++
++    let miss_conflict: Vec<_> = m
++        .run_query("'$sp_hexists'(s, missing, yes).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(miss_conflict, vec![LeafAnswer::False]);
++
++    let fallback: Vec<_> = m
++        .run_query("'$sp_hexists'(s, Var, R).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(
++        fallback,
++        vec![LeafAnswer::from_bindings([("R", Term::atom("fallback"))])]
++    );
++
++    let err: Vec<_> = m
++        .run_query("'$sp_hexists'(bad, present, R).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(
++        err,
++        vec![LeafAnswer::Exception(Term::compound(
++            "$space_error",
++            [Term::atom("exists failed: invalid space")],
++        ))]
++    );
++}
++
++#[test]
++fn space_hooks_contains_exact_term_string_peano_unicode_and_fallbacks() {
++    use std::sync::atomic::{AtomicUsize, Ordering};
++    use std::sync::{Arc, Mutex};
++
++    fn normalize_term_string_for_exact(term: &Term) -> Option<Term> {
++        match term {
++            Term::Atom(s) => {
++                if s == "[]" || s.starts_with('$') || s.bytes().all(|b| b.is_ascii_digit()) {
++                    None
++                } else {
++                    Some(Term::Atom(s.clone()))
++                }
++            }
++            Term::Integer(i) => Some(Term::Integer(i.clone())),
++            Term::List(items) => items
++                .iter()
++                .map(normalize_term_string_for_exact)
++                .collect::<Option<Vec<_>>>()
++                .map(Term::List),
++            Term::String(s) => {
++                if s.is_empty() {
++                    return None;
++                }
++                let mut buf = [0u8; 4];
++                let mut items = Vec::with_capacity(s.chars().count());
++                for ch in s.chars() {
++                    let piece = ch.encode_utf8(&mut buf);
++                    if piece == "$" || piece.bytes().all(|b| b.is_ascii_digit()) {
++                        return None;
++                    }
++                    items.push(Term::Atom(piece.to_owned()));
++                }
++                Some(Term::List(items))
++            }
++            _ => None,
++        }
++    }
++
++    struct InstrumentedPeanoExactHooks {
++        items: Vec<Term>,
++        exact_calls: Arc<Mutex<Vec<(String, Term, Option<bool>)>>>,
++        match_calls: Arc<AtomicUsize>,
++    }
++
++    impl SpaceHooks for InstrumentedPeanoExactHooks {
++        fn add(&mut self, _space: &str, term: &Term) -> Result<(), SpaceHookError> {
++            let normalized = normalize_term_string_for_exact(term).unwrap_or_else(|| term.clone());
++            self.items.push(normalized);
++            Ok(())
++        }
++
++        fn remove(&mut self, _space: &str, term: &Term) -> Result<(), SpaceHookError> {
++            let normalized = normalize_term_string_for_exact(term).unwrap_or_else(|| term.clone());
++            self.items.retain(|stored| stored != &normalized);
++            Ok(())
++        }
++
++        fn matches(&mut self, _space: &str, _pattern: &Term) -> Result<Vec<Term>, SpaceHookError> {
++            self.match_calls.fetch_add(1, Ordering::Relaxed);
++            Ok(self.items.clone())
++        }
++
++        fn contains_exact(
++            &mut self,
++            space: &str,
++            pattern: &Term,
++        ) -> Result<Option<bool>, SpaceHookError> {
++            let result = normalize_term_string_for_exact(pattern)
++                .map(|normalized| self.items.contains(&normalized));
++            self.exact_calls
++                .lock()
++                .unwrap()
++                .push((space.to_owned(), pattern.clone(), result));
++            Ok(result)
++        }
++    }
++
++    let exact_calls = Arc::new(Mutex::new(Vec::new()));
++    let match_calls = Arc::new(AtomicUsize::new(0));
++    let mut m = MachineBuilder::default().build();
++    m.set_space_hooks(InstrumentedPeanoExactHooks {
++        items: Vec::new(),
++        exact_calls: Arc::clone(&exact_calls),
++        match_calls: Arc::clone(&match_calls),
++    });
++
++    for fact in [
++        "['Z']",
++        "['S', 'Z']",
++        "[num, ['S', 'Z']]",
++        "[num, ['S', ['S', 'Z']]]",
++        "['α', 'β']",
++        "[]",
++        "'$str'('SZ')",
++        "[a, 5]",
++        "1267650600228229401496703205376",
++    ] {
++        let add_ans: Vec<_> = m
++            .run_query(format!("'$sp_hadd'('&self', {fact})."))
++            .collect::<Result<Vec<_>, _>>()
++            .unwrap();
++        assert_eq!(add_ans, vec![LeafAnswer::True], "add failed for {fact}");
++    }
++
++    let expected_calls = [
++        (
++            "'$sp_hexists'('&self', ['Z'], R).",
++            "yes",
++            Term::string("Z"),
++            Some(true),
++        ),
++        (
++            "'$sp_hexists'('&self', ['S', 'Z'], R).",
++            "yes",
++            Term::string("SZ"),
++            Some(true),
++        ),
++        (
++            "'$sp_hexists'('&self', [num, ['S', 'Z']], R).",
++            "yes",
++            Term::list([Term::atom("num"), Term::string("SZ")]),
++            Some(true),
++        ),
++        (
++            "'$sp_hexists'('&self', [num, ['S', ['S', 'Z']]], R).",
++            "yes",
++            Term::list([
++                Term::atom("num"),
++                Term::list([Term::atom("S"), Term::string("SZ")]),
++            ]),
++            Some(true),
++        ),
++        (
++            "'$sp_hexists'('&self', [num, ['S', ['S', ['S', 'Z']]]], R).",
++            "no",
++            Term::list([
++                Term::atom("num"),
++                Term::list([
++                    Term::atom("S"),
++                    Term::list([Term::atom("S"), Term::string("SZ")]),
++                ]),
++            ]),
++            Some(false),
++        ),
++        (
++            "'$sp_hexists'('&self', ['α', 'β'], R).",
++            "yes",
++            Term::string("αβ"),
++            Some(true),
++        ),
++        (
++            "'$sp_hexists'('&self', ['α', 'γ'], R).",
++            "no",
++            Term::string("αγ"),
++            Some(false),
++        ),
++        (
++            "'$sp_hexists'('&self', [], R).",
++            "yes",
++            Term::list([]),
++            Some(true),
++        ),
++        (
++            "'$sp_hexists'('&self', '$str'('SZ'), R).",
++            "fallback",
++            Term::compound("$str", [Term::atom("SZ")]),
++            None,
++        ),
++        (
++            "'$sp_hexists'('&self', [a, 5], R).",
++            "yes",
++            Term::list([Term::atom("a"), Term::integer(5)]),
++            Some(true),
++        ),
++        (
++            "'$sp_hexists'('&self', [a, '5'], R).",
++            "fallback",
++            Term::string("a5"),
++            None,
++        ),
++        (
++            "'$sp_hexists'('&self', [a, '$'], R).",
++            "fallback",
++            Term::string("a$"),
++            None,
++        ),
++        (
++            "'$sp_hexists'('&self', [num, ['S', X]], R).",
++            "fallback",
++            Term::list([
++                Term::atom("num"),
++                Term::list([Term::atom("S"), Term::variable("_A")]),
++            ]),
++            None,
++        ),
++        (
++            "'$sp_hexists'('&self', 1267650600228229401496703205376, R).",
++            "yes",
++            Term::integer("1267650600228229401496703205376".parse::<dashu::Integer>().unwrap()),
++            Some(true),
++        ),
++        (
++            "'$sp_hexists'('&self', 1.5, R).",
++            "fallback",
++            Term::float(1.5),
++            None,
++        ),
++    ];
++
++    for (query, expected_atom, expected_term, expected_result) in expected_calls {
++        exact_calls.lock().unwrap().clear();
++        let ans: Vec<_> = m
++            .run_query(query)
++            .collect::<Result<Vec<_>, _>>()
++            .unwrap();
++        assert_eq!(
++            ans,
++            vec![LeafAnswer::from_bindings([("R", Term::atom(expected_atom))])],
++            "unexpected answer for {query}"
++        );
++        let calls = exact_calls.lock().unwrap();
++        assert_eq!(calls.len(), 1, "expected 1 hook call for {query}");
++        assert_eq!(calls[0].0, "&self");
++        assert_eq!(calls[0].1, expected_term, "term mismatch for {query}");
++        assert_eq!(calls[0].2, expected_result, "result mismatch for {query}");
++    }
++
++    exact_calls.lock().unwrap().clear();
++    let rational_ans: Vec<_> = m
++        .run_query("X is 1 rdiv 3, '$sp_hexists'('&self', X, R).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(rational_ans.len(), 1);
++    match &rational_ans[0] {
++        LeafAnswer::LeafAnswer { bindings, .. } => {
++            assert_eq!(bindings["R"], Term::atom("fallback"));
++        }
++        other => panic!("expected fallback rational binding, got {other:?}"),
++    }
++    let calls = exact_calls.lock().unwrap();
++    assert_eq!(calls.len(), 1);
++    assert!(matches!(calls[0].1, Term::Rational(_)));
++    assert_eq!(calls[0].2, None);
++    assert_eq!(match_calls.load(Ordering::Relaxed), 0);
++}

@@ -1,0 +1,16 @@
+
+(= (find-divisor $n $test-divisor)
+   (if (> (* $test-divisor $test-divisor) $n)
+       $n
+       (if (== 0 (% $n $test-divisor)) 
+           $test-divisor
+           (find-divisor $n (+ $test-divisor 1)))))
+
+(= (prime? $n)
+   (== $n (find-divisor $n 2)))
+
+;hyperpose should work with a list passed through a variable
+!(test (msort (collapse (let $xs (3 1 2) (hyperpose $xs))))
+       (1 2 3))
+
+;multi-threaded concurrency running each option till the bitter end:

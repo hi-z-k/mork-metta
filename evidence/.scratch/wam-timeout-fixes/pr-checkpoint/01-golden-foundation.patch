@@ -1,0 +1,2476 @@
+diff --git a/.gitignore b/.gitignore
+index f39a671ce79737efe0c2b5321b7a5abd52a46f28..b1b14d3d3a504839f3f65d4be2d5fb51081f3a27 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -4,3 +4,19 @@
+ *.pyc
+ __pycache__/
+ .python-version
++.venv-hyperon/
++
++# AI-agent / Claude working files (kept local, never committed)
++CLAUDE.md
++AGENTS.md
++GLOSSARY.md
++GLOSSARY-MAP.md
++docs/agents/
++docs/adr/
++.scratch/
++PLAN.md
++TASKS.md
++REVIEW.md
++TODOS.md
++plans/
++.claude/
+diff --git a/examples/nilbc.metta b/examples/nilbc.metta
+index eb8c5a6b22ccf7c8e54a564a942902446e2db033..8411009647e787203f41ca61e49b44308582e613 100644
+--- a/examples/nilbc.metta
++++ b/examples/nilbc.metta
+@@ -14,13 +14,13 @@
+ 
+ ;; Define Nat
+ (: Nat Type)
+-;(: Z Nat)
+-;(: S (-> Nat Nat))
++(: Z Nat)
++(: S (-> Nat Nat))
+ 
+ ;; Define cast functions between Nat and Number
+-;(: fromNumber (-> Number Nat))
++(: fromNumber (-> Number Nat))
+ (= (fromNumber $n) (if (<= $n 0) Z (S (fromNumber (- $n 1)))))
+-;(: fromNat (-> Nat Number))
++(: fromNat (-> Nat Number))
+ (= (fromNat Z) 0)
+ (= (fromNat (S $k)) (+ 1 (fromNat $k)))
+ 
+@@ -33,10 +33,10 @@
+ ;; The arguments of the backward chainer are:
+ ;;
+ ;; * Knowledge base: pointer to a space containing axioms and rules in
+-;;   the format ;(: <NAME> <RULE>).  Rules may not be curried, meaning
++;;   the format (: <NAME> <RULE>).  Rules may not be curried, meaning
+ ;;   that a rule with n premises may be represented by
+ ;;
+-;;   ;(: <NAME> (-> <PREMISE1> ... <PREMISEn> <CONCLUSION>))
++;;   (: <NAME> (-> <PREMISE1> ... <PREMISEn> <CONCLUSION>))
+ ;;
+ ;;   In addition, each premise must be an inline typing relationship,
+ ;;   to represent dependent types.  It should be noted that such
+@@ -44,11 +44,11 @@
+ ;;   present in the rest of the definition.  For instance <PREMISE1>
+ ;;   would have the format
+ ;;
+-;;   ;(: <TERM1> <TYPE1>)
++;;   (: <TERM1> <TYPE1>)
+ ;;
+ ;; * Maximum depth: maximum depth of the generated proof tree.
+ ;;
+-;; * Query: a metta term of the form ;(: <PROOF> <THEOREM>) where
++;; * Query: a metta term of the form (: <PROOF> <THEOREM>) where
+ ;;   <PROOF> and <THEOREM> may contain free variables that may be
+ ;;   filled by the backward chainer.
+ ;;
+@@ -65,10 +65,10 @@
+ ;; The arguments of the backward chainer are:
+ ;;
+ ;; * Knowledge base: pointer to a space containing axioms and rules in
+-;;   the format ;(: <NAME> <RULE>).  Rules may not be curried, meaning
++;;   the format (: <NAME> <RULE>).  Rules may not be curried, meaning
+ ;;   that a rule with n premises may be represented by
+ ;;
+-;;   ;(: <NAME> (-> <PREMISE1> ... <PREMISEn> <CONCLUSION>))
++;;   (: <NAME> (-> <PREMISE1> ... <PREMISEn> <CONCLUSION>))
+ ;;
+ ;;   In addition, each premise must be an inline typing relationship,
+ ;;   to represent dependent types.  It should be noted that such
+@@ -76,18 +76,18 @@
+ ;;   present in the rest of the definition.  For instance <PREMISE1>
+ ;;   would have the format
+ ;;
+-;;   ;(: <TERM1> <TYPE1>)
++;;   (: <TERM1> <TYPE1>)
+ ;;
+ ;; * Maximum depth: maximum depth of the generated proof tree.
+ ;;
+-;; * Query: a metta term of the form ;(: <PROOF> <THEOREM>) where
++;; * Query: a metta term of the form (: <PROOF> <THEOREM>) where
+ ;;   <PROOF> and <THEOREM> may contain free variables that may be
+ ;;   filled by the backward chainer.
+ ;;
+ ;; A result is the query with its variables grounded, fully or
+ ;; partially.  If multiple results are possible, they are returned as
+ ;; a superposition.
+-;(: bc (-> $a                            ; Knowledge base space
++(: bc (-> $a                            ; Knowledge base space
+           Nat                           ; Maximum depth
+           $b                            ; Query
+           $b))                          ; Result
+@@ -97,122 +97,122 @@
+ ;; Claude Opus 4.1 rewrote the variable names :D
+ 
+ ;; Match the knowledge base
+-(= (bc $knowledge_base $_ ;(: $proof $theorem)) (match $knowledge_base ;(: $proof $theorem) ;(: $proof $theorem)))
++(= (bc $knowledge_base $_ (: $proof $theorem)) (match $knowledge_base (: $proof $theorem) (: $proof $theorem)))
+ 
+ ;; Recursive steps
+ 
+ ;; Unary proof application
+-(= (bc $knowledge_base (S $depth) ;(: ($proof_rule $premise_proof) $theorem))
++(= (bc $knowledge_base (S $depth) (: ($proof_rule $premise_proof) $theorem))
+    (let* (;; Recurse on abtraction
+-          (;(: $proof_rule (-> ;(: $premise_proof $premise_type) $theorem))
+-           (bc $knowledge_base $depth ;(: $proof_rule (-> ;(: $premise_proof $premise_type) $theorem))))
++          ((: $proof_rule (-> (: $premise_proof $premise_type) $theorem))
++           (bc $knowledge_base $depth (: $proof_rule (-> (: $premise_proof $premise_type) $theorem))))
+           ;; Recurse on premise
+-          (;(: $premise_proof $premise_type)
+-           (bc $knowledge_base $depth ;(: $premise_proof $premise_type))))
++          ((: $premise_proof $premise_type)
++           (bc $knowledge_base $depth (: $premise_proof $premise_type))))
+      ;; Output fulfilled query
+-     ;(: ($proof_rule $premise_proof) $theorem)))
++     (: ($proof_rule $premise_proof) $theorem)))
+ 
+ ;; Binary proof application
+-(= (bc $knowledge_base (S $depth) ;(: ($proof_rule $premise_proof1 $premise_proof2) $theorem))
++(= (bc $knowledge_base (S $depth) (: ($proof_rule $premise_proof1 $premise_proof2) $theorem))
+    (let* (;; Recurse on abstraction
+-          (;(: $proof_rule (-> ;(: $premise_proof1 $premise_type1)
+-                              ;(: $premise_proof2 $premise_type2)
++          ((: $proof_rule (-> (: $premise_proof1 $premise_type1)
++                              (: $premise_proof2 $premise_type2)
+                               $theorem))
+-           (bc $knowledge_base $depth ;(: $proof_rule (-> ;(: $premise_proof1 $premise_type1)
+-                                                          ;(: $premise_proof2 $premise_type2)
++           (bc $knowledge_base $depth (: $proof_rule (-> (: $premise_proof1 $premise_type1)
++                                                          (: $premise_proof2 $premise_type2)
+                                                           $theorem))))
+           ;; Recurse on first premise
+-          (;(: $premise_proof1 $premise_type1)
+-           (bc $knowledge_base $depth ;(: $premise_proof1 $premise_type1)))
++          ((: $premise_proof1 $premise_type1)
++           (bc $knowledge_base $depth (: $premise_proof1 $premise_type1)))
+           ;; Recurse on second premise
+-          (;(: $premise_proof2 $premise_type2)
+-           (bc $knowledge_base $depth ;(: $premise_proof2 $premise_type2))))
++          ((: $premise_proof2 $premise_type2)
++           (bc $knowledge_base $depth (: $premise_proof2 $premise_type2))))
+      ;; Output fulfilled query
+-     ;(: ($proof_rule $premise_proof1 $premise_proof2) $theorem)))
++     (: ($proof_rule $premise_proof1 $premise_proof2) $theorem)))
+ 
+ ;; Ternary proof application
+-(= (bc $knowledge_base (S $depth) ;(: ($proof_rule $premise_proof1 $premise_proof2 $premise_proof3) $theorem))
++(= (bc $knowledge_base (S $depth) (: ($proof_rule $premise_proof1 $premise_proof2 $premise_proof3) $theorem))
+    (let* (;; Recurse on abstraction
+-          (;(: $proof_rule (-> ;(: $premise_proof1 $premise_type1)
+-                              ;(: $premise_proof2 $premise_type2)
+-                              ;(: $premise_proof3 $premise_type3)
++          ((: $proof_rule (-> (: $premise_proof1 $premise_type1)
++                              (: $premise_proof2 $premise_type2)
++                              (: $premise_proof3 $premise_type3)
+                               $theorem))
+-           (bc $knowledge_base $depth ;(: $proof_rule (-> ;(: $premise_proof1 $premise_type1)
+-                                                          ;(: $premise_proof2 $premise_type2)
+-                                                          ;(: $premise_proof3 $premise_type3)
++           (bc $knowledge_base $depth (: $proof_rule (-> (: $premise_proof1 $premise_type1)
++                                                          (: $premise_proof2 $premise_type2)
++                                                          (: $premise_proof3 $premise_type3)
+                                                           $theorem))))
+           ;; Recurse on first premise
+-          (;(: $premise_proof1 $premise_type1)
+-           (bc $knowledge_base $depth ;(: $premise_proof1 $premise_type1)))
++          ((: $premise_proof1 $premise_type1)
++           (bc $knowledge_base $depth (: $premise_proof1 $premise_type1)))
+           ;; Recurse on second premise
+-          (;(: $premise_proof2 $premise_type2)
+-           (bc $knowledge_base $depth ;(: $premise_proof2 $premise_type2)))
++          ((: $premise_proof2 $premise_type2)
++           (bc $knowledge_base $depth (: $premise_proof2 $premise_type2)))
+           ;; Recurse on third premise
+-          (;(: $premise_proof3 $premise_type3)
+-           (bc $knowledge_base $depth ;(: $premise_proof3 $premise_type3))))
++          ((: $premise_proof3 $premise_type3)
++           (bc $knowledge_base $depth (: $premise_proof3 $premise_type3))))
+      ;; Output fulfilled query
+-     ;(: ($proof_rule $premise_proof1 $premise_proof2 $premise_proof3) $theorem)))
++     (: ($proof_rule $premise_proof1 $premise_proof2 $premise_proof3) $theorem)))
+ 
+ ;; Quaternary proof application
+-(= (bc $knowledge_base (S $depth) ;(: ($proof_rule $premise_proof1 $premise_proof2 $premise_proof3 $premise_proof4) $theorem))
++(= (bc $knowledge_base (S $depth) (: ($proof_rule $premise_proof1 $premise_proof2 $premise_proof3 $premise_proof4) $theorem))
+    (let* (;; Recurse on abstraction
+-          (;(: $proof_rule (-> ;(: $premise_proof1 $premise_type1)
+-                              ;(: $premise_proof2 $premise_type2)
+-                              ;(: $premise_proof3 $premise_type3)
+-                              ;(: $premise_proof4 $premise_type4)
++          ((: $proof_rule (-> (: $premise_proof1 $premise_type1)
++                              (: $premise_proof2 $premise_type2)
++                              (: $premise_proof3 $premise_type3)
++                              (: $premise_proof4 $premise_type4)
+                               $theorem))
+-           (bc $knowledge_base $depth ;(: $proof_rule (-> ;(: $premise_proof1 $premise_type1)
+-                                                          ;(: $premise_proof2 $premise_type2)
+-                                                          ;(: $premise_proof3 $premise_type3)
+-                                                          ;(: $premise_proof4 $premise_type4)
++           (bc $knowledge_base $depth (: $proof_rule (-> (: $premise_proof1 $premise_type1)
++                                                          (: $premise_proof2 $premise_type2)
++                                                          (: $premise_proof3 $premise_type3)
++                                                          (: $premise_proof4 $premise_type4)
+                                                           $theorem))))
+           ;; Recurse on first premise
+-          (;(: $premise_proof1 $premise_type1)
+-           (bc $knowledge_base $depth ;(: $premise_proof1 $premise_type1)))
++          ((: $premise_proof1 $premise_type1)
++           (bc $knowledge_base $depth (: $premise_proof1 $premise_type1)))
+           ;; Recurse on second premise
+-          (;(: $premise_proof2 $premise_type2)
+-           (bc $knowledge_base $depth ;(: $premise_proof2 $premise_type2)))
++          ((: $premise_proof2 $premise_type2)
++           (bc $knowledge_base $depth (: $premise_proof2 $premise_type2)))
+           ;; Recurse on third premise
+-          (;(: $premise_proof3 $premise_type3)
+-           (bc $knowledge_base $depth ;(: $premise_proof3 $premise_type3)))
++          ((: $premise_proof3 $premise_type3)
++           (bc $knowledge_base $depth (: $premise_proof3 $premise_type3)))
+           ;; Recurse on fourth premise
+-          (;(: $premise_proof4 $premise_type4)
+-           (bc $knowledge_base $depth ;(: $premise_proof4 $premise_type4))))
++          ((: $premise_proof4 $premise_type4)
++           (bc $knowledge_base $depth (: $premise_proof4 $premise_type4))))
+      ;; Output fulfilled query
+-     ;(: ($proof_rule $premise_proof1 $premise_proof2 $premise_proof3 $premise_proof4) $theorem)))
++     (: ($proof_rule $premise_proof1 $premise_proof2 $premise_proof3 $premise_proof4) $theorem)))
+ 
+ ;; Quintenary proof application
+-(= (bc $knowledge_base (S $depth) ;(: ($proof_rule $premise_proof1 $premise_proof2 $premise_proof3 $premise_proof4 $premise_proof5) $theorem))
++(= (bc $knowledge_base (S $depth) (: ($proof_rule $premise_proof1 $premise_proof2 $premise_proof3 $premise_proof4 $premise_proof5) $theorem))
+    (let* (;; Recurse on abstraction
+-          (;(: $proof_rule (-> ;(: $premise_proof1 $premise_type1)
+-                              ;(: $premise_proof2 $premise_type2)
+-                              ;(: $premise_proof3 $premise_type3)
+-                              ;(: $premise_proof4 $premise_type4)
+-                              ;(: $premise_proof5 $premise_type5)
++          ((: $proof_rule (-> (: $premise_proof1 $premise_type1)
++                              (: $premise_proof2 $premise_type2)
++                              (: $premise_proof3 $premise_type3)
++                              (: $premise_proof4 $premise_type4)
++                              (: $premise_proof5 $premise_type5)
+                               $theorem))
+-           (bc $knowledge_base $depth ;(: $proof_rule (-> ;(: $premise_proof1 $premise_type1)
+-                                                          ;(: $premise_proof2 $premise_type2)
+-                                                          ;(: $premise_proof3 $premise_type3)
+-                                                          ;(: $premise_proof4 $premise_type4)
+-                                                          ;(: $premise_proof5 $premise_type5)
++           (bc $knowledge_base $depth (: $proof_rule (-> (: $premise_proof1 $premise_type1)
++                                                          (: $premise_proof2 $premise_type2)
++                                                          (: $premise_proof3 $premise_type3)
++                                                          (: $premise_proof4 $premise_type4)
++                                                          (: $premise_proof5 $premise_type5)
+                                                           $theorem))))
+           ;; Recurse on first premise
+-          (;(: $premise_proof1 $premise_type1)
+-           (bc $knowledge_base $depth ;(: $premise_proof1 $premise_type1)))
++          ((: $premise_proof1 $premise_type1)
++           (bc $knowledge_base $depth (: $premise_proof1 $premise_type1)))
+           ;; Recurse on second premise
+-          (;(: $premise_proof2 $premise_type2)
+-           (bc $knowledge_base $depth ;(: $premise_proof2 $premise_type2)))
++          ((: $premise_proof2 $premise_type2)
++           (bc $knowledge_base $depth (: $premise_proof2 $premise_type2)))
+           ;; Recurse on third premise
+-          (;(: $premise_proof3 $premise_type3)
+-           (bc $knowledge_base $depth ;(: $premise_proof3 $premise_type3)))
++          ((: $premise_proof3 $premise_type3)
++           (bc $knowledge_base $depth (: $premise_proof3 $premise_type3)))
+           ;; Recurse on fourth premise
+-          (;(: $premise_proof4 $premise_type4)
+-           (bc $knowledge_base $depth ;(: $premise_proof4 $premise_type4)))
++          ((: $premise_proof4 $premise_type4)
++           (bc $knowledge_base $depth (: $premise_proof4 $premise_type4)))
+           ;; Recurse on fifth premise
+-          (;(: $premise_proof5 $premise_type5)
+-           (bc $knowledge_base $depth ;(: $premise_proof5 $premise_type5))))
++          ((: $premise_proof5 $premise_type5)
++           (bc $knowledge_base $depth (: $premise_proof5 $premise_type5))))
+      ;; Output fulfilled query
+-     ;(: ($proof_rule $premise_proof1 $premise_proof2 $premise_proof3 $premise_proof4 $premise_proof5) $theorem)))
++     (: ($proof_rule $premise_proof1 $premise_proof2 $premise_proof3 $premise_proof4 $premise_proof5) $theorem)))
+ 
+ ;;;;;;;;;;;;;;;;;;;;;;;;;;
+ ;; ;;;;;;;;;;;;;;;;;;;; ;;
+@@ -252,8 +252,8 @@
+ ;;   a1 $a |- ( t = r -> ( t = s -> r = s ) ) $.
+ ;;
+ ;; Warning: not using ⟨->⟩ and the fact that $t $r and $s are wff.
+-!(add-atom &kbe ;(: a1 (-> ;(: $ter (⟨=⟩ $t $r))
+-                          ;(: $tes (⟨=⟩ $t $s))
++!(add-atom &kbe (: a1 (-> (: $ter (⟨=⟩ $t $r))
++                          (: $tes (⟨=⟩ $t $s))
+                           (⟨=⟩ $r $s))))
+ 
+ ;; Informal description:
+@@ -264,7 +264,7 @@
+ ;;   a2 $a |- ( t + 0 ) = t $.
+ ;;
+ ;; Warning: not using the fact that $t is a term.
+-!(add-atom &kbe ;(: a2 (⟨=⟩ (⟨+⟩ $t ⟨0⟩) $t)))
++!(add-atom &kbe (: a2 (⟨=⟩ (⟨+⟩ $t ⟨0⟩) $t)))
+ 
+ ;;;;;;;;;;;
+ ;; Tests ;;
+@@ -293,8 +293,8 @@
+ ;;     tt tze tpl tt weq tt tt weq tt a2 tt tze tpl tt weq tt tze tpl tt weq tt tt
+ ;;     weq wim tt a2 tt tze tpl tt tt a1 mp mp $.
+ !(test
+-  (bc &kbe (fromNumber 1) ;(: $prf (⟨=⟩ $t $t)))
+-  ;(: (a1 a2 a2) (⟨=⟩ $t $t)))
++  (bc &kbe (fromNumber 1) (: $prf (⟨=⟩ $t $t)))
++  (: (a1 a2 a2) (⟨=⟩ $t $t)))
+ 
+ ;;;;;;;;;;;;
+ ;; Medium ;;
+@@ -308,7 +308,7 @@
+ ;; Metamath description:
+ ;;   $( Define "term" (part 1 of 2). $)
+ ;;   tze $a term 0 $.
+-!(add-atom &kbm ;(: ⟨0⟩ ⟨term⟩))
++!(add-atom &kbm (: ⟨0⟩ ⟨term⟩))
+ 
+ ;; Informal description:
+ ;;   Adding two terms outputs a term
+@@ -316,8 +316,8 @@
+ ;; Metamath description:
+ ;;   $( Define "term" (part 2 of 2). $)
+ ;;   tpl $a term ( t + r ) $.
+-!(add-atom &kbm ;(: ⟨+⟩ (-> ;(: $t ⟨term⟩)
+-                           ;(: $r ⟨term⟩)
++!(add-atom &kbm (: ⟨+⟩ (-> (: $t ⟨term⟩)
++                           (: $r ⟨term⟩)
+                            ⟨term⟩)))
+ 
+ ;; Informal description:
+@@ -326,8 +326,8 @@
+ ;; Metamath description:
+ ;;   $( Define "wff" (part 1 of 2). $)
+ ;;   weq $a wff t = r $.
+-!(add-atom &kbm ;(: ⟨=⟩ (-> ;(: $t ⟨term⟩)
+-                           ;(: $r ⟨term⟩)
++!(add-atom &kbm (: ⟨=⟩ (-> (: $t ⟨term⟩)
++                           (: $r ⟨term⟩)
+                            ⟨wff⟩)))
+ 
+ ;; Informal description:
+@@ -338,11 +338,11 @@
+ ;;   a1 $a |- ( t = r -> ( t = s -> r = s ) ) $.
+ ;;
+ ;; Warning: not using ⟨->⟩
+-!(add-atom &kbm ;(: a1 (-> ;(: $t ⟨term⟩)
+-                          ;(: $r ⟨term⟩)
+-                          ;(: $s ⟨term⟩)
+-                          ;(: $ter (⟨=⟩ $t $r))
+-                          ;(: $tes (⟨=⟩ $t $s))
++!(add-atom &kbm (: a1 (-> (: $t ⟨term⟩)
++                          (: $r ⟨term⟩)
++                          (: $s ⟨term⟩)
++                          (: $ter (⟨=⟩ $t $r))
++                          (: $tes (⟨=⟩ $t $s))
+                           (⟨=⟩ $r $s))))
+ 
+ ;; Informal description:
+@@ -351,7 +351,7 @@
+ ;; Metamath description:
+ ;;   $( State Axiom ~ a2 . $)
+ ;;   a2 $a |- ( t + 0 ) = t $.
+-!(add-atom &kbm ;(: a2 (-> ;(: $t ⟨term⟩)
++!(add-atom &kbm (: a2 (-> (: $t ⟨term⟩)
+                           (⟨=⟩ (⟨+⟩ $t ⟨0⟩) $t))))
+ 
+ ;;;;;;;;;;;
+@@ -383,14 +383,14 @@
+ ;;
+ ;; Warning: this take over a minute to run on the hyperon experimental
+ ;; backend.
+-!(add-atom &kbm ;(: ⟨t⟩ ⟨term⟩))
+-!(test (is-member ;(: (a1 (⟨+⟩ ⟨t⟩ ⟨0⟩)
++!(add-atom &kbm (: ⟨t⟩ ⟨term⟩))
++!(test (is-member (: (a1 (⟨+⟩ ⟨t⟩ ⟨0⟩)
+                          ⟨t⟩
+                          ⟨t⟩
+                          (a2 ⟨t⟩)
+                          (a2 ⟨t⟩))
+                      (⟨=⟩ ⟨t⟩ ⟨t⟩))
+-      (collapse (bc &kbm (fromNumber 3) ;(: $prf (⟨=⟩ ⟨t⟩ ⟨t⟩))))) true)
++      (collapse (bc &kbm (fromNumber 3) (: $prf (⟨=⟩ ⟨t⟩ ⟨t⟩))))) true)
+ 
+ ;;;;;;;;;;
+ ;; Hard ;;
+@@ -404,7 +404,7 @@
+ ;; Metamath description:
+ ;;   $( Define "term" (part 1 of 2). $)
+ ;;   tze $a term 0 $.
+-!(add-atom &kbh ;(: ⟨0⟩ ⟨term⟩))
++!(add-atom &kbh (: ⟨0⟩ ⟨term⟩))
+ 
+ ;; Informal description:
+ ;;   Adding two terms outputs a term
+@@ -412,8 +412,8 @@
+ ;; Metamath description:
+ ;;   $( Define "term" (part 2 of 2). $)
+ ;;   tpl $a term ( t + r ) $.
+-!(add-atom &kbh ;(: ⟨+⟩ (-> ;(: $t ⟨term⟩)
+-                           ;(: $r ⟨term⟩)
++!(add-atom &kbh (: ⟨+⟩ (-> (: $t ⟨term⟩)
++                           (: $r ⟨term⟩)
+                            ⟨term⟩)))
+ 
+ ;; Informal description:
+@@ -422,8 +422,8 @@
+ ;; Metamath description:
+ ;;   $( Define "wff" (part 1 of 2). $)
+ ;;   weq $a wff t = r $.
+-!(add-atom &kbh ;(: ⟨=⟩ (-> ;(: $t ⟨term⟩)
+-                           ;(: $r ⟨term⟩)
++!(add-atom &kbh (: ⟨=⟩ (-> (: $t ⟨term⟩)
++                           (: $r ⟨term⟩)
+                            ⟨wff⟩)))
+ 
+ ;; Informal description:
+@@ -432,8 +432,8 @@
+ ;; Metamath description:
+ ;;   $( Define "wff" (part 2 of 2). $)
+ ;;   wim $a wff ( P -> Q ) $.
+-!(add-atom &kbh ;(: ⟨->⟩ (-> ;(: $P ⟨wff⟩)
+-                            ;(: $Q ⟨wff⟩)
++!(add-atom &kbh (: ⟨->⟩ (-> (: $P ⟨wff⟩)
++                            (: $Q ⟨wff⟩)
+                             ⟨wff⟩)))
+ 
+ ;; Informal description:
+@@ -442,9 +442,9 @@
+ ;; Metamath description:
+ ;;   $( State Axiom ~ a1 . $)
+ ;;   a1 $a |- ( t = r -> ( t = s -> r = s ) ) $.
+-!(add-atom &kbh ;(: a1 (-> ;(: $t ⟨term⟩)
+-                          ;(: $r ⟨term⟩)
+-                          ;(: $s ⟨term⟩)
++!(add-atom &kbh (: a1 (-> (: $t ⟨term⟩)
++                          (: $r ⟨term⟩)
++                          (: $s ⟨term⟩)
+                           (⟨->⟩ (⟨=⟩ $t $r) (⟨->⟩ (⟨=⟩ $t $s) (⟨=⟩ $r $s))))))
+ 
+ ;; Informal description:
+@@ -453,7 +453,7 @@
+ ;; Metamath description:
+ ;;   $( State Axiom ~ a2 . $)
+ ;;   a2 $a |- ( t + 0 ) = t $.
+-!(add-atom &kbh ;(: a2 (-> ;(: $t ⟨term⟩)
++!(add-atom &kbh (: a2 (-> (: $t ⟨term⟩)
+                           (⟨=⟩ (⟨+⟩ $t ⟨0⟩) $t))))
+ 
+ ;; Informal description:
+@@ -468,10 +468,10 @@
+ ;;   $}
+ ;;
+ ;; The major premise appears first to speed up proof search.
+-!(add-atom &kbh ;(: mp (-> ;(: $maj (⟨->⟩ $P $Q))
+-                          ;(: $P ⟨wff⟩)
+-                          ;(: $Q ⟨wff⟩)
+-                          ;(: $min $P)
++!(add-atom &kbh (: mp (-> (: $maj (⟨->⟩ $P $Q))
++                          (: $P ⟨wff⟩)
++                          (: $Q ⟨wff⟩)
++                          (: $min $P)
+                           $Q)))
+ 
+ ;;;;;;;;;;;
+@@ -479,50 +479,50 @@
+ ;;;;;;;;;;;
+ 
+ ;; Add assumption that ⟨t⟩ is a term
+-!(add-atom &kbh ;(: ⟨t⟩ ⟨term⟩))
++!(add-atom &kbh (: ⟨t⟩ ⟨term⟩))
+ 
+ ;; Prove that if t = t and t = t, then t = t
+ !(test
+   (bc &kbh (fromNumber 1)
+-      ;(: $prf
++      (: $prf
+          (⟨->⟩ (⟨=⟩ ⟨t⟩ ⟨t⟩) (⟨->⟩ (⟨=⟩ ⟨t⟩ ⟨t⟩) (⟨=⟩ ⟨t⟩ ⟨t⟩)))))
+-  ;(: (a1 ⟨t⟩ ⟨t⟩ ⟨t⟩)
++  (: (a1 ⟨t⟩ ⟨t⟩ ⟨t⟩)
+      (⟨->⟩ (⟨=⟩ ⟨t⟩ ⟨t⟩) (⟨->⟩ (⟨=⟩ ⟨t⟩ ⟨t⟩) (⟨=⟩ ⟨t⟩ ⟨t⟩)))))
+ 
+ ;; Prove that if t + 0 = t and t + 0 = t, then t = t
+ !(test
+   (bc &kbh (fromNumber 2)
+-      ;(: $prf
++      (: $prf
+          (⟨->⟩ (⟨=⟩ (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩)
+                (⟨->⟩ (⟨=⟩ (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩) (⟨=⟩ ⟨t⟩ ⟨t⟩)))))
+-  ;(: (a1 (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩ ⟨t⟩)
++  (: (a1 (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩ ⟨t⟩)
+      (⟨->⟩ (⟨=⟩ (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩)
+            (⟨->⟩ (⟨=⟩ (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩) (⟨=⟩ ⟨t⟩ ⟨t⟩)))))
+ 
+ ;; Prove that t + 0 = t
+ !(test
+   (bc &kbh (fromNumber 1)
+-      ;(: $prf
++      (: $prf
+          (⟨=⟩ (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩)))
+-  ;(: (a2 ⟨t⟩)
++  (: (a2 ⟨t⟩)
+      (⟨=⟩ (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩)))
+ 
+ ;; Prove that t + 0 = t is a well formed formula
+ !(test
+-  (bc &kbh (fromNumber 2) ;(: (⟨=⟩ (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩) ⟨wff⟩))
+-  ;(: (⟨=⟩ (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩) ⟨wff⟩))
++  (bc &kbh (fromNumber 2) (: (⟨=⟩ (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩) ⟨wff⟩))
++  (: (⟨=⟩ (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩) ⟨wff⟩))
+ 
+ ;; Prove that t = t is a well formed formula
+ !(test
+-  (bc &kbh (fromNumber 1) ;(: (⟨=⟩ ⟨t⟩ ⟨t⟩) ⟨wff⟩))
+-  ;(: (⟨=⟩ ⟨t⟩ ⟨t⟩) ⟨wff⟩))
++  (bc &kbh (fromNumber 1) (: (⟨=⟩ ⟨t⟩ ⟨t⟩) ⟨wff⟩))
++  (: (⟨=⟩ ⟨t⟩ ⟨t⟩) ⟨wff⟩))
+ 
+ ;; Prove that if t + 0 = t, then t = t
+ !(test
+   (bc &kbh (fromNumber 4)
+-      ;(: $prf
++      (: $prf
+          (⟨->⟩ (⟨=⟩ (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩) (⟨=⟩ ⟨t⟩ ⟨t⟩))))
+-  ;(: (mp (a1 (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩ ⟨t⟩)
++  (: (mp (a1 (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩ ⟨t⟩)
+          (⟨=⟩ (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩)
+          (⟨->⟩ (⟨=⟩ (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩) (⟨=⟩ ⟨t⟩ ⟨t⟩))
+          (a2 ⟨t⟩))
+@@ -556,9 +556,9 @@
+ ;; - HE: 4m40.962s
+ !(test
+   (bc &kbh (fromNumber 5)
+-      ;(: $prf
++      (: $prf
+          (⟨=⟩ ⟨t⟩ ⟨t⟩)))
+-  ;(: (mp (mp (a1 (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩ ⟨t⟩)
++  (: (mp (mp (a1 (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩ ⟨t⟩)
+              (⟨=⟩ (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩)
+              (⟨->⟩ (⟨=⟩ (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩) (⟨=⟩ ⟨t⟩ ⟨t⟩))
+              (a2 ⟨t⟩))
+diff --git a/scripts/gen-golden.py b/scripts/gen-golden.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..d04cd847151d12716e375fdd2928132b0b7b3d99
+--- /dev/null
++++ b/scripts/gen-golden.py
+@@ -0,0 +1,181 @@
++#!/usr/bin/env python3
++"""Generate golden outputs for examples/*.metta.
++
++Policy ("test B first"): a `!(test A B)` form expects the test verdict `[true]`
++(PeTTa/mork `test` semantics: findall A, compare with evaluated B). Bare `!expr`
++forms take Hyperon 0.2.10 output. Hyperon output for A is kept in DISAGREE.md as
++a cross-check only."""
++import argparse, os, re, subprocess, sys, tempfile
++from concurrent.futures import ThreadPoolExecutor
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++EX = os.path.join(ROOT, "examples")
++GOLD = os.path.join(ROOT, "tests", "golden")
++METTA = os.path.join(ROOT, ".venv-hyperon", "bin", "metta-py")
++
++
++def bang_forms(src):
++    """Return list of (start, end) spans of top-level `!(...)` forms."""
++    spans = []
++    i, n, depth = 0, len(src), 0
++    start = None
++    while i < n:
++        c = src[i]
++        if c == ";":
++            while i < n and src[i] != "\n":
++                i += 1
++            continue
++        if c == '"':
++            i += 1
++            while i < n and src[i] != '"':
++                if src[i] == "\\":
++                    i += 1
++                i += 1
++            i += 1
++            continue
++        if c == "!" and depth == 0 and i + 1 < n and src[i + 1] == "(":
++            start = i
++        elif c == "(":
++            depth += 1
++        elif c == ")":
++            depth -= 1
++            if depth == 0 and start is not None:
++                spans.append((start, i + 1))
++                start = None
++        i += 1
++    return spans
++
++
++def split_args(body):
++    """Split the inside of a form into top-level atoms/lists (string spans)."""
++    out, i, n = [], 0, len(body)
++    while i < n:
++        c = body[i]
++        if c.isspace():
++            i += 1
++            continue
++        if c == ";":
++            while i < n and body[i] != "\n":
++                i += 1
++            continue
++        s = i
++        if c == "(":
++            d = 0
++            while i < n:
++                ch = body[i]
++                if ch == '"':
++                    i += 1
++                    while i < n and body[i] != '"':
++                        if body[i] == "\\":
++                            i += 1
++                        i += 1
++                elif ch == ";":
++                    while i < n and body[i] != "\n":
++                        i += 1
++                    continue
++                elif ch == "(":
++                    d += 1
++                elif ch == ")":
++                    d -= 1
++                    if d == 0:
++                        i += 1
++                        break
++                i += 1
++        elif c == '"':
++            i += 1
++            while i < n and body[i] != '"':
++                if body[i] == "\\":
++                    i += 1
++                i += 1
++            i += 1
++        else:
++            while i < n and not body[i].isspace() and body[i] not in "()":
++                i += 1
++        out.append(body[s:i])
++    return out
++
++
++def norm(s):
++    return re.sub(r"\s+", " ", s.strip())
++
++
++def process(name):
++    path = os.path.join(EX, name + ".metta")
++    src = open(path).read()
++    spans = bang_forms(src)
++    new, last, tests = [], 0, {}
++    for idx, (s, e) in enumerate(spans):
++        form = src[s:e]
++        inner = form[2:-1]
++        args = split_args(inner)
++        new.append(src[last:s])
++        if len(args) == 3 and args[0] == "test":
++            new.append("!" + args[1])
++            tests[idx] = (args[1], args[2])
++        else:
++            new.append(form)
++        last = e
++    new.append(src[last:])
++    text = "".join(new)
++    with tempfile.NamedTemporaryFile("w", suffix=".metta", delete=False) as t:
++        t.write(text)
++        tmp = t.name
++    try:
++        try:
++            r = subprocess.run([METTA, tmp], capture_output=True, text=True, timeout=20, cwd=EX)
++        except subprocess.TimeoutExpired:
++            r = None
++        all_tests = len(tests) == len(spans)
++        if r is None or r.returncode != 0:
++            if not all_tests:
++                return name, ("timeout" if r is None else "error: " + norm(r.stderr)[:100]), None, []
++            return name, None, ["[true]"] * len(spans), []
++        hl = [l for l in r.stdout.splitlines() if l.strip()]
++        ok = len(hl) == len(spans)
++        if not ok and not all_tests:
++            return name, f"count mismatch {len(hl)} vs {len(spans)}", None, []
++        lines, dis = [], []
++        for idx in range(len(spans)):
++            if idx in tests:
++                lines.append("[true]")
++                a, b = tests[idx]
++                if ok and norm(hl[idx]) != "[" + norm(b) + "]":
++                    dis.append(f"- {name} #{idx}: hyperon={norm(hl[idx])} test-expects=[{norm(b)}]")
++            else:
++                lines.append(hl[idx])
++        return name, None, lines, dis
++    finally:
++        os.unlink(tmp)
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--only")
++    ap.add_argument("--jobs", type=int, default=4)
++    a = ap.parse_args()
++    names = sorted(f[:-6] for f in os.listdir(EX) if f.endswith(".metta"))
++    if a.only:
++        names = [a.only]
++    os.makedirs(GOLD, exist_ok=True)
++    skips, diss = [], []
++    with ThreadPoolExecutor(a.jobs) as ex:
++        results = list(ex.map(process, names))
++    for name, err, lines, dis in results:
++        if err:
++            skips.append(f"- {name}: {err}")
++            continue
++        with open(os.path.join(GOLD, name + ".expected"), "w") as f:
++            f.write("# source: test-verdict + hyperon-0.2.10\n")
++            for l in lines:
++                f.write(l + "\n")
++        diss.extend(dis)
++    with open(os.path.join(GOLD, "SKIP.md"), "w") as f:
++        f.write("# Examples skipped by scripts/gen-golden.py (no .expected written)\n\n")
++        f.write("\n".join(skips) + ("\n" if skips else ""))
++    with open(os.path.join(GOLD, "DISAGREE.md"), "w") as f:
++        f.write("# Queries where Hyperon output differs from the `test` expectation (information only)\n\n")
++        f.write("\n".join(diss) + ("\n" if diss else ""))
++    print(f"done: {len(names)-len(skips)} expected, {len(skips)} skipped, {len(diss)} disagree")
++
++
++main()
+diff --git a/src/parser.rs b/src/parser.rs
+index 0906e1bdc18e9d84a509a2bea4c993958aa8ca8f..f0cbb97e6764c7f2123e74c2c8241881e0485d8a 100644
+--- a/src/parser.rs
++++ b/src/parser.rs
+@@ -63,6 +63,11 @@ impl Expr {
+                 let escaped = s.replace('\\', "\\\\").replace('"', "\\\"");
+                 format!("\"{}\"", escaped)
+             }
++            Expr::Number(Numeric::Dec(d)) => {
++                // Keep a decimal point so the text parses back as a decimal.
++                let s = d.to_string();
++                if s.contains(['.', 'e', 'E']) { s } else { format!("{s}.0") }
++            }
+             Expr::Number(n) => n.to_string(),
+             Expr::List(items) => {
+                 let inner: Vec<String> = items.iter().map(|e| e.to_string()).collect();
+diff --git a/tests/golden/DISAGREE.md b/tests/golden/DISAGREE.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f83a0b4e25f3a27eec6d76ce9de653b644a2a38
+--- /dev/null
++++ b/tests/golden/DISAGREE.md
+@@ -0,0 +1,147 @@
++# Queries where Hyperon output differs from the `test` expectation (information only)
++
++- and_or #0: hyperon=[(if (or (and true false) true) 1 2)] test-expects=[1]
++- atomops #8: hyperon=[(second-from-pair (A B))] test-expects=[B]
++- booleansolver #0: hyperon=[(Error (if (and (or $x True) $y) ($x $y)) IncorrectNumberOfArguments)] test-expects=[((True True) (False True))]
++- callquoteevalreduce #0: hyperon=[(before-call-errors-ofc (quote-before (quote (fib 5))) (eval-before (eval (fib 5))) (reduce-before (reduce (fib 5))))] test-expects=[(before-call-errors-ofc (quote-before (quote (fib 5))) (eval-before (quote (fib 5))) (reduce-before (quote (fib 5))))]
++- callquoteevalreduce #1: hyperon=[((within 5) (call-within (call 5)) (quote-within (quote (fib 5))) (eval-within (if (< 5 2) 5 (+ (fib (- 5 1)) (fib (- 5 2))))) (reduce-within (reduce 5)))] test-expects=[((within (quote (fib 5))) (call-within 5) (quote-within (quote (fib 5))) (eval-within 5) (reduce-within 5))]
++- callquoteevalreduce #2: hyperon=[((call-before (call 5)) (quote-before (quote (fib 5))) (eval-before (if (< 5 2) 5 (+ (fib (- 5 1)) (fib (- 5 2))))) (reduce-before (reduce 5)))] test-expects=[((call-before 5) (quote-before (quote (fib 5))) (eval-before 5) (reduce-before 5))]
++- callquoteevalreduce #3: hyperon=[((call-after (call 5)) (quote-after (quote (fib 5))) (eval-after (if (< 5 2) 5 (+ (fib (- 5 1)) (fib (- 5 2))))) (reduce-after (reduce 5)))] test-expects=[((call-after 5) (quote-after (quote (fib 5))) (eval-after 5) (reduce-after 5))]
++- callquoteevalreduce2 #0: hyperon=[(fib-call (call 5))] test-expects=[(fib-call 5)]
++- callquoteevalreduce2 #2: hyperon=[(fib-eval (if (< (myfunc) 2) (myfunc) (+ (fib (- (myfunc) 1)) (fib (- (myfunc) 2)))))] test-expects=[(fib-eval 5)]
++- callquoteevalreduce2 #3: hyperon=[(fib-reduce (reduce 5))] test-expects=[(fib-reduce 5)]
++- caseconstrain #0: hyperon=[] test-expects=[1]
++- curry #0: hyperon=["(f 1)"] test-expects=["(partial f (1))"]
++- curry #1: hyperon=[((f 1) 2)] test-expects=[3]
++- curry #2: hyperon=["(g 1 2)"] test-expects=["(partial g (1 2))"]
++- curry #3: hyperon=[((h 42) (1 2 3))] test-expects=[(42 1 2 3)]
++- curry #4: hyperon=["(h 42)"] test-expects=["(partial h (42))"]
++- curry #5: hyperon=[(Error (map-atom (1 2 3) (+ 1)) IncorrectNumberOfArguments)] test-expects=[(2 3 4)]
++- cut #1: hyperon=[((bar 2) (bar 1))] test-expects=[((bar 1))]
++- eval #0: hyperon=[(eval (append (42.7) (42)))] test-expects=[(42.7 42)]
++- eval #1: hyperon=[(reduce (append (42.7) (42)))] test-expects=[(42.7 42)]
++- fibsmart #0: hyperon=[3736710778780434371] test-expects=[354224848179261915075]
++- foldall #0: hyperon=[(foldall merge 3 0), (foldall merge 2 0)] test-expects=[5]
++- foldall #1: hyperon=[(foldall merge 3 0), (foldall merge 2 0)] test-expects=[5]
++- foldall #2: hyperon=[(foldall (|-> ($x $y) (+ $x $y)) 3 0), (foldall (|-> ($x $y) (+ $x $y)) 2 0)] test-expects=[5]
++- foldall #3: hyperon=[(foldall (|-> ($x $y) (+ $x $y)) 3 0), (foldall (|-> ($x $y) (+ $x $y)) 2 0)] test-expects=[5]
++- foldall #4: hyperon=[(foldall (|-> ($x $y) (+ $x $y)) 3 0), (foldall (|-> ($x $y) (+ $x $y)) 2 0)] test-expects=[5]
++- foldall #5: hyperon=[(foldall (|-> ($x $y) (+ $x $y)) ((|-> ($z) 2) $x) 0), (foldall (|-> ($x $y) (+ $x $y)) ((|-> ($z) 3) $x) 0)] test-expects=[5]
++- foldall #6: hyperon=[(foldall (|-> ($x $y) (+ $x $y)) ((|-> (1) 2) $x) 0), (foldall (|-> ($x $y) (+ $x $y)) ((|-> (2) 3) $x) 0)] test-expects=[5]
++- foldall #7: hyperon=[(foldall (|-> ($x $y) (+ $x $y)) ((|-> (2) 3) $w) 0), (foldall (|-> ($x $y) (+ $x $y)) ((|-> (1) 2) $w) 0)] test-expects=[5]
++- foldall #8: hyperon=[(foldall (|-> ($x $y) (+ $x $y)) ((|-> (2) 3) $w) 0), (foldall (|-> ($x $y) (+ $x $y)) ((|-> (1) 2) $w) 0)] test-expects=[5]
++- foldall #9: hyperon=[(foldall (|-> ($x $y) (+ $x $y)) ((|-> (1) 4) $w) 0), (foldall (|-> ($x $y) (+ $x $y)) ((|-> (2) 6) $w) 0)] test-expects=[10]
++- foldallmatch #0: hyperon=[(foldall + 3 0), (foldall + 2 0)] test-expects=[5]
++- foldallmatch #1: hyperon=[(foldall + 2 0), (foldall + 3 0)] test-expects=[5]
++- foldallspacecount #0: hyperon=[(foldall merge 1 0), (foldall merge 1 0), (foldall merge 1 0)] test-expects=[3]
++- forall #0: hyperon=[(forall 2 P), (forall 1 P)] test-expects=[false]
++- forall #1: hyperon=[(forall 2 P), (forall 1 P)] test-expects=[false]
++- forall #2: hyperon=[(forall ((|-> (1) 1) $z) P), (forall ((|-> (2) 2) $z) P)] test-expects=[false]
++- forall #3: hyperon=[(forall 2 (|-> ($v) (< $v 2)))] test-expects=[false]
++- forall #4: hyperon=[(forall 1 (|-> ($v) (< $v 2)))] test-expects=[true]
++- forall #5: hyperon=[(forall 2 (|-> ($v) (< $v 2)))] test-expects=[false]
++- forall #6: hyperon=[(forall ((|-> (1) 1) $z) (|-> ($v) (< $v 2))), (forall ((|-> (2) 2) $z) (|-> ($v) (< $v 2)))] test-expects=[false]
++- forall #7: hyperon=[(forall ((|-> (2) 2) $z) (|-> ($v) (< $v 2))), (forall ((|-> (1) 1) $z) (|-> ($v) (< $v 2)))] test-expects=[false]
++- forall #8: hyperon=[(forall ((|-> (2) 2) $z) (|-> ($v) (< $v 20))), (forall ((|-> (1) 1) $z) (|-> ($v) (< $v 20)))] test-expects=[true]
++- forall #9: hyperon=[(forall ((|-> (2) 2) $z) (|-> ($v) (< $v 2))), (forall ((|-> (1) 1) $z) (|-> ($v) (< $v 2)))] test-expects=[false]
++- forall #10: hyperon=[(forall ((|-> (2) 2) $z) (|-> ($v) (< $v 20))), (forall ((|-> (1) 1) $z) (|-> ($v) (< $v 20)))] test-expects=[true]
++- forall #11: hyperon=[(forall ((|-> (1) 100) $z) (|-> ($v) (< $v 20))), (forall ((|-> (2) 200) $z) (|-> ($v) (< $v 20)))] test-expects=[false]
++- functionhead #0: hyperon=[(h (42 10 40) 42000)] test-expects=[((40) 42000)]
++- functionhead #1: hyperon=[(if (= (42 10 40) (append (append (42) (10)) $B#71)) ($B#71 42000) (empty))] test-expects=[((40) 42000)]
++- functionhead2 #0: hyperon=[(msort (garfield roomba cat42))] test-expects=[(cat42 garfield)]
++- functionhead3 #0: hyperon=[((myplus 1 3))] test-expects=[(4)]
++- functionhead3 #1: hyperon=[((myplus 3 3))] test-expects=[()]
++- functionhead3 #2: hyperon=[((myplus 3 4))] test-expects=[()]
++- functionhead3 #3: hyperon=[((myplus $x 3))] test-expects=[(4 5)]
++- functionhead3 #4: hyperon=[()] test-expects=[(3 4 4 5 5)]
++- functionhead3 #5: hyperon=[()] test-expects=[(2 3)]
++- functionremovalspec #4: hyperon=[3, 2] test-expects=[(3 2)]
++- functiontypes #0: hyperon=[(42 6 6)] test-expects=[(quote (42 6 (+ 4 2)))]
++- he_math #0: hyperon=[8.0] test-expects=[8]
++- he_math #4: hyperon=[5.0] test-expects=[5]
++- he_math #5: hyperon=[6.0] test-expects=[6]
++- he_math #6: hyperon=[5.0] test-expects=[5]
++- he_math #7: hyperon=[5.0] test-expects=[5]
++- he_math #8: hyperon=[6.0] test-expects=[6]
++- he_math #17: hyperon=[2.0] test-expects=[2]
++- he_math #18: hyperon=[9.0] test-expects=[9]
++- holfunctions_intrinsicop #0: hyperon=[(Error (== 1) IncorrectNumberOfArguments)] test-expects=[(mymap (eq 1) (1 2 3))]
++- if2 #0: hyperon=[(if (is-var a) (() (+ 1 1)) (+ 2 2))] test-expects=[4]
++- if3 #0: hyperon=[(if (is-var $A) (if True 42 lol) (+ 2 2))] test-expects=[42]
++- ifsimple #0: hyperon=[(Error (if True 42) IncorrectNumberOfArguments)] test-expects=[42]
++- invertfunction #0: hyperon=[] test-expects=[(1 (2 3 4 5 6))]
++- invertfunction #1: hyperon=[] test-expects=[(1 (2 3 4 5 6))]
++- invertfunction #2: hyperon=[] test-expects=[(7 (2 3) 40)]
++- invertpeanoplus #1: hyperon=[] test-expects=[(S (S (S Z)))]
++- invertpeanoplus #2: hyperon=[] test-expects=[(S (S (S Z)))]
++- invertpeanoplus #3: hyperon=[()] test-expects=[((Z (S (S (S (S Z))))) ((S Z) (S (S (S Z)))) ((S (S Z)) (S (S Z))) ((S (S (S Z))) (S Z)) ((S (S (S (S Z)))) Z))]
++- invertpeanoplus #4: hyperon=[] test-expects=[(Z (S (S (S (S Z)))))]
++- lambda #0: hyperon=[(unify 2 $x#13 (+ $x#13 1) Empty)] test-expects=[3]
++- lambda #1: hyperon=[(unify (2 7) ($x#77 $y#78) (+ $x#77 $y#78) Empty)] test-expects=[9]
++- lambda #2: hyperon=[(maplist (|-> ($a) (+ 1 $a)) (1 2 3))] test-expects=[(2 3 4)]
++- lambda #3: hyperon=[((|-> ($acc $e) (or False $acc)) False 1)] test-expects=[True]
++- lambda #4: hyperon=[((|-> ($x) ((myfunc 42) ($x 2 3))) 43)] test-expects=[(42 43 2 3)]
++- lambda #5: hyperon=[(((|-> ($x $y) (42 $x $y)) 43) 44)] test-expects=[(42 43 44)]
++- lambda #6: hyperon=[((|-> ($x $y) (42 $x $y 45)) 43 44)] test-expects=[(42 43 44 45)]
++- listhead #0: hyperon=[] test-expects=[(1 (2 3 4 5 6))]
++- listhead #1: hyperon=[(len (1 2 3))] test-expects=[3]
++- listhead #2: hyperon=[(cons 42 ())] test-expects=[(42)]
++- logicprogset #0: hyperon=[(Error (if (once (myf $M)) $M) IncorrectNumberOfArguments)] test-expects=[(a b)]
++- matchnested #2: hyperon=[(msort ((transitive sim som sam) (transitive tim tom tam)))] test-expects=[((transitive sim som sam) (transitive tim tom tam))]
++- matchnested2 #2: hyperon=[(msort ((transitive sim som sam) (transitive tim tom tam)))] test-expects=[((transitive sim som sam) (transitive tim tom tam))]
++- matchsingle #0: hyperon=[((a c) (a b))] test-expects=[((a b))]
++- matchsingle #1: hyperon=[((once (a b)) (once (a c)))] test-expects=[((a b))]
++- matchtypes #2: hyperon=[True, True, (match-type-or True Number Number), True] test-expects=[True]
++- matchtypes #3: hyperon=[True, True, (match-type-or False Number Number), True] test-expects=[True]
++- matchtypes #4: hyperon=[True, True, (match-type-or True Number Bool), True] test-expects=[True]
++- matchtypes #5: hyperon=[False, False, (match-type-or False Number Bool), False] test-expects=[False]
++- matespace2 #0: hyperon=[(length ())] test-expects=[1297533]
++- matespace_small #0: hyperon=[(length ())] test-expects=[15]
++- math #0: hyperon=[8.0] test-expects=[8]
++- math #4: hyperon=[5.0] test-expects=[5]
++- math #5: hyperon=[6.0] test-expects=[6]
++- math #6: hyperon=[5.0] test-expects=[5]
++- math #7: hyperon=[5.0] test-expects=[5]
++- math #8: hyperon=[6.0] test-expects=[6]
++- math #17: hyperon=[2.0] test-expects=[2]
++- math #18: hyperon=[9.0] test-expects=[9]
++- metta4_prog #0: hyperon=[(progn () () () tim)] test-expects=[tim]
++- metta4_prog #1: hyperon=[(prog1 1 2 3)] test-expects=[1]
++- metta4_prog #2: hyperon=[(progn 1 2 3)] test-expects=[3]
++- mettaset #1: hyperon=[()] test-expects=[((set 1 a) (set 1 b) (set 1 c) (set 2 d) (set 2 e) (set 2 f) (set 3 a) (set 3 b))]
++- nestedcons #0: hyperon=[(f (a b c d))] test-expects=[b]
++- once #1: hyperon=[((bar (once 1)) (bar (once 2)))] test-expects=[((bar 1))]
++- parametric_types #2: hyperon=[] test-expects=[Bool]
++- parse #3: hyperon=[(* 2 21)] test-expects=[(quote (* 2 21))]
++- partialdef #0: hyperon=[(mp 1 1)] test-expects=[2]
++- partialdef #1: hyperon=[(plus1times2 1)] test-expects=[4]
++- plntest #0: hyperon=[((Inheritance a c) (if (and (and True (and (<= (min 1 (max -0.4999999999999999 0)) 0.9) (<= 0.9 (min 1 (max 1.0 0))))) (and True (and (<= (min 1 (max -0.4999999999999999 0)) 0.8) (<= 0.8 (min 1 (max 1.0 0)))))) (stv (if (< 0.9999 0.4) 0.4 (+ (* 0.9 0.8) (/ (* (- 1 0.9) (- 0.4 (* 0.4 0.8))) (- 1 0.4)))) (min 0.9 (min 0.9 (min 0.9 (min 0.9 0.9))))) (stv 1 0)))] test-expects=[((Inheritance a c) (stv 0.7333333333333334 0.9))]
++- python #0: hyperon=[(py-call (getattr (py-call (types.SimpleNamespace)) foo))] test-expects=[3.141592653589793]
++- recursive_types2 #0: hyperon=[False] test-expects=[false]
++- recursive_types2 #1: hyperon=[True] test-expects=[true]
++- selfprog #3: hyperon=["(function1)"] test-expects=["(OK)"]
++- spaces #0: hyperon=[((bar b) (bar a))] test-expects=[((bar a) (bar b))]
++- spaces2 #2: hyperon=[(space (msort ((foo (42 42)) (foo 2) (foo 1) (foo 42 42))) 42)] test-expects=[(space ((foo (42 42)) (foo 1) (foo 2) (foo 42 42)) 42)]
++- specializefunctiontypes #1: hyperon=[] test-expects=[ok]
++- specializefunctiontypes #2: hyperon=[] test-expects=[ok]
++- streamops #0: hyperon=[(d c b a)] test-expects=[(a b c d)]
++- streamops #1: hyperon=[(d c c b c b b a)] test-expects=[(a b b c b c c d)]
++- streamops #2: hyperon=[(c c b)] test-expects=[(b c c)]
++- streamops #3: hyperon=[(b a)] test-expects=[(a b)]
++- supercollapse #0: hyperon=[(1 3 5 7 9 8 6 4 2)] test-expects=[(1 2 3 4 5 6 7 8 9)]
++- superpose_nested #0: hyperon=[((c b a z y x) (a b c) (c b a) (c b a x y z))] test-expects=[((a b c x y z) (a b c) (a b c) (a b c x y z))]
++- test_alpha_unique_atom #0: hyperon=[False] test-expects=[True]
++- test_alpha_unique_atom #1: hyperon=[False] test-expects=[True]
++- test_alpha_unique_atom #2: hyperon=[False] test-expects=[True]
++- test_alpha_unique_atom #3: hyperon=[False] test-expects=[True]
++- test_alpha_unique_atom #4: hyperon=[False] test-expects=[True]
++- test_alpha_unique_atom #5: hyperon=[False] test-expects=[True]
++- test_alpha_unique_atom #6: hyperon=[False] test-expects=[True]
++- test_alpha_unique_atom #7: hyperon=[False] test-expects=[True]
++- test_alpha_unique_atom #8: hyperon=[False] test-expects=[True]
++- test_alpha_unique_atom #9: hyperon=[False] test-expects=[True]
++- test_alpha_unique_atom #10: hyperon=[False] test-expects=[True]
++- test_alpha_unique_atom #11: hyperon=[False] test-expects=[True]
++- test_alpha_unique_atom #12: hyperon=[False] test-expects=[True]
++- torch #0: hyperon=[((py-call (.tolist (py-call (torch.matmul (py-call (torch.tensor ((1 2 3) (4 5 6)))) (py-call (torch.tensor ((7 8 9 10) (11 12 13 14) (15 16 17 18)))))))) (py-call (list (py-call (getattr (py-call (torch.matmul (py-call (torch.tensor ((1 2 3) (4 5 6)))) (py-call (torch.tensor ((7 8 9 10) (11 12 13 14) (15 16 17 18)))))) shape)))))] test-expects=[(((74 80 86 92) (173 188 203 218)) (2 4))]
++- translatepredicate #0: hyperon=[(Error (+ $x 40 $z) IncorrectNumberOfArguments)] test-expects=[42]
+diff --git a/tests/golden/README.md b/tests/golden/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..658140360237000ca68b2133e2525b353daf84ca
+--- /dev/null
++++ b/tests/golden/README.md
+@@ -0,0 +1,19 @@
++# Golden tests
++
++`*.expected` files hold the expected stdout result lines for `examples/<name>.metta`.
++- `!(test A B)` lines expect the verdict `[true]` (PeTTa/mork test semantics).
++- Bare `!expr` lines hold Hyperon 0.2.10 output.
++- `DISAGREE.md`: Hyperon's A vs the test's B. Information only.
++- `SKIP` files list examples left out of the golden set.
++
++Regenerate: `scripts/gen-golden.py`, using a venv made with
++`uv venv --python 3.12 .venv-hyperon && uv pip install --python .venv-hyperon hyperon`.
++
++Run (one heavy job at a time):
++- vm: `RUSTC_BOOTSTRAP=1 RUSTFLAGS="-C target-cpu=native" cargo test --test golden_harness`
++- wam: same with `MORK_BACKEND=wam` (needs the wam build).
++Env: `MORK_GOLDEN_TIMEOUT_S` (default 10).
++
++Output files:
++- `STATUS-<backend>.md`: totals and one line per example (PASS/FAIL/TIMEOUT/CRASH).
++- `baseline-<backend>.txt`: minimum pass count. The test fails if the pass count drops below it.
+diff --git a/tests/golden/SKIP.md b/tests/golden/SKIP.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..3a2969b823c0271cb7d0b2fa180c662fb031a763
+--- /dev/null
++++ b/tests/golden/SKIP.md
+@@ -0,0 +1,43 @@
++# Examples skipped by scripts/gen-golden.py (no .expected written)
++
++- builin_types: count mismatch 1 vs 37
++- fibadd: timeout
++- fibsmartimport: count mismatch 1 vs 2
++- git_import2: count mismatch 2 vs 12
++- git_import: count mismatch 1 vs 4
++- greedy_chess: timeout
++- he_assert: count mismatch 1 vs 4
++- he_atomspace: count mismatch 1 vs 7
++- he_equalreduct: count mismatch 1 vs 5
++- he_error: count mismatch 1 vs 6
++- he_evaluation: count mismatch 1 vs 5
++- he_minimalmetta: count mismatch 1 vs 2
++- he_quoting: count mismatch 1 vs 7
++- he_types: count mismatch 1 vs 8
++- holfunctions: count mismatch 3 vs 7
++- library: count mismatch 1 vs 2
++- llm_cities: count mismatch 1 vs 3
++- matespace_count: timeout
++- metta4_streams: count mismatch 1 vs 5
++- mutex_and_transaction: count mismatch 1 vs 5
++- nars_direct: count mismatch 1 vs 7
++- nars_tuffy: count mismatch 1 vs 2
++- nilbc: timeout
++- patrick_iterate_fib: count mismatch 1 vs 2
++- patrick_iterate_quad: count mismatch 1 vs 2
++- patrick_test: count mismatch 1 vs 4
++- peanofast: timeout
++- pln_direct: count mismatch 1 vs 7
++- pln_roman: count mismatch 1 vs 2
++- pln_tuffy: count mismatch 1 vs 2
++- prolog_lib_zar: count mismatch 1 vs 3
++- python_import: count mismatch 1 vs 3
++- repl: count mismatch 2 vs 1
++- roman_test: count mismatch 1 vs 27
++- spaces3: count mismatch 1 vs 7
++- spaces_find: count mismatch 1 vs 2
++- spaces_removeallatoms: count mismatch 1 vs 5
++- spaces_succeedspredicate: count mismatch 1 vs 3
++- tabling_fib: count mismatch 1 vs 3
++- test_unify_eval_branches: count mismatch 1 vs 6
++- tilepuzzle: count mismatch 1 vs 2
+diff --git a/tests/golden/STATUS-vm.md b/tests/golden/STATUS-vm.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..573b4208dd35ea1d896e11a6b732dca3d737030b
+--- /dev/null
++++ b/tests/golden/STATUS-vm.md
+@@ -0,0 +1,107 @@
++# Golden status: vm
++
++Total 103 | PASS 73 | FAIL 12 | TIMEOUT 11 | CRASH 7
++
++and_or: PASS
++atomops: PASS
++booleansolver: PASS
++callquoteevalreduce: PASS
++callquoteevalreduce2: PASS
++case: PASS
++case2: PASS
++caseconstrain: PASS
++caseempty: PASS
++casenew: PASS
++chain: PASS
++collapse: PASS
++comments: PASS
++constanthead: PASS
++curry: PASS
++cut: FAIL exp `[(), ()]` act `[true]`
++empty: PASS
++eval: PASS
++factorial: PASS
++fib: PASS
++fibsmart: PASS
++foldall: PASS
++foldallmatch: PASS
++foldallspacecount: PASS
++forall: PASS
++functionhead: PASS
++functionhead2: PASS
++functionhead3: CRASH is (), should (4). ❌  is (), should (). ✅  is (), should (). ✅  is (), should (4 5). ❌  Error: +: expected number, got () (in 'examples/functionhead3.metta' near line 18) 
++functionremoval: FAIL exp `[()]` act `[true]`
++functionremovalspec: CRASH is (2 3), should (2 3). ✅  is (f g), should 3. ❌   thread 'eval-worker' (983430) panicked at src/eval/forms/query.rs:135:9: assertion `left == right` failed: clause-lookup divergence (fn_cache vs spac
++functiontypes: PASS
++he_math: PASS
++holbenchmark: TIMEOUT
++holfunctions_intrinsicop: PASS
++hyperpose_primes: TIMEOUT
++identity: PASS
++if: PASS
++if2: PASS
++if3: PASS
++if4: PASS
++ifcasenondet: PASS
++ifsimple: PASS
++invertfunction: PASS
++invertpeanoplus: PASS
++iter: PASS
++lambda: CRASH Error: +: expected number, got $__fresh_x_100000 (in 'examples/lambda.metta' near line 12) 
++let_superpose_if_case: PASS
++letext: PASS
++letlet: PASS
++letstar: PASS
++listhead: PASS
++logicprog: PASS
++logicprogset: PASS
++matchnested: FAIL line count expected 3 actual 1; first exp `[]` act `[true]`
++matchnested2: FAIL line count expected 3 actual 1; first exp `[]` act `[true]`
++matchsingle: PASS
++matchtypes: FAIL exp `["Matched!", "Matched!"]` act `["Matched!"]`
++matespace: TIMEOUT
++matespace2: TIMEOUT
++matespace_small: TIMEOUT
++matespacefast: TIMEOUT
++math: PASS
++meta_types: PASS
++metta4_prog: PASS
++mettaset: FAIL exp `[(), (), (), (), (), (), (), ()]` act `[true]`
++multicall: PASS
++multiset_operations: PASS
++myinterpreter: PASS
++nestedcons: PASS
++once: FAIL exp `[(), ()]` act `[true]`
++parametric_types: FAIL exp `[True]` act `[true]`
++parse: PASS
++partialdef: PASS
++peano: TIMEOUT
++permutations: TIMEOUT
++plntest: PASS
++plntestdirect: TIMEOUT
++python: CRASH Error: py-call: python-bridge feature not enabled. Rebuild with --features python-bridge (in 'examples/python.metta' near line 9) 
++recursive_types: PASS
++recursive_types2: PASS
++repr: PASS
++scale: TIMEOUT
++selfprog: FAIL exp `[()]` act `[true]`
++smartdispatch: PASS
++spacefunction: FAIL exp `[()]` act `[true]`
++spaces: PASS
++spaces2: PASS
++specialize: CRASH is (2 3 4), should (2 3 4). ✅  is (2 3 4), should (2 3 4). ✅  Error: +: expected number, got (1 2) (in 'examples/specialize.metta' near line 17) 
++specializecyclic: PASS
++specializefunctiontypes: FAIL exp `[(repra (g 42))]` act `[(repra 42)]`
++state: FAIL exp `[()]` act `[true]`
++streamops: PASS
++string: PASS
++supercollapse: PASS
++superpose_nested: PASS
++superpose_primes: TIMEOUT
++test_alpha_unique_atom: PASS
++test_string_comments: PASS
++tests: PASS
++torch: CRASH Error: py-call: python-bridge feature not enabled. Rebuild with --features python-bridge (in 'examples/torch.metta' near line 20) 
++translatepredicate: CRASH Error: prolog-bridge feature not enabled (in 'examples/translatepredicate.metta' near line 1) 
++twostage: PASS
++xor: PASS
+diff --git a/tests/golden/and_or.expected b/tests/golden/and_or.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/and_or.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/atomops.expected b/tests/golden/atomops.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..2bc2649910e451e46c778475041a180b63647652
+--- /dev/null
++++ b/tests/golden/atomops.expected
+@@ -0,0 +1,10 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/baseline-vm.txt b/tests/golden/baseline-vm.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..d69c74c8b95c8c0574cec707ab1a39d5926b9398
+--- /dev/null
++++ b/tests/golden/baseline-vm.txt
+@@ -0,0 +1 @@
++73
+diff --git a/tests/golden/booleansolver.expected b/tests/golden/booleansolver.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/booleansolver.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/callquoteevalreduce.expected b/tests/golden/callquoteevalreduce.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..2779cbb00fc9b4b433ae50140cad2ca145739367
+--- /dev/null
++++ b/tests/golden/callquoteevalreduce.expected
+@@ -0,0 +1,5 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/callquoteevalreduce2.expected b/tests/golden/callquoteevalreduce2.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..2779cbb00fc9b4b433ae50140cad2ca145739367
+--- /dev/null
++++ b/tests/golden/callquoteevalreduce2.expected
+@@ -0,0 +1,5 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/case.expected b/tests/golden/case.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/case.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/case2.expected b/tests/golden/case2.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/case2.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/caseconstrain.expected b/tests/golden/caseconstrain.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/caseconstrain.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/caseempty.expected b/tests/golden/caseempty.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f469b34df4421b11a8b16e53babc478365e55150
+--- /dev/null
++++ b/tests/golden/caseempty.expected
+@@ -0,0 +1,3 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
+diff --git a/tests/golden/casenew.expected b/tests/golden/casenew.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/casenew.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/chain.expected b/tests/golden/chain.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f469b34df4421b11a8b16e53babc478365e55150
+--- /dev/null
++++ b/tests/golden/chain.expected
+@@ -0,0 +1,3 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
+diff --git a/tests/golden/collapse.expected b/tests/golden/collapse.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/collapse.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/comments.expected b/tests/golden/comments.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/comments.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/constanthead.expected b/tests/golden/constanthead.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/constanthead.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/curry.expected b/tests/golden/curry.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d02351deaabece4b04a309773de1a2df4566ed8
+--- /dev/null
++++ b/tests/golden/curry.expected
+@@ -0,0 +1,7 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/cut.expected b/tests/golden/cut.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..1135d452be0838d30b29a1a88707380bcc9ead32
+--- /dev/null
++++ b/tests/golden/cut.expected
+@@ -0,0 +1,3 @@
++# source: test-verdict + hyperon-0.2.10
++[(), ()]
++[true]
+diff --git a/tests/golden/empty.expected b/tests/golden/empty.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/empty.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/eval.expected b/tests/golden/eval.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f469b34df4421b11a8b16e53babc478365e55150
+--- /dev/null
++++ b/tests/golden/eval.expected
+@@ -0,0 +1,3 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
+diff --git a/tests/golden/factorial.expected b/tests/golden/factorial.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/factorial.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/fib.expected b/tests/golden/fib.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/fib.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/fibsmart.expected b/tests/golden/fibsmart.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/fibsmart.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/foldall.expected b/tests/golden/foldall.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..b60fb3a890da9fa6f3d43bf79cd0e1d63e759cbb
+--- /dev/null
++++ b/tests/golden/foldall.expected
+@@ -0,0 +1,11 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/foldallmatch.expected b/tests/golden/foldallmatch.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f469b34df4421b11a8b16e53babc478365e55150
+--- /dev/null
++++ b/tests/golden/foldallmatch.expected
+@@ -0,0 +1,3 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
+diff --git a/tests/golden/foldallspacecount.expected b/tests/golden/foldallspacecount.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/foldallspacecount.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/forall.expected b/tests/golden/forall.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..1a38c41178a89e88472367acfeb4b52360cebdc2
+--- /dev/null
++++ b/tests/golden/forall.expected
+@@ -0,0 +1,13 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/functionhead.expected b/tests/golden/functionhead.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f469b34df4421b11a8b16e53babc478365e55150
+--- /dev/null
++++ b/tests/golden/functionhead.expected
+@@ -0,0 +1,3 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
+diff --git a/tests/golden/functionhead2.expected b/tests/golden/functionhead2.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/functionhead2.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/functionhead3.expected b/tests/golden/functionhead3.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d02351deaabece4b04a309773de1a2df4566ed8
+--- /dev/null
++++ b/tests/golden/functionhead3.expected
+@@ -0,0 +1,7 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/functionremoval.expected b/tests/golden/functionremoval.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..d98112394ec55c0743c78b28f08e601fcfc24aa2
+--- /dev/null
++++ b/tests/golden/functionremoval.expected
+@@ -0,0 +1,9 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[()]
++[true]
++[()]
++[()]
++[true]
++[()]
++[true]
+diff --git a/tests/golden/functionremovalspec.expected b/tests/golden/functionremovalspec.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..10ea0103c474fb6a73cbed410a4e6607a59c5002
+--- /dev/null
++++ b/tests/golden/functionremovalspec.expected
+@@ -0,0 +1,6 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[()]
++[true]
++[()]
++[true]
+diff --git a/tests/golden/functiontypes.expected b/tests/golden/functiontypes.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..2779cbb00fc9b4b433ae50140cad2ca145739367
+--- /dev/null
++++ b/tests/golden/functiontypes.expected
+@@ -0,0 +1,5 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/he_math.expected b/tests/golden/he_math.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..13d8d93d7b74000fe8c4006ac967adae8347ba65
+--- /dev/null
++++ b/tests/golden/he_math.expected
+@@ -0,0 +1,20 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/holbenchmark.expected b/tests/golden/holbenchmark.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..2779cbb00fc9b4b433ae50140cad2ca145739367
+--- /dev/null
++++ b/tests/golden/holbenchmark.expected
+@@ -0,0 +1,5 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/holfunctions_intrinsicop.expected b/tests/golden/holfunctions_intrinsicop.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/holfunctions_intrinsicop.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/hyperpose_primes.expected b/tests/golden/hyperpose_primes.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..b6d2d08eae3a731785372ded32a11b19a713e54d
+--- /dev/null
++++ b/tests/golden/hyperpose_primes.expected
+@@ -0,0 +1,4 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
+diff --git a/tests/golden/identity.expected b/tests/golden/identity.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/identity.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/if.expected b/tests/golden/if.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/if.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/if2.expected b/tests/golden/if2.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/if2.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/if3.expected b/tests/golden/if3.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/if3.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/if4.expected b/tests/golden/if4.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/if4.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/ifcasenondet.expected b/tests/golden/ifcasenondet.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f469b34df4421b11a8b16e53babc478365e55150
+--- /dev/null
++++ b/tests/golden/ifcasenondet.expected
+@@ -0,0 +1,3 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
+diff --git a/tests/golden/ifsimple.expected b/tests/golden/ifsimple.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/ifsimple.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/invertfunction.expected b/tests/golden/invertfunction.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..b6d2d08eae3a731785372ded32a11b19a713e54d
+--- /dev/null
++++ b/tests/golden/invertfunction.expected
+@@ -0,0 +1,4 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
+diff --git a/tests/golden/invertpeanoplus.expected b/tests/golden/invertpeanoplus.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..bfe4f329c45df611db67da07d0a9aa31a0235452
+--- /dev/null
++++ b/tests/golden/invertpeanoplus.expected
+@@ -0,0 +1,6 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/iter.expected b/tests/golden/iter.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/iter.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/lambda.expected b/tests/golden/lambda.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..2bff5575377c0eac904b7010a0e5d2d2ac8c5c5a
+--- /dev/null
++++ b/tests/golden/lambda.expected
+@@ -0,0 +1,8 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/let_superpose_if_case.expected b/tests/golden/let_superpose_if_case.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/let_superpose_if_case.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/letext.expected b/tests/golden/letext.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/letext.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/letlet.expected b/tests/golden/letlet.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/letlet.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/letstar.expected b/tests/golden/letstar.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/letstar.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/listhead.expected b/tests/golden/listhead.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..b6d2d08eae3a731785372ded32a11b19a713e54d
+--- /dev/null
++++ b/tests/golden/listhead.expected
+@@ -0,0 +1,4 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
+diff --git a/tests/golden/logicprog.expected b/tests/golden/logicprog.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/logicprog.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/logicprogset.expected b/tests/golden/logicprogset.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/logicprogset.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/matchnested.expected b/tests/golden/matchnested.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f4900edc6947e338af45997b4c453ae989d1452
+--- /dev/null
++++ b/tests/golden/matchnested.expected
+@@ -0,0 +1,4 @@
++# source: test-verdict + hyperon-0.2.10
++[]
++[]
++[true]
+diff --git a/tests/golden/matchnested2.expected b/tests/golden/matchnested2.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f4900edc6947e338af45997b4c453ae989d1452
+--- /dev/null
++++ b/tests/golden/matchnested2.expected
+@@ -0,0 +1,4 @@
++# source: test-verdict + hyperon-0.2.10
++[]
++[]
++[true]
+diff --git a/tests/golden/matchsingle.expected b/tests/golden/matchsingle.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f469b34df4421b11a8b16e53babc478365e55150
+--- /dev/null
++++ b/tests/golden/matchsingle.expected
+@@ -0,0 +1,3 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
+diff --git a/tests/golden/matchtypes.expected b/tests/golden/matchtypes.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..e5170f6fe5da6bca0fa08e94044d6bc60c795070
+--- /dev/null
++++ b/tests/golden/matchtypes.expected
+@@ -0,0 +1,7 @@
++# source: test-verdict + hyperon-0.2.10
++["Matched!", "Matched!"]
++["Didn't match", "Matched!"]
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/matespace.expected b/tests/golden/matespace.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/matespace.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/matespace2.expected b/tests/golden/matespace2.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/matespace2.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/matespace_small.expected b/tests/golden/matespace_small.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/matespace_small.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/matespacefast.expected b/tests/golden/matespacefast.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/matespacefast.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/math.expected b/tests/golden/math.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..13d8d93d7b74000fe8c4006ac967adae8347ba65
+--- /dev/null
++++ b/tests/golden/math.expected
+@@ -0,0 +1,20 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/meta_types.expected b/tests/golden/meta_types.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d02351deaabece4b04a309773de1a2df4566ed8
+--- /dev/null
++++ b/tests/golden/meta_types.expected
+@@ -0,0 +1,7 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/metta4_prog.expected b/tests/golden/metta4_prog.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..b6d2d08eae3a731785372ded32a11b19a713e54d
+--- /dev/null
++++ b/tests/golden/metta4_prog.expected
+@@ -0,0 +1,4 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
+diff --git a/tests/golden/mettaset.expected b/tests/golden/mettaset.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..7d298510a630158fc6fc916ba081aa2e271c65fd
+--- /dev/null
++++ b/tests/golden/mettaset.expected
+@@ -0,0 +1,3 @@
++# source: test-verdict + hyperon-0.2.10
++[(), (), (), (), (), (), (), ()]
++[true]
+diff --git a/tests/golden/multicall.expected b/tests/golden/multicall.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/multicall.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/multiset_operations.expected b/tests/golden/multiset_operations.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..2779cbb00fc9b4b433ae50140cad2ca145739367
+--- /dev/null
++++ b/tests/golden/multiset_operations.expected
+@@ -0,0 +1,5 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/myinterpreter.expected b/tests/golden/myinterpreter.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f469b34df4421b11a8b16e53babc478365e55150
+--- /dev/null
++++ b/tests/golden/myinterpreter.expected
+@@ -0,0 +1,3 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
+diff --git a/tests/golden/nestedcons.expected b/tests/golden/nestedcons.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/nestedcons.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/once.expected b/tests/golden/once.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..1135d452be0838d30b29a1a88707380bcc9ead32
+--- /dev/null
++++ b/tests/golden/once.expected
+@@ -0,0 +1,3 @@
++# source: test-verdict + hyperon-0.2.10
++[(), ()]
++[true]
+diff --git a/tests/golden/parametric_types.expected b/tests/golden/parametric_types.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..288bd61774e10c7c65be973eafc5ae3a885b8a4c
+--- /dev/null
++++ b/tests/golden/parametric_types.expected
+@@ -0,0 +1,4 @@
++# source: test-verdict + hyperon-0.2.10
++[True]
++[Bool]
++[true]
+diff --git a/tests/golden/parse.expected b/tests/golden/parse.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..bfe4f329c45df611db67da07d0a9aa31a0235452
+--- /dev/null
++++ b/tests/golden/parse.expected
+@@ -0,0 +1,6 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/partialdef.expected b/tests/golden/partialdef.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f469b34df4421b11a8b16e53babc478365e55150
+--- /dev/null
++++ b/tests/golden/partialdef.expected
+@@ -0,0 +1,3 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
+diff --git a/tests/golden/peano.expected b/tests/golden/peano.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/peano.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/permutations.expected b/tests/golden/permutations.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/permutations.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/plntest.expected b/tests/golden/plntest.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/plntest.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/plntestdirect.expected b/tests/golden/plntestdirect.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/plntestdirect.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/python.expected b/tests/golden/python.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/python.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/recursive_types.expected b/tests/golden/recursive_types.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..2779cbb00fc9b4b433ae50140cad2ca145739367
+--- /dev/null
++++ b/tests/golden/recursive_types.expected
+@@ -0,0 +1,5 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/recursive_types2.expected b/tests/golden/recursive_types2.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f469b34df4421b11a8b16e53babc478365e55150
+--- /dev/null
++++ b/tests/golden/recursive_types2.expected
+@@ -0,0 +1,3 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
+diff --git a/tests/golden/repr.expected b/tests/golden/repr.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d02351deaabece4b04a309773de1a2df4566ed8
+--- /dev/null
++++ b/tests/golden/repr.expected
+@@ -0,0 +1,7 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/scale.expected b/tests/golden/scale.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/scale.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/selfprog.expected b/tests/golden/selfprog.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..70d15b215ecd3d66936dec69dc3bea503376629f
+--- /dev/null
++++ b/tests/golden/selfprog.expected
+@@ -0,0 +1,5 @@
++# source: test-verdict + hyperon-0.2.10
++[()]
++[true]
++[()]
++[true]
+diff --git a/tests/golden/smartdispatch.expected b/tests/golden/smartdispatch.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/smartdispatch.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/spacefunction.expected b/tests/golden/spacefunction.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..c2c3dc3edc6cc1d6fdcb29b53b96e157a1834475
+--- /dev/null
++++ b/tests/golden/spacefunction.expected
+@@ -0,0 +1,9 @@
++# source: test-verdict + hyperon-0.2.10
++[()]
++[()]
++[()]
++[true]
++[true]
++[()]
++[()]
++[true]
+diff --git a/tests/golden/spaces.expected b/tests/golden/spaces.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/spaces.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/spaces2.expected b/tests/golden/spaces2.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..bdf2494f2326eae05f16d8fe77c37dd8da2483aa
+--- /dev/null
++++ b/tests/golden/spaces2.expected
+@@ -0,0 +1,4 @@
++# source: test-verdict + hyperon-0.2.10
++[(bar 42)]
++[(bar 43)]
++[true]
+diff --git a/tests/golden/specialize.expected b/tests/golden/specialize.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..fdbf7a1085d1c4a27b51c2f8a3f3a43572589310
+--- /dev/null
++++ b/tests/golden/specialize.expected
+@@ -0,0 +1,12 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/specializecyclic.expected b/tests/golden/specializecyclic.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f469b34df4421b11a8b16e53babc478365e55150
+--- /dev/null
++++ b/tests/golden/specializecyclic.expected
+@@ -0,0 +1,3 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
+diff --git a/tests/golden/specializefunctiontypes.expected b/tests/golden/specializefunctiontypes.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..99ce83cc8c65412708af753516de3c49e2f847d4
+--- /dev/null
++++ b/tests/golden/specializefunctiontypes.expected
+@@ -0,0 +1,4 @@
++# source: test-verdict + hyperon-0.2.10
++[(repra (g 42))]
++[true]
++[true]
+diff --git a/tests/golden/state.expected b/tests/golden/state.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..5218a1b20e167849acdb84dc734da12c977ac678
+--- /dev/null
++++ b/tests/golden/state.expected
+@@ -0,0 +1,5 @@
++# source: test-verdict + hyperon-0.2.10
++[()]
++[true]
++[(State active)]
++[true]
+diff --git a/tests/golden/streamops.expected b/tests/golden/streamops.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..2779cbb00fc9b4b433ae50140cad2ca145739367
+--- /dev/null
++++ b/tests/golden/streamops.expected
+@@ -0,0 +1,5 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/string.expected b/tests/golden/string.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/string.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/supercollapse.expected b/tests/golden/supercollapse.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/supercollapse.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/superpose_nested.expected b/tests/golden/superpose_nested.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/superpose_nested.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/superpose_primes.expected b/tests/golden/superpose_primes.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/superpose_primes.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/test_alpha_unique_atom.expected b/tests/golden/test_alpha_unique_atom.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..267e26bc559888b1d83fcd7a850debab2dc1893a
+--- /dev/null
++++ b/tests/golden/test_alpha_unique_atom.expected
+@@ -0,0 +1,14 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/test_string_comments.expected b/tests/golden/test_string_comments.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..fdbf7a1085d1c4a27b51c2f8a3f3a43572589310
+--- /dev/null
++++ b/tests/golden/test_string_comments.expected
+@@ -0,0 +1,12 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
++[true]
+diff --git a/tests/golden/tests.expected b/tests/golden/tests.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/tests.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/torch.expected b/tests/golden/torch.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/torch.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/translatepredicate.expected b/tests/golden/translatepredicate.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9f74bfe6427203136f6d692739d982e77bc939d
+--- /dev/null
++++ b/tests/golden/translatepredicate.expected
+@@ -0,0 +1,2 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
+diff --git a/tests/golden/twostage.expected b/tests/golden/twostage.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f469b34df4421b11a8b16e53babc478365e55150
+--- /dev/null
++++ b/tests/golden/twostage.expected
+@@ -0,0 +1,3 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
+diff --git a/tests/golden/xor.expected b/tests/golden/xor.expected
+new file mode 100644
+index 0000000000000000000000000000000000000000..f469b34df4421b11a8b16e53babc478365e55150
+--- /dev/null
++++ b/tests/golden/xor.expected
+@@ -0,0 +1,3 @@
++# source: test-verdict + hyperon-0.2.10
++[true]
++[true]
+diff --git a/tests/golden_harness.rs b/tests/golden_harness.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..496dcabe2e6b1997d20b0744762fff8016c266b0
+--- /dev/null
++++ b/tests/golden_harness.rs
+@@ -0,0 +1,249 @@
++//! Backend-agnostic golden harness. Backend chosen by env MORK_BACKEND (vm|wam).
++use std::fs;
++use std::io::Read;
++use std::path::PathBuf;
++use std::process::{Command, Stdio};
++use std::sync::mpsc;
++use std::sync::{Arc, Mutex};
++use std::time::{Duration, Instant};
++
++#[derive(Clone, Debug)]
++enum Outcome {
++    Pass,
++    Fail(String),
++    Timeout,
++    Crash(String),
++}
++
++fn cut(s: &str) -> String {
++    s.chars().take(200).collect()
++}
++
++fn split_items(line: &str) -> Vec<String> {
++    let t = line.trim();
++    let inner = t
++        .strip_prefix('[')
++        .map(|r| r.strip_suffix(']').unwrap_or(r))
++        .unwrap_or(t);
++    let mut items = Vec::new();
++    let mut cur = String::new();
++    let (mut depth, mut in_str, mut esc) = (0i32, false, false);
++    for c in inner.chars() {
++        if in_str {
++            cur.push(c);
++            if esc {
++                esc = false;
++            } else if c == '\\' {
++                esc = true;
++            } else if c == '"' {
++                in_str = false;
++            }
++            continue;
++        }
++        match c {
++            '"' => {
++                in_str = true;
++                cur.push(c);
++            }
++            '(' => {
++                depth += 1;
++                cur.push(c);
++            }
++            ')' => {
++                depth -= 1;
++                cur.push(c);
++            }
++            ',' if depth == 0 => {
++                items.push(cur.trim().to_string());
++                cur.clear();
++            }
++            _ => cur.push(c),
++        }
++    }
++    items.push(cur.trim().to_string());
++    items.sort();
++    items
++}
++
++fn run_one(extra: &[&str], name: &str, timeout: Duration) -> Outcome {
++    let exp_path = format!("tests/golden/{name}.expected");
++    let expected: Vec<String> = fs::read_to_string(&exp_path)
++        .unwrap_or_default()
++        .lines()
++        .filter(|l| !l.starts_with('#'))
++        .map(|l| l.to_string())
++        .collect();
++    let mut child = match Command::new(env!("CARGO_BIN_EXE_mork-metta"))
++        .args(extra)
++        .arg(format!("examples/{name}.metta"))
++        .stdout(Stdio::piped())
++        .stderr(Stdio::piped())
++        .spawn()
++    {
++        Ok(c) => c,
++        Err(e) => return Outcome::Crash(cut(&format!("spawn failed: {e}"))),
++    };
++    let mut so = child.stdout.take().unwrap();
++    let mut se = child.stderr.take().unwrap();
++    let h_out = std::thread::spawn(move || {
++        let mut b = Vec::new();
++        let _ = so.read_to_end(&mut b);
++        b
++    });
++    let h_err = std::thread::spawn(move || {
++        let mut b = Vec::new();
++        let _ = se.read_to_end(&mut b);
++        b
++    });
++    let start = Instant::now();
++    let status = loop {
++        match child.try_wait() {
++            Ok(Some(s)) => break s,
++            Ok(None) => {
++                if start.elapsed() > timeout {
++                    let _ = child.kill();
++                    let _ = child.wait();
++                    return Outcome::Timeout;
++                }
++                std::thread::sleep(Duration::from_millis(50));
++            }
++            Err(e) => return Outcome::Crash(cut(&format!("wait failed: {e}"))),
++        }
++    };
++    let out = String::from_utf8_lossy(&h_out.join().unwrap_or_default()).to_string();
++    let err = String::from_utf8_lossy(&h_err.join().unwrap_or_default()).to_string();
++    if !status.success() {
++        return Outcome::Crash(cut(&err));
++    }
++    let actual: Vec<String> = out
++        .lines()
++        .filter_map(|l| {
++            // The VM prints bare results (`true`), not `[true]`; wrap them.
++            // Skip test commentary (`is X, should Y. ...`) and diagnostics.
++            if l.starts_with('[') {
++                Some(l.to_string())
++            } else if l.trim().is_empty()
++                || l.starts_with("is ")
++                || l.contains(", should ")
++                || l.starts_with("Error")
++                || l.starts_with("thread ")
++                || l.starts_with("note:")
++            {
++                None
++            } else {
++                Some(format!("[{}]", l.trim()))
++            }
++        })
++        .collect();
++    if expected.len() != actual.len() {
++        let e = expected.first().cloned().unwrap_or_default();
++        let a = actual.first().cloned().unwrap_or_default();
++        return Outcome::Fail(format!(
++            "line count expected {} actual {}; first exp `{}` act `{}`",
++            expected.len(),
++            actual.len(),
++            cut(&e),
++            cut(&a)
++        ));
++    }
++    for (e, a) in expected.iter().zip(actual.iter()) {
++        if split_items(e) != split_items(a) {
++            return Outcome::Fail(format!("exp `{}` act `{}`", cut(e), cut(a)));
++        }
++    }
++    Outcome::Pass
++}
++
++fn tag(o: &Outcome) -> &'static str {
++    match o {
++        Outcome::Pass => "PASS",
++        Outcome::Fail(_) => "FAIL",
++        Outcome::Timeout => "TIMEOUT",
++        Outcome::Crash(_) => "CRASH",
++    }
++}
++
++#[test]
++fn golden() {
++    let backend = std::env::var("MORK_BACKEND").unwrap_or_else(|_| "vm".to_string());
++    let extra: Vec<&'static str> = match backend.as_str() {
++        "vm" => vec![],
++        "wam" => vec!["--wam"],
++        other => panic!("unknown MORK_BACKEND `{other}` (expected `vm` or `wam`)"),
++    };
++    let timeout_s: u64 = std::env::var("MORK_GOLDEN_TIMEOUT_S")
++        .ok()
++        .and_then(|v| v.parse().ok())
++        .unwrap_or(10);
++    let mut names: Vec<String> = fs::read_dir("tests/golden")
++        .unwrap()
++        .filter_map(|e| e.ok())
++        .filter_map(|e| {
++            let n = e.file_name().to_string_lossy().to_string();
++            n.strip_suffix(".expected").map(|s| s.to_string())
++        })
++        .collect();
++    names.sort();
++
++    let queue = Arc::new(Mutex::new(names.clone().into_iter().rev().collect::<Vec<_>>()));
++    let (tx, rx) = mpsc::channel::<(String, Outcome)>();
++    let mut handles = Vec::new();
++    for _ in 0..4 {
++        let q = Arc::clone(&queue);
++        let tx = tx.clone();
++        let extra = extra.clone();
++        handles.push(std::thread::spawn(move || loop {
++            let next = q.lock().unwrap().pop();
++            let Some(name) = next else { break };
++            let r = run_one(&extra, &name, Duration::from_secs(timeout_s));
++            let _ = tx.send((name, r));
++        }));
++    }
++    drop(tx);
++    let mut results: Vec<(String, Outcome)> = rx.iter().collect();
++    for h in handles {
++        let _ = h.join();
++    }
++    results.sort_by(|a, b| a.0.cmp(&b.0));
++
++    let count = |t: &str| results.iter().filter(|(_, o)| tag(o) == t).count();
++    let (pass, fail, to, crash) = (count("PASS"), count("FAIL"), count("TIMEOUT"), count("CRASH"));
++
++    let status_path = PathBuf::from(format!("tests/golden/STATUS-{backend}.md"));
++    let prev: Vec<String> = fs::read_to_string(&status_path)
++        .map(|s| s.lines().map(|l| l.to_string()).collect())
++        .unwrap_or_default();
++
++    let mut md = format!(
++        "# Golden status: {backend}\n\nTotal {} | PASS {pass} | FAIL {fail} | TIMEOUT {to} | CRASH {crash}\n\n",
++        results.len()
++    );
++    for (n, o) in &results {
++        let detail = match o {
++            Outcome::Fail(d) | Outcome::Crash(d) => format!(" {}", d.replace('\n', " ")),
++            _ => String::new(),
++        };
++        md.push_str(&format!("{n}: {}{detail}\n", tag(o)));
++    }
++    fs::write(&status_path, md).unwrap();
++    eprintln!(
++        "golden[{backend}] total={} PASS={pass} FAIL={fail} TIMEOUT={to} CRASH={crash}",
++        results.len()
++    );
++
++    let baseline: usize = fs::read_to_string(format!("tests/golden/baseline-{backend}.txt"))
++        .ok()
++        .and_then(|s| s.trim().parse().ok())
++        .unwrap_or(0);
++    let regressed: Vec<&str> = results
++        .iter()
++        .filter(|(n, o)| {
++            tag(o) != "PASS" && prev.iter().any(|l| l.starts_with(&format!("{n}: PASS")))
++        })
++        .map(|(n, _)| n.as_str())
++        .collect();
++    assert!(
++        pass >= baseline,
++        "golden[{backend}] regression: pass {pass} < baseline {baseline}; regressed vs previous STATUS: {regressed:?}"
++    );
++}
+diff --git a/tests/parser_roundtrip.rs b/tests/parser_roundtrip.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f81a79cb71eb955485a273ed57ac135ca421e10d
+--- /dev/null
++++ b/tests/parser_roundtrip.rs
+@@ -0,0 +1,64 @@
++use mork_metta::parser::{Expr, TopForm, parse_forms};
++
++fn print_expr(e: &Expr) -> String {
++    e.to_string()
++}
++
++fn print_form(f: &TopForm) -> String {
++    match f {
++        TopForm::Definition(e) => print_expr(e),
++        TopForm::Runnable(e) => format!("!{}", print_expr(e)),
++    }
++}
++
++fn same(a: &TopForm, b: &TopForm) -> bool {
++    match (a, b) {
++        (TopForm::Definition(x), TopForm::Definition(y)) => x == y,
++        (TopForm::Runnable(x), TopForm::Runnable(y)) => x == y,
++        _ => false,
++    }
++}
++
++#[test]
++fn parser_roundtrip_examples() {
++    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/examples");
++    let mut paths: Vec<_> = std::fs::read_dir(dir)
++        .unwrap()
++        .map(|e| e.unwrap().path())
++        .filter(|p| p.extension().map_or(false, |x| x == "metta"))
++        .collect();
++    paths.sort();
++    let mut failures = Vec::new();
++    for p in paths {
++        let name = p.file_name().unwrap().to_string_lossy().to_string();
++        let src = std::fs::read_to_string(&p).unwrap();
++        let first = match parse_forms(&src) {
++            Ok(f) => f,
++            Err(e) => {
++                failures.push(format!("{name}: first parse failed: {e}"));
++                continue;
++            }
++        };
++        let printed: String = first.iter().map(print_form).collect::<Vec<_>>().join("\n");
++        let second = match parse_forms(&printed) {
++            Ok(f) => f,
++            Err(e) => {
++                failures.push(format!("{name}: reparse failed: {e}"));
++                continue;
++            }
++        };
++        if first.len() != second.len() {
++            failures.push(format!(
++                "{name}: round-trip form count {} vs {}",
++                first.len(),
++                second.len()
++            ));
++        } else if let Some((a, b)) = first.iter().zip(&second).find(|(a, b)| !same(a, b)) {
++            failures.push(format!(
++                "{name}: round-trip mismatch\n  first:  {:?}\n  second: {:?}",
++                a, b
++            ));
++        }
++    }
++    assert!(failures.is_empty(), "round-trip failures:\n{}", failures.join("\n"));
++}

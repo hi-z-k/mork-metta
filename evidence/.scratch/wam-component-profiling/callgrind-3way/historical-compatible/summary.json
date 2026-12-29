@@ -1,0 +1,68 @@
+{
+  "comp_c1_startup_empty": {
+    "vm": 6687948,
+    "cur": 936096265,
+    "hist": 851388986,
+    "hist_new": 845057698,
+    "hist_load": 1411,
+    "hist_eval": null,
+    "cur_new": 929695329,
+    "cur_load": 1627,
+    "cur_eval": null,
+    "ratios": {
+      "cur_over_vm": 139.968,
+      "hist_over_vm": 127.302,
+      "hist_over_cur": 0.91
+    },
+    "hist_new_pct": 99.26,
+    "hist_load_pct": 0.0,
+    "hist_eval_pct": null,
+    "cur_new_pct": 99.32,
+    "cur_load_pct": 0.0,
+    "cur_eval_pct": null
+  },
+  "comp_c3_direct_loop_5000": {
+    "vm": 115398864,
+    "cur": 967194684,
+    "hist": 870514674,
+    "hist_new": 845040321,
+    "hist_load": 397674,
+    "hist_eval": 18704357,
+    "cur_new": 929643856,
+    "cur_load": null,
+    "cur_eval": 30573879,
+    "ratios": {
+      "cur_over_vm": 8.381,
+      "hist_over_vm": 7.544,
+      "hist_over_cur": 0.9
+    },
+    "hist_new_pct": 97.07,
+    "hist_load_pct": 0.05,
+    "hist_eval_pct": 2.15,
+    "cur_new_pct": 96.12,
+    "cur_load_pct": null,
+    "cur_eval_pct": 3.16
+  },
+  "comp_c5_space_exact_5000": {
+    "vm": 50036048,
+    "cur": 1521254627,
+    "hist": 1042449816,
+    "hist_new": 846378549,
+    "hist_load": 140212247,
+    "hist_eval": 26480240,
+    "cur_new": 929635470,
+    "cur_load": 570034937,
+    "cur_eval": 520287,
+    "ratios": {
+      "cur_over_vm": 30.403,
+      "hist_over_vm": 20.834,
+      "hist_over_cur": 0.685
+    },
+    "hist_new_pct": 81.19,
+    "hist_load_pct": 13.45,
+    "hist_eval_pct": 2.54,
+    "cur_new_pct": 61.11,
+    "cur_load_pct": 37.47,
+    "cur_eval_pct": 0.03
+  }
+}

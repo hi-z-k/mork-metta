@@ -1,0 +1,310 @@
+[
+  {
+    "name": "01_bind_self_new_space",
+    "fixture_sha256": "ec98aee5f4b281b45b412eb61f51988ed8be2c7e64e0aeffa6c542cdeba57d27",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[(1)]\n",
+        "stderr": "",
+        "stdout_sha256": "186e6f82b95f417b91aecd3fbeb37d934dbf9c361a373a0c79a2e773f9a2950c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "candidate_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[(1)]\n",
+        "stderr": "",
+        "stdout_sha256": "186e6f82b95f417b91aecd3fbeb37d934dbf9c361a373a0c79a2e773f9a2950c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "candidate_vm": {
+        "exit_code": 0,
+        "stdout": "true\ntrue\n(1)\n",
+        "stderr": "",
+        "stdout_sha256": "79a1c56638df2d55446ddf3fdde0c898adbbf7f59007818db8294a785db1ff2e",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "wam_parity": true
+  },
+  {
+    "name": "02_bind_self_alias_other",
+    "fixture_sha256": "2c51611190a4fc90101607e5c56b1e4b4ac8bc4980a22b74da875f4b6f155d10",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[()]\n[()]\n[(42)]\n",
+        "stderr": "",
+        "stdout_sha256": "7905b88cac8046448673be9902f9502aa19f3b324483bdeee9b29818a9f41e9d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "candidate_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[()]\n[()]\n[(42)]\n",
+        "stderr": "",
+        "stdout_sha256": "7905b88cac8046448673be9902f9502aa19f3b324483bdeee9b29818a9f41e9d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "candidate_vm": {
+        "exit_code": 0,
+        "stdout": "true\ntrue\ntrue\n()\n(42)\n",
+        "stderr": "",
+        "stdout_sha256": "d905659429786727812dd3c76241a5bbf8e9ef10b460994efb8919d178228fa8",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "wam_parity": true
+  },
+  {
+    "name": "03_bind_self_invalid_space",
+    "fixture_sha256": "e4fad964eed089d96cfdbb6f4112cbc28b9c5eed91d74c19475fcfe974abbcb0",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Error: expected space reference, got 123\n",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "5c80c546fd3d0c4edfee3cef04ff618bdcd1c412e3355fb6815aa20004875b55"
+      },
+      "candidate_wam": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Error: expected space reference, got 123\n",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "5c80c546fd3d0c4edfee3cef04ff618bdcd1c412e3355fb6815aa20004875b55"
+      },
+      "candidate_vm": {
+        "exit_code": 0,
+        "stdout": "true\ntrue\n",
+        "stderr": "",
+        "stdout_sha256": "21d91041c5d1a59661f8936571ee5c87e96f6f0c7a532b52ec17c5b9bea8220b",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "wam_parity": true
+  },
+  {
+    "name": "04_bind_self_mixed_rule_and_data",
+    "fixture_sha256": "541f24c23c8ce6efa3665acc060bc6852fb47cae09c9745d0586c0a504f66574",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[()]\n[((item 1) (= (dyn $_) (+ $_ 10)))]\n[(dyn 5)]\n",
+        "stderr": "",
+        "stdout_sha256": "c56293bb8378ef89180b6bb6b8916b8d87924127bd84ee668eddbd2baa343734",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "candidate_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[()]\n[((item 1) (= (dyn $_) (+ $_ 10)))]\n[(dyn 5)]\n",
+        "stderr": "",
+        "stdout_sha256": "c56293bb8378ef89180b6bb6b8916b8d87924127bd84ee668eddbd2baa343734",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "candidate_vm": {
+        "exit_code": 0,
+        "stdout": "true\ntrue\ntrue\n((dyn (dyn $a)) (implies false false) (implies false true) (implies true false) (implies true true) (xor false false) (xor false true) (xor true false) (xor true true) (and false false) (and false true) (and true false) (and true true) (or false false) (or false true) (or true false) (or true true) (= (implies false false) true) (= (implies false true) true) (= (implies true false) false) (= (implies true true) true) (= (xor false false) false) (= (xor false true) true) (= (xor true false) true) (= (xor true true) false) (= (and false false) false) (= (and false true) false) (= (and true false) false) (= (and true true) true) (= (or false false) false) (= (or false true) true) (= (or true false) true) (= (or true true) true) (= (not false) true) (= (not true) false) (= (dyn (= (dyn $a) (+ $a 10))) (+ (= (dyn $a) (+ $a 10)) 10)) (item 1) (not false) (not true))\n15\n",
+        "stderr": "",
+        "stdout_sha256": "fb9a980ddd5c286fb11c3b0a56154d83c8c02f1c3571da270d71f94150628bf5",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "wam_parity": true
+  },
+  {
+    "name": "05_quoted_cons_improper_lists",
+    "fixture_sha256": "4420582d704a66c0dfdff2bcfc137cfdbe36188cf43516542c2539b0cf7959ab",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[()]\n[()]\n[()]\n[()]\n[()]\n[()]\n[((+ 1 2))]\n[(eq2)]\n[(eq4)]\n[((. (a $_)) (. (a b)))]\n[(110)]\n[(210)]\n[(not-rule 10)]\n",
+        "stderr": "",
+        "stdout_sha256": "f3c3497a8a3204f7b9ca26046ea4f5d14af99089ed49693f30dceafcb1b8d0c1",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "candidate_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[()]\n[()]\n[()]\n[()]\n[()]\n[()]\n[((+ 1 2))]\n[(eq2)]\n[(eq4)]\n[((. (a $_)) (. (a b)))]\n[(110)]\n[(210)]\n[(not-rule 10)]\n",
+        "stderr": "",
+        "stdout_sha256": "f3c3497a8a3204f7b9ca26046ea4f5d14af99089ed49693f30dceafcb1b8d0c1",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "candidate_vm": {
+        "exit_code": 0,
+        "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n((+ 1 2))\n(eq2)\n(eq4)\n(((quote =) ((not-rule $a) $a)) (a b) (a $a) (partial = ((cons (dyn2 $a) (cons (+ $a 2) ())))) (partial = (((dyn1 $a) (+ $a 1)))))\n(110)\n(210)\n(not-rule 10)\n",
+        "stderr": "",
+        "stdout_sha256": "0e0c943682ddce28be01f62d8056a89f22b91128441cc5bb0e547a1fe83542b8",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "wam_parity": true
+  },
+  {
+    "name": "06_output_constraints_and_order",
+    "fixture_sha256": "50bed751dbae06b305a3cb4a85017b4d5f64d8c84a023633ab50fa7c36f2ee17",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 0,
+        "stdout": "[False]\n[False]\n[()]\n[True]\n[(1)]\n",
+        "stderr": "",
+        "stdout_sha256": "426ed0c6f3a2ed509e02d275f60b90706603414f626a295bd506d3e691b8bf78",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "candidate_wam": {
+        "exit_code": 0,
+        "stdout": "[False]\n[False]\n[()]\n[True]\n[(1)]\n",
+        "stderr": "",
+        "stdout_sha256": "426ed0c6f3a2ed509e02d275f60b90706603414f626a295bd506d3e691b8bf78",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "candidate_vm": {
+        "exit_code": 0,
+        "stdout": "(succeedsPredicate (put-fact 1))\n(succeedsPredicate (wrap-put (Pair 1 ok)))\n()\n(succeedsPredicate (put-fact ()))\n()\n",
+        "stderr": "",
+        "stdout_sha256": "11a0c89c78b32b2c0d38a88f79ba5245e2d24a450b8508182993aa83f632809e",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "wam_parity": true
+  },
+  {
+    "name": "06b_bind_self_invalid_output_constraint",
+    "fixture_sha256": "2f411bf4da202f1e507c21a46bde6ffa07de24c9cc7f876b4ea9031fa465e8b6",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Error: expected space reference, got 123\n",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "5c80c546fd3d0c4edfee3cef04ff618bdcd1c412e3355fb6815aa20004875b55"
+      },
+      "candidate_wam": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Error: expected space reference, got 123\n",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "5c80c546fd3d0c4edfee3cef04ff618bdcd1c412e3355fb6815aa20004875b55"
+      },
+      "candidate_vm": {
+        "exit_code": 0,
+        "stdout": "true\n(succeedsPredicate (put-fact 1))\n(succeedsPredicate (put-fact ()))\n",
+        "stderr": "",
+        "stdout_sha256": "7e4d90d00a431928586e67c503a5e8eca0cf1604c878b10c04e871f9568ddfe5",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "wam_parity": true
+  },
+  {
+    "name": "07a_var_binding_and_seq",
+    "fixture_sha256": "3aff9e7d94dbe288bd666fd695f9c6fb5cb2d82be8998e8aebbd558ae5145212",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 0,
+        "stdout": "[77]\n[(77)]\n[(() () (1 2))]\n[()]\n[((99999999999999999999999999 1.5 \"ok\"))]\n",
+        "stderr": "",
+        "stdout_sha256": "e8e3a9115766f20bbb9decf8ed6ab97478e01cc59614ebc93c0781e02172a7ab",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "candidate_wam": {
+        "exit_code": 0,
+        "stdout": "[77]\n[(77)]\n[(() () (1 2))]\n[()]\n[((99999999999999999999999999 1.5 \"ok\"))]\n",
+        "stderr": "",
+        "stdout_sha256": "e8e3a9115766f20bbb9decf8ed6ab97478e01cc59614ebc93c0781e02172a7ab",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "candidate_vm": {
+        "exit_code": 0,
+        "stdout": "77\n(77)\n(true true (1 2))\ntrue\n((99999999999999999999999999 1.5 \"ok\"))\n",
+        "stderr": "",
+        "stdout_sha256": "a79ccf422967dca025932dae2dd857841098e3f8778a4bdbc4a648b51a8c7402",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "wam_parity": true
+  },
+  {
+    "name": "07b_error_effect_order",
+    "fixture_sha256": "0e93e2068b8132402d7ef2b4280d92cb77e7cd0b5859231303dc232da9d4ccb4",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Error: expected space reference, got bogus\n",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "cce699fd4aebf88745dca292c90199bd428f5c37d3baa2ede62fef1eeaacab88"
+      },
+      "candidate_wam": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Error: expected space reference, got bogus\n",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "cce699fd4aebf88745dca292c90199bd428f5c37d3baa2ede62fef1eeaacab88"
+      },
+      "candidate_vm": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Error: expected space reference, got bogus (in '/verif/repros/07b_error_effect_order.metta' near line 1)\n",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "461fa24e3dc7b6cf8e8f62bdd73843232e51fd0885339106a99a059a3195a284"
+      }
+    },
+    "wam_parity": true
+  },
+  {
+    "name": "08_dynamic_rules_all_shapes",
+    "fixture_sha256": "cc5e9af398976c6dd1976a9c87735e6a354ca42a43a8d8bb79c00899fd3a0566",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 0,
+        "stdout": "[15]\n[(dyn-lit 5)]\n[12]\n[7]\n[10]\n[29]\n",
+        "stderr": "",
+        "stdout_sha256": "371dd346d4ddb4a62b1e5fe86d2b433e06b92e29d9fbd4aa65a52ca46c088050",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "candidate_wam": {
+        "exit_code": 0,
+        "stdout": "[15]\n[(dyn-lit 5)]\n[12]\n[7]\n[10]\n[29]\n",
+        "stderr": "",
+        "stdout_sha256": "371dd346d4ddb4a62b1e5fe86d2b433e06b92e29d9fbd4aa65a52ca46c088050",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "candidate_vm": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Error: +: expected number, got () (in '/verif/repros/08_dynamic_rules_all_shapes.metta' near line 3)\n",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "1962e3aef6ec0e0d79fbf806c48256bf41df2c1600c65c182ccb7c8676bbf270"
+      }
+    },
+    "wam_parity": true
+  },
+  {
+    "name": "09_remove_and_duplicates",
+    "fixture_sha256": "c50bbda0df01a7ee161d5dd98ee61a41ed44d03a7d22802ee3dc614e5a26cda3",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[((1 a))]\n[()]\n[()]\n[((2 b))]\n[()]\n[((1 a) (2 b))]\n",
+        "stderr": "",
+        "stdout_sha256": "a2e3f2f0cb028d3620bcb9b7538e79de00ac521e0e68bb13b8ab2363672050c5",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "candidate_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[((1 a))]\n[()]\n[()]\n[((2 b))]\n[()]\n[((1 a) (2 b))]\n",
+        "stderr": "",
+        "stdout_sha256": "a2e3f2f0cb028d3620bcb9b7538e79de00ac521e0e68bb13b8ab2363672050c5",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "candidate_vm": {
+        "exit_code": 0,
+        "stdout": "true\ntrue\n((1 a))\ntrue\ntrue\n((2 b))\ntrue\n((1 a) (2 b))\n",
+        "stderr": "",
+        "stdout_sha256": "3cebacdeff3318e3bc2a20a0ca9f4253db950a710efdd8e75f939a5523f0dbc2",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "wam_parity": true
+  }
+]

@@ -1,0 +1,223 @@
+{
+  "cases": {
+    "superpose_dup_4": {
+      "semantic_answers": [
+        "1",
+        "2",
+        "2",
+        "3"
+      ],
+      "roles": {
+        "historical_wam": {
+          "n": 5,
+          "median_s": 0.375646141,
+          "min_s": 0.329671837,
+          "max_s": 0.419777156,
+          "all_correct": true
+        },
+        "current_wam": {
+          "n": 5,
+          "median_s": 0.363645586,
+          "min_s": 0.351433814,
+          "max_s": 0.38402039,
+          "all_correct": true
+        },
+        "vm": {
+          "n": 5,
+          "median_s": 0.008423836,
+          "min_s": 0.007669546,
+          "max_s": 0.010629092,
+          "all_correct": true
+        }
+      }
+    },
+    "superpose_order_dup_5": {
+      "semantic_answers": [
+        "z",
+        "a",
+        "z",
+        "m",
+        "a"
+      ],
+      "roles": {
+        "historical_wam": {
+          "n": 5,
+          "median_s": 0.337286595,
+          "min_s": 0.317935939,
+          "max_s": 0.361262015,
+          "all_correct": true
+        },
+        "current_wam": {
+          "n": 5,
+          "median_s": 0.378931299,
+          "min_s": 0.355963939,
+          "max_s": 0.410502335,
+          "all_correct": true
+        },
+        "vm": {
+          "n": 5,
+          "median_s": 0.008179248,
+          "min_s": 0.008034207,
+          "max_s": 0.011862085,
+          "all_correct": true
+        }
+      }
+    },
+    "collapse_empty": {
+      "semantic_answers": [],
+      "roles": {
+        "historical_wam": {
+          "n": 5,
+          "median_s": 0.322167929,
+          "min_s": 0.315234406,
+          "max_s": 0.389862429,
+          "all_correct": true
+        },
+        "current_wam": {
+          "n": 5,
+          "median_s": 0.362542559,
+          "min_s": 0.357275564,
+          "max_s": 0.406477195,
+          "all_correct": true
+        },
+        "vm": {
+          "n": 5,
+          "median_s": 0.008013041,
+          "min_s": 0.007738894,
+          "max_s": 0.009791708,
+          "all_correct": true
+        }
+      }
+    },
+    "collapse_match_nested_2": {
+      "semantic_answers": [
+        "(r a)",
+        "(r b)"
+      ],
+      "roles": {
+        "historical_wam": {
+          "n": 5,
+          "median_s": 0.378673513,
+          "min_s": 0.328357133,
+          "max_s": 0.460492475,
+          "all_correct": true
+        },
+        "current_wam": {
+          "n": 5,
+          "median_s": 0.409342322,
+          "min_s": 0.348069208,
+          "max_s": 0.450960235,
+          "all_correct": true
+        },
+        "vm": {
+          "n": 5,
+          "median_s": 0.010169698,
+          "min_s": 0.007433753,
+          "max_s": 0.022364709,
+          "all_correct": true
+        }
+      }
+    },
+    "two_collapse_queries": {
+      "semantic_answers": [
+        [
+          "x",
+          "y"
+        ],
+        [
+          "z"
+        ]
+      ],
+      "roles": {
+        "historical_wam": {
+          "n": 5,
+          "median_s": 0.365212256,
+          "min_s": 0.332342177,
+          "max_s": 0.416651078,
+          "all_correct": true
+        },
+        "current_wam": {
+          "n": 5,
+          "median_s": 0.383944129,
+          "min_s": 0.346177349,
+          "max_s": 0.461043418,
+          "all_correct": true
+        },
+        "vm": {
+          "n": 5,
+          "median_s": 0.008672468,
+          "min_s": 0.007440102,
+          "max_s": 0.021386704,
+          "all_correct": true
+        }
+      }
+    }
+  },
+  "excluded": [
+    {
+      "id": "collapse_match_dup_space",
+      "probe": "probes/02_collapse_match.metta",
+      "reason": "NOT equivalent across roles. Historical preserves duplicates/order [(a b b c)]. Current WAM drops duplicate [(a b c)]. VM drops duplicate and reorders [(a c b)].",
+      "observed": {
+        "historical_wam": [
+          "[(a b b c)]"
+        ],
+        "current_wam": [
+          "[(a b c)]"
+        ],
+        "vm": [
+          "(a c b)"
+        ]
+      }
+    },
+    {
+      "id": "match_multi_nocollapse_dup_space",
+      "probe": "probes/03_match_multi.metta",
+      "reason": "NOT equivalent. Historical [a,b,b,c] (4 answers, dup preserved). Current WAM [a,b,c] (dup dropped). VM emits only first answer [a] on separate lines; also different surface format.",
+      "observed": {
+        "historical_wam": [
+          "[a, b, b, c]"
+        ],
+        "current_wam": [
+          "[a, b, c]"
+        ],
+        "vm": [
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "collapse_match_nodup_space",
+      "probe": "probes/02b_collapse_match_nodup.metta",
+      "reason": "No duplicates but VM ordering differs [(a c b)] vs WAMs [(a b c)]; not order-equivalent.",
+      "observed": {
+        "historical_wam": [
+          "[(a b c)]"
+        ],
+        "current_wam": [
+          "[(a b c)]"
+        ],
+        "vm": [
+          "(a c b)"
+        ]
+      }
+    },
+    {
+      "id": "match_multi_nocollapse_nodup_space",
+      "probe": "probes/03b_match_multi_nodup.metta",
+      "reason": "VM returns only first answer [a]; WAMs return all 3. Not count-equivalent.",
+      "observed": {
+        "historical_wam": [
+          "[a, b, c]"
+        ],
+        "current_wam": [
+          "[a, b, c]"
+        ],
+        "vm": [
+          "a"
+        ]
+      }
+    }
+  ],
+  "all_correct": true
+}

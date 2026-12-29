@@ -1,0 +1,32 @@
+{
+  "plain": {
+    "image": "localhost/mork-parity:local",
+    "image_id": "bd7e7bc9ead05606fc0b066684904e836f6b963ac2fce7ecb4bbb7a5b5e020b7",
+    "app_rev": "cc8207d99963e7df27ca7601e67c9ee8a59efa97",
+    "core_rev": "82d2901fbfd72a4cdb905237edfa822bfff82127",
+    "build_checkout": "checkouts/app-plain",
+    "build_log": "build-plain.log",
+    "cargo_flags": "cargo build --release --locked --offline --features wam",
+    "rustflags": "-C target-cpu=native",
+    "rustc_bootstrap": "1",
+    "patch": null,
+    "binary_sha256_verified": "121bf836465628272c3c4831d7664a302c9954260ab5886a950c8fecad13229b"
+  },
+  "instrumented": {
+    "image": "localhost/mork-parity:local",
+    "image_id": "bd7e7bc9ead05606fc0b066684904e836f6b963ac2fce7ecb4bbb7a5b5e020b7",
+    "app_rev": "cc8207d99963e7df27ca7601e67c9ee8a59efa97",
+    "core_rev": "82d2901fbfd72a4cdb905237edfa822bfff82127",
+    "build_checkout": "checkouts/app-inst",
+    "core_checkout": "checkouts/wam-core-inst",
+    "build_log": "build-inst.log",
+    "cargo_flags": "cargo build --release --offline --features wam",
+    "rustflags": "-C target-cpu=native",
+    "rustc_bootstrap": "1",
+    "app_patch": "patches/app-inst.patch",
+    "app_patch_sha256": "6c3a9d085024fd5e407ac1b4c6877f1474443e6a5e213770bbd4d613b403552d",
+    "core_patch": "patches/wam-core-inst.patch",
+    "core_patch_sha256": "a7f18b290e257cb1f23869a13ce1be585a20a0fd0dbe1a5b1b2ae8faa4b15704",
+    "binary_sha256_verified": "119d0530cc1799e968636bac02487b2abdd28eeb381027868959e41dbd4b5567"
+  }
+}

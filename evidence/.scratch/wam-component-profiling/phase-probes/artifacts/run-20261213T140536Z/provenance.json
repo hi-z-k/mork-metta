@@ -1,0 +1,110 @@
+{
+  "affinity_requested": "0",
+  "binary_problems": [],
+  "binary_verification": {
+    "current_wam": {
+      "exists": true,
+      "path": "/project/.scratch/wam-core/benchmark-63/bin/mork-metta",
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "size_bytes": 280430256
+    },
+    "historical_wam": {
+      "exists": true,
+      "path": "/project/.scratch/wam-timeout-fixes/implementation-pass/logs/history-a-binary",
+      "sha256": "4f05d0d7eb260c08445ace3401fd2b0ee99fdcd18a8c2d3d99f704ee98906b5f",
+      "size_bytes": 271988848
+    },
+    "vm": {
+      "exists": true,
+      "path": "/project/.scratch/wam-core/benchmark-63/bin/mork-metta",
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "size_bytes": 280430256
+    }
+  },
+  "cgroup": {
+    "cgroup_self": "0::/",
+    "cpu_max": "max 100000",
+    "cpuset_effective": null,
+    "memory_max": "max"
+  },
+  "conditions": {
+    "batch_n": "1 fresh process running one file containing N distinct queries in order (1 startup + N queries + 1 teardown).",
+    "cold_single": "N fresh processes, each runs one file containing one distinct query; block sum is N process costs (N startups + N queries + N teardowns)."
+  },
+  "cpu": {
+    "governor_cpu0": "powersave",
+    "logical_cpus": 8,
+    "model": "11th Gen Intel(R) Core(TM) i5-1145G7 @ 2.60GHz"
+  },
+  "created_at_utc": "2026-12-13T14:05:37Z",
+  "expected_binary_sha256": {
+    "current_wam": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+    "historical_wam": "4f05d0d7eb260c08445ace3401fd2b0ee99fdcd18a8c2d3d99f704ee98906b5f",
+    "vm": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177"
+  },
+  "expected_binary_size": {
+    "current_wam": 280430256,
+    "historical_wam": 271988848,
+    "vm": 280430256
+  },
+  "hostname": "a72eb51a5b73",
+  "image": "localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f",
+  "interpretation_guard": "Do NOT claim (cold_sum - batch) / (N-1) is a measured initialization phase. It is a descriptive algebraic residual under a linear model. Whole-process measurements include startup, parse/load, evaluation, output, and teardown; direct phase instrumentation is not comparable across the frozen binaries.",
+  "iterations_total": 7,
+  "loadavg_start": {
+    "load1": 0.6337890625,
+    "load15": 0.9677734375,
+    "load5": 0.7900390625
+  },
+  "meminfo_start": {
+    "MemAvailable": "6927112 kB",
+    "MemTotal": "15844324 kB",
+    "SwapFree": "25202024 kB"
+  },
+  "memoization_guard": "Each query is a distinct expression with a distinct expected answer; no repeated identical query.",
+  "n": 10,
+  "pins": {
+    "current_app_revision": "eec065fe5f473517fd6dd8c9466b2ebdcd11fac1",
+    "historical_app_revision": "f1207fcd5150d234ca38ba09b9928198e29b96cd",
+    "historical_scryer_revision": "47f2c4e7cf9232137e2d43c7190c5504eb1a0045",
+    "mork_revision": "47694d1adf9ae5d7afc87a533b35b6f8f126e7b9",
+    "wam_core_revision": "82d2901fbfd72a4cdb905237edfa822bfff82127"
+  },
+  "python": "3.13.18 (main, Nov 24 2026, 07:53:45) [GCC 12.2.0]",
+  "queries": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "roles": {
+    "current_wam": {
+      "argv": [
+        "/project/.scratch/wam-core/benchmark-63/bin/mork-metta",
+        "--wam"
+      ]
+    },
+    "historical_wam": {
+      "argv": [
+        "/project/.scratch/wam-timeout-fixes/implementation-pass/logs/history-a-binary",
+        "--wam"
+      ]
+    },
+    "vm": {
+      "argv": [
+        "/project/.scratch/wam-core/benchmark-63/bin/mork-metta"
+      ]
+    }
+  },
+  "run_id": "20261213T140536Z",
+  "schema": 1,
+  "timeout_cap_s": 30.0,
+  "uname": "Linux a72eb51a5b73 7.2.15-1-omarchy #1 SMP PREEMPT_DYNAMIC Mon, 02 Nov 2026 10:32:17 +0000 x86_64",
+  "warmups": 1
+}

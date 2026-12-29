@@ -1,0 +1,385 @@
+{
+  "affinity": "0",
+  "available_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "binaries": {
+    "current_wam": {
+      "mtime_utc": "2026-12-08T15:15:33Z",
+      "path": "/bench/bin/mork-metta",
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "size_bytes": 280430256
+    },
+    "historical": {
+      "mtime_utc": "2026-12-05T11:21:57Z",
+      "path": "/historical",
+      "sha256": "4f05d0d7eb260c08445ace3401fd2b0ee99fdcd18a8c2d3d99f704ee98906b5f",
+      "size_bytes": 271988848
+    },
+    "vm": {
+      "mtime_utc": "2026-12-08T15:15:33Z",
+      "path": "/bench/bin/mork-metta",
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "size_bytes": 280430256
+    }
+  },
+  "case_ids": [
+    "fib_15",
+    "fib_25",
+    "foldallmatch_100_broad",
+    "foldallmatch_1000_selective",
+    "foldallspacecount_1000_broad",
+    "peano_20",
+    "permutations_4",
+    "comp_c1_parse_2000_facts",
+    "comp_c2_compile_50_a4",
+    "comp_c3_direct_loop_5000",
+    "comp_c5_space_mutate_1000",
+    "comp_c6_repr_build_1000"
+  ],
+  "case_inputs": {
+    "comp_c1_parse_2000_facts": {
+      "cap_s": 10,
+      "container_path": "/bench/inputs/comp_c1_parse_2000_facts.metta",
+      "expected_values": [
+        "0"
+      ],
+      "sha256": "c08e12fb805a0f435346b76d9f720fab19a02ef6a4ab512d41edddbb3ea52e06"
+    },
+    "comp_c2_compile_50_a4": {
+      "cap_s": 10,
+      "container_path": "/bench/inputs/comp_c2_compile_50_a4.metta",
+      "expected_values": [
+        "59"
+      ],
+      "sha256": "6ab9bfc8bb6f72de2536b6b6e41e1c5eb355b55ac83ff0473d049abcd5bab025"
+    },
+    "comp_c3_direct_loop_5000": {
+      "cap_s": 10,
+      "container_path": "/bench/inputs/comp_c3_direct_loop_5000.metta",
+      "expected_values": [
+        "5000"
+      ],
+      "sha256": "ec4dadbdd19f03f94280afeb542a287ebdb911cddeee5cb89d519a354a0392c2"
+    },
+    "comp_c5_space_mutate_1000": {
+      "cap_s": 10,
+      "container_path": "/bench/inputs/comp_c5_space_mutate_1000.metta",
+      "expected_values": [
+        "500"
+      ],
+      "sha256": "34317cb13dba58684ce6c6a3c2a1a133bb86c85e8d2a274c25af7ee918a97db6"
+    },
+    "comp_c6_repr_build_1000": {
+      "cap_s": 10,
+      "container_path": "/bench/inputs/comp_c6_repr_build_1000.metta",
+      "expected_values": [
+        "1000"
+      ],
+      "sha256": "3838717ff2f5f196cf3cc71a72c8a5506620701e0cc192bca1a49d078043b5f5"
+    },
+    "fib_15": {
+      "cap_s": 10,
+      "container_path": "/bench/inputs/fib_15.metta",
+      "expected_values": [
+        "610"
+      ],
+      "sha256": "45a51d581cf03f6d44bd7e63dd8b63d3d3a3a19d3430b1687100050b1060a013"
+    },
+    "fib_25": {
+      "cap_s": 10,
+      "container_path": "/bench/inputs/fib_25.metta",
+      "expected_values": [
+        "75025"
+      ],
+      "sha256": "40491dde4fb135c37496e817ec01be764c33e37333f3edf33f7a2f00edb0edf1"
+    },
+    "foldallmatch_1000_selective": {
+      "cap_s": 10,
+      "container_path": "/bench/inputs/foldallmatch_1000_selective.metta",
+      "expected_values": [
+        "4580"
+      ],
+      "sha256": "26747ebcb4f6d9cc3ee0d725c0aef18f95e5223cde5b92dec05b423b9d94df02"
+    },
+    "foldallmatch_100_broad": {
+      "cap_s": 10,
+      "container_path": "/bench/inputs/foldallmatch_100_broad.metta",
+      "expected_values": [
+        "5150"
+      ],
+      "sha256": "7313654357cfad63633fa022543f0a353d26ec81bdf03291fe503b9b9d6ae0dc"
+    },
+    "foldallspacecount_1000_broad": {
+      "cap_s": 10,
+      "container_path": "/bench/inputs/foldallspacecount_1000_broad.metta",
+      "expected_values": [
+        "1000"
+      ],
+      "sha256": "60cd4261175da4411b9f456d80b21ee93c99956207125ecbf723ea209338668e"
+    },
+    "peano_20": {
+      "cap_s": 10,
+      "container_path": "/bench/inputs/peano_20.metta",
+      "expected_values": [
+        "21"
+      ],
+      "sha256": "633ce3e024825ba967f570971efd71131e1358e4fb31352fda190f287acd5756"
+    },
+    "permutations_4": {
+      "cap_s": 10,
+      "container_path": "/bench/inputs/permutations_4.metta",
+      "expected_values": [
+        "120"
+      ],
+      "sha256": "5a9f50edb3593559be85ebffafc7ee8931f055e63d8cc33cf8d51463f9bd3d95"
+    }
+  },
+  "cgroup": {
+    "cgroup_self": "0::/",
+    "cpu_max": "max 100000",
+    "cpuset_effective": null,
+    "memory_max": "8589934592"
+  },
+  "cpu": {
+    "governor_cpu0": "powersave",
+    "logical_cpus": 8,
+    "model": "11th Gen Intel(R) Core(TM) i5-1145G7 @ 2.60GHz"
+  },
+  "created_at_utc": "2026-12-13T13:04:08Z",
+  "environment": {
+    "GPG_KEY": "7169605F62C751356D054A26A821E680E5FA6305",
+    "HOME": "/root",
+    "HOSTNAME": "a0d420718ae8",
+    "LANG": "C.UTF-8",
+    "NOTIFY_SOCKET": "/run/notify/notify.sock",
+    "NO_PROXY": "127.0.0.1,localhost,::1",
+    "PATH": "/root/.cargo/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "PYO3_PYTHON": "/opt/venv/bin/python",
+    "PYTHONPATH": "/opt/venv/lib/python3.13/site-packages",
+    "PYTHONUNBUFFERED": "1",
+    "PYTHON_SHA256": "abb0102e6d4ae027509bcb82327d9dd85515b44a3ba8ad538cfc5e9847029f68",
+    "PYTHON_VERSION": "3.13.18",
+    "RUSTC_BOOTSTRAP": "1",
+    "container": "podman",
+    "no_proxy": "127.0.0.1,localhost,::1"
+  },
+  "environment_sha256": "4431ec632f465f7288f850c9c1d2a783bd611f98762517b527b87462a2b8747c",
+  "image": {
+    "expected_digest_reference": "localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f",
+    "expected_image_id": "bd7e7bc9ead05606fc0b066684904e836f6b963ac2fce7ecb4bbb7a5b5e020b7",
+    "reference": "localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f"
+  },
+  "limitations": [
+    "Historical and current integrations differ in storage, features and revisions; their difference is not a WAM-Core one-factor effect.",
+    "Whole-process wall time includes startup, parse/load, evaluation and output.",
+    "The historical build flags are not fully recorded in the original build log.",
+    "Only single-answer manifest cases are eligible; multi-answer and first-answer-only paths differ.",
+    "Host load is recorded per sample; the quiet rule is load1 < 2.0 but high-load samples are retained and flagged.",
+    "This collection is exploratory: one warmup plus six balanced measured blocks per case."
+  ],
+  "manifest": {
+    "path": "/bench/manifest.json",
+    "sha256": "2ad492fb27b0f4b8c04298802e37b5abe08b316198b4ee57572ea8ba950b2df0"
+  },
+  "measured_repetitions": 6,
+  "observed_binary_sha256": {
+    "current_wam": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+    "historical": "4f05d0d7eb260c08445ace3401fd2b0ee99fdcd18a8c2d3d99f704ee98906b5f",
+    "vm": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177"
+  },
+  "oracle": {
+    "comp_c1_parse_2000_facts": {
+      "line": {
+        "current_wam": "[0]",
+        "historical": "[0]",
+        "vm": "0"
+      },
+      "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+      "values": [
+        "0"
+      ]
+    },
+    "comp_c2_compile_50_a4": {
+      "line": {
+        "current_wam": "[59]",
+        "historical": "[59]",
+        "vm": "59"
+      },
+      "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+      "values": [
+        "59"
+      ]
+    },
+    "comp_c3_direct_loop_5000": {
+      "line": {
+        "current_wam": "[5000]",
+        "historical": "[5000]",
+        "vm": "5000"
+      },
+      "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+      "values": [
+        "5000"
+      ]
+    },
+    "comp_c5_space_mutate_1000": {
+      "line": {
+        "current_wam": "[500]",
+        "historical": "[500]",
+        "vm": "500"
+      },
+      "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+      "values": [
+        "500"
+      ]
+    },
+    "comp_c6_repr_build_1000": {
+      "line": {
+        "current_wam": "[1000]",
+        "historical": "[1000]",
+        "vm": "1000"
+      },
+      "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+      "values": [
+        "1000"
+      ]
+    },
+    "fib_15": {
+      "line": {
+        "current_wam": "[610]",
+        "historical": "[610]",
+        "vm": "610"
+      },
+      "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+      "values": [
+        "610"
+      ]
+    },
+    "fib_25": {
+      "line": {
+        "current_wam": "[75025]",
+        "historical": "[75025]",
+        "vm": "75025"
+      },
+      "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+      "values": [
+        "75025"
+      ]
+    },
+    "foldallmatch_1000_selective": {
+      "line": {
+        "current_wam": "[4580]",
+        "historical": "[4580]",
+        "vm": "4580"
+      },
+      "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+      "values": [
+        "4580"
+      ]
+    },
+    "foldallmatch_100_broad": {
+      "line": {
+        "current_wam": "[5150]",
+        "historical": "[5150]",
+        "vm": "5150"
+      },
+      "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+      "values": [
+        "5150"
+      ]
+    },
+    "foldallspacecount_1000_broad": {
+      "line": {
+        "current_wam": "[1000]",
+        "historical": "[1000]",
+        "vm": "1000"
+      },
+      "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+      "values": [
+        "1000"
+      ]
+    },
+    "peano_20": {
+      "line": {
+        "current_wam": "[21]",
+        "historical": "[21]",
+        "vm": "21"
+      },
+      "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+      "values": [
+        "21"
+      ]
+    },
+    "permutations_4": {
+      "line": {
+        "current_wam": "[120]",
+        "historical": "[120]",
+        "vm": "120"
+      },
+      "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+      "values": [
+        "120"
+      ]
+    }
+  },
+  "out_dir": "/out",
+  "pins": {
+    "current_app_revision": "eec065fe5f473517fd6dd8c9466b2ebdcd11fac1",
+    "historical_app_revision": "f1207fcd5150d234ca38ba09b9928198e29b96cd",
+    "historical_scryer_revision": "47f2c4e7cf9232137e2d43c7190c5504eb1a0045",
+    "mork_revision": "47694d1adf9ae5d7afc87a533b35b6f8f126e7b9",
+    "wam_core_revision": "82d2901fbfd72a4cdb905237edfa822bfff82127"
+  },
+  "platform": {
+    "machine": "x86_64",
+    "node": "a0d420718ae8",
+    "processor": "",
+    "release": "7.2.15-1-omarchy",
+    "system": "Linux",
+    "version": "#1 SMP PREEMPT_DYNAMIC Mon, 02 Nov 2026 10:32:17 +0000"
+  },
+  "python": {
+    "executable": "/usr/local/bin/python3",
+    "implementation": "CPython",
+    "version": "3.13.18 (main, Nov 24 2026, 07:53:45) [GCC 12.2.0]"
+  },
+  "quiet_load1_max": 2.0,
+  "roles": {
+    "current_wam": {
+      "argv": [
+        "/bench/bin/mork-metta",
+        "--wam"
+      ]
+    },
+    "historical": {
+      "argv": [
+        "/historical",
+        "--wam"
+      ]
+    },
+    "vm": {
+      "argv": [
+        "/bench/bin/mork-metta"
+      ]
+    }
+  },
+  "roles_order": [
+    "historical",
+    "current_wam",
+    "vm"
+  ],
+  "run_id": "out",
+  "schema": 3,
+  "script": {
+    "path": "/runner/run_v2.py",
+    "sha256": "2eec2ae7ad8a5040502c583d2fcd15214a8672ebf96d3f01c1a5ccf25c065e21"
+  },
+  "warmups_per_case_role": 1
+}

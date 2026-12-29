@@ -1,0 +1,403 @@
+herdr-heavy: another heavy job holds the lock - waiting...
+    Checking smallvec v1.15.2
+    Checking libc v0.2.186
+    Checking futures-core v0.3.32
+    Checking futures-sink v0.3.32
+    Checking slab v0.4.12
+    Checking tracing v0.1.44
+    Checking bitflags v2.13.0
+    Checking futures-channel v0.3.32
+   Compiling wam-core v0.10.0 (https://github.com/hi-z-k/WAM-Core.git?rev=dbcd3f908d5065573c9210e36a048dc864e00bad#dbcd3f90)
+    Checking tracking-allocator v0.4.0 (https://github.com/tobz/tracking-allocator.git#8d1e79b0)
+    Checking mork-expr v0.1.0 (https://github.com/iCog-Labs-Dev/MORK?branch=chore%2Fcleanup#47694d1a)
+    Checking reusing-vec v0.2.0
+    Checking futures-util v0.3.32
+    Checking cssparser v0.34.0
+    Checking eval-ffi v0.1.0 (https://github.com/iCog-Labs-Dev/MORK?branch=chore%2Fcleanup#47694d1a)
+    Checking eval-examples v0.1.0 (https://github.com/iCog-Labs-Dev/MORK?branch=chore%2Fcleanup#47694d1a)
+    Checking eval v0.1.0 (https://github.com/iCog-Labs-Dev/MORK?branch=chore%2Fcleanup#47694d1a)
+    Checking selectors v0.26.0
+    Checking getrandom v0.2.17
+    Checking parking_lot_core v0.9.12
+    Checking tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+    Checking tikv-jemallocator v0.6.1
+    Checking getrandom v0.3.4
+    Checking rand_core v0.6.4
+    Checking parking_lot v0.12.5
+    Checking libz-ng-sys v1.1.29
+    Checking rand_chacha v0.3.1
+    Checking memmap2 v0.9.11
+    Checking string_cache v0.8.9
+    Checking pathmap v0.3.0 (https://github.com/DagmawiKK/PathMap#4f16b177)
+    Checking rand v0.8.6
+    Checking markup5ever v0.14.1
+    Checking rand_core v0.9.5
+    Checking errno v0.3.15
+    Checking signal-hook-registry v1.4.8
+    Checking dashu-int v0.4.3
+    Checking rand_chacha v0.9.0
+    Checking socket2 v0.6.5
+    Checking html5ever v0.29.1
+    Checking mio v1.2.4
+    Checking futures-executor v0.3.32
+    Checking dirs-sys-next v0.1.2
+    Checking futures v0.3.32
+    Checking dirs-next v2.0.0
+    Checking tokio v1.54.1
+    Checking rand v0.9.4
+    Checking scraper v0.23.1
+    Checking crrl v0.9.0
+    Checking dashmap v6.2.1
+    Checking cpu-time v1.0.0
+    Checking pyo3-ffi v0.23.5
+    Checking dashu-float v0.4.5
+    Checking subprocess v0.2.15
+    Checking pyo3 v0.23.5
+    Checking mork-frontend v0.1.0 (https://github.com/iCog-Labs-Dev/MORK?branch=chore%2Fcleanup#47694d1a)
+    Checking mork-interning v0.1.0 (https://github.com/iCog-Labs-Dev/MORK?branch=chore%2Fcleanup#47694d1a)
+    Checking dashu-ratio v0.4.3
+    Checking mork v0.1.0 (https://github.com/iCog-Labs-Dev/MORK?branch=chore%2Fcleanup#47694d1a)
+    Checking dashu v0.4.4
+    Checking lasso v0.7.3
+    Checking dlopen2 v0.8.2
+    Checking mork-metta v0.1.0 (/tmp/mork-wam-04-query-execution.Ji65YK)
+warning: type `fid_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:10:40
+   |
+10 | pub type PL_engine_t = usize; pub type fid_t = usize; pub type term_t = usize; pub type atom_t = usize; pub type functor_t = usize;
+   |                                        ^^^^^ help: convert the identifier to upper camel case: `FidT`
+   |
+   = note: `#[warn(non_camel_case_types)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: type `term_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:10:64
+   |
+10 | pub type PL_engine_t = usize; pub type fid_t = usize; pub type term_t = usize; pub type atom_t = usize; pub type functor_t = usize;
+   |                                                                ^^^^^^ help: convert the identifier to upper camel case: `TermT`
+
+warning: type `atom_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:10:89
+   |
+10 | pub type PL_engine_t = usize; pub type fid_t = usize; pub type term_t = usize; pub type atom_t = usize; pub type functor_t = usize;
+   |                                                                                         ^^^^^^ help: convert the identifier to upper camel case: `AtomT`
+
+warning: type `functor_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:10:114
+   |
+10 | pub type PL_engine_t = usize; pub type fid_t = usize; pub type term_t = usize; pub type atom_t = usize; pub type functor_t = usize;
+   |                                                                                                                  ^^^^^^^^^ help: convert the identifier to upper camel case: `FunctorT`
+
+warning: type `predicate_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:12:37
+   |
+12 | pub type module_t = usize; pub type predicate_t = usize; pub type record_t = usize; pub type qid_t = usize;
+   |                                     ^^^^^^^^^^^ help: convert the identifier to upper camel case: `PredicateT`
+
+warning: type `record_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:12:67
+   |
+12 | pub type module_t = usize; pub type predicate_t = usize; pub type record_t = usize; pub type qid_t = usize;
+   |                                                                   ^^^^^^^^ help: convert the identifier to upper camel case: `RecordT`
+
+warning: type `qid_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:12:94
+   |
+12 | pub type module_t = usize; pub type predicate_t = usize; pub type record_t = usize; pub type qid_t = usize;
+   |                                                                                              ^^^^^ help: convert the identifier to upper camel case: `QidT`
+
+warning: unused import: `pyo3::types::PyStringMethods`
+   --> src/eval/python.rs:292:13
+    |
+292 |         use pyo3::types::PyStringMethods;
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unnecessary parentheses around function argument
+   --> src/space/core.rs:414:34
+    |
+414 |             Ok::<(bool), String>((removed))
+    |                                  ^       ^
+    |
+    = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default
+help: remove these parentheses
+    |
+414 -             Ok::<(bool), String>((removed))
+414 +             Ok::<(bool), String>(removed)
+    |
+
+warning: unnecessary parentheses around type
+   --> src/space/core.rs:414:18
+    |
+414 |             Ok::<(bool), String>((removed))
+    |                  ^    ^
+    |
+help: remove these parentheses
+    |
+414 -             Ok::<(bool), String>((removed))
+414 +             Ok::<bool, String>((removed))
+    |
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:29:7
+   |
+29 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, and `wam`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:46:7
+   |
+46 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, and `wam`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:52:7
+   |
+52 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, and `wam`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:58:7
+   |
+58 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, and `wam`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:66:7
+   |
+66 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, and `wam`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:399:13
+    |
+399 |         val.into_py(py).into_bound(py)
+    |             ^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:401:13
+    |
+401 |         val.into_py(py).into_bound(py)
+    |             ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:421:28
+    |
+421 |                     Ok(val.into_py(py).into_bound(py))
+    |                            ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:423:27
+    |
+423 |                     Ok(is.into_py(py).into_bound(py))
+    |                           ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:429:28
+    |
+429 |                     Ok(val.into_py(py).into_bound(py))
+    |                            ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:431:27
+    |
+431 |                     Ok(ds.into_py(py).into_bound(py))
+    |                           ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:495:28
+    |
+495 |                     Ok(val.into_py(py).into_bound(py))
+    |                            ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:497:27
+    |
+497 |                     Ok(is.into_py(py).into_bound(py))
+    |                           ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:503:28
+    |
+503 |                     Ok(val.into_py(py).into_bound(py))
+    |                            ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:505:27
+    |
+505 |                     Ok(ds.into_py(py).into_bound(py))
+    |                           ^^^^^^^
+
+warning: unused import: `pyo3::types::PyAnyMethods`
+   --> src/eval/python.rs:476:9
+    |
+476 |     use pyo3::types::PyAnyMethods;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: irrefutable `if let` pattern
+   --> src/builtins/collections.rs:566:24
+    |
+566 |                     if let FunctionKind::Native { func } = &function.kind {
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this pattern will always match, so the `if let` is useless
+    = help: consider replacing the `if let` with a `let`
+    = note: `#[warn(irrefutable_let_patterns)]` on by default
+
+warning: irrefutable `if let` pattern
+   --> src/builtins/collections.rs:696:24
+    |
+696 |                     if let FunctionKind::Native { func } = &function.kind {
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this pattern will always match, so the `if let` is useless
+    = help: consider replacing the `if let` with a `let`
+
+warning: variable does not need to be mutable
+   --> src/builtins/collections.rs:607:25
+    |
+607 |                     let mut old_arg_exprs: Vec<Expr> = old_args
+    |                         ----^^^^^^^^^^^^^
+    |                         |
+    |                         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/builtins/collections.rs:731:25
+    |
+731 |                     let mut old_arg_exprs: Vec<Expr> = old_args
+    |                         ----^^^^^^^^^^^^^
+    |                         |
+    |                         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/eval/machine/vm/run.rs:756:41
+    |
+756 | ...                   let mut sub_locals = state.locals.clone();
+    |                           ----^^^^^^^^^^
+    |                           |
+    |                           help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/eval/machine/vm/run.rs:1111:33
+     |
+1111 | ...                   let mut results = Vec::new();
+     |                           ----^^^^^^^
+     |                           |
+     |                           help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/eval/machine/vm/run.rs:1966:33
+     |
+1966 | ...                   let mut r = *r;
+     |                           ----^
+     |                           |
+     |                           help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/eval/machine/vm/run.rs:3733:13
+     |
+3733 |         let mut budget_ref = budget_for_calls;
+     |             ----^^^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+
+warning: function `eval_import` is never used
+  --> src/eval/io.rs:38:15
+   |
+38 | pub(crate) fn eval_import(args: &[Expr], env: &Env, funcs: &FnTable) -> Result<NDet, String> {
+   |               ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `eval_import_rs` is never used
+   --> src/eval/io.rs:119:15
+    |
+119 | pub(crate) fn eval_import_rs(_args: &[Expr], _env: &Env, _funcs: &FnTable) -> Result<NDet, String> {
+    |               ^^^^^^^^^^^^^^
+
+warning: struct `VmDepthGuard` is never constructed
+   --> src/eval/machine/vm/run.rs:133:8
+    |
+133 | struct VmDepthGuard;
+    |        ^^^^^^^^^^^^
+
+warning: associated function `enter` is never used
+   --> src/eval/machine/vm/run.rs:135:8
+    |
+134 | impl VmDepthGuard {
+    | ----------------- associated function in this implementation
+135 |     fn enter() -> Self {
+    |        ^^^^^
+
+warning: field `mutex_name` is never read
+    --> src/eval/machine/vm/run.rs:2119:25
+     |
+2118 |                     struct WithMutexResume {
+     |                            --------------- field in this struct
+2119 |                         mutex_name: String,
+     |                         ^^^^^^^^^^
+
+warning: function `try_match_clause` is never used
+  --> src/eval/shared/pattern.rs:16:15
+   |
+16 | pub(crate) fn try_match_clause(
+   |               ^^^^^^^^^^^^^^^^
+
+warning: function `match_clauses` is never used
+   --> src/eval/shared/pattern.rs:158:15
+    |
+158 | pub(crate) fn match_clauses<'c>(
+    |               ^^^^^^^^^^^^^
+
+warning: function `pattern_to_query_sexpr` is never used
+   --> src/space/core.rs:522:4
+    |
+522 | fn pattern_to_query_sexpr(p: &Pattern) -> String {
+    |    ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `mork-metta` (lib test) generated 42 warnings (41 duplicates)
+warning: `mork-metta` (lib) generated 42 warnings (1 duplicate) (run `cargo fix --lib -p mork-metta` to apply 9 suggestions)
+warning: function `run_err` is never used
+  --> tests/let_tests.rs:26:4
+   |
+26 | fn run_err(rt: &mut Runtime, code: &str) -> String {
+   |    ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `mork-metta` (test "let_tests") generated 1 warning
+warning: function `run_err` is never used
+  --> tests/boolean_tests.rs:25:4
+   |
+25 | fn run_err(rt: &mut Runtime, code: &str) -> String {
+   |    ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `mork-metta` (test "boolean_tests") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 30.74s

@@ -1,0 +1,35 @@
+case	backend	exit	seconds	peak_rss_kib	check	stdout	sha256
+matespace_small-count-1	vm	0	0.011	20412	OBSERVED	4	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace_small-count-1	wam	0	0.442	21172	OBSERVED	4	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace_small-count-2	vm	124	10.068	426644	TIMEOUT		31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace_small-count-2	wam	0	0.470	23000	OBSERVED	23	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace_small-count-3	vm	124	10.144	392272	TIMEOUT		31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace_small-count-3	wam	0	0.720	20712	OBSERVED	56	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace_small-bindings-1	vm	0	0.014	20540	OBSERVED	((num (C Z)) (num Z) (num (W Z)) (num (M Z)))	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace_small-bindings-1	wam	0	0.510	20824	OBSERVED	((num (C Z)) (num (M Z)) (num (W Z)) (num Z))	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace_small-bindings-2	vm	124	10.074	210024	TIMEOUT		31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace_small-bindings-2	wam	0	0.832	20920	OBSERVED	((num (C (M Z))) (num (M (M Z))) (num (M Z)) (num (W (M Z))) (num (W Z)) (num Z) (num (C (M Z))) (num (C Z)) (num (M (M Z))) (num (M Z)) (num (W (M Z))) (num (W Z)) (num Z) (num (C (M Z))) (num (C (W Z))) (num (C Z)) (num (M (M Z))) (num (M (W Z))) (num (M Z)) (num (W (M Z))) (num (W (W Z))) (num (W Z)) (num Z))	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace-small-stages	vm	0	0.024	20540	OBSERVED	true|(Z)|((true true))|((M Z) Z (W Z))|(true)|((C Z) Z (W Z) (M Z))	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace-small-stages	wam	0	0.969	20696	OBSERVED	()|(Z)|((() ()))|((M Z) (W Z) Z)|(())|((C Z) (M Z) (W Z) Z)	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace-isolated-expand	vm	0	0.021	20540	OBSERVED	true|((true true))|((M Z) Z (W Z))	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace-isolated-expand	wam	0	0.935	20836	OBSERVED	()|((() ()))|((M Z) (W Z) Z)	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace-isolated-mate	vm	0	0.024	20540	OBSERVED	true|true|true|(true)|((C Z) Z (W Z) (M Z))	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace-isolated-mate	wam	0	0.998	20640	OBSERVED	()|()|()|(())|((C Z) (M Z) (W Z) Z)	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace-count-1	vm	0	0.020	20540	OBSERVED	4	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace-count-1	wam	0	0.883	20856	OBSERVED	4	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace-count-3	vm	0	0.033	20540	OBSERVED	154	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace-count-3	wam	0	0.732	21224	OBSERVED	133	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace-count-10	vm	124	10.285	1260080	TIMEOUT		31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace-count-10	wam	124	10.034	180100	TIMEOUT		31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace2-count-1	vm	124	10.083	390584	TIMEOUT		31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace2-count-1	wam	0	0.407	27036	OBSERVED	11	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace2-count-3	vm	124	10.066	390036	TIMEOUT		31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace2-count-3	wam	0	0.401	30940	OBSERVED	105	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace2-count-6	vm	124	10.064	387840	TIMEOUT		31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace2-count-6	wam	0	0.530	23012	OBSERVED	426	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespacefast-count-1	vm	0	0.012	20540	OBSERVED	4	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespacefast-count-1	wam	0	0.423	22980	OBSERVED	4	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespacefast-count-6	vm	0	0.016	20540	OBSERVED	190	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespacefast-count-6	wam	0	0.388	21708	OBSERVED	190	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespacefast-count-12	vm	0	0.384	79280	OBSERVED	12286	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespacefast-count-12	wam	0	1.627	146960	OBSERVED	12286	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808

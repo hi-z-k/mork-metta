@@ -1,0 +1,4 @@
+
+thread 'main' (1588083) has overflowed its stack
+fatal runtime error: stack overflow, aborting
+timeout: the monitored command dumped core

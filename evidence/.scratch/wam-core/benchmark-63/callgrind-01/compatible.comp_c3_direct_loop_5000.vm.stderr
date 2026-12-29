@@ -1,0 +1,11 @@
+==21== Callgrind, a call-graph generating cache profiler
+==21== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==21== Using Valgrind-3.19.0 and LibVEX; rerun with -h for copyright info
+==21== Command: /bench/target-callgrind/release/mork-metta /bench/inputs/comp_c3_direct_loop_5000.metta
+==21== 
+==21== For interactive control, run 'callgrind_control -h'.
+==21== 
+==21== Events    : Ir
+==21== Collected : 115398864
+==21== 
+==21== I   refs:      115,398,864

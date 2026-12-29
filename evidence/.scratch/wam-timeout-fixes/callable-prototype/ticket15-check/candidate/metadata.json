@@ -1,0 +1,27 @@
+{
+  "image_hash": "ea50a78aa5e49af260c10f4de8b904642925146f47b5579199b65f8e1fb11bdf",
+  "toolchain": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+  "cpu": "wam",
+  "input_hash": "3803dd9aa406189dc2cfcd36f7cdf2d23f14b914a49e8ff9b3788645032d0f23",
+  "git_revisions": {
+    "app_rev": "",
+    "core_rev": "",
+    "scryer_rev": ""
+  },
+  "command": "/trial/callable-prototype/bin/candidate-mork-metta --wam /trial/callable-prototype-repo/examples/holbenchmark.metta",
+  "stdout": "[true]\n[true]\n[true]\n[true]\n",
+  "stderr": "",
+  "exit_status": 0,
+  "timed_out": false,
+  "wall_time_ms": 7966,
+  "user_time_ms": 0,
+  "sys_time_ms": 0,
+  "peak_rss_kib": 0,
+  "outputs": [
+    "[true]",
+    "[true]",
+    "[true]",
+    "[true]"
+  ],
+  "failures": []
+}

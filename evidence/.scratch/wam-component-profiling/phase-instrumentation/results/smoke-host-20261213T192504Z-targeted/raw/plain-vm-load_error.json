@@ -1,0 +1,23 @@
+{
+  "kind": "plain",
+  "backend": "vm",
+  "probe": "load_error",
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    ".scratch/wam-component-profiling/phase-instrumentation/target-plain-host/release/mork-metta",
+    ".scratch/wam-component-profiling/phase-instrumentation/inputs/load_error.metta"
+  ],
+  "exit_code": 1,
+  "stdout": "",
+  "stderr_raw": "Error: import!: cannot find 'missing_file_that_does_not_exist_zzz.metta' (searched CWD and '.scratch/wam-component-profiling/phase-instrumentation/inputs') (in '.scratch/wam-component-profiling/phase-instrumentation/inputs/load_error.metta' near line 1)\n",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "328c4cddd67016594402545bd693a3a10785ea55a7fe099efef384a8ca7552fd",
+  "wall_ns": 9451753,
+  "phase": null,
+  "stderr_other": [
+    "Error: import!: cannot find 'missing_file_that_does_not_exist_zzz.metta' (searched CWD and '.scratch/wam-component-profiling/phase-instrumentation/inputs') (in '.scratch/wam-component-profiling/phase-instrumentation/inputs/load_error.metta' near line 1)"
+  ],
+  "note": "load/runtime error during import"
+}

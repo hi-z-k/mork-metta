@@ -1,0 +1,143 @@
+--------------------------------------------------------------------------------
+Profile data file '/bench/callgrind-01/compatible.comp_c1_startup_empty.vm.callgrind' (creator: callgrind-3.19.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 1259407
+Trigger: Program termination
+Profiled target:  /bench/target-callgrind/release/mork-metta /bench/inputs/comp_c1_startup_empty.metta (PID 8, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       90
+Include dirs:     
+User annotated:   
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir                 
+--------------------------------------------------------------------------------
+6,687,948 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                  file:function
+--------------------------------------------------------------------------------
+1,464,279 (21.89%)  ./elf/./elf/dl-lookup.c:do_lookup_x [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  822,140 (12.29%)  ./elf/../sysdeps/x86_64/dl-machine.h:_dl_relocate_object
+  606,547 ( 9.07%)  ./elf/./elf/do-rel.h:_dl_relocate_object
+  541,090 ( 8.09%)  ./elf/../sysdeps/generic/dl-new-hash.h:_dl_lookup_symbol_x
+  443,748 ( 6.64%)  ./elf/./elf/dl-lookup.c:_dl_lookup_symbol_x [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  357,249 ( 5.34%)  ./elf/./elf/dl-reloc.c:_dl_relocate_object [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  265,945 ( 3.98%)  ./elf/./elf/dl-lookup.c:check_match [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  216,834 ( 3.24%)  ./string/../sysdeps/x86_64/multiarch/../multiarch/strcmp-sse2.S:strcmp [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+   83,472 ( 1.25%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:mempcpy [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+   76,986 ( 1.15%)  ./stdio-common/./stdio-common/vfscanf-internal.c:__vfscanf_internal [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   39,636 ( 0.59%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/edata.c:_rjem_je_edata_heap_new [/bench/target-callgrind/release/mork-metta]
+   37,001 ( 0.55%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/base.c:base_alloc_impl [/bench/target-callgrind/release/mork-metta]
+   35,108 ( 0.52%)  ./stdlib/../stdlib/strtol_l.c:____strtoul_l_internal [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   32,589 ( 0.49%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/arena.c:_rjem_je_arena_cache_bin_fill_small [/bench/target-callgrind/release/mork-metta]
+   30,804 ( 0.46%)  ./nptl/./nptl/pthread_mutex_trylock.c:pthread_mutex_trylock@@GLIBC_2.34 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   30,300 ( 0.45%)  ./elf/../sysdeps/generic/ldsodefs.h:_dl_relocate_object
+   28,296 ( 0.42%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/eset.c:_rjem_je_eset_init [/bench/target-callgrind/release/mork-metta]
+   26,208 ( 0.39%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-deque-0.8.6/src/deque.rs:<crossbeam_deque::deque::Stealer<rayon_core::job::JobRef>>::steal [/bench/target-callgrind/release/mork-metta]
+   24,040 ( 0.36%)  ./elf/../sysdeps/generic/ldsodefs.h:do_lookup_x
+   23,800 ( 0.36%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/rtree.h:tcache_bin_flush_edatas_lookup.constprop.0
+   22,602 ( 0.34%)  ./nptl/./nptl/pthread_mutex_unlock.c:__pthread_mutex_unlock_usercnt [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   21,600 ( 0.32%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/atomic.h:_rjem_je_eset_init
+   21,489 ( 0.32%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   21,374 ( 0.32%)  ./elf/./elf/dl-version.c:_dl_check_map_versions [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+   20,758 ( 0.31%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/ph.h:_rjem_je_edata_heap_remove_first [/bench/target-callgrind/release/mork-metta]
+   20,400 ( 0.31%)  ./nptl/./nptl/pthread_mutex_init.c:pthread_mutex_init@@GLIBC_2.2.5 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   19,856 ( 0.30%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/registry.rs:<core::iter::adapters::chain::Chain<core::ops::range::Range<usize>, core::ops::range::Range<usize>> as core::iter::traits::iterator::Iterator>::try_fold::<(), core::iter::adapters::filter::filter_try_fold<usize, (), core::ops::control_flow::ControlFlow<rayon_core::job::JobRef>, <rayon_core::registry::WorkerThread>::steal::{closure#0}, core::iter::traits::iterator::Iterator::find_map::check<usize, rayon_core::job::JobRef, <rayon_core::registry::WorkerThread>::steal::{closure#1}>::{closure#0}>::{closure#0}, core::ops::control_flow::ControlFlow<rayon_core::job::JobRef>>
+   19,232 ( 0.29%)  ./elf/../sysdeps/generic/dl-protected.h:do_lookup_x
+   17,784 ( 0.27%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:_rjem_je_tcache_bin_flush_small [/bench/target-callgrind/release/mork-metta]
+   17,472 ( 0.26%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-epoch-0.9.18/src/default.rs:crossbeam_epoch::default::with_handle::<crossbeam_epoch::default::pin::{closure#0}, crossbeam_epoch::guard::Guard> [/bench/target-callgrind/release/mork-metta]
+   16,864 ( 0.25%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/registry.rs:<rayon_core::registry::WorkerThread>::find_work [/bench/target-callgrind/release/mork-metta]
+   16,315 ( 0.24%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/extent.c:extent_recycle [/bench/target-callgrind/release/mork-metta]
+   16,150 ( 0.24%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/mutex.c:_rjem_je_malloc_mutex_init [/bench/target-callgrind/release/mork-metta]
+   16,137 ( 0.24%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/edata.h:_rjem_je_tcache_bin_flush_small
+   14,371 ( 0.21%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/edata.c:_rjem_je_edata_heap_remove_first
+   13,643 ( 0.20%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/hash/sip.rs:<core::hash::sip::Hasher<core::hash::sip::Sip13Rounds> as core::hash::Hasher>::write [/bench/target-callgrind/release/mork-metta]
+   12,101 ( 0.18%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/cache_bin.h:_rjem_malloc
+   11,809 ( 0.18%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_sdallocx [/bench/target-callgrind/release/mork-metta]
+   11,784 ( 0.18%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/arena_inlines_b.h:_rjem_je_tcache_bin_flush_small
+   11,012 ( 0.16%)  /usr/src/python/Objects/mimalloc/options.c:_mi_prim_getenv.constprop.0
+   10,968 ( 0.16%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-epoch-0.9.18/src/internal.rs:crossbeam_epoch::default::with_handle::<crossbeam_epoch::default::pin::{closure#0}, crossbeam_epoch::guard::Guard>
+   10,959 ( 0.16%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/eset.c:_rjem_je_eset_fit [/bench/target-callgrind/release/mork-metta]
+   10,644 ( 0.16%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/cache_bin.h:_rjem_sdallocx
+   10,387 ( 0.16%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/sc.c:_rjem_je_sc_data_init [/bench/target-callgrind/release/mork-metta]
+   10,188 ( 0.15%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/iter/traits/iterator.rs:<core::iter::adapters::chain::Chain<core::ops::range::Range<usize>, core::ops::range::Range<usize>> as core::iter::traits::iterator::Iterator>::try_fold::<(), core::iter::adapters::filter::filter_try_fold<usize, (), core::ops::control_flow::ControlFlow<rayon_core::job::JobRef>, <rayon_core::registry::WorkerThread>::steal::{closure#0}, core::iter::traits::iterator::Iterator::find_map::check<usize, rayon_core::job::JobRef, <rayon_core::registry::WorkerThread>::steal::{closure#1}>::{closure#0}>::{closure#0}, core::ops::control_flow::ControlFlow<rayon_core::job::JobRef>>
+   10,134 ( 0.15%)  ./malloc/./malloc/malloc.c:_int_malloc [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   10,117 ( 0.15%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/rtree.h:_rjem_je_emap_update_edata_state
+   10,096 ( 0.15%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/bit_util.h:_rjem_je_arena_cache_bin_fill_small
+    9,990 ( 0.15%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:tcache_init.constprop.0 [/bench/target-callgrind/release/mork-metta]
+    9,248 ( 0.14%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-deque-0.8.6/src/deque.rs:<crossbeam_deque::deque::Injector<rayon_core::job::JobRef>>::steal [/bench/target-callgrind/release/mork-metta]
+    9,248 ( 0.14%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/iter/adapters/chain.rs:<core::iter::adapters::chain::Chain<core::ops::range::Range<usize>, core::ops::range::Range<usize>> as core::iter::traits::iterator::Iterator>::try_fold::<(), core::iter::adapters::filter::filter_try_fold<usize, (), core::ops::control_flow::ControlFlow<rayon_core::job::JobRef>, <rayon_core::registry::WorkerThread>::steal::{closure#0}, core::iter::traits::iterator::Iterator::find_map::check<usize, rayon_core::job::JobRef, <rayon_core::registry::WorkerThread>::steal::{closure#1}>::{closure#0}>::{closure#0}, core::ops::control_flow::ControlFlow<rayon_core::job::JobRef>> [/bench/target-callgrind/release/mork-metta]
+    9,123 ( 0.14%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/emap.h:tcache_bin_flush_edatas_lookup.constprop.0 [/bench/target-callgrind/release/mork-metta]
+    8,752 ( 0.13%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/const_ptr.rs:<crossbeam_deque::deque::Stealer<rayon_core::job::JobRef>>::steal
+    8,621 ( 0.13%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/tikv-jemallocator-0.6.1/src/lib.rs:__rustc::__rust_alloc [/bench/target-callgrind/release/mork-metta]
+    8,608 ( 0.13%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/tikv-jemallocator-0.6.1/src/lib.rs:__rustc::__rust_dealloc [/bench/target-callgrind/release/mork-metta]
+    8,436 ( 0.13%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/jemalloc_internal_inlines_c.h:_rjem_malloc [/bench/target-callgrind/release/mork-metta]
+    8,372 ( 0.13%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/emap.c:_rjem_je_emap_update_edata_state [/bench/target-callgrind/release/mork-metta]
+    7,964 ( 0.12%)  ./string/../sysdeps/x86_64/multiarch/memcmp-avx2-movbe.S:__memcmp_avx2_movbe [/usr/lib/x86_64-linux-gnu/libc.so.6]
+    7,765 ( 0.12%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/bitmap.h:_rjem_je_tcache_bin_flush_small
+    7,639 ( 0.11%)  ./elf/./elf/dl-tunables.c:__GI___tunables_init [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+    7,300 ( 0.11%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/eset.c:_rjem_je_eset_insert [/bench/target-callgrind/release/mork-metta]
+    7,200 ( 0.11%)  /cargo-cache/git/checkouts/pathmap-53a117be370f714c/4f16b17/src/trie_node.rs:<pathmap::trie_node::opaque_dyn_rc_trie_node::TrieNodeODRc<(), alloc::alloc::Global>>::make_unique [/bench/target-callgrind/release/mork-metta]
+    7,072 ( 0.11%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/iter/range.rs:<core::iter::adapters::chain::Chain<core::ops::range::Range<usize>, core::ops::range::Range<usize>> as core::iter::traits::iterator::Iterator>::try_fold::<(), core::iter::adapters::filter::filter_try_fold<usize, (), core::ops::control_flow::ControlFlow<rayon_core::job::JobRef>, <rayon_core::registry::WorkerThread>::steal::{closure#0}, core::iter::traits::iterator::Iterator::find_map::check<usize, rayon_core::job::JobRef, <rayon_core::registry::WorkerThread>::steal::{closure#1}>::{closure#0}>::{closure#0}, core::ops::control_flow::ControlFlow<rayon_core::job::JobRef>>
+    6,964 ( 0.10%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/fb.h:_rjem_je_eset_fit
+    6,921 ( 0.10%)  ./malloc/./malloc/malloc.c:arena_get2
+    6,552 ( 0.10%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-epoch-0.9.18/src/default.rs:<crossbeam_deque::deque::Stealer<rayon_core::job::JobRef>>::steal
+    6,552 ( 0.10%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/uint_macros.rs:crossbeam_epoch::default::with_handle::<crossbeam_epoch::default::pin::{closure#0}, crossbeam_epoch::guard::Guard>
+    6,552 ( 0.10%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/sync/atomic.rs:<crossbeam_deque::deque::Stealer<rayon_core::job::JobRef>>::steal
+    6,552 ( 0.10%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/sync/atomic.rs:crossbeam_epoch::default::with_handle::<crossbeam_epoch::default::pin::{closure#0}, crossbeam_epoch::guard::Guard>
+    6,480 ( 0.10%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/bin.c:_rjem_je_bin_init [/bench/target-callgrind/release/mork-metta]
+    6,411 ( 0.10%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/extent.c:extent_split_interior.constprop.0 [/bench/target-callgrind/release/mork-metta]
+    6,254 ( 0.09%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/extent.c:extent_split_impl.constprop.0 [/bench/target-callgrind/release/mork-metta]
+    6,226 ( 0.09%)  /repo/src/space/core.rs:mork_metta::space::core::encode_atom_inner'2 [/bench/target-callgrind/release/mork-metta]
+    6,182 ( 0.09%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/ph.h:_rjem_je_edata_heap_insert
+    6,160 ( 0.09%)  ./libio/./libio/genops.c:_IO_sputbackc [/usr/lib/x86_64-linux-gnu/libc.so.6]
+    5,959 ( 0.09%)  /rust/deps/hashbrown-0.17.1/src/raw.rs:<hashbrown::raw::RawTable<(u8, alloc::sync::Arc<mork_metta::func::Function>)>>::reserve_rehash::<hashbrown::map::make_hasher<u8, alloc::sync::Arc<mork_metta::func::Function>, rustc_hash::FxBuildHasher>::{closure#0}> [/bench/target-callgrind/release/mork-metta]
+    5,941 ( 0.09%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/extent.c:_rjem_je_ecache_alloc_grow [/bench/target-callgrind/release/mork-metta]
+    5,928 ( 0.09%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_je_arena_choose_hard [/bench/target-callgrind/release/mork-metta]
+    5,779 ( 0.09%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/sz.c:_rjem_je_sz_boot [/bench/target-callgrind/release/mork-metta]
+    5,740 ( 0.09%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/cache_bin.c:_rjem_je_cache_bin_init [/bench/target-callgrind/release/mork-metta]
+    5,706 ( 0.09%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/base.c:_rjem_je_base_new [/bench/target-callgrind/release/mork-metta]
+    5,691 ( 0.09%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/eset.c:_rjem_je_eset_remove [/bench/target-callgrind/release/mork-metta]
+    5,600 ( 0.08%)  /usr/src/python/Objects/mimalloc/prim/unix/prim.c:_mi_prim_getenv.constprop.0 [/usr/local/lib/libpython3.13.so.1.0]
+    5,514 ( 0.08%)  ./libio/./libio/iogetdelim.c:getdelim [/usr/lib/x86_64-linux-gnu/libc.so.6]
+    5,495 ( 0.08%)  ./elf/./elf/dl-misc.c:_dl_name_match_p [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+    5,406 ( 0.08%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/rtree.h:_rjem_je_emap_split_prepare
+    5,358 ( 0.08%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+    5,355 ( 0.08%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/edata.c:_rjem_je_edata_heap_insert [/bench/target-callgrind/release/mork-metta]
+    5,229 ( 0.08%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/pa.c:_rjem_je_pa_alloc [/bench/target-callgrind/release/mork-metta]
+    5,100 ( 0.08%)  ./nptl/./nptl/pthread_mutexattr_settype.c:pthread_mutexattr_settype@@GLIBC_2.34 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+    5,020 ( 0.08%)  ./elf/./elf/dl-load.c:_dl_map_object_from_fd [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+    5,016 ( 0.08%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/pac.c:pac_alloc_real [/bench/target-callgrind/release/mork-metta]
+    5,006 ( 0.07%)  /usr/src/python/Objects/mimalloc/options.c:_mi_strlcpy [/usr/local/lib/libpython3.13.so.1.0]
+    4,946 ( 0.07%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/edata.h:_rjem_je_emap_update_edata_state
+    4,935 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/hash/sip.rs:<dashmap::DashMap<&str, lasso::keys::Spur> as dashmap::t::Map<&str, lasso::keys::Spur, std::hash::random::RandomState>>::_get::<str>
+    4,764 ( 0.07%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/sz.h:_rjem_malloc
+    4,664 ( 0.07%)  ./elf/./elf/dl-cache.c:_dl_cache_libcmp [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+    4,653 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/hash/sip.rs:<dashmap::DashMap<lasso::keys::Spur, &str> as dashmap::t::Map<lasso::keys::Spur, &str, std::hash::random::RandomState>>::_get::<lasso::keys::Spur>
+    4,608 ( 0.07%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/arena.c:arena_slab_alloc [/bench/target-callgrind/release/mork-metta]
+    4,599 ( 0.07%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/div.h:_rjem_je_tcache_bin_flush_small
+    4,491 ( 0.07%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/decay.c:_rjem_je_decay_init [/bench/target-callgrind/release/mork-metta]
+    4,392 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/thread_local/native/lazy.rs:<crossbeam_deque::deque::Stealer<rayon_core::job::JobRef>>::steal
+    4,368 ( 0.07%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-epoch-0.9.18/src/internal.rs:<crossbeam_deque::deque::Stealer<rayon_core::job::JobRef>>::steal
+    4,368 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/cell.rs:crossbeam_epoch::default::with_handle::<crossbeam_epoch::default::pin::{closure#0}, crossbeam_epoch::guard::Guard>
+    4,368 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/mem/mod.rs:<crossbeam_deque::deque::Stealer<rayon_core::job::JobRef>>::steal
+    4,368 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/mem/mod.rs:crossbeam_epoch::default::with_handle::<crossbeam_epoch::default::pin::{closure#0}, crossbeam_epoch::guard::Guard>
+    4,368 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/thread_local/native/lazy.rs:crossbeam_epoch::default::with_handle::<crossbeam_epoch::default::pin::{closure#0}, crossbeam_epoch::guard::Guard>
+    4,368 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/thread_local/native/mod.rs:<crossbeam_deque::deque::Stealer<rayon_core::job::JobRef>>::steal
+    4,368 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/thread_local/native/mod.rs:crossbeam_epoch::default::with_handle::<crossbeam_epoch::default::pin::{closure#0}, crossbeam_epoch::guard::Guard>
+    4,368 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/thread/local.rs:<crossbeam_deque::deque::Stealer<rayon_core::job::JobRef>>::steal
+    4,366 ( 0.07%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/arena.c:_rjem_je_arena_new [/bench/target-callgrind/release/mork-metta]
+    4,352 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/iter/adapters/filter.rs:<core::iter::adapters::chain::Chain<core::ops::range::Range<usize>, core::ops::range::Range<usize>> as core::iter::traits::iterator::Iterator>::try_fold::<(), core::iter::adapters::filter::filter_try_fold<usize, (), core::ops::control_flow::ControlFlow<rayon_core::job::JobRef>, <rayon_core::registry::WorkerThread>::steal::{closure#0}, core::iter::traits::iterator::Iterator::find_map::check<usize, rayon_core::job::JobRef, <rayon_core::registry::WorkerThread>::steal::{closure#1}>::{closure#0}>::{closure#0}, core::ops::control_flow::ControlFlow<rayon_core::job::JobRef>>
+    4,331 ( 0.06%)  ./elf/./elf/dl-load.c:_dl_map_object [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+    4,296 ( 0.06%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/sz.h:_rjem_sdallocx
+    4,280 ( 0.06%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/pac.c:pac_alloc_impl [/bench/target-callgrind/release/mork-metta]
+    4,268 ( 0.06%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/edata.h:_rjem_je_eset_insert
+    4,210 ( 0.06%)  /usr/src/python/Objects/mimalloc/options.c:mi_option_init [/usr/local/lib/libpython3.13.so.1.0]
+

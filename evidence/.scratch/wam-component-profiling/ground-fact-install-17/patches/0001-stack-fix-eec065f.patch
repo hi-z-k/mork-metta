@@ -1,0 +1,605 @@
+diff -ruN ../../phase-instrumentation/src-eec065f/src/wam/mod.rs src/wam/mod.rs
+--- ../../phase-instrumentation/src-eec065f/src/wam/mod.rs	2026-12-08 16:45:05.000000000 +0300
++++ src/wam/mod.rs	2026-12-16 12:30:59.874279735 +0300
+@@ -189,14 +189,22 @@
+         }
+ 
+         // Top-level atoms that are not equations are facts of `&self`.
+-        // Share one Lowerer across every assertion loop so deferred temp vars never collide in `asserts`.
+-        let mut asserts = Vec::new();
++        // Share one Lowerer across every assertion loop so deferred temp vars never collide within a chunk,
++        // and chunk goals so ~20k facts do not overflow the Rust stack in conjunction/codegen.
++        let mut bootstrap_chunks = Vec::new();
++        let mut current_chunk = Vec::new();
+         let mut assert_lowerer = self.lowerer(&self.defs);
+         for form in &forms {
+             if let TopForm::Definition(e) = form
+                 && !is_equation(e)
+             {
+-                push_space_assertion(&mut assert_lowerer, e, SpaceAssertOp::Put, &mut asserts)?;
++                push_space_assertion(
++                    &mut assert_lowerer,
++                    e,
++                    SpaceAssertOp::Put,
++                    &mut current_chunk,
++                    &mut bootstrap_chunks,
++                )?;
+             }
+         }
+ 
+@@ -209,7 +217,13 @@
+             }
+         }
+         for fact in &spec {
+-            push_space_assertion(&mut assert_lowerer, fact, SpaceAssertOp::Put, &mut asserts)?;
++            push_space_assertion(
++                &mut assert_lowerer,
++                fact,
++                SpaceAssertOp::Put,
++                &mut current_chunk,
++                &mut bootstrap_chunks,
++            )?;
+         }
+ 
+         // A `match &self (= ..)` query reads equations as data: expose them as facts.
+@@ -220,12 +234,27 @@
+         }
+         if wants_eqs {
+             for def in &defs {
+-                push_space_assertion(&mut assert_lowerer, def, SpaceAssertOp::Put, &mut asserts)?;
++                push_space_assertion(
++                    &mut assert_lowerer,
++                    def,
++                    SpaceAssertOp::Put,
++                    &mut current_chunk,
++                    &mut bootstrap_chunks,
++                )?;
+             }
+         }
+ 
+         for def in &dyn_defs {
+-            push_space_assertion(&mut assert_lowerer, def, SpaceAssertOp::Add, &mut asserts)?;
++            push_space_assertion(
++                &mut assert_lowerer,
++                def,
++                SpaceAssertOp::Add,
++                &mut current_chunk,
++                &mut bootstrap_chunks,
++            )?;
++        }
++        if !current_chunk.is_empty() {
++            bootstrap_chunks.push(current_chunk);
+         }
+ 
+         let mut rules = Vec::with_capacity(defs.len());
+@@ -285,17 +314,7 @@
+             }
+         }
+         self.machine.add_clauses(clauses)?;
+-        if !asserts.is_empty() {
+-            self.queries += 1;
+-            let name = format!("$q{}", self.queries);
+-            self.machine.add_clauses(vec![Term::Compound(
+-                ":-".into(),
+-                vec![Term::Atom(name.clone()), conjunction(asserts)],
+-            )])?;
+-            for item in self.machine.run_query(format!("'{name}'.")) {
+-                run_query_item_to_result(item)?;
+-            }
+-        }
++        execute_bootstrap_chunks(bootstrap_chunks, &mut self.machine, &mut self.queries)?;
+         Ok(())
+     }
+ 
+@@ -363,20 +382,56 @@
+     }
+ }
+ 
++const BOOTSTRAP_CHUNK_GOALS: usize = 512;
++/// `wam-core`'s `DebrayAllocator` inserts `Perm` slot indices into the temporary-register
++/// `in_use` bitset during head/first-occurrence compilation, so keeping each helper's shared
++/// variables `<= 128` stays safely below `MAX_ARITY = 255`.
++const MAX_HELPER_SHARED_VARS: usize = 128;
++const MAX_FALLBACK_FACT_DEPTH: usize = 1024;
++const MAX_MORK_LIST_ARITY: usize = 16_383;
++
+ enum SpaceAssertOp {
+     Put,
+     Add,
+ }
+ 
+-/// Lowers one fact or rule assertion with its deferred goals into `asserts`.
++/// Validates iteratively that a fallback assertion does not exceed safe lowering depth or MORK's
++/// 14-bit list arity before `Lowerer::fact` recurses or `Term::List` builds deep cons chains.
++fn validate_fallback_expr(expr: &Expr) -> Result<(), WamError> {
++    let mut stack = vec![(expr, 0usize)];
++    while let Some((cur, depth)) = stack.pop() {
++        if depth > MAX_FALLBACK_FACT_DEPTH {
++            return Err(WamError(format!(
++                "space assertion nesting depth {depth} exceeds limit {MAX_FALLBACK_FACT_DEPTH}"
++            )));
++        }
++        if let Expr::List(items) = cur {
++            if items.len() > MAX_MORK_LIST_ARITY {
++                return Err(WamError(format!(
++                    "space assertion list arity {} exceeds MORK limit {MAX_MORK_LIST_ARITY}",
++                    items.len()
++                )));
++            }
++            for item in items.iter() {
++                stack.push((item, depth + 1));
++            }
++        }
++    }
++    Ok(())
++}
++
++/// Lowers one fact or rule assertion with its deferred goals into `chunks`, keeping each
++/// assertion's deferred goals together with its `space_put_`/`space_add_` goal.
+ fn push_space_assertion(
+     lowerer: &mut Lowerer<'_>,
+     expr: &Expr,
+     op: SpaceAssertOp,
+-    asserts: &mut Vec<Term>,
++    current_chunk: &mut Vec<Term>,
++    chunks: &mut Vec<Vec<Term>>,
+ ) -> Result<(), WamError> {
++    validate_fallback_expr(expr)?;
+     let term = lowerer.fact(expr)?;
+-    asserts.append(&mut lowerer.take_deferred());
++    let mut unit = lowerer.take_deferred();
+     let goal = match op {
+         SpaceAssertOp::Put => {
+             Term::Compound("space_put_".into(), vec![Term::Atom("&self".into()), term])
+@@ -386,7 +441,219 @@
+             vec![Term::Atom("&self".into()), term, Term::Var("_".into())],
+         ),
+     };
+-    asserts.push(goal);
++    unit.push(goal);
++    if !current_chunk.is_empty() && current_chunk.len() + unit.len() > BOOTSTRAP_CHUNK_GOALS {
++        chunks.push(std::mem::take(current_chunk));
++    }
++    current_chunk.append(&mut unit);
++    if current_chunk.len() >= BOOTSTRAP_CHUNK_GOALS {
++        chunks.push(std::mem::take(current_chunk));
++    }
++    Ok(())
++}
++
++fn collect_term_vars_iter(root: &Term, out: &mut Vec<String>, seen: &mut HashSet<String>) {
++    let mut stack = vec![root];
++    while let Some(term) = stack.pop() {
++        match term {
++            Term::Var(v) if v != "_" => {
++                if seen.insert(v.clone()) {
++                    out.push(v.clone());
++                }
++            }
++            Term::List(items) | Term::Compound(_, items) => {
++                for item in items.iter().rev() {
++                    stack.push(item);
++                }
++            }
++            _ => {}
++        }
++    }
++}
++
++fn pack_var_tree(mut terms: Vec<Term>, max_len: usize) -> Term {
++    while terms.len() > max_len {
++        let mut next = Vec::with_capacity(terms.len().div_ceil(max_len));
++        let mut iter = terms.into_iter();
++        loop {
++            let chunk: Vec<Term> = iter.by_ref().take(max_len).collect();
++            if chunk.is_empty() {
++                break;
++            }
++            next.push(Term::List(chunk));
++        }
++        terms = next;
++    }
++    Term::List(terms)
++}
++
++/// Compiles `goals` under `name` without ever building a conjunction longer than `max_goals`.
++///
++/// Oversized groups are factored into helper predicates that each share at most
++/// `MAX_HELPER_SHARED_VARS` variables with the rest of the group (keeping `DebrayAllocator` well
++/// below `MAX_ARITY = 255`), while any single goal referencing more than `MAX_HELPER_SHARED_VARS`
++/// shared variables (such as the final `space_put_`/`space_add_` goal) stays directly in `name`.
++fn compile_bounded_chunk_clauses(
++    name: &str,
++    goals: Vec<Term>,
++    max_goals: usize,
++) -> Result<Vec<Term>, WamError> {
++    if goals.len() <= max_goals {
++        return Ok(vec![Term::Compound(
++            ":-".into(),
++            vec![Term::Atom(name.to_owned()), conjunction(goals)],
++        )]);
++    }
++
++    let mut goal_vars: Vec<Vec<String>> = Vec::with_capacity(goals.len());
++    let mut var_total_goals: HashMap<String, usize> = HashMap::new();
++    for goal in &goals {
++        let mut vars = Vec::new();
++        let mut seen = HashSet::new();
++        collect_term_vars_iter(goal, &mut vars, &mut seen);
++        for v in &vars {
++            *var_total_goals.entry(v.clone()).or_default() += 1;
++        }
++        goal_vars.push(vars);
++    }
++
++    let mut clauses = Vec::new();
++    let mut top_goals = Vec::new();
++    let mut slice: Vec<Term> = Vec::new();
++    let mut slice_var_counts: HashMap<String, usize> = HashMap::new();
++    let mut helper_idx = 0usize;
++
++    let flush_slice = |slice: &mut Vec<Term>,
++                       slice_var_counts: &mut HashMap<String, usize>,
++                       clauses: &mut Vec<Term>,
++                       top_goals: &mut Vec<Term>,
++                       helper_idx: &mut usize| {
++        if slice.is_empty() {
++            return;
++        }
++        let mut shared: Vec<Term> = slice_var_counts
++            .iter()
++            .filter_map(|(v, &cnt)| {
++                if var_total_goals.get(v).copied().unwrap_or(0) > cnt {
++                    Some(Term::Var(v.clone()))
++                } else {
++                    None
++                }
++            })
++            .collect();
++        shared.sort_by(|a, b| match (a, b) {
++            (Term::Var(x), Term::Var(y)) => x.cmp(y),
++            _ => std::cmp::Ordering::Equal,
++        });
++
++        let taken = std::mem::take(slice);
++        slice_var_counts.clear();
++        if taken.len() == 1 {
++            top_goals.extend(taken);
++            return;
++        }
++
++        let helper_name = format!("{name}_h_{}", *helper_idx);
++        *helper_idx += 1;
++        let head = if shared.is_empty() {
++            Term::Atom(helper_name)
++        } else {
++            Term::Compound(helper_name, vec![pack_var_tree(shared, max_goals)])
++        };
++        clauses.push(Term::Compound(
++            ":-".into(),
++            vec![head.clone(), conjunction(taken)],
++        ));
++        top_goals.push(head);
++    };
++
++    for (goal, vars) in goals.into_iter().zip(goal_vars) {
++        let goal_shared_count = vars
++            .iter()
++            .filter(|v| var_total_goals.get(*v).copied().unwrap_or(0) > 1)
++            .count();
++
++        if goal_shared_count > MAX_HELPER_SHARED_VARS {
++            flush_slice(
++                &mut slice,
++                &mut slice_var_counts,
++                &mut clauses,
++                &mut top_goals,
++                &mut helper_idx,
++            );
++            top_goals.push(goal);
++            continue;
++        }
++
++        let mut projected_shared = slice_var_counts
++            .iter()
++            .filter(|(v, cnt)| var_total_goals.get(*v).copied().unwrap_or(0) > **cnt)
++            .count();
++        for v in &vars {
++            let total = var_total_goals.get(v).copied().unwrap_or(0);
++            if total > 1 && !slice_var_counts.contains_key(v) {
++                projected_shared += 1;
++            }
++        }
++
++        if !slice.is_empty()
++            && (slice.len() >= max_goals || projected_shared > MAX_HELPER_SHARED_VARS)
++        {
++            flush_slice(
++                &mut slice,
++                &mut slice_var_counts,
++                &mut clauses,
++                &mut top_goals,
++                &mut helper_idx,
++            );
++        }
++
++        for v in vars {
++            *slice_var_counts.entry(v).or_default() += 1;
++        }
++        slice.push(goal);
++    }
++
++    flush_slice(
++        &mut slice,
++        &mut slice_var_counts,
++        &mut clauses,
++        &mut top_goals,
++        &mut helper_idx,
++    );
++
++    if top_goals.len() > max_goals {
++        return Err(WamError(format!(
++            "oversized space assertion requires {} bounded helper goals (limit {max_goals})",
++            top_goals.len()
++        )));
++    }
++
++    clauses.push(Term::Compound(
++        ":-".into(),
++        vec![Term::Atom(name.to_owned()), conjunction(top_goals)],
++    ));
++    Ok(clauses)
++}
++
++fn execute_bootstrap_chunks(
++    chunks: Vec<Vec<Term>>,
++    machine: &mut Machine,
++    queries: &mut usize,
++) -> Result<(), WamError> {
++    for chunk in chunks {
++        *queries += 1;
++        let name = format!("$q{}", *queries);
++        let clauses = compile_bounded_chunk_clauses(&name, chunk, BOOTSTRAP_CHUNK_GOALS)?;
++        machine.add_clauses(clauses)?;
++        let mut succeeded = false;
++        for item in machine.run_query(format!("'{name}'.")) {
++            succeeded |= run_query_chunk_item(item)?;
++        }
++        if !succeeded {
++            break;
++        }
++    }
+     Ok(())
+ }
+ 
+@@ -398,6 +665,15 @@
+     }
+ }
+ 
++fn run_query_chunk_item<E: std::fmt::Debug>(item: Result<LeafAnswer, E>) -> Result<bool, WamError> {
++    let is_success = matches!(
++        &item,
++        Ok(LeafAnswer::True) | Ok(LeafAnswer::LeafAnswer { .. })
++    );
++    run_query_item_to_result(item)?;
++    Ok(is_success)
++}
++
+ /// Converts a single `run_query` result into a `WamError` when appropriate.
+ /// Silent successes (`True`, `False`, `LeafAnswer`) return `Ok(())`.
+ /// `$space_error` and `$host_error` exceptions are unwrapped identically to `Wam::eval`.
+@@ -816,6 +1092,214 @@
+         let _ = std::fs::remove_dir_all(&dir);
+         assert_eq!(cycle_res.unwrap(), vec!["[True]", "[True]", "[11]"]);
+     }
++
++    fn conjunction_len(mut t: &Term) -> usize {
++        let mut count = 0;
++        while let Term::Compound(op, args) = t
++            && op == ","
++            && args.len() == 2
++        {
++            count += 1;
++            t = &args[1];
++        }
++        count + 1
++    }
++
++    #[test]
++    fn compile_bounded_chunk_clauses_bounds_all_conjunctions() {
++        for total in [1usize, 512, 513, 2_000, 20_000] {
++            let mut goals = Vec::with_capacity(total);
++            let mut vars = Vec::with_capacity(total.saturating_sub(1));
++            for i in 0..total.saturating_sub(1) {
++                let v = format!("T{i}");
++                goals.push(Term::Compound(
++                    "number_codes".into(),
++                    vec![
++                        Term::Var(v.clone()),
++                        Term::List(vec![Term::Integer(49.into())]),
++                    ],
++                ));
++                vars.push(Term::Var(v));
++            }
++            goals.push(Term::Compound(
++                "space_put_".into(),
++                vec![Term::Atom("&self".into()), Term::List(vars)],
++            ));
++
++            let clauses =
++                compile_bounded_chunk_clauses("$test_chunk", goals, BOOTSTRAP_CHUNK_GOALS)
++                    .expect("bounded helper compilation succeeds");
++            for clause in &clauses {
++                let Term::Compound(op, args) = clause else {
++                    panic!("expected rule clause");
++                };
++                assert_eq!(op, ":-");
++                assert_eq!(args.len(), 2);
++                if let Term::Compound(_, head_args) = &args[0] {
++                    assert!(head_args.len() <= 1, "helper arity must stay <= 1");
++                }
++                let body_goals = conjunction_len(&args[1]);
++                assert!(
++                    body_goals <= BOOTSTRAP_CHUNK_GOALS,
++                    "conjunction length {body_goals} exceeded bound {BOOTSTRAP_CHUNK_GOALS} for total={total}"
++                );
++            }
++        }
++    }
++
++    #[test]
++    fn cross_chunk_multiple_answers_run_later_chunk_once_and_see_all_atoms() {
++        let parse = |s: &str| -> Expr {
++            let forms = parse_forms(s).unwrap();
++            let TopForm::Runnable(e) = &forms[0] else {
++                panic!("expected runnable");
++            };
++            e.clone()
++        };
++
++        let multi_chunk = vec![
++            Term::Compound(
++                ";".into(),
++                vec![
++                    Term::Compound(
++                        "=".into(),
++                        vec![Term::Var("X".into()), Term::Atom("a".into())],
++                    ),
++                    Term::Compound(
++                        "=".into(),
++                        vec![Term::Var("X".into()), Term::Atom("b".into())],
++                    ),
++                ],
++            ),
++            Term::Compound(
++                "space_put_".into(),
++                vec![
++                    Term::Atom("&self".into()),
++                    Term::List(vec![Term::Atom("multi".into()), Term::Var("X".into())]),
++                ],
++            ),
++        ];
++        let later_chunk = vec![
++            Term::Compound(
++                "space_put_".into(),
++                vec![
++                    Term::Atom("&self".into()),
++                    Term::List(vec![Term::Atom("after".into()), Term::Integer(1.into())]),
++                ],
++            ),
++            Term::Compound(
++                "space_add_".into(),
++                vec![
++                    Term::Atom("&self".into()),
++                    Term::List(vec![
++                        Term::Atom("=".into()),
++                        Term::List(vec![
++                            Term::Atom("after-rule".into()),
++                            Term::Integer(1.into()),
++                        ]),
++                        Term::Integer(42.into()),
++                    ]),
++                    Term::Var("_".into()),
++                ],
++            ),
++        ];
++
++        // Chunked execution: chunk 1 yields 2 answers (`a`, `b`), then chunk 2 runs once.
++        let mut chunked = Wam::new();
++        chunked
++            .load("(= (after-rule 0) 0)\n!(remove-atom &self (= (after-rule 99) 99))")
++            .unwrap();
++        execute_bootstrap_chunks(
++            vec![multi_chunk.clone(), later_chunk.clone()],
++            &mut chunked.machine,
++            &mut chunked.queries,
++        )
++        .unwrap();
++
++        let mut atoms: Vec<String> = chunked
++            .eval(&parse("!(get-atoms &self)"))
++            .unwrap()
++            .iter()
++            .map(show)
++            .collect();
++        atoms.sort();
++        assert_eq!(
++            atoms,
++            vec![
++                "(= (after-rule 0) 0)",
++                "(= (after-rule 1) 42)",
++                "(after 1)",
++                "(multi a)",
++                "(multi b)"
++            ]
++        );
++        let rule_ans: Vec<String> = chunked
++            .eval(&parse("!(after-rule 1)"))
++            .unwrap()
++            .iter()
++            .map(show)
++            .collect();
++        assert_eq!(rule_ans, vec!["42"]);
++
++        // Documented comparison vs single unchunked conjunction: backtracking from chunk 1
++        // into chunk 2 repeats chunk 2's `space_add_` rule assertion, yielding `[42, 42]`.
++        let mut unchunked = Wam::new();
++        unchunked
++            .load("(= (after-rule 0) 0)\n!(remove-atom &self (= (after-rule 99) 99))")
++            .unwrap();
++        let mut combined = multi_chunk;
++        combined.extend(later_chunk);
++        execute_bootstrap_chunks(
++            vec![combined],
++            &mut unchunked.machine,
++            &mut unchunked.queries,
++        )
++        .unwrap();
++        let unchunked_rule_ans: Vec<String> = unchunked
++            .eval(&parse("!(after-rule 1)"))
++            .unwrap()
++            .iter()
++            .map(show)
++            .collect();
++        assert_eq!(unchunked_rule_ans, vec!["42", "42"]);
++
++        // Partial failure in earlier multi-branch chunk (1 succeeds, 2 fails) still runs later chunk.
++        let mut partial_fail = Wam::new();
++        let branch_ok_then_fail = vec![Term::Compound(
++            ";".into(),
++            vec![
++                Term::Compound(
++                    "space_put_".into(),
++                    vec![
++                        Term::Atom("&self".into()),
++                        Term::List(vec![Term::Atom("partial".into()), Term::Integer(1.into())]),
++                    ],
++                ),
++                Term::Atom("fail".into()),
++            ],
++        )];
++        let after_ok = vec![Term::Compound(
++            "space_put_".into(),
++            vec![
++                Term::Atom("&self".into()),
++                Term::List(vec![Term::Atom("after".into()), Term::Integer(2.into())]),
++            ],
++        )];
++        execute_bootstrap_chunks(
++            vec![branch_ok_then_fail, after_ok],
++            &mut partial_fail.machine,
++            &mut partial_fail.queries,
++        )
++        .unwrap();
++        let mut partial_atoms: Vec<String> = partial_fail
++            .eval(&parse("!(get-atoms &self)"))
++            .unwrap()
++            .iter()
++            .map(show)
++            .collect();
++        partial_atoms.sort();
++        assert_eq!(partial_atoms, vec!["(after 2)", "(partial 1)"]);
++    }
+ }
+ 
+ /// Finds calls `(f .. sym ..)` where `sym` fills an `Atom`-typed slot of `f`, and builds the

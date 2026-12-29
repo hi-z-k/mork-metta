@@ -1,0 +1,5 @@
+(= (f 1) x)
+(= (f 1) y)
+(= (f 2) z)
+!(collapse (match &self (= (f 1) $v) $v))
+!(collapse (match &self (= (f 2) $v) $v))

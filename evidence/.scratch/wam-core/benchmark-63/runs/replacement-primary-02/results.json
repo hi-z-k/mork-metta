@@ -1,0 +1,3258 @@
+{
+  "schema_version": "replacement-run-v1",
+  "plan_path": "/bench/replacement-plan-continuation-01.json",
+  "plan_sha256": "b32aa33d4c413b025072f9491759421bed8f64fc723cc28739674b03fe2a59d4",
+  "manifest_path": "/bench/manifest.json",
+  "manifest_sha256": "2ad492fb27b0f4b8c04298802e37b5abe08b316198b4ee57572ea8ba950b2df0",
+  "primary_results_path": "/bench/runs/ticket66-primary-20261208T155500Z/results.jsonl",
+  "primary_results_sha256": "328d210a60674104fc91720e43a760a50c024e199672fdd7e2d60d6bb8cf6801",
+  "binary_path": "/bench/bin/mork-metta",
+  "binary_sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+  "protocol_version": "64-v2",
+  "primary_run_status": "completed",
+  "cwd": "/repo",
+  "output_dir": "/bench/runs/replacement-primary-02",
+  "preflight_threshold": 2.0,
+  "selected_case_ids": [
+    "fib_30_golden",
+    "fib_33_diag120",
+    "fibsmart_100_golden",
+    "fibsmart_10000",
+    "fibsmart_50000",
+    "fibsmart_150000",
+    "factorial_10_golden",
+    "factorial_4000",
+    "factorial_25000",
+    "factorial_50000",
+    "foldallmatch_golden",
+    "foldallmatch_100_broad",
+    "foldallmatch_1000_zero",
+    "foldallmatch_1000_selective",
+    "foldallmatch_1000_broad",
+    "foldallmatch_10000_zero",
+    "foldallmatch_10000_selective",
+    "foldallmatch_10000_broad",
+    "foldallmatch_30000_broad",
+    "foldallspacecount_golden",
+    "foldallspacecount_100_broad",
+    "foldallspacecount_1000_zero",
+    "foldallspacecount_1000_selective",
+    "foldallspacecount_1000_broad",
+    "foldallspacecount_10000_zero",
+    "foldallspacecount_10000_selective",
+    "foldallspacecount_10000_broad",
+    "foldallspacecount_30000_broad",
+    "peano_20",
+    "peano_50",
+    "peano_150",
+    "peano_200",
+    "peano_300_golden",
+    "peano_300_diag120",
+    "permutations_4",
+    "permutations_5",
+    "permutations_6",
+    "permutations_7",
+    "permutations_8_golden",
+    "permutations_7_diag120",
+    "permutations_8_diag120",
+    "scale_1000",
+    "scale_10000",
+    "scale_50000",
+    "scale_150000",
+    "scale_200000",
+    "scale_1000000_golden",
+    "scale_200000_diag120",
+    "edge_empty_program",
+    "edge_empty_uncollapsed",
+    "edge_empty_collapsed",
+    "edge_singleton",
+    "edge_duplicate_eval_clauses",
+    "edge_duplicate_space_facts",
+    "edge_no_match",
+    "edge_many_answer_200",
+    "edge_expected_missing_import",
+    "comp_c1_startup_empty",
+    "comp_c1_parse_2000_facts",
+    "comp_c1_repeated_100q",
+    "comp_c2_compile_50_a4",
+    "comp_c2_compile_400_a4",
+    "comp_c2_compile_400_a1",
+    "comp_c3_direct_loop_5000",
+    "comp_c4_deep_unify_20",
+    "comp_c4_branch_search_all",
+    "comp_c4_branch_search_once",
+    "comp_c5_space_mutate_1000",
+    "comp_c5_space_exact_5000",
+    "comp_c6_repr_build_1000",
+    "comp_c7_answer_1000",
+    "comp_c8_import_metta",
+    "comp_c8_py_minimal",
+    "comp_c8_py_torch_golden"
+  ],
+  "environment": {
+    "machine": "x86_64",
+    "platform": "Linux-7.2.15-1-omarchy-x86_64-with-glibc2.36",
+    "python_version": "3.13.18",
+    "cpu_count": 8,
+    "hostname": "efe91fa27f92",
+    "scaling_governor": "powersave",
+    "pid": 1
+  },
+  "started_at_utc": "2026-12-08T17:30:48.363613+00:00",
+  "status": "stopped_unquiet_preflight",
+  "stop_reason": "loadavg_1m=2.21 >= 2.00 before fibsmart_100_golden plan block 3 (original block 3)",
+  "completed_at_utc": "2026-12-08T17:32:01.456174+00:00",
+  "completed_case_ids": [
+    "fib_30_golden",
+    "fib_33_diag120"
+  ],
+  "pending_case_ids": [
+    "fibsmart_100_golden",
+    "fibsmart_10000",
+    "fibsmart_50000",
+    "fibsmart_150000",
+    "factorial_10_golden",
+    "factorial_4000",
+    "factorial_25000",
+    "factorial_50000",
+    "foldallmatch_golden",
+    "foldallmatch_100_broad",
+    "foldallmatch_1000_zero",
+    "foldallmatch_1000_selective",
+    "foldallmatch_1000_broad",
+    "foldallmatch_10000_zero",
+    "foldallmatch_10000_selective",
+    "foldallmatch_10000_broad",
+    "foldallmatch_30000_broad",
+    "foldallspacecount_golden",
+    "foldallspacecount_100_broad",
+    "foldallspacecount_1000_zero",
+    "foldallspacecount_1000_selective",
+    "foldallspacecount_1000_broad",
+    "foldallspacecount_10000_zero",
+    "foldallspacecount_10000_selective",
+    "foldallspacecount_10000_broad",
+    "foldallspacecount_30000_broad",
+    "peano_20",
+    "peano_50",
+    "peano_150",
+    "peano_200",
+    "peano_300_golden",
+    "peano_300_diag120",
+    "permutations_4",
+    "permutations_5",
+    "permutations_6",
+    "permutations_7",
+    "permutations_8_golden",
+    "permutations_7_diag120",
+    "permutations_8_diag120",
+    "scale_1000",
+    "scale_10000",
+    "scale_50000",
+    "scale_150000",
+    "scale_200000",
+    "scale_1000000_golden",
+    "scale_200000_diag120",
+    "edge_empty_program",
+    "edge_empty_uncollapsed",
+    "edge_empty_collapsed",
+    "edge_singleton",
+    "edge_duplicate_eval_clauses",
+    "edge_duplicate_space_facts",
+    "edge_no_match",
+    "edge_many_answer_200",
+    "edge_expected_missing_import",
+    "comp_c1_startup_empty",
+    "comp_c1_parse_2000_facts",
+    "comp_c1_repeated_100q",
+    "comp_c2_compile_50_a4",
+    "comp_c2_compile_400_a4",
+    "comp_c2_compile_400_a1",
+    "comp_c3_direct_loop_5000",
+    "comp_c4_deep_unify_20",
+    "comp_c4_branch_search_all",
+    "comp_c4_branch_search_once",
+    "comp_c5_space_mutate_1000",
+    "comp_c5_space_exact_5000",
+    "comp_c6_repr_build_1000",
+    "comp_c7_answer_1000",
+    "comp_c8_import_metta",
+    "comp_c8_py_minimal",
+    "comp_c8_py_torch_golden"
+  ],
+  "completed_samples": 36,
+  "samples": [
+    {
+      "tag": "fib_30_golden__warmup__vm",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "/repo/examples/fib.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.011187,
+      "user_s": 0.002948,
+      "sys_s": 0.006836,
+      "cpu_s": 0.009784,
+      "rss_kib": 19736,
+      "ru_minflt": 792,
+      "ru_majflt": 0,
+      "ru_nvcsw": 2,
+      "ru_nivcsw": 8,
+      "loadavg_1m_pre": 1.68,
+      "loadavg_5m_pre": 1.61,
+      "loadavg_15m_pre": 1.66,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__warmup__vm.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__warmup__vm.stderr",
+      "stdout_sha256": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74",
+      "stdout_bytes": 5,
+      "replacement_id": "fib_30_golden::warmup::vm",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 0,
+      "plan_block_index": null,
+      "case_id": "fib_30_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "warmup",
+      "is_warmup": true,
+      "pair": 0,
+      "replacement_pair": 0,
+      "original_pair": null,
+      "original_block_id": null,
+      "order_mode": "warmup",
+      "backend": "vm",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": []
+    },
+    {
+      "tag": "fib_30_golden__warmup__wam",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "--wam",
+        "/repo/examples/fib.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 3.173082,
+      "user_s": 3.106596,
+      "sys_s": 0.032342,
+      "cpu_s": 3.138938,
+      "rss_kib": 60056,
+      "ru_minflt": 5534,
+      "ru_majflt": 0,
+      "ru_nvcsw": 1,
+      "ru_nivcsw": 563,
+      "loadavg_1m_pre": 1.68,
+      "loadavg_5m_pre": 1.61,
+      "loadavg_15m_pre": 1.66,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__warmup__wam.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__warmup__wam.stderr",
+      "stdout_sha256": "3f0d1cd20974b0bb72691d77740ceee77c3e899ebab9c43e4f310b9d8d2078b0",
+      "stdout_bytes": 7,
+      "replacement_id": "fib_30_golden::warmup::wam",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 0,
+      "plan_block_index": null,
+      "case_id": "fib_30_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "warmup",
+      "is_warmup": true,
+      "pair": 0,
+      "replacement_pair": 0,
+      "original_pair": null,
+      "original_block_id": null,
+      "order_mode": "warmup",
+      "backend": "wam",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": []
+    },
+    {
+      "tag": "fib_30_golden__rb02__orig-p05__wam",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "--wam",
+        "/repo/examples/fib.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 3.035576,
+      "user_s": 2.981939,
+      "sys_s": 0.022349,
+      "cpu_s": 3.004288,
+      "rss_kib": 60356,
+      "ru_minflt": 5026,
+      "ru_majflt": 0,
+      "ru_nvcsw": 1,
+      "ru_nivcsw": 490,
+      "loadavg_1m_pre": 1.63,
+      "loadavg_5m_pre": 1.6,
+      "loadavg_15m_pre": 1.66,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb02__orig-p05__wam.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb02__orig-p05__wam.stderr",
+      "stdout_sha256": "3f0d1cd20974b0bb72691d77740ceee77c3e899ebab9c43e4f310b9d8d2078b0",
+      "stdout_bytes": 7,
+      "replacement_id": "fib_30_golden::rb02::orig-p05::wam",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 0,
+      "plan_block_index": 0,
+      "case_id": "fib_30_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 5,
+      "replacement_pair": 5,
+      "original_pair": 5,
+      "original_block_id": 2,
+      "order_mode": "wam-first",
+      "backend": "wam",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 2,
+          "case_id": "fib_30_golden",
+          "pair": 5,
+          "reasons": [
+            "loadavg_1m_pre=2.50>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 2,
+          "case_id": "fib_30_golden",
+          "pair": 5,
+          "reasons": [
+            "loadavg_1m_pre=2.28>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 2,
+          "case_id": "fib_30_golden",
+          "pair": 6,
+          "reasons": [
+            "loadavg_1m_pre=2.50>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 2,
+          "case_id": "fib_30_golden",
+          "pair": 6,
+          "reasons": [
+            "loadavg_1m_pre=2.50>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fib_30_golden__rb02__orig-p05__vm",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "/repo/examples/fib.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.012324,
+      "user_s": 0.002054,
+      "sys_s": 0.008372,
+      "cpu_s": 0.010426,
+      "rss_kib": 19768,
+      "ru_minflt": 791,
+      "ru_majflt": 0,
+      "ru_nvcsw": 2,
+      "ru_nivcsw": 9,
+      "loadavg_1m_pre": 1.63,
+      "loadavg_5m_pre": 1.6,
+      "loadavg_15m_pre": 1.66,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb02__orig-p05__vm.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb02__orig-p05__vm.stderr",
+      "stdout_sha256": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74",
+      "stdout_bytes": 5,
+      "replacement_id": "fib_30_golden::rb02::orig-p05::vm",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 0,
+      "plan_block_index": 0,
+      "case_id": "fib_30_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 5,
+      "replacement_pair": 5,
+      "original_pair": 5,
+      "original_block_id": 2,
+      "order_mode": "wam-first",
+      "backend": "vm",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 2,
+          "case_id": "fib_30_golden",
+          "pair": 5,
+          "reasons": [
+            "loadavg_1m_pre=2.50>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 2,
+          "case_id": "fib_30_golden",
+          "pair": 5,
+          "reasons": [
+            "loadavg_1m_pre=2.28>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 2,
+          "case_id": "fib_30_golden",
+          "pair": 6,
+          "reasons": [
+            "loadavg_1m_pre=2.50>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 2,
+          "case_id": "fib_30_golden",
+          "pair": 6,
+          "reasons": [
+            "loadavg_1m_pre=2.50>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fib_30_golden__rb02__orig-p06__vm",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "/repo/examples/fib.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.013019,
+      "user_s": 0.002824,
+      "sys_s": 0.007718,
+      "cpu_s": 0.010542,
+      "rss_kib": 19704,
+      "ru_minflt": 788,
+      "ru_majflt": 0,
+      "ru_nvcsw": 2,
+      "ru_nivcsw": 10,
+      "loadavg_1m_pre": 1.63,
+      "loadavg_5m_pre": 1.6,
+      "loadavg_15m_pre": 1.66,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb02__orig-p06__vm.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb02__orig-p06__vm.stderr",
+      "stdout_sha256": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74",
+      "stdout_bytes": 5,
+      "replacement_id": "fib_30_golden::rb02::orig-p06::vm",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 0,
+      "plan_block_index": 0,
+      "case_id": "fib_30_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 6,
+      "replacement_pair": 6,
+      "original_pair": 6,
+      "original_block_id": 2,
+      "order_mode": "vm-first",
+      "backend": "vm",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 2,
+          "case_id": "fib_30_golden",
+          "pair": 5,
+          "reasons": [
+            "loadavg_1m_pre=2.50>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 2,
+          "case_id": "fib_30_golden",
+          "pair": 5,
+          "reasons": [
+            "loadavg_1m_pre=2.28>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 2,
+          "case_id": "fib_30_golden",
+          "pair": 6,
+          "reasons": [
+            "loadavg_1m_pre=2.50>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 2,
+          "case_id": "fib_30_golden",
+          "pair": 6,
+          "reasons": [
+            "loadavg_1m_pre=2.50>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fib_30_golden__rb02__orig-p06__wam",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "--wam",
+        "/repo/examples/fib.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 3.052532,
+      "user_s": 2.99072,
+      "sys_s": 0.029424,
+      "cpu_s": 3.020144,
+      "rss_kib": 60056,
+      "ru_minflt": 5537,
+      "ru_majflt": 0,
+      "ru_nvcsw": 1,
+      "ru_nivcsw": 497,
+      "loadavg_1m_pre": 1.63,
+      "loadavg_5m_pre": 1.6,
+      "loadavg_15m_pre": 1.66,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb02__orig-p06__wam.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb02__orig-p06__wam.stderr",
+      "stdout_sha256": "3f0d1cd20974b0bb72691d77740ceee77c3e899ebab9c43e4f310b9d8d2078b0",
+      "stdout_bytes": 7,
+      "replacement_id": "fib_30_golden::rb02::orig-p06::wam",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 0,
+      "plan_block_index": 0,
+      "case_id": "fib_30_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 6,
+      "replacement_pair": 6,
+      "original_pair": 6,
+      "original_block_id": 2,
+      "order_mode": "vm-first",
+      "backend": "wam",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 2,
+          "case_id": "fib_30_golden",
+          "pair": 5,
+          "reasons": [
+            "loadavg_1m_pre=2.50>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 2,
+          "case_id": "fib_30_golden",
+          "pair": 5,
+          "reasons": [
+            "loadavg_1m_pre=2.28>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 2,
+          "case_id": "fib_30_golden",
+          "pair": 6,
+          "reasons": [
+            "loadavg_1m_pre=2.50>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 2,
+          "case_id": "fib_30_golden",
+          "pair": 6,
+          "reasons": [
+            "loadavg_1m_pre=2.50>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fib_30_golden__rb03__orig-p07__wam",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "--wam",
+        "/repo/examples/fib.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 3.042536,
+      "user_s": 2.97348,
+      "sys_s": 0.033211,
+      "cpu_s": 3.006691,
+      "rss_kib": 59916,
+      "ru_minflt": 5021,
+      "ru_majflt": 0,
+      "ru_nvcsw": 1,
+      "ru_nivcsw": 520,
+      "loadavg_1m_pre": 1.66,
+      "loadavg_5m_pre": 1.61,
+      "loadavg_15m_pre": 1.66,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb03__orig-p07__wam.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb03__orig-p07__wam.stderr",
+      "stdout_sha256": "3f0d1cd20974b0bb72691d77740ceee77c3e899ebab9c43e4f310b9d8d2078b0",
+      "stdout_bytes": 7,
+      "replacement_id": "fib_30_golden::rb03::orig-p07::wam",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 0,
+      "plan_block_index": 1,
+      "case_id": "fib_30_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 7,
+      "replacement_pair": 7,
+      "original_pair": 7,
+      "original_block_id": 3,
+      "order_mode": "wam-first",
+      "backend": "wam",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 3,
+          "case_id": "fib_30_golden",
+          "pair": 7,
+          "reasons": [
+            "loadavg_1m_pre=2.46>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 3,
+          "case_id": "fib_30_golden",
+          "pair": 7,
+          "reasons": [
+            "loadavg_1m_pre=2.50>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 3,
+          "case_id": "fib_30_golden",
+          "pair": 8,
+          "reasons": [
+            "loadavg_1m_pre=2.46>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 3,
+          "case_id": "fib_30_golden",
+          "pair": 8,
+          "reasons": [
+            "loadavg_1m_pre=2.46>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fib_30_golden__rb03__orig-p07__vm",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "/repo/examples/fib.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.011575,
+      "user_s": 0.00296,
+      "sys_s": 0.00699,
+      "cpu_s": 0.00995,
+      "rss_kib": 19792,
+      "ru_minflt": 789,
+      "ru_majflt": 0,
+      "ru_nvcsw": 2,
+      "ru_nivcsw": 7,
+      "loadavg_1m_pre": 1.66,
+      "loadavg_5m_pre": 1.61,
+      "loadavg_15m_pre": 1.66,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb03__orig-p07__vm.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb03__orig-p07__vm.stderr",
+      "stdout_sha256": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74",
+      "stdout_bytes": 5,
+      "replacement_id": "fib_30_golden::rb03::orig-p07::vm",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 0,
+      "plan_block_index": 1,
+      "case_id": "fib_30_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 7,
+      "replacement_pair": 7,
+      "original_pair": 7,
+      "original_block_id": 3,
+      "order_mode": "wam-first",
+      "backend": "vm",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 3,
+          "case_id": "fib_30_golden",
+          "pair": 7,
+          "reasons": [
+            "loadavg_1m_pre=2.46>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 3,
+          "case_id": "fib_30_golden",
+          "pair": 7,
+          "reasons": [
+            "loadavg_1m_pre=2.50>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 3,
+          "case_id": "fib_30_golden",
+          "pair": 8,
+          "reasons": [
+            "loadavg_1m_pre=2.46>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 3,
+          "case_id": "fib_30_golden",
+          "pair": 8,
+          "reasons": [
+            "loadavg_1m_pre=2.46>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fib_30_golden__rb03__orig-p08__vm",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "/repo/examples/fib.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.012113,
+      "user_s": 0.002882,
+      "sys_s": 0.007611,
+      "cpu_s": 0.010493,
+      "rss_kib": 19796,
+      "ru_minflt": 788,
+      "ru_majflt": 0,
+      "ru_nvcsw": 2,
+      "ru_nivcsw": 8,
+      "loadavg_1m_pre": 1.66,
+      "loadavg_5m_pre": 1.61,
+      "loadavg_15m_pre": 1.66,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb03__orig-p08__vm.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb03__orig-p08__vm.stderr",
+      "stdout_sha256": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74",
+      "stdout_bytes": 5,
+      "replacement_id": "fib_30_golden::rb03::orig-p08::vm",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 0,
+      "plan_block_index": 1,
+      "case_id": "fib_30_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 8,
+      "replacement_pair": 8,
+      "original_pair": 8,
+      "original_block_id": 3,
+      "order_mode": "vm-first",
+      "backend": "vm",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 3,
+          "case_id": "fib_30_golden",
+          "pair": 7,
+          "reasons": [
+            "loadavg_1m_pre=2.46>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 3,
+          "case_id": "fib_30_golden",
+          "pair": 7,
+          "reasons": [
+            "loadavg_1m_pre=2.50>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 3,
+          "case_id": "fib_30_golden",
+          "pair": 8,
+          "reasons": [
+            "loadavg_1m_pre=2.46>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 3,
+          "case_id": "fib_30_golden",
+          "pair": 8,
+          "reasons": [
+            "loadavg_1m_pre=2.46>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fib_30_golden__rb03__orig-p08__wam",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "--wam",
+        "/repo/examples/fib.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 2.997769,
+      "user_s": 2.940443,
+      "sys_s": 0.030464,
+      "cpu_s": 2.970907,
+      "rss_kib": 60672,
+      "ru_minflt": 5023,
+      "ru_majflt": 0,
+      "ru_nvcsw": 1,
+      "ru_nivcsw": 179,
+      "loadavg_1m_pre": 1.66,
+      "loadavg_5m_pre": 1.61,
+      "loadavg_15m_pre": 1.66,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb03__orig-p08__wam.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb03__orig-p08__wam.stderr",
+      "stdout_sha256": "3f0d1cd20974b0bb72691d77740ceee77c3e899ebab9c43e4f310b9d8d2078b0",
+      "stdout_bytes": 7,
+      "replacement_id": "fib_30_golden::rb03::orig-p08::wam",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 0,
+      "plan_block_index": 1,
+      "case_id": "fib_30_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 8,
+      "replacement_pair": 8,
+      "original_pair": 8,
+      "original_block_id": 3,
+      "order_mode": "vm-first",
+      "backend": "wam",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 3,
+          "case_id": "fib_30_golden",
+          "pair": 7,
+          "reasons": [
+            "loadavg_1m_pre=2.46>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 3,
+          "case_id": "fib_30_golden",
+          "pair": 7,
+          "reasons": [
+            "loadavg_1m_pre=2.50>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 3,
+          "case_id": "fib_30_golden",
+          "pair": 8,
+          "reasons": [
+            "loadavg_1m_pre=2.46>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 3,
+          "case_id": "fib_30_golden",
+          "pair": 8,
+          "reasons": [
+            "loadavg_1m_pre=2.46>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fib_30_golden__rb04__orig-p09__wam",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "--wam",
+        "/repo/examples/fib.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 3.043472,
+      "user_s": 2.984032,
+      "sys_s": 0.027675,
+      "cpu_s": 3.011707,
+      "rss_kib": 60496,
+      "ru_minflt": 5533,
+      "ru_majflt": 0,
+      "ru_nvcsw": 1,
+      "ru_nivcsw": 217,
+      "loadavg_1m_pre": 1.6,
+      "loadavg_5m_pre": 1.6,
+      "loadavg_15m_pre": 1.66,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb04__orig-p09__wam.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb04__orig-p09__wam.stderr",
+      "stdout_sha256": "3f0d1cd20974b0bb72691d77740ceee77c3e899ebab9c43e4f310b9d8d2078b0",
+      "stdout_bytes": 7,
+      "replacement_id": "fib_30_golden::rb04::orig-p09::wam",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 0,
+      "plan_block_index": 2,
+      "case_id": "fib_30_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 9,
+      "replacement_pair": 9,
+      "original_pair": 9,
+      "original_block_id": 4,
+      "order_mode": "wam-first",
+      "backend": "wam",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 4,
+          "case_id": "fib_30_golden",
+          "pair": 9,
+          "reasons": [
+            "loadavg_1m_pre=2.58>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 4,
+          "case_id": "fib_30_golden",
+          "pair": 9,
+          "reasons": [
+            "loadavg_1m_pre=2.58>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 4,
+          "case_id": "fib_30_golden",
+          "pair": 10,
+          "reasons": [
+            "loadavg_1m_pre=2.58>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 4,
+          "case_id": "fib_30_golden",
+          "pair": 10,
+          "reasons": [
+            "loadavg_1m_pre=2.58>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fib_30_golden__rb04__orig-p09__vm",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "/repo/examples/fib.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.011569,
+      "user_s": 0.002992,
+      "sys_s": 0.006975,
+      "cpu_s": 0.009967,
+      "rss_kib": 19816,
+      "ru_minflt": 787,
+      "ru_majflt": 0,
+      "ru_nvcsw": 2,
+      "ru_nivcsw": 8,
+      "loadavg_1m_pre": 1.56,
+      "loadavg_5m_pre": 1.58,
+      "loadavg_15m_pre": 1.65,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb04__orig-p09__vm.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb04__orig-p09__vm.stderr",
+      "stdout_sha256": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74",
+      "stdout_bytes": 5,
+      "replacement_id": "fib_30_golden::rb04::orig-p09::vm",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 0,
+      "plan_block_index": 2,
+      "case_id": "fib_30_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 9,
+      "replacement_pair": 9,
+      "original_pair": 9,
+      "original_block_id": 4,
+      "order_mode": "wam-first",
+      "backend": "vm",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 4,
+          "case_id": "fib_30_golden",
+          "pair": 9,
+          "reasons": [
+            "loadavg_1m_pre=2.58>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 4,
+          "case_id": "fib_30_golden",
+          "pair": 9,
+          "reasons": [
+            "loadavg_1m_pre=2.58>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 4,
+          "case_id": "fib_30_golden",
+          "pair": 10,
+          "reasons": [
+            "loadavg_1m_pre=2.58>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 4,
+          "case_id": "fib_30_golden",
+          "pair": 10,
+          "reasons": [
+            "loadavg_1m_pre=2.58>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fib_30_golden__rb04__orig-p10__vm",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "/repo/examples/fib.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.011273,
+      "user_s": 0.002899,
+      "sys_s": 0.006798,
+      "cpu_s": 0.009697,
+      "rss_kib": 19816,
+      "ru_minflt": 789,
+      "ru_majflt": 0,
+      "ru_nvcsw": 2,
+      "ru_nivcsw": 5,
+      "loadavg_1m_pre": 1.56,
+      "loadavg_5m_pre": 1.58,
+      "loadavg_15m_pre": 1.65,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb04__orig-p10__vm.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb04__orig-p10__vm.stderr",
+      "stdout_sha256": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74",
+      "stdout_bytes": 5,
+      "replacement_id": "fib_30_golden::rb04::orig-p10::vm",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 0,
+      "plan_block_index": 2,
+      "case_id": "fib_30_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 10,
+      "replacement_pair": 10,
+      "original_pair": 10,
+      "original_block_id": 4,
+      "order_mode": "vm-first",
+      "backend": "vm",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 4,
+          "case_id": "fib_30_golden",
+          "pair": 9,
+          "reasons": [
+            "loadavg_1m_pre=2.58>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 4,
+          "case_id": "fib_30_golden",
+          "pair": 9,
+          "reasons": [
+            "loadavg_1m_pre=2.58>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 4,
+          "case_id": "fib_30_golden",
+          "pair": 10,
+          "reasons": [
+            "loadavg_1m_pre=2.58>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 4,
+          "case_id": "fib_30_golden",
+          "pair": 10,
+          "reasons": [
+            "loadavg_1m_pre=2.58>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fib_30_golden__rb04__orig-p10__wam",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "--wam",
+        "/repo/examples/fib.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 3.123124,
+      "user_s": 3.063317,
+      "sys_s": 0.025657,
+      "cpu_s": 3.088974,
+      "rss_kib": 60260,
+      "ru_minflt": 4005,
+      "ru_majflt": 0,
+      "ru_nvcsw": 1,
+      "ru_nivcsw": 209,
+      "loadavg_1m_pre": 1.56,
+      "loadavg_5m_pre": 1.58,
+      "loadavg_15m_pre": 1.65,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb04__orig-p10__wam.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_30_golden__rb04__orig-p10__wam.stderr",
+      "stdout_sha256": "3f0d1cd20974b0bb72691d77740ceee77c3e899ebab9c43e4f310b9d8d2078b0",
+      "stdout_bytes": 7,
+      "replacement_id": "fib_30_golden::rb04::orig-p10::wam",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 0,
+      "plan_block_index": 2,
+      "case_id": "fib_30_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 10,
+      "replacement_pair": 10,
+      "original_pair": 10,
+      "original_block_id": 4,
+      "order_mode": "vm-first",
+      "backend": "wam",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 4,
+          "case_id": "fib_30_golden",
+          "pair": 9,
+          "reasons": [
+            "loadavg_1m_pre=2.58>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 4,
+          "case_id": "fib_30_golden",
+          "pair": 9,
+          "reasons": [
+            "loadavg_1m_pre=2.58>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 4,
+          "case_id": "fib_30_golden",
+          "pair": 10,
+          "reasons": [
+            "loadavg_1m_pre=2.58>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 4,
+          "case_id": "fib_30_golden",
+          "pair": 10,
+          "reasons": [
+            "loadavg_1m_pre=2.58>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fib_33_diag120__warmup__vm",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "/bench/inputs/fib_33_diag120.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 120.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.01164,
+      "user_s": 0.001997,
+      "sys_s": 0.008186,
+      "cpu_s": 0.010183,
+      "rss_kib": 19828,
+      "ru_minflt": 794,
+      "ru_majflt": 0,
+      "ru_nvcsw": 2,
+      "ru_nivcsw": 8,
+      "loadavg_1m_pre": 1.56,
+      "loadavg_5m_pre": 1.58,
+      "loadavg_15m_pre": 1.65,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_33_diag120__warmup__vm.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_33_diag120__warmup__vm.stderr",
+      "stdout_sha256": "9070ada597fc65ad43146cb36606cd34df31c734a65a7aa34448a16a137a136d",
+      "stdout_bytes": 8,
+      "replacement_id": "fib_33_diag120::warmup::vm",
+      "replacement_kind": "whole_cell_repeat",
+      "plan_case_index": 1,
+      "plan_block_index": null,
+      "case_id": "fib_33_diag120",
+      "group": "compute",
+      "category": "diagnostic_120s",
+      "sample_kind": "warmup",
+      "is_warmup": true,
+      "pair": 0,
+      "replacement_pair": 0,
+      "original_pair": null,
+      "original_block_id": null,
+      "order_mode": "warmup",
+      "backend": "vm",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 scalar line(s) matched",
+      "block_flagged_samples": []
+    },
+    {
+      "tag": "fib_33_diag120__warmup__wam",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "--wam",
+        "/bench/inputs/fib_33_diag120.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 120.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 11.729756,
+      "user_s": 11.504836,
+      "sys_s": 0.116066,
+      "cpu_s": 11.620902,
+      "rss_kib": 109216,
+      "ru_minflt": 25379,
+      "ru_majflt": 0,
+      "ru_nvcsw": 1,
+      "ru_nivcsw": 759,
+      "loadavg_1m_pre": 1.56,
+      "loadavg_5m_pre": 1.58,
+      "loadavg_15m_pre": 1.65,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_33_diag120__warmup__wam.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_33_diag120__warmup__wam.stderr",
+      "stdout_sha256": "df92ddf0bf2ec2f61ac69d0f240e3d749184579aeaef5f9fef939ffc6305ae97",
+      "stdout_bytes": 10,
+      "replacement_id": "fib_33_diag120::warmup::wam",
+      "replacement_kind": "whole_cell_repeat",
+      "plan_case_index": 1,
+      "plan_block_index": null,
+      "case_id": "fib_33_diag120",
+      "group": "compute",
+      "category": "diagnostic_120s",
+      "sample_kind": "warmup",
+      "is_warmup": true,
+      "pair": 0,
+      "replacement_pair": 0,
+      "original_pair": null,
+      "original_block_id": null,
+      "order_mode": "warmup",
+      "backend": "wam",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 scalar line(s) matched",
+      "block_flagged_samples": []
+    },
+    {
+      "tag": "fib_33_diag120__wc__orig-p01__vm",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "/bench/inputs/fib_33_diag120.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 120.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.011398,
+      "user_s": 0.004905,
+      "sys_s": 0.004899,
+      "cpu_s": 0.009804,
+      "rss_kib": 19836,
+      "ru_minflt": 786,
+      "ru_majflt": 0,
+      "ru_nvcsw": 2,
+      "ru_nivcsw": 8,
+      "loadavg_1m_pre": 1.5,
+      "loadavg_5m_pre": 1.57,
+      "loadavg_15m_pre": 1.65,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_33_diag120__wc__orig-p01__vm.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_33_diag120__wc__orig-p01__vm.stderr",
+      "stdout_sha256": "9070ada597fc65ad43146cb36606cd34df31c734a65a7aa34448a16a137a136d",
+      "stdout_bytes": 8,
+      "replacement_id": "fib_33_diag120::wc::orig-p01::vm",
+      "replacement_kind": "whole_cell_repeat",
+      "plan_case_index": 1,
+      "plan_block_index": 0,
+      "case_id": "fib_33_diag120",
+      "group": "compute",
+      "category": "diagnostic_120s",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 1,
+      "replacement_pair": 1,
+      "original_pair": 1,
+      "original_block_id": 0,
+      "order_mode": "vm-first",
+      "backend": "vm",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 scalar line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.13>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.13>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.23>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.11>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 1,
+          "case_id": "fib_33_diag120",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 1,
+          "case_id": "fib_33_diag120",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.23>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fib_33_diag120__wc__orig-p01__wam",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "--wam",
+        "/bench/inputs/fib_33_diag120.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 120.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 11.784603,
+      "user_s": 11.556433,
+      "sys_s": 0.118964,
+      "cpu_s": 11.675397,
+      "rss_kib": 108564,
+      "ru_minflt": 26908,
+      "ru_majflt": 0,
+      "ru_nvcsw": 1,
+      "ru_nivcsw": 789,
+      "loadavg_1m_pre": 1.5,
+      "loadavg_5m_pre": 1.57,
+      "loadavg_15m_pre": 1.65,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_33_diag120__wc__orig-p01__wam.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_33_diag120__wc__orig-p01__wam.stderr",
+      "stdout_sha256": "df92ddf0bf2ec2f61ac69d0f240e3d749184579aeaef5f9fef939ffc6305ae97",
+      "stdout_bytes": 10,
+      "replacement_id": "fib_33_diag120::wc::orig-p01::wam",
+      "replacement_kind": "whole_cell_repeat",
+      "plan_case_index": 1,
+      "plan_block_index": 0,
+      "case_id": "fib_33_diag120",
+      "group": "compute",
+      "category": "diagnostic_120s",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 1,
+      "replacement_pair": 1,
+      "original_pair": 1,
+      "original_block_id": 0,
+      "order_mode": "vm-first",
+      "backend": "wam",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 scalar line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.13>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.13>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.23>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.11>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 1,
+          "case_id": "fib_33_diag120",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 1,
+          "case_id": "fib_33_diag120",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.23>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fib_33_diag120__wc__orig-p02__wam",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "--wam",
+        "/bench/inputs/fib_33_diag120.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 120.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 11.556391,
+      "user_s": 11.396731,
+      "sys_s": 0.057593,
+      "cpu_s": 11.454324,
+      "rss_kib": 115436,
+      "ru_minflt": 7109,
+      "ru_majflt": 0,
+      "ru_nvcsw": 1,
+      "ru_nivcsw": 741,
+      "loadavg_1m_pre": 1.5,
+      "loadavg_5m_pre": 1.57,
+      "loadavg_15m_pre": 1.65,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_33_diag120__wc__orig-p02__wam.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_33_diag120__wc__orig-p02__wam.stderr",
+      "stdout_sha256": "df92ddf0bf2ec2f61ac69d0f240e3d749184579aeaef5f9fef939ffc6305ae97",
+      "stdout_bytes": 10,
+      "replacement_id": "fib_33_diag120::wc::orig-p02::wam",
+      "replacement_kind": "whole_cell_repeat",
+      "plan_case_index": 1,
+      "plan_block_index": 0,
+      "case_id": "fib_33_diag120",
+      "group": "compute",
+      "category": "diagnostic_120s",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 2,
+      "replacement_pair": 2,
+      "original_pair": 2,
+      "original_block_id": 0,
+      "order_mode": "wam-first",
+      "backend": "wam",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 scalar line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.13>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.13>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.23>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.11>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 1,
+          "case_id": "fib_33_diag120",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 1,
+          "case_id": "fib_33_diag120",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.23>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fib_33_diag120__wc__orig-p02__vm",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "/bench/inputs/fib_33_diag120.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 120.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.011113,
+      "user_s": 0.00481,
+      "sys_s": 0.004771,
+      "cpu_s": 0.009581,
+      "rss_kib": 19848,
+      "ru_minflt": 788,
+      "ru_majflt": 0,
+      "ru_nvcsw": 2,
+      "ru_nivcsw": 7,
+      "loadavg_1m_pre": 1.42,
+      "loadavg_5m_pre": 1.55,
+      "loadavg_15m_pre": 1.64,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_33_diag120__wc__orig-p02__vm.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_33_diag120__wc__orig-p02__vm.stderr",
+      "stdout_sha256": "9070ada597fc65ad43146cb36606cd34df31c734a65a7aa34448a16a137a136d",
+      "stdout_bytes": 8,
+      "replacement_id": "fib_33_diag120::wc::orig-p02::vm",
+      "replacement_kind": "whole_cell_repeat",
+      "plan_case_index": 1,
+      "plan_block_index": 0,
+      "case_id": "fib_33_diag120",
+      "group": "compute",
+      "category": "diagnostic_120s",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 2,
+      "replacement_pair": 2,
+      "original_pair": 2,
+      "original_block_id": 0,
+      "order_mode": "wam-first",
+      "backend": "vm",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 scalar line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.13>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.13>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.23>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.11>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 1,
+          "case_id": "fib_33_diag120",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 1,
+          "case_id": "fib_33_diag120",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.23>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fib_33_diag120__wc__orig-p03__wam",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "--wam",
+        "/bench/inputs/fib_33_diag120.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 120.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 12.921948,
+      "user_s": 12.696084,
+      "sys_s": 0.084751,
+      "cpu_s": 12.780835,
+      "rss_kib": 113592,
+      "ru_minflt": 13755,
+      "ru_majflt": 0,
+      "ru_nvcsw": 1,
+      "ru_nivcsw": 1127,
+      "loadavg_1m_pre": 1.42,
+      "loadavg_5m_pre": 1.55,
+      "loadavg_15m_pre": 1.64,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_33_diag120__wc__orig-p03__wam.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_33_diag120__wc__orig-p03__wam.stderr",
+      "stdout_sha256": "df92ddf0bf2ec2f61ac69d0f240e3d749184579aeaef5f9fef939ffc6305ae97",
+      "stdout_bytes": 10,
+      "replacement_id": "fib_33_diag120::wc::orig-p03::wam",
+      "replacement_kind": "whole_cell_repeat",
+      "plan_case_index": 1,
+      "plan_block_index": 0,
+      "case_id": "fib_33_diag120",
+      "group": "compute",
+      "category": "diagnostic_120s",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 3,
+      "replacement_pair": 3,
+      "original_pair": 3,
+      "original_block_id": 1,
+      "order_mode": "wam-first",
+      "backend": "wam",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 scalar line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.13>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.13>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.23>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.11>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 1,
+          "case_id": "fib_33_diag120",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 1,
+          "case_id": "fib_33_diag120",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.23>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fib_33_diag120__wc__orig-p03__vm",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "/bench/inputs/fib_33_diag120.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 120.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.012222,
+      "user_s": 0.007236,
+      "sys_s": 0.0031,
+      "cpu_s": 0.010336,
+      "rss_kib": 19856,
+      "ru_minflt": 784,
+      "ru_majflt": 0,
+      "ru_nvcsw": 2,
+      "ru_nivcsw": 6,
+      "loadavg_1m_pre": 1.97,
+      "loadavg_5m_pre": 1.66,
+      "loadavg_15m_pre": 1.67,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fib_33_diag120__wc__orig-p03__vm.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fib_33_diag120__wc__orig-p03__vm.stderr",
+      "stdout_sha256": "9070ada597fc65ad43146cb36606cd34df31c734a65a7aa34448a16a137a136d",
+      "stdout_bytes": 8,
+      "replacement_id": "fib_33_diag120::wc::orig-p03::vm",
+      "replacement_kind": "whole_cell_repeat",
+      "plan_case_index": 1,
+      "plan_block_index": 0,
+      "case_id": "fib_33_diag120",
+      "group": "compute",
+      "category": "diagnostic_120s",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 3,
+      "replacement_pair": 3,
+      "original_pair": 3,
+      "original_block_id": 1,
+      "order_mode": "wam-first",
+      "backend": "vm",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 scalar line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.13>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.13>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.23>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fib_33_diag120",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.11>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 1,
+          "case_id": "fib_33_diag120",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 1,
+          "case_id": "fib_33_diag120",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.23>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fibsmart_100_golden__warmup__vm",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "/repo/examples/fibsmart.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.013591,
+      "user_s": 0.004619,
+      "sys_s": 0.007376,
+      "cpu_s": 0.011995,
+      "rss_kib": 19864,
+      "ru_minflt": 787,
+      "ru_majflt": 0,
+      "ru_nvcsw": 2,
+      "ru_nivcsw": 7,
+      "loadavg_1m_pre": 1.97,
+      "loadavg_5m_pre": 1.66,
+      "loadavg_15m_pre": 1.67,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__warmup__vm.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__warmup__vm.stderr",
+      "stdout_sha256": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74",
+      "stdout_bytes": 5,
+      "replacement_id": "fibsmart_100_golden::warmup::vm",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 2,
+      "plan_block_index": null,
+      "case_id": "fibsmart_100_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "warmup",
+      "is_warmup": true,
+      "pair": 0,
+      "replacement_pair": 0,
+      "original_pair": null,
+      "original_block_id": null,
+      "order_mode": "warmup",
+      "backend": "vm",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": []
+    },
+    {
+      "tag": "fibsmart_100_golden__warmup__wam",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "--wam",
+        "/repo/examples/fibsmart.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.410902,
+      "user_s": 0.389778,
+      "sys_s": 0.01288,
+      "cpu_s": 0.402658,
+      "rss_kib": 35268,
+      "ru_minflt": 1427,
+      "ru_majflt": 0,
+      "ru_nvcsw": 1,
+      "ru_nivcsw": 33,
+      "loadavg_1m_pre": 1.97,
+      "loadavg_5m_pre": 1.66,
+      "loadavg_15m_pre": 1.67,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__warmup__wam.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__warmup__wam.stderr",
+      "stdout_sha256": "3f0d1cd20974b0bb72691d77740ceee77c3e899ebab9c43e4f310b9d8d2078b0",
+      "stdout_bytes": 7,
+      "replacement_id": "fibsmart_100_golden::warmup::wam",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 2,
+      "plan_block_index": null,
+      "case_id": "fibsmart_100_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "warmup",
+      "is_warmup": true,
+      "pair": 0,
+      "replacement_pair": 0,
+      "original_pair": null,
+      "original_block_id": null,
+      "order_mode": "warmup",
+      "backend": "wam",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": []
+    },
+    {
+      "tag": "fibsmart_100_golden__rb00__orig-p01__vm",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "/repo/examples/fibsmart.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.012088,
+      "user_s": 0.006677,
+      "sys_s": 0.003846,
+      "cpu_s": 0.010523,
+      "rss_kib": 19880,
+      "ru_minflt": 785,
+      "ru_majflt": 0,
+      "ru_nvcsw": 2,
+      "ru_nivcsw": 4,
+      "loadavg_1m_pre": 1.97,
+      "loadavg_5m_pre": 1.66,
+      "loadavg_15m_pre": 1.67,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb00__orig-p01__vm.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb00__orig-p01__vm.stderr",
+      "stdout_sha256": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74",
+      "stdout_bytes": 5,
+      "replacement_id": "fibsmart_100_golden::rb00::orig-p01::vm",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 2,
+      "plan_block_index": 0,
+      "case_id": "fibsmart_100_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 1,
+      "replacement_pair": 1,
+      "original_pair": 1,
+      "original_block_id": 0,
+      "order_mode": "vm-first",
+      "backend": "vm",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fibsmart_100_golden",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fibsmart_100_golden",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fibsmart_100_golden",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fibsmart_100_golden",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fibsmart_100_golden__rb00__orig-p01__wam",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "--wam",
+        "/repo/examples/fibsmart.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.463473,
+      "user_s": 0.431266,
+      "sys_s": 0.02135,
+      "cpu_s": 0.452616,
+      "rss_kib": 35724,
+      "ru_minflt": 1436,
+      "ru_majflt": 0,
+      "ru_nvcsw": 1,
+      "ru_nivcsw": 98,
+      "loadavg_1m_pre": 1.97,
+      "loadavg_5m_pre": 1.66,
+      "loadavg_15m_pre": 1.67,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb00__orig-p01__wam.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb00__orig-p01__wam.stderr",
+      "stdout_sha256": "3f0d1cd20974b0bb72691d77740ceee77c3e899ebab9c43e4f310b9d8d2078b0",
+      "stdout_bytes": 7,
+      "replacement_id": "fibsmart_100_golden::rb00::orig-p01::wam",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 2,
+      "plan_block_index": 0,
+      "case_id": "fibsmart_100_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 1,
+      "replacement_pair": 1,
+      "original_pair": 1,
+      "original_block_id": 0,
+      "order_mode": "vm-first",
+      "backend": "wam",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fibsmart_100_golden",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fibsmart_100_golden",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fibsmart_100_golden",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fibsmart_100_golden",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fibsmart_100_golden__rb00__orig-p02__wam",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "--wam",
+        "/repo/examples/fibsmart.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.528092,
+      "user_s": 0.498149,
+      "sys_s": 0.017636,
+      "cpu_s": 0.515785,
+      "rss_kib": 35860,
+      "ru_minflt": 1430,
+      "ru_majflt": 0,
+      "ru_nvcsw": 1,
+      "ru_nivcsw": 152,
+      "loadavg_1m_pre": 1.97,
+      "loadavg_5m_pre": 1.66,
+      "loadavg_15m_pre": 1.67,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb00__orig-p02__wam.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb00__orig-p02__wam.stderr",
+      "stdout_sha256": "3f0d1cd20974b0bb72691d77740ceee77c3e899ebab9c43e4f310b9d8d2078b0",
+      "stdout_bytes": 7,
+      "replacement_id": "fibsmart_100_golden::rb00::orig-p02::wam",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 2,
+      "plan_block_index": 0,
+      "case_id": "fibsmart_100_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 2,
+      "replacement_pair": 2,
+      "original_pair": 2,
+      "original_block_id": 0,
+      "order_mode": "wam-first",
+      "backend": "wam",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fibsmart_100_golden",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fibsmart_100_golden",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fibsmart_100_golden",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fibsmart_100_golden",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fibsmart_100_golden__rb00__orig-p02__vm",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "/repo/examples/fibsmart.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.01534,
+      "user_s": 0.00598,
+      "sys_s": 0.006985,
+      "cpu_s": 0.012965,
+      "rss_kib": 19884,
+      "ru_minflt": 785,
+      "ru_majflt": 0,
+      "ru_nvcsw": 2,
+      "ru_nivcsw": 12,
+      "loadavg_1m_pre": 1.97,
+      "loadavg_5m_pre": 1.66,
+      "loadavg_15m_pre": 1.67,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb00__orig-p02__vm.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb00__orig-p02__vm.stderr",
+      "stdout_sha256": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74",
+      "stdout_bytes": 5,
+      "replacement_id": "fibsmart_100_golden::rb00::orig-p02::vm",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 2,
+      "plan_block_index": 0,
+      "case_id": "fibsmart_100_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 2,
+      "replacement_pair": 2,
+      "original_pair": 2,
+      "original_block_id": 0,
+      "order_mode": "wam-first",
+      "backend": "vm",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fibsmart_100_golden",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fibsmart_100_golden",
+          "pair": 1,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 0,
+          "case_id": "fibsmart_100_golden",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 0,
+          "case_id": "fibsmart_100_golden",
+          "pair": 2,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fibsmart_100_golden__rb01__orig-p03__wam",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "--wam",
+        "/repo/examples/fibsmart.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.450138,
+      "user_s": 0.423303,
+      "sys_s": 0.01672,
+      "cpu_s": 0.440023,
+      "rss_kib": 35268,
+      "ru_minflt": 1421,
+      "ru_majflt": 0,
+      "ru_nvcsw": 1,
+      "ru_nivcsw": 80,
+      "loadavg_1m_pre": 1.97,
+      "loadavg_5m_pre": 1.66,
+      "loadavg_15m_pre": 1.67,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb01__orig-p03__wam.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb01__orig-p03__wam.stderr",
+      "stdout_sha256": "3f0d1cd20974b0bb72691d77740ceee77c3e899ebab9c43e4f310b9d8d2078b0",
+      "stdout_bytes": 7,
+      "replacement_id": "fibsmart_100_golden::rb01::orig-p03::wam",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 2,
+      "plan_block_index": 1,
+      "case_id": "fibsmart_100_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 3,
+      "replacement_pair": 3,
+      "original_pair": 3,
+      "original_block_id": 1,
+      "order_mode": "wam-first",
+      "backend": "wam",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 1,
+          "case_id": "fibsmart_100_golden",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 1,
+          "case_id": "fibsmart_100_golden",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 1,
+          "case_id": "fibsmart_100_golden",
+          "pair": 4,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 1,
+          "case_id": "fibsmart_100_golden",
+          "pair": 4,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fibsmart_100_golden__rb01__orig-p03__vm",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "/repo/examples/fibsmart.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.013803,
+      "user_s": 0.005018,
+      "sys_s": 0.007091,
+      "cpu_s": 0.012109,
+      "rss_kib": 19892,
+      "ru_minflt": 784,
+      "ru_majflt": 0,
+      "ru_nvcsw": 2,
+      "ru_nivcsw": 11,
+      "loadavg_1m_pre": 1.97,
+      "loadavg_5m_pre": 1.66,
+      "loadavg_15m_pre": 1.67,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb01__orig-p03__vm.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb01__orig-p03__vm.stderr",
+      "stdout_sha256": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74",
+      "stdout_bytes": 5,
+      "replacement_id": "fibsmart_100_golden::rb01::orig-p03::vm",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 2,
+      "plan_block_index": 1,
+      "case_id": "fibsmart_100_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 3,
+      "replacement_pair": 3,
+      "original_pair": 3,
+      "original_block_id": 1,
+      "order_mode": "wam-first",
+      "backend": "vm",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 1,
+          "case_id": "fibsmart_100_golden",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 1,
+          "case_id": "fibsmart_100_golden",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 1,
+          "case_id": "fibsmart_100_golden",
+          "pair": 4,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 1,
+          "case_id": "fibsmart_100_golden",
+          "pair": 4,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fibsmart_100_golden__rb01__orig-p04__vm",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "/repo/examples/fibsmart.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.013845,
+      "user_s": 0.004932,
+      "sys_s": 0.006922,
+      "cpu_s": 0.011854,
+      "rss_kib": 19900,
+      "ru_minflt": 782,
+      "ru_majflt": 0,
+      "ru_nvcsw": 2,
+      "ru_nivcsw": 7,
+      "loadavg_1m_pre": 1.97,
+      "loadavg_5m_pre": 1.66,
+      "loadavg_15m_pre": 1.67,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb01__orig-p04__vm.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb01__orig-p04__vm.stderr",
+      "stdout_sha256": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74",
+      "stdout_bytes": 5,
+      "replacement_id": "fibsmart_100_golden::rb01::orig-p04::vm",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 2,
+      "plan_block_index": 1,
+      "case_id": "fibsmart_100_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 4,
+      "replacement_pair": 4,
+      "original_pair": 4,
+      "original_block_id": 1,
+      "order_mode": "vm-first",
+      "backend": "vm",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 1,
+          "case_id": "fibsmart_100_golden",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 1,
+          "case_id": "fibsmart_100_golden",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 1,
+          "case_id": "fibsmart_100_golden",
+          "pair": 4,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 1,
+          "case_id": "fibsmart_100_golden",
+          "pair": 4,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fibsmart_100_golden__rb01__orig-p04__wam",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "--wam",
+        "/repo/examples/fibsmart.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.490947,
+      "user_s": 0.464223,
+      "sys_s": 0.016799,
+      "cpu_s": 0.481022,
+      "rss_kib": 31532,
+      "ru_minflt": 2010,
+      "ru_majflt": 0,
+      "ru_nvcsw": 1,
+      "ru_nivcsw": 34,
+      "loadavg_1m_pre": 1.97,
+      "loadavg_5m_pre": 1.66,
+      "loadavg_15m_pre": 1.67,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb01__orig-p04__wam.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb01__orig-p04__wam.stderr",
+      "stdout_sha256": "3f0d1cd20974b0bb72691d77740ceee77c3e899ebab9c43e4f310b9d8d2078b0",
+      "stdout_bytes": 7,
+      "replacement_id": "fibsmart_100_golden::rb01::orig-p04::wam",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 2,
+      "plan_block_index": 1,
+      "case_id": "fibsmart_100_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 4,
+      "replacement_pair": 4,
+      "original_pair": 4,
+      "original_block_id": 1,
+      "order_mode": "vm-first",
+      "backend": "wam",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 1,
+          "case_id": "fibsmart_100_golden",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 1,
+          "case_id": "fibsmart_100_golden",
+          "pair": 3,
+          "reasons": [
+            "loadavg_1m_pre=2.34>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 1,
+          "case_id": "fibsmart_100_golden",
+          "pair": 4,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 1,
+          "case_id": "fibsmart_100_golden",
+          "pair": 4,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fibsmart_100_golden__rb02__orig-p05__wam",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "--wam",
+        "/repo/examples/fibsmart.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.427323,
+      "user_s": 0.390235,
+      "sys_s": 0.024541,
+      "cpu_s": 0.414776,
+      "rss_kib": 23132,
+      "ru_minflt": 3012,
+      "ru_majflt": 0,
+      "ru_nvcsw": 1,
+      "ru_nivcsw": 56,
+      "loadavg_1m_pre": 1.97,
+      "loadavg_5m_pre": 1.66,
+      "loadavg_15m_pre": 1.67,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb02__orig-p05__wam.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb02__orig-p05__wam.stderr",
+      "stdout_sha256": "3f0d1cd20974b0bb72691d77740ceee77c3e899ebab9c43e4f310b9d8d2078b0",
+      "stdout_bytes": 7,
+      "replacement_id": "fibsmart_100_golden::rb02::orig-p05::wam",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 2,
+      "plan_block_index": 2,
+      "case_id": "fibsmart_100_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 5,
+      "replacement_pair": 5,
+      "original_pair": 5,
+      "original_block_id": 2,
+      "order_mode": "wam-first",
+      "backend": "wam",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 2,
+          "case_id": "fibsmart_100_golden",
+          "pair": 5,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 2,
+          "case_id": "fibsmart_100_golden",
+          "pair": 5,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 2,
+          "case_id": "fibsmart_100_golden",
+          "pair": 6,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 2,
+          "case_id": "fibsmart_100_golden",
+          "pair": 6,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fibsmart_100_golden__rb02__orig-p05__vm",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "/repo/examples/fibsmart.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.011917,
+      "user_s": 0.003124,
+      "sys_s": 0.007278,
+      "cpu_s": 0.010402,
+      "rss_kib": 19912,
+      "ru_minflt": 907,
+      "ru_majflt": 0,
+      "ru_nvcsw": 2,
+      "ru_nivcsw": 8,
+      "loadavg_1m_pre": 2.21,
+      "loadavg_5m_pre": 1.71,
+      "loadavg_15m_pre": 1.69,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb02__orig-p05__vm.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb02__orig-p05__vm.stderr",
+      "stdout_sha256": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74",
+      "stdout_bytes": 5,
+      "replacement_id": "fibsmart_100_golden::rb02::orig-p05::vm",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 2,
+      "plan_block_index": 2,
+      "case_id": "fibsmart_100_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 5,
+      "replacement_pair": 5,
+      "original_pair": 5,
+      "original_block_id": 2,
+      "order_mode": "wam-first",
+      "backend": "vm",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 2,
+          "case_id": "fibsmart_100_golden",
+          "pair": 5,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 2,
+          "case_id": "fibsmart_100_golden",
+          "pair": 5,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 2,
+          "case_id": "fibsmart_100_golden",
+          "pair": 6,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 2,
+          "case_id": "fibsmart_100_golden",
+          "pair": 6,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fibsmart_100_golden__rb02__orig-p06__vm",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "/repo/examples/fibsmart.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.01218,
+      "user_s": 0.003177,
+      "sys_s": 0.00734,
+      "cpu_s": 0.010517,
+      "rss_kib": 19912,
+      "ru_minflt": 908,
+      "ru_majflt": 0,
+      "ru_nvcsw": 2,
+      "ru_nivcsw": 8,
+      "loadavg_1m_pre": 2.21,
+      "loadavg_5m_pre": 1.71,
+      "loadavg_15m_pre": 1.69,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb02__orig-p06__vm.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb02__orig-p06__vm.stderr",
+      "stdout_sha256": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74",
+      "stdout_bytes": 5,
+      "replacement_id": "fibsmart_100_golden::rb02::orig-p06::vm",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 2,
+      "plan_block_index": 2,
+      "case_id": "fibsmart_100_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 6,
+      "replacement_pair": 6,
+      "original_pair": 6,
+      "original_block_id": 2,
+      "order_mode": "vm-first",
+      "backend": "vm",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 2,
+          "case_id": "fibsmart_100_golden",
+          "pair": 5,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 2,
+          "case_id": "fibsmart_100_golden",
+          "pair": 5,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 2,
+          "case_id": "fibsmart_100_golden",
+          "pair": 6,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 2,
+          "case_id": "fibsmart_100_golden",
+          "pair": 6,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "fibsmart_100_golden__rb02__orig-p06__wam",
+      "argv": [
+        "/bench/bin/mork-metta",
+        "--wam",
+        "/repo/examples/fibsmart.metta"
+      ],
+      "cwd": "/repo",
+      "cap_s": 10.0,
+      "kill_grace_s": 5.0,
+      "cpu_affinity": [
+        0
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_signal": null,
+      "wall_s": 0.390852,
+      "user_s": 0.368745,
+      "sys_s": 0.014837,
+      "cpu_s": 0.383582,
+      "rss_kib": 23384,
+      "ru_minflt": 2996,
+      "ru_majflt": 0,
+      "ru_nvcsw": 1,
+      "ru_nivcsw": 31,
+      "loadavg_1m_pre": 2.21,
+      "loadavg_5m_pre": 1.71,
+      "loadavg_15m_pre": 1.69,
+      "stdout_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb02__orig-p06__wam.stdout",
+      "stderr_path": "/bench/runs/replacement-primary-02/raw/fibsmart_100_golden__rb02__orig-p06__wam.stderr",
+      "stdout_sha256": "3f0d1cd20974b0bb72691d77740ceee77c3e899ebab9c43e4f310b9d8d2078b0",
+      "stdout_bytes": 7,
+      "replacement_id": "fibsmart_100_golden::rb02::orig-p06::wam",
+      "replacement_kind": "block_replacement",
+      "plan_case_index": 2,
+      "plan_block_index": 2,
+      "case_id": "fibsmart_100_golden",
+      "group": "compute",
+      "category": "workload_golden",
+      "sample_kind": "measured",
+      "is_warmup": false,
+      "pair": 6,
+      "replacement_pair": 6,
+      "original_pair": 6,
+      "original_block_id": 2,
+      "order_mode": "vm-first",
+      "backend": "wam",
+      "ok": true,
+      "verdict": "PASS",
+      "detail": "1 golden line(s) matched",
+      "block_flagged_samples": [
+        {
+          "backend": "vm",
+          "block_id": 2,
+          "case_id": "fibsmart_100_golden",
+          "pair": 5,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 2,
+          "case_id": "fibsmart_100_golden",
+          "pair": 5,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "vm",
+          "block_id": 2,
+          "case_id": "fibsmart_100_golden",
+          "pair": 6,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        },
+        {
+          "backend": "wam",
+          "block_id": 2,
+          "case_id": "fibsmart_100_golden",
+          "pair": 6,
+          "reasons": [
+            "loadavg_1m_pre=2.31>=2.0"
+          ]
+        }
+      ]
+    }
+  ]
+}

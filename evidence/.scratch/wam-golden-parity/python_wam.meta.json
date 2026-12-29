@@ -1,0 +1,8 @@
+{
+  "case": "python",
+  "backend": "wam",
+  "exit_status": 0,
+  "elapsed_sec": 0.3454,
+  "max_rss_kb": 30304,
+  "verdict": "FAIL"
+}

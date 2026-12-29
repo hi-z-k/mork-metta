@@ -1,0 +1,3 @@
+true
+(succeedsPredicate (put-fact 1))
+(succeedsPredicate (put-fact ()))

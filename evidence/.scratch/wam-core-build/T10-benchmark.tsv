@@ -1,0 +1,6 @@
+workload	vm sec	vm peak KiB	wam sec	wam peak KiB	result
+startup	0.0086	25044	0.3648	28040	same
+factorial	0.0094	19184	0.3737	25932	same
+fibsmart	0.0107	17892	0.3861	24108	same
+matchnested2	0.0100	16192	0.3877	26436	same
+match-2048	0.0204	18680	0.5126	32604	same

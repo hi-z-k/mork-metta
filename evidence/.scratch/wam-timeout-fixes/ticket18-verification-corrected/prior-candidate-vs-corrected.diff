@@ -1,0 +1,526 @@
+diff -ru '--exclude=.git' '--exclude=target' '--exclude=target-docker' /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification/work/candidate-src/src/wam/lower.rs /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification-corrected/work/candidate-src/src/wam/lower.rs
+--- /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification/work/candidate-src/src/wam/lower.rs	2026-12-07 12:06:03.997534825 +0300
++++ /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification-corrected/work/candidate-src/src/wam/lower.rs	2026-12-07 12:46:24.994548459 +0300
+@@ -51,28 +51,10 @@
+             Self::PartialBinaryOp(_, _) => 1,
+         }
+     }
+-
+-    fn to_expr(&self, args: &[Expr]) -> Expr {
+-        match self {
+-            Self::BinaryOp(op) => {
+-                debug_assert_eq!(args.len(), 2);
+-                Expr::List(vec![Expr::Symbol(op.clone()), args[0].clone(), args[1].clone()].into())
+-            }
+-            Self::PartialBinaryOp(op, c) => {
+-                debug_assert_eq!(args.len(), 1);
+-                Expr::List(
+-                    vec![
+-                        Expr::Symbol(op.clone()),
+-                        Expr::Number(Numeric::Int((*c).into())),
+-                        args[0].clone(),
+-                    ]
+-                    .into(),
+-                )
+-            }
+-        }
+-    }
+ }
+ 
++pub(super) const MAX_CALLABLE_SPECS: usize = 256;
++
+ /// Cache key identifying one specialized `(function, arity, slot, target)` variant.
+ #[derive(Clone, Debug, PartialEq, Eq, Hash)]
+ pub(super) struct CallableSpecKey {
+@@ -609,8 +591,7 @@
+                 && let Some(target) = self.static_callable_target(&items[0])
+                 && items.len() - 1 == target.expected_arity()
+             {
+-                let direct = target.to_expr(&items[1..]);
+-                return self.body(&direct, out, goals);
++                return self.lower_callable_target(&target, &items[1..], out, goals);
+             }
+             let mut args = Vec::with_capacity(items.len());
+             for a in items.iter() {
+@@ -862,6 +843,9 @@
+             if let Some(cached) = specs.emitted.get(&key) {
+                 return Ok(cached.clone());
+             }
++            if specs.next_id >= MAX_CALLABLE_SPECS {
++                return Ok(None);
++            }
+         }
+ 
+         let mut matching_eqs: Vec<(&Expr, &str, &Expr)> = Vec::new();
+@@ -921,7 +905,7 @@
+                 .expect("checked callable_specs is Some");
+             let id = specs.next_id;
+             specs.next_id += 1;
+-            let name = format!("{fn_name}$call_{id}");
++            let name = format!("$call_{id}_{fn_name}");
+             specs.emitted.insert(key.clone(), Some(name.clone()));
+             name
+         };
+@@ -1150,6 +1134,14 @@
+                         }
+                         _ => {}
+                     }
++                    let quoted_pos = self.sigs.and_then(|s| s.get(h.as_str()));
++                    if quoted_pos.is_some_and(|q| {
++                        rest.iter().enumerate().any(|(i, a)| {
++                            q.get(i).copied().unwrap_or(false) && expr_contains_symbol(a, var)
++                        })
++                    }) {
++                        return false;
++                    }
+                     if h == fn_name
+                         && rest.len() == fn_arity
+                         && matches!(rest.get(slot), Some(Expr::Symbol(s)) if s == var)
+@@ -1166,14 +1158,6 @@
+                                 )
+                         });
+                     }
+-                    let quoted_pos = self.sigs.and_then(|s| s.get(h.as_str()));
+-                    if quoted_pos.is_some_and(|q| {
+-                        rest.iter().enumerate().any(|(i, a)| {
+-                            q.get(i).copied().unwrap_or(false) && expr_contains_symbol(a, var)
+-                        })
+-                    }) {
+-                        return false;
+-                    }
+                 }
+                 items.iter().all(|item| {
+                     self.is_safe_callable_var_usage(
+@@ -1538,6 +1522,95 @@
+         Ok((v, known))
+     }
+ 
++    /// Lowers a statically specialized arithmetic callable target while preserving `apply_p`
++    /// failure semantics for non-numeric and unbound operands.
++    fn lower_callable_target(
++        &mut self,
++        target: &CallableTarget,
++        args: &[Expr],
++        out: &Term,
++        goals: &mut Vec<Term>,
++    ) -> Result<(), String> {
++        let (op, (av, ak), (bv, bk)) = match target {
++            CallableTarget::BinaryOp(op) => {
++                debug_assert_eq!(args.len(), 2);
++                let a = self.operand(&args[0], goals)?;
++                let b = self.operand(&args[1], goals)?;
++                (op.as_str(), a, b)
++            }
++            CallableTarget::PartialBinaryOp(op, c) => {
++                debug_assert_eq!(args.len(), 1);
++                let b = self.operand(&args[0], goals)?;
++                (op.as_str(), (Term::Integer((*c).into()), true), b)
++            }
++        };
++        if ak && bk {
++            if matches!(av, Term::Integer(_)) && matches!(bv, Term::Integer(_)) {
++                goals.push(Term::Compound(
++                    "is".into(),
++                    vec![out.clone(), Term::Compound(op.to_string(), vec![av, bv])],
++                ));
++            } else {
++                let an = self.num_operand(av.clone(), goals);
++                let bn = if bv == av {
++                    an.clone()
++                } else {
++                    self.num_operand(bv, goals)
++                };
++                goals.push(Term::Compound(
++                    "is".into(),
++                    vec![out.clone(), Term::Compound(op.to_string(), vec![an, bn])],
++                ));
++            }
++            return Ok(());
++        }
++        let mut checks = Vec::new();
++        if !matches!(av, Term::Integer(_)) {
++            checks.push(Term::Compound("number".into(), vec![av.clone()]));
++        }
++        if !matches!(bv, Term::Integer(_)) && bv != av {
++            checks.push(Term::Compound("number".into(), vec![bv.clone()]));
++        }
++        let guarded: Vec<String> = [&av, &bv]
++            .iter()
++            .filter_map(|t| match t {
++                Term::Var(n) if n.starts_with("V_") && !self.num_vars.contains(n) => {
++                    Some(n.clone())
++                }
++                _ => None,
++            })
++            .collect();
++        if let Term::Var(on) = out
++            && !guarded.is_empty()
++        {
++            self.temp_src.push((on.clone(), guarded));
++        }
++        let eval = Term::Compound(
++            "is".into(),
++            vec![
++                out.clone(),
++                Term::Compound(op.to_string(), vec![av.clone(), bv.clone()]),
++            ],
++        );
++        let mut dec_goals = Vec::new();
++        let an = self.num_operand(av.clone(), &mut dec_goals);
++        let bn = if bv == av {
++            an.clone()
++        } else {
++            self.num_operand(bv, &mut dec_goals)
++        };
++        dec_goals.push(Term::Compound(
++            "is".into(),
++            vec![out.clone(), Term::Compound(op.to_string(), vec![an, bn])],
++        ));
++        goals.push(if_then_else(
++            conjunction(checks),
++            eval,
++            conjunction(dec_goals),
++        ));
++        Ok(())
++    }
++
+     /// Converts an operand that might hold `'$dec'(Text)` into a Prolog number when not a small int literal.
+     fn num_operand(&mut self, term: Term, goals: &mut Vec<Term>) -> Term {
+         if matches!(term, Term::Integer(_)) {
+@@ -3544,6 +3617,21 @@
+         query_src: &str,
+     ) -> (Vec<Term>, Vec<Term>, CallableSpecState) {
+         let def_forms = parse_forms(defs_src).unwrap();
++        let mut sigs = Sigs::new();
++        for form in &def_forms {
++            if let TopForm::Definition(Expr::List(p)) = form
++                && let [Expr::Symbol(c), Expr::Symbol(name), Expr::List(t)] = &p[..]
++                && c == ":"
++                && let [Expr::Symbol(arrow), params @ .., _] = &t[..]
++                && arrow == "->"
++            {
++                let q = params
++                    .iter()
++                    .map(|a| matches!(a, Expr::Symbol(s) if s == "Atom" || s == "Expression"))
++                    .collect();
++                sigs.entry(name.clone()).or_insert(q);
++            }
++        }
+         let eqs: Vec<Expr> = def_forms
+             .iter()
+             .filter_map(|f| match f {
+@@ -3571,7 +3659,9 @@
+         };
+         let mut specs = CallableSpecState::default();
+         let dyn_list = Vec::new();
+-        let mut lowerer = Lowerer::new(&defs).with_callable_specs(&eqs, &dyn_list, &mut specs);
++        let mut lowerer = Lowerer::new(&defs)
++            .with_sigs(&sigs)
++            .with_callable_specs(&eqs, &dyn_list, &mut specs);
+         let mut goals = Vec::new();
+         let out = Term::Var("Res".into());
+         lowerer.body(q_expr, &out, &mut goals).unwrap();
+@@ -3595,7 +3685,7 @@
+         assert!(
+             map_goals
+                 .iter()
+-                .any(|g| term_has_functor(g, "map-flat$call_0")),
++                .any(|g| term_has_functor(g, "$call_0_map-flat")),
+             "{map_goals:?}"
+         );
+         assert!(
+@@ -3610,7 +3700,7 @@
+         assert!(
+             fold_goals
+                 .iter()
+-                .any(|g| term_has_functor(g, "fold-nested$call_0")),
++                .any(|g| term_has_functor(g, "$call_0_fold-nested")),
+             "{fold_goals:?}"
+         );
+         assert!(
+@@ -3666,6 +3756,17 @@
+             assert!(a.is_empty(), "{src}");
+         }
+ 
++        let rec_quoted = "\
++            (: rec (-> Atom Number Atom))
++            (= (rec $a $f) (if (== $a stop) ($f 10) (if (== $a go) (rec ($f 1) $f) $a)))";
++        let (goals_rec, aux_rec, _) = lower_query_with_eqs(rec_quoted, "!(rec go (+ 1))");
++        assert!(goals_rec.iter().any(|g| term_has_functor(g, "rec")));
++        assert!(aux_rec.is_empty());
++        assert_eq!(
++            crate::wam::run_source(&format!("{rec_quoted}\n!(rec go (+ 1))")).unwrap(),
++            vec!["[((+ 1) 1)]"]
++        );
++
+         // Big integer partial application (> i64) stays on generic dispatch.
+         let big = "(= (app $f $x) ($f $x))";
+         let (goals_big, aux_big, _) =
+@@ -3725,7 +3826,7 @@
+                 "[(13 12 11)]",
+                 "[41]",
+                 "[(1 2)]",
+-                "[(+ 1 foo)]",
++                "[]",
+             ]
+         );
+ 
+diff -ru '--exclude=.git' '--exclude=target' '--exclude=target-docker' /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification/work/candidate-src/src/wam/mod.rs /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification-corrected/work/candidate-src/src/wam/mod.rs
+--- /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification/work/candidate-src/src/wam/mod.rs	2026-12-07 12:06:04.071534634 +0300
++++ /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification-corrected/work/candidate-src/src/wam/mod.rs	2026-12-07 12:47:24.835623909 +0300
+@@ -1050,6 +1050,206 @@
+             vec!["6"]
+         );
+     }
++
++    #[test]
++    fn generated_spec_names_do_not_collide_with_user_f_call_0() {
++        let mut wam = Wam::new();
++        wam.load("(= (f $g $x) ($g $x))").unwrap();
++        assert_eq!(eval_str_expr(&mut wam, "!(f (+ 1) 5)").unwrap(), vec!["6"]);
++        let generated_names: Vec<String> = wam
++            .callable_specs
++            .emitted
++            .values()
++            .flatten()
++            .cloned()
++            .collect();
++        assert_eq!(generated_names.len(), 1);
++        assert!(
++            generated_names[0].starts_with("$call_0_"),
++            "{generated_names:?}"
++        );
++
++        // User predicate named `f$call_0` loaded after `f` was specialized must stay isolated.
++        wam.load("(= (f$call_0 $x) 999)").unwrap();
++        assert_eq!(
++            eval_str_expr(&mut wam, "!(f$call_0 5)").unwrap(),
++            vec!["999"]
++        );
++        assert_eq!(eval_str_expr(&mut wam, "!(f (+ 1) 5)").unwrap(), vec!["6"]);
++        let reemitted: Vec<String> = wam
++            .callable_specs
++            .emitted
++            .values()
++            .flatten()
++            .cloned()
++            .collect();
++        assert_eq!(reemitted, vec!["$call_1_f"]);
++        assert_eq!(
++            eval_str_expr(&mut wam, "!(f$call_0 5)").unwrap(),
++            vec!["999"]
++        );
++
++        // Both defined together in one program must not interfere either.
++        assert_eq!(
++            run_source(
++                "\
++                (= (f $g $x) ($g $x))
++                (= (f$call_0 $x) 999)
++                !(f (+ 1) 5)
++                !(f$call_0 5)",
++            )
++            .unwrap(),
++            vec!["[6]", "[999]"]
++        );
++    }
++
++    #[test]
++    fn specialized_callable_matches_generic_apply_p_semantics() {
++        let defs = "\
++            (= (app1 $f $x) ($f $x))
++            (= (app2 $f $x $y) ($f $x $y))";
++        let mut spec_wam = Wam::new();
++        spec_wam.load(defs).unwrap();
++        let mut gen_wam = Wam::new();
++        gen_wam.load(defs).unwrap();
++        gen_wam.callable_specs.disabled = true;
++
++        let mut queries = vec![
++            // Non-numeric `foo` and unbound `$u` across arities and direct partial call.
++            ("!(app1 (+ 1) foo)".to_string(), vec![]),
++            ("!(app1 (+ 1) $u)".to_string(), vec![]),
++            ("!(app2 + foo 1)".to_string(), vec![]),
++            ("!(app2 + 1 foo)".to_string(), vec![]),
++            ("!(app2 + $u 1)".to_string(), vec![]),
++            ("!(app2 + 1 $u)".to_string(), vec![]),
++            ("!((+ 1) foo)".to_string(), vec![]),
++            ("!((+ 1) $u)".to_string(), vec![]),
++            // Mixed superpose / collapse.
++            (
++                "!(collapse (app1 (+ 1) (superpose (10 foo 20 $u 30))))".to_string(),
++                vec!["(11 21 31)"],
++            ),
++            (
++                "!(collapse (app2 + (superpose (1 foo 2)) (superpose (10 bar 20))))".to_string(),
++                vec!["(11 21 12 22)"],
++            ),
++            (
++                "!(collapse (app1 (+ 1) (superpose (foo $u))))".to_string(),
++                vec!["()"],
++            ),
++            // `case` behavior on failing vs succeeding specialized calls.
++            (
++                "!(case (app1 (+ 1) foo) ((Empty empty-hit) ($x $x)))".to_string(),
++                vec!["empty-hit"],
++            ),
++            (
++                "!(case (app1 (+ 1) $u) ((Empty empty-hit) ($x $x)))".to_string(),
++                vec!["empty-hit"],
++            ),
++            (
++                "!(case (app2 + foo 1) ((Empty empty-hit) ($x $x)))".to_string(),
++                vec!["empty-hit"],
++            ),
++            (
++                "!(case (app1 (+ 1) 4) ((Empty empty-hit) (5 five-hit) ($x $x)))".to_string(),
++                vec!["five-hit"],
++            ),
++            (
++                "!(case (app1 (+ 1) (superpose (foo 4))) ((Empty empty-hit) (5 five-hit) ($x $x)))"
++                    .to_string(),
++                vec!["five-hit"],
++            ),
++            // Decimal / float and side-effect ordering before failure.
++            ("!(app1 (+ 1) (quote 1.5))".to_string(), vec!["2.5"]),
++            ("!(app2 + 1.5 (quote 2.5))".to_string(), vec!["4"]),
++            (
++                "!(collapse (app1 (+ 1) (superpose ((let $_ (add-atom &self (side a)) foo) (let $_ (add-atom &self (side b)) 10)))))"
++                    .to_string(),
++                vec!["(11)"],
++            ),
++            (
++                "!(collapse (match &self (side $v) $v))".to_string(),
++                vec!["(a b)"],
++            ),
++        ];
++
++        // Differential checks for all specializable targets at both arities (1 and 2).
++        for (op, expected_num, expected_mixed) in [
++            ("+", "15", "(6 15)"),
++            ("-", "-5", "(4 -5)"),
++            ("*", "50", "(5 50)"),
++            ("min", "5", "(1 5)"),
++            ("max", "10", "(5 10)"),
++        ] {
++            queries.push((format!("!(app1 ({op} 5) 10)"), vec![expected_num]));
++            queries.push((format!("!(app1 ({op} 5) foo)"), vec![]));
++            queries.push((format!("!(app1 ({op} 5) $u)"), vec![]));
++            queries.push((format!("!(({op} 5) foo)"), vec![]));
++            queries.push((
++                format!("!(collapse (app1 ({op} 5) (superpose (1 foo 10 $u))))"),
++                vec![expected_mixed],
++            ));
++            queries.push((
++                format!("!(case (app1 ({op} 5) foo) ((Empty ok) ($x $x)))"),
++                vec!["ok"],
++            ));
++            queries.push((format!("!(app2 {op} 5 10)"), vec![expected_num]));
++            queries.push((format!("!(app2 {op} foo 10)"), vec![]));
++            queries.push((format!("!(app2 {op} 5 $u)"), vec![]));
++            queries.push((
++                format!("!(collapse (app2 {op} 5 (superpose (1 foo 10 $u))))"),
++                vec![expected_mixed],
++            ));
++            queries.push((
++                format!("!(case (app2 {op} 5 $u) ((Empty ok) ($x $x)))"),
++                vec!["ok"],
++            ));
++        }
++
++        for (query, expected) in &queries {
++            let spec_res = eval_str_expr(&mut spec_wam, query).unwrap();
++            let gen_res = eval_str_expr(&mut gen_wam, query).unwrap();
++            assert_eq!(spec_res, gen_res, "differential mismatch for {query}");
++            assert_eq!(spec_res, *expected, "unexpected output for {query}");
++        }
++        assert!(spec_wam.callable_specs.next_id > 0);
++        assert_eq!(gen_wam.callable_specs.next_id, 0);
++    }
++
++    #[test]
++    fn callable_specialization_cap_falls_back_to_generic_and_persists_across_invalidation() {
++        use lower::MAX_CALLABLE_SPECS;
++
++        let mut wam = Wam::new();
++        wam.load("(= (f $g $x) ($g $x))").unwrap();
++        for i in 0..=MAX_CALLABLE_SPECS + 4 {
++            let q = format!("!(f (+ {i}) 5)");
++            assert_eq!(
++                eval_str_expr(&mut wam, &q).unwrap(),
++                vec![(5 + i).to_string()]
++            );
++            let expected_id = (i + 1).min(MAX_CALLABLE_SPECS);
++            assert_eq!(wam.callable_specs.next_id, expected_id);
++        }
++        assert_eq!(wam.callable_specs.next_id, MAX_CALLABLE_SPECS);
++        assert_eq!(wam.callable_specs.emitted.len(), MAX_CALLABLE_SPECS);
++
++        // Cached specialization before cap still runs without incrementing next_id.
++        assert_eq!(eval_str_expr(&mut wam, "!(f (+ 0) 5)").unwrap(), vec!["5"]);
++        assert_eq!(wam.callable_specs.next_id, MAX_CALLABLE_SPECS);
++
++        // Cache invalidation clears emitted entries, but monotonic next_id keeps cap enforced.
++        wam.load("(= (extra $x) $x)").unwrap();
++        assert!(wam.callable_specs.emitted.is_empty());
++        assert_eq!(wam.callable_specs.next_id, MAX_CALLABLE_SPECS);
++        assert_eq!(eval_str_expr(&mut wam, "!(f (+ 0) 5)").unwrap(), vec!["5"]);
++        assert_eq!(
++            eval_str_expr(&mut wam, &format!("!(f (+ {}) 5)", MAX_CALLABLE_SPECS + 4)).unwrap(),
++            vec![(5 + MAX_CALLABLE_SPECS + 4).to_string()]
++        );
++        assert_eq!(wam.callable_specs.next_id, MAX_CALLABLE_SPECS);
++        assert!(wam.callable_specs.emitted.is_empty());
++    }
+ }
+ 
+ /// Finds calls `(f .. sym ..)` where `sym` fills an `Atom`-typed slot of `f`, and builds the
+diff -ru '--exclude=.git' '--exclude=target' '--exclude=target-docker' /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification/work/candidate-src/tests/golden/passing-wam.txt /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification-corrected/work/candidate-src/tests/golden/passing-wam.txt
+--- /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification/work/candidate-src/tests/golden/passing-wam.txt	2026-12-07 12:31:24.311124751 +0300
++++ /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification-corrected/work/candidate-src/tests/golden/passing-wam.txt	2026-12-06 13:20:56.656599198 +0300
+@@ -30,7 +30,6 @@
+ functionremovalspec
+ functiontypes
+ he_math
+-holbenchmark
+ holfunctions_intrinsicop
+ identity
+ if
+diff -ru '--exclude=.git' '--exclude=target' '--exclude=target-docker' /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification/work/candidate-src/tests/golden/STATUS-wam.md /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification-corrected/work/candidate-src/tests/golden/STATUS-wam.md
+--- /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification/work/candidate-src/tests/golden/STATUS-wam.md	2026-12-07 12:31:24.310124746 +0300
++++ /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification-corrected/work/candidate-src/tests/golden/STATUS-wam.md	2026-12-06 15:15:10.880943394 +0300
+@@ -1,6 +1,6 @@
+ # Golden status: wam
+ 
+-Total 103 | PASS 95 | FAIL 1 | TIMEOUT 7 | CRASH 0
++Total 103 | PASS 92 | FAIL 1 | TIMEOUT 8 | CRASH 2
+ 
+ and_or: PASS
+ atomops: PASS
+@@ -34,7 +34,7 @@
+ functionremovalspec: PASS
+ functiontypes: PASS
+ he_math: PASS
+-holbenchmark: PASS
++holbenchmark: TIMEOUT
+ holfunctions_intrinsicop: PASS
+ hyperpose_primes: TIMEOUT
+ identity: PASS
+@@ -79,7 +79,7 @@
+ permutations: TIMEOUT
+ plntest: PASS
+ plntestdirect: PASS
+-python: PASS
++python: CRASH Error: py-call: python-bridge feature not enabled. Rebuild with --features python-bridge 
+ recursive_types: PASS
+ recursive_types2: PASS
+ repr: PASS
+@@ -101,7 +101,7 @@
+ test_alpha_unique_atom: PASS
+ test_string_comments: PASS
+ tests: PASS
+-torch: PASS
++torch: CRASH Error: py-call: python-bridge feature not enabled. Rebuild with --features python-bridge 
+ translatepredicate: PASS
+ twostage: PASS
+ xor: PASS

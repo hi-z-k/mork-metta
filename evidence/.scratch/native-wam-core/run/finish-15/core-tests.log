@@ -1,0 +1,327 @@
+   Compiling wam-core v0.10.0 (/home/hi-z-k/Projects/WAM-Core)
+warning: unused import: `IndexSet`
+  --> src/machine/boot_builtins.rs:18:26
+   |
+18 | use indexmap::{IndexMap, IndexSet};
+   |                          ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `crate::offset_table::CodeIndexOffset`
+  --> src/machine/boot_builtins.rs:29:5
+   |
+29 | use crate::offset_table::CodeIndexOffset;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `append` is never used
+   --> src/machine/heap.rs:664:19
+    |
+572 | impl Heap {
+    | --------- method in this implementation
+...
+664 |     pub(crate) fn append(&mut self, other_heap: &impl SizedHeap) -> Result<(), AllocError> {
+    |                   ^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `drop_term_iterative` is never used
+   --> src/machine/program.rs:569:15
+    |
+569 | pub(crate) fn drop_term_iterative(root: ast::Term) {
+    |               ^^^^^^^^^^^^^^^^^^^
+
+warning: `wam-core` (lib) generated 4 warnings (run `cargo fix --lib -p wam-core` to apply 2 suggestions)
+warning: `wam-core` (lib test) generated 1 warning (1 duplicate)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3m 54s
+     Running unittests src/lib.rs (target/release/deps/wam_core-e2c9dfca07616922)
+
+running 108 tests
+test arena::alloc::tests::float_ptr_cast ... ok
+test arena::alloc::tests::heap_cell_value_const_cast ... ok
+test arena::alloc::tests::heap_put_literal_tests ... ok
+test arena::opt_in_buf_reader::tests::armenian_lorem_ipsum ... ok
+test arena::opt_in_buf_reader::tests::greek_lorem_ipsum ... ok
+test arena::opt_in_buf_reader::tests::cursor_peek_grapheme_matches_bstr ... ok
+test arena::opt_in_buf_reader::tests::greek_string ... ok
+test arena::opt_in_buf_reader::tests::plain_string ... ok
+test arena::opt_in_buf_reader::tests::russian_string ... ok
+test functor_macro::tests::argless_functor ... ok
+test functor_macro::tests::basic_terms ... ok
+test functor_macro::tests::basic_terms_in_heap ... ok
+test functor_macro::tests::functors_with_indexing_code_ptr ... ok
+test functor_macro::tests::functors_with_lists_in_heap ... ok
+test functor_macro::tests::functors_with_strings_in_heap ... ok
+test functor_macro::tests::inlined_atoms ... ok
+test functor_macro::tests::nested_functors ... ok
+test functor_macro::tests::nested_functors_in_heap ... ok
+test functor_macro::tests::predefined_subfunctors ... ok
+test functor_macro::tests::undefined_procedure_functor ... ok
+test heap_iter::tests::heap_stackful_iter_tests ... ok
+test heap_iter::tests::heap_stackful_post_order_iter ... ok
+test arena::opt_in_buf_reader::tests::russian_lorem_ipsum ... ok
+test heap_iter::tests::heap_stackless_iter_tests ... ok
+test heap_iter::tests::heap_stackless_post_order_iter ... ok
+test heap_iter::tests::heap_stackless_post_order_iter_pstr ... ok
+test machine::arithmetic_ops::tests::arith_eval_by_metacall_tests ... ok
+test heap_print::tests::term_printing_tests ... ok
+test machine::boot_builtins::tests::artifact_matches_source ... ok
+test machine::copier::tests::copier_tests ... ok
+test machine::gc::tests::heap_marking_tests ... ok
+test machine::lib_machine::test_count_to_letter_code ... ok
+test machine::lib_machine::tests::add_clauses_cons_cell_term ... ok
+test machine::boot_builtins::tests::builds_and_mutates_machines_independently ... ok
+test machine::lib_machine::tests::add_clauses_list_term ... ok
+test machine::lib_machine::tests::add_clauses_rejects_float ... ok
+test machine::lib_machine::tests::add_clauses_runs ... ok
+test machine::lib_machine::tests::atom_quoting ... ok
+test machine::lib_machine::tests::add_clauses_two_predicates ... ok
+test machine::lib_machine::tests::big_integer ... ok
+test machine::lib_machine::tests::compact_query_regions_preserves_indexed_branching_and_aux_calls ... ok
+test machine::lib_machine::tests::compile_and_reclaim_query_region_shrinks_code_and_keeps_survivors ... ok
+test machine::lib_machine::tests::compile_query_region_rolls_back_partial_predicates_and_code_on_error ... ok
+test machine::lib_machine::tests::complex_results ... ok
+test machine::lib_machine::tests::complicated_term ... ok
+test machine::lib_machine::tests::consult ... ok
+test machine::lib_machine::tests::decoded_lists_preserve_order_at_each_boundary ... ok
+test machine::lib_machine::tests::differentiate_anonymous_variables ... ok
+test machine::lib_machine::tests::dont_return_partial_matches ... ok
+test machine::lib_machine::tests::empty_predicate ... ok
+test machine::lib_machine::tests::dont_return_partial_matches_without_discountiguous ... ok
+test machine::lib_machine::tests::errors_and_exceptions ... ok
+test machine::lib_machine::tests::extension_call_identity_and_errors ... ok
+test machine::lib_machine::tests::extension_call_rejects_cyclic_arguments ... ok
+test machine::lib_machine::tests::extension_call_rejects_variables_and_preserves_term_values ... ok
+test machine::lib_machine::tests::extension_callback_registration_replaces_all_callback_kinds ... ok
+test machine::lib_machine::tests::extension_cursor_preserves_input_variables_across_redo ... ok
+test machine::lib_machine::tests::extension_cursor_panic_restores_query_scope ... ok
+test machine::lib_machine::tests::extension_cursor_releases_on_exhaustion_cut_exception_and_query_drop ... ok
+test machine::lib_machine::tests::failed_add_clauses_preserves_existing_dynamic_clauses ... ok
+test machine::lib_machine::tests::failed_load_preserves_existing_undefined_module_code_index ... ok
+test machine::lib_machine::tests::failed_load_preserves_existing_undefined_user_code_index ... ok
+test machine::lib_machine::tests::failing_query ... ok
+test machine::lib_machine::tests::findall ... ok
+test machine::lib_machine::tests::install_unit_fact_runs ... ok
+test machine::lib_machine::tests::issue_2341 ... ok
+test machine::lib_machine::tests::list_results ... ok
+test machine::lib_machine::tests::module_reload_after_failed_load_preserves_forward_refs ... ok
+test machine::lib_machine::tests::non_existent_predicate_should_not_cause_panic_when_other_predicates_are_defined ... ok
+test machine::lib_machine::tests::order_of_variables_in_binding ... ok
+test machine::lib_machine::tests::programmatic_query ... ok
+test machine::lib_machine::tests::query_iterator_backtracking_when_no_variables ... ok
+test machine::lib_machine::tests::query_iterator_determinism ... ok
+test machine::lib_machine::tests::query_state_drop_unwinds_attr_var_state_and_bounds_hb_to_prev_h ... ok
+test machine::lib_machine::tests::rational_number ... ok
+test machine::lib_machine::tests::repeated_module_loads_keep_heap_and_atoms_stable ... ok
+test machine::lib_machine::tests::repeated_module_loads_keep_loader_state_and_stack_stable ... ok
+test machine::lib_machine::tests::repeated_query_region_eviction_and_deep_terms_plateau_after_warmup ... ok
+test machine::lib_machine::tests::run_predicate_direct_early_exit_and_exception_cleanup ... ok
+test machine::lib_machine::tests::run_predicate_handles_cut_exhaustion_callback_error_and_preserves_host_effects ... ok
+test machine::lib_machine::tests::run_predicate_term_write_failure_matches_query_state_drop_cleanup ... ok
+test machine::lib_machine::tests::typed_extension_callback_preserves_nested_list_exception ... ok
+test machine::mock_wam::tests::is_cyclic_term_tests ... ok
+test machine::mock_wam::tests::test_term_compare ... ok
+test machine::mock_wam::tests::test_unify_with_occurs_check ... ok
+test machine::mock_wam::tests::unify_tests ... ok
+test machine::partial_string::test::pstr_iter_tests ... ok
+test machine::program::tests::iterative_term_drop ... ok
+test machine::stack::tests::stack_tests ... ok
+test machine::lib_machine::tests::typed_extension_callback_throws_supplied_exception_term ... ok
+test machine::streams::test::close_memory_user_output_stream ... ok
+test machine::streams::test::close_memory_user_output_stream_twice ... ok
+test machine::streams::test::close_realiased_stream ... ok
+test machine::streams::test::close_realiased_user_output ... ok
+test machine::streams::test::user_input_channel_stream ... ok
+test machine::streams::test::user_input_string_stream ... ok
+test machine::tests::test_run_module_predicate_restores_registers ... ok
+test machine::streams::test::user_output_callback_stream ... ok
+test machine::tests::test_run_module_predicate_throw ... ok
+test read::host_term_writer_tests::empty_string_decodes_as_empty_list ... ok
+test read::host_term_writer_tests::extension_bindings_preserve_aliases_and_backtracking ... ok
+test read::host_term_writer_tests::extension_fresh_variables_share_identity ... ok
+test read::host_term_writer_tests::extension_registration_replacement_and_unknown_variables ... ok
+test read::host_term_writer_tests::roundtrip_nested_strings_rationals_and_variables ... ok
+test read::host_term_writer_tests::seeded_root_and_nested_variables_reuse_heap_cell ... ok
+test read::host_term_writer_tests::writes_a_compound_term ... ok
+test read::host_term_writer_tests::writes_string_and_rational_terms ... ok
+test read::host_term_writer_tests::roundtrip_root_strings_and_rational ... ok
+
+test result: ok. 108 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.05s
+
+     Running unittests src/bin/scryer-prolog.rs (target/release/deps/scryer_prolog-26997ffada53d9d3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/embedding.rs (target/release/deps/embedding-49178d96c55f91e5)
+
+running 3 tests
+test ancestor_provider_releases_cursors_on_drop_and_error ... ok
+test host_runs_query_and_receives_output ... ok
+test typed_ancestor_frontend_uses_facts_and_swappable_providers ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+
+     Running tests/markup_features.rs (target/release/deps/markup_features-435de57038fce255)
+
+running 3 tests
+test html_feature_controls_parser ... ok
+test disabled_ffi_reports_a_feature_error ... ok
+test xml_feature_controls_parser ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+
+     Running tests/scryer/main.rs (target/release/deps/scryer-f84fa496f59d210a)
+
+running 31 tests
+Testing tests/scryer/cli/src_tests/ffi_locals.md ... ignored
+Testing tests/scryer/cli/issues/goals_multiple_goals.toml ... ok 567ms 487us 989ns
+Testing tests/scryer/cli/src_tests/ground_tests.toml ... ok 670ms 710us 164ns
+test issues::call_0 ... ok
+Testing tests/scryer/cli/issues/display_constraints.toml ... ok 784ms 945us 61ns
+Testing tests/scryer/cli/issues/ignored_constraint.toml ... ok 977ms 771us 816ns
+Testing tests/scryer/cli/issues/do_not_duplicate_path_components.toml ... ok 1s 88ms 787us 879ns
+Testing tests/scryer/cli/issues/ffi_alloc_mismatched_args.md ... ignored
+Testing tests/scryer/cli/src_tests/module_resolution.toml ... ok 568ms 170us 471ns
+Testing tests/scryer/cli/src_tests/acyclic_term_tests.toml ... ok 1s 429ms 600us 688ns
+Testing tests/scryer/cli/src_tests/realias_user_output.toml ... ok 507ms 132us 257ns
+Testing tests/scryer/cli/issues/handle_residual_goal.toml ... ok 918ms 621us 60ns
+test issues::call_qualification ... ok
+Testing tests/scryer/cli/issues/goals_compound_goal.toml ... ok 650ms 573us 303ns
+Testing tests/scryer/cli/src_tests/nth_partial_strings_tests.toml ... ok 749ms 379us 166ns
+Testing tests/scryer/cli/src_tests/alias_dropped_stream.toml ... ok 834ms 161us 64ns
+Testing tests/scryer/cli/src_tests/set_output_alias.toml ... ok 881ms 867us 796ns
+Testing tests/scryer/cli/issues/compilation_bug.toml ... ok 2s 591ms 952us 803ns
+Testing tests/scryer/cli/src_tests/term_variables_tests.toml ... ok 658ms 742us 604ns
+Testing tests/scryer/cli/src_tests/dif_tests.toml ... ok 982ms 980us 17ns
+test issues::discussion3359 ... ok
+Testing tests/scryer/cli/issues/op3.toml ... ok 663ms 616us 252ns
+Testing tests/scryer/cli/src_tests/setup_call_cleanup_process.toml ... ok 888ms 517us 307ns
+Testing tests/scryer/cli/src_tests/when_tests.toml ... ok 805ms 275us 589ns
+test issues::issue2725_dcg_without_module ... ok
+Testing tests/scryer/cli/issues/os_argv-no-final--.toml ... ok 797ms 655us 108ns
+test issues::issue2914_current_prolog_flag_shared_var ... ok
+Testing tests/scryer/cli/src_tests/arithmetic.toml ... ok 1s 341ms 677us 922ns
+Testing tests/scryer/cli/issues/os_argv.toml ... ok 727ms 399us 763ns
+test issues::issue3262_read_from_stdin_no_newline ... ok
+Testing tests/scryer/cli/issues/set_input_from_input_file_stream.toml ... ok 549ms 606us 113ns
+test issues::issue3370_current_predicate_call ... ok
+Testing tests/scryer/cli/issues/issue_3048.md:4 ... ok 561ms 28us 712ns
+Testing tests/scryer/cli/issues/issue_3048.md:9 ... ok 907ms 977us 769ns
+Testing tests/scryer/cli/issues/issue_3048.md:14 ... ok 802ms 227us 954ns
+Testing tests/scryer/cli/issues/issue_3048.md:19 ... ok 564ms 60us 817ns
+Testing tests/scryer/cli/issues/issue_3048.md:24 ... ok 883ms 571us 148ns
+Testing tests/scryer/cli/issues/issue_3048.md:29 ... ok 1s 42ms 285us 776ns
+Testing tests/scryer/cli/issues/issue_3048.md:34 ... ok 533ms 522us 443ns
+Testing tests/scryer/cli/issues/singleton_warning.toml ... ok 780ms 884us 43ns
+Testing tests/scryer/cli/src_tests/all_modules.toml ... ok 4s 394ms 668us 834ns
+Testing tests/scryer/cli/src_tests/double_bar_codes.toml ... ok 795ms 653us 794ns
+ls: cannot access 'delete_directory_test': No such file or directory
+ls: cannot access 'delete_directory_test': No such file or directory
+test issues::issue_delete_directory ... ok
+Testing tests/scryer/cli/issues/issue_3370.md:4 ... ok 554ms 630us 103ns
+Testing tests/scryer/cli/issues/issue_3370.md:11 ... ok 878ms 966us 236ns
+Testing tests/scryer/cli/issues/issue_3370.md:20 ... ok 734ms 628us 336ns
+Testing tests/scryer/cli/issues/issue_3370.md:25 ... ok 750ms 512us 621ns
+Testing tests/scryer/cli/issues/issue_3370.md:30 ... ok 711ms 990us 313ns
+Testing tests/scryer/cli/issues/issue_3370.md:37 ... ok 509ms 372us 381ns
+Testing tests/scryer/cli/issues/issue_3370.md:41 ... ok 741ms 381us 11ns
+Testing tests/scryer/cli/issues/issue_3370.md:45 ... ok 733ms 960us 798ns
+Testing tests/scryer/cli/issues/issue_3370.md:49 ... ok 756ms 429us 382ns
+Testing tests/scryer/cli/issues/issue_3370.md:60 ... ok 666ms 676us 181ns
+Testing tests/scryer/cli/issues/no_stutter.toml ... ok 549ms 918us 53ns
+Testing tests/scryer/cli/unix/process.md:2 ... ok 826ms 457us 516ns
+Testing tests/scryer/cli/unix/process.md:8 ... ok 868ms 969us 628ns
+Testing tests/scryer/cli/unix/process.md:13 ... ok 945ms 302us 892ns
+Testing tests/scryer/cli/unix/process.md:18 ... ok 799ms 66us 122ns
+Testing tests/scryer/cli/unix/process.md:26 ... ok 772ms 308us 91ns
+Testing tests/scryer/cli/src_tests/double_bar_tests.toml ... ok 842ms 246us 477ns
+ls: cannot access 'delete_file_test': No such file or directory
+ls: cannot access 'delete_file_test': No such file or directory
+test issues::issue_delete_file ... ok
+Testing tests/scryer/cli/issues/occurs_check_flag.toml ... ok 645ms 463us 803ns
+Testing tests/scryer/cli/issues/occurs_check_flag2.toml ... ok 577ms 438us 103ns
+Testing tests/scryer/cli/issues/not_supported_dcg_constructs.toml ... ok 771ms 15us 222ns
+test issues::issue_directory_exists ... ok
+ls: cannot access 'directory_files_test_parent': No such file or directory
+test issues::issue_directory_files ... ok
+Testing tests/scryer/cli/src_tests/process.md:2 ... ok 756ms 110us 711ns
+Testing tests/scryer/cli/src_tests/process.md:8 ... ok 636ms 480us 103ns
+Testing tests/scryer/cli/src_tests/process.md:14 ... ok 842ms 94us 308ns
+Testing tests/scryer/cli/src_tests/process.md:20 ... ok 685ms 497us 730ns
+Testing tests/scryer/cli/src_tests/process.md:26 ... ok 797ms 180us 727ns
+Testing tests/scryer/cli/src_tests/process.md:32 ... ok 1s 69ms 404us 376ns
+Testing tests/scryer/cli/src_tests/process.md:38 ... ok 924ms 485us 241ns
+Testing tests/scryer/cli/src_tests/process.md:44 ... ok 839ms 77us 356ns
+Testing tests/scryer/cli/src_tests/process.md:50 ... ok 647ms 345us 144ns
+Testing tests/scryer/cli/src_tests/process.md:56 ... ok 629ms 588us 572ns
+file_copy_test_source
+file_copy_test_destination
+test issues::issue_file_copy ... ok
+Testing tests/scryer/cli/src_tests/double_bar_syntax_errors.md:6 ... ok 602ms 344us 701ns
+Testing tests/scryer/cli/src_tests/double_bar_syntax_errors.md:12 ... ok 857ms 319us 987ns
+Testing tests/scryer/cli/src_tests/double_bar_syntax_errors.md:18 ... ok 574ms 661us 406ns
+Testing tests/scryer/cli/src_tests/double_bar_syntax_errors.md:24 ... ok 594ms 938us 718ns
+Testing tests/scryer/cli/src_tests/double_bar_syntax_errors.md:30 ... ok 469ms 517us 987ns
+test issues::issue_file_exists ... ok
+test issues::issue_file_size ... ok
+test issues::issue_file_time ... ok
+Testing tests/scryer/cli/issues/issue_3300.md:4 ... ok 629ms 747us 173ns
+Testing tests/scryer/cli/issues/issue_3300.md:12 ... ok 874ms 825us 669ns
+Testing tests/scryer/cli/issues/issue_3300.md:20 ... ok 914ms 520us 731ns
+Testing tests/scryer/cli/issues/issue_3300.md:28 ... ok 582ms 54us 49ns
+Testing tests/scryer/cli/issues/issue_3300.md:36 ... ok 411ms 712us 79ns
+Testing tests/scryer/cli/issues/issue_3300.md:44 ... ok 469ms 782us 922ns
+Testing tests/scryer/cli/issues/issue_3300.md:52 ... ok 462ms 201us 11ns
+Testing tests/scryer/cli/issues/issue_3300.md:60 ... ok 354ms 59us 594ns
+Testing tests/scryer/cli/issues/issue_3300.md:68 ... ok 403ms 709us 788ns
+test issues::issue_make_directory ... ok
+test issues::issue_make_directory_path ... ok
+Testing tests/scryer/cli/src_tests/custom_toplevel.md:7 ... ok 541ms 959us 35ns
+Testing tests/scryer/cli/src_tests/custom_toplevel.md:14 ... ok 608ms 171us 359ns
+Testing tests/scryer/cli/src_tests/custom_toplevel.md:22 ... ok 651ms 524us 353ns
+Testing tests/scryer/cli/src_tests/custom_toplevel.md:31 ... ok 851ms 203us 513ns
+Testing tests/scryer/cli/src_tests/custom_toplevel.md:40 ... ok 589ms 686us 681ns
+Testing tests/scryer/cli/src_tests/custom_toplevel.md:49 ... ok 765ms 472us 766ns
+Testing tests/scryer/cli/src_tests/custom_toplevel.md:58 ... ok 543ms 189us 931ns
+Testing tests/scryer/cli/src_tests/custom_toplevel.md:68 ... ok 517ms 563us 374ns
+Testing tests/scryer/cli/src_tests/custom_toplevel.md:77 ... ok 520ms 66us 876ns
+Testing tests/scryer/cli/src_tests/custom_toplevel.md:87 ... ok 469ms 89us 600ns
+Testing tests/scryer/cli/src_tests/custom_toplevel.md:96 ... ok 426ms 368us 271ns
+Testing tests/scryer/cli/src_tests/custom_toplevel.md:109 ... ok 369ms 97us 143ns
+Testing tests/scryer/cli/src_tests/custom_toplevel.md:118 ... ok 472ms 994us 206ns
+test issues::issue_path_canonical ... ok
+rename_file_test_renamed
+test issues::issue_rename_file ... ok
+Testing tests/scryer/cli/src_tests/directive_errors.md:2 ... ok 1s 29ms 821us 833ns
+Testing tests/scryer/cli/src_tests/directive_errors.md:8 ... ok 900ms 501us 387ns
+Testing tests/scryer/cli/src_tests/directive_errors.md:14 ... ok 585ms 817us 642ns
+Testing tests/scryer/cli/src_tests/directive_errors.md:20 ... ok 636ms 591us 388ns
+Testing tests/scryer/cli/src_tests/directive_errors.md:26 ... ok 842ms 12us 557ns
+Testing tests/scryer/cli/src_tests/directive_errors.md:32 ... ok 819ms 361us 806ns
+Testing tests/scryer/cli/src_tests/directive_errors.md:38 ... ok 770ms 695us 579ns
+Testing tests/scryer/cli/src_tests/directive_errors.md:44 ... ok 554ms 917us 901ns
+Testing tests/scryer/cli/src_tests/directive_errors.md:51 ... ok 458ms 960us 900ns
+Testing tests/scryer/cli/src_tests/directive_errors.md:58 ... ok 407ms 949us 456ns
+Testing tests/scryer/cli/src_tests/directive_errors.md:65 ... ok 478ms 545us 768ns
+Testing tests/scryer/cli/src_tests/directive_errors.md:72 ... ok 432ms 156us 418ns
+Testing tests/scryer/cli/src_tests/directive_errors.md:78 ... ok 361ms 6us 16ns
+Testing tests/scryer/cli/src_tests/directive_errors.md:84 ... ok 362ms 99us 28ns
+Testing tests/scryer/cli/src_tests/directive_errors.md:90 ... ok 551ms 617us 822ns
+Testing tests/scryer/cli/src_tests/directive_errors.md:96 ... ok 334ms 714us 40ns
+Testing tests/scryer/cli/src_tests/directive_errors.md:103 ... ok 311ms 485us 641ns
+test cli_tests ... ok
+test issues::load_context_unreachable ... ok
+test src_tests::builtins ... ok
+test src_tests::call_with_inference_limit ... ok
+test src_tests::clpz_load ... ok
+test src_tests::facts ... ok
+test src_tests::hello_world ... ok
+test src_tests::iso_conformity_tests ... ok
+test src_tests::predicates ... ok
+test src_tests::rules ... ok
+test src_tests::setup_call_cleanup_load ... ok
+test src_tests::syntax_error ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.42s
+

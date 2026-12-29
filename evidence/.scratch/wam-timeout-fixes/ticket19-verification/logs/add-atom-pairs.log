@@ -1,0 +1,6 @@
+add-atom-20k	p1	baseline	exit=0	wall=1.055s	cpu=1.109s	rss=65940KiB	stdout=[done] | [20000]
+add-atom-20k	p1	candidate	exit=0	wall=0.616s	cpu=0.675s	rss=55324KiB	stdout=[done] | [20000]
+add-atom-20k	p2	candidate	exit=0	wall=0.603s	cpu=0.663s	rss=55096KiB	stdout=[done] | [20000]
+add-atom-20k	p2	baseline	exit=0	wall=1.053s	cpu=1.106s	rss=68120KiB	stdout=[done] | [20000]
+add-atom-20k	p3	baseline	exit=0	wall=1.085s	cpu=1.140s	rss=68156KiB	stdout=[done] | [20000]
+add-atom-20k	p3	candidate	exit=0	wall=0.609s	cpu=0.670s	rss=55676KiB	stdout=[done] | [20000]

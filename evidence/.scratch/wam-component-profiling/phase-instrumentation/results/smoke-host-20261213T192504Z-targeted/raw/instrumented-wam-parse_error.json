@@ -1,0 +1,76 @@
+{
+  "kind": "instrumented",
+  "backend": "wam",
+  "probe": "parse_error",
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    ".scratch/wam-component-profiling/phase-instrumentation/target-instrumented-host/release/mork-metta",
+    "--wam",
+    ".scratch/wam-component-profiling/phase-instrumentation/inputs/parse_error.metta"
+  ],
+  "exit_code": 1,
+  "stdout": "",
+  "stderr_raw": "{\"schema\":\"wam.phase_sample.v1\",\"kind\":\"phase_sample\",\"run_id\":\"targeted-20261213T192504Z\",\"git_rev\":\"eec065fe5f473517fd6dd8c9466b2ebdcd11fac1\",\"backend\":\"wam\",\"binary\":\"instrumented\",\"probe\":\"parse_error\",\"input_sha256\":\"6385e3bcd9a682a9b635b68271d41316393bd3e2b5157acf92cac52a18fa9c0a\",\"exit_code\":1,\"timed_out\":false,\"partial\":true,\"phase_profile_present\":true,\"stdout_sha256\":null,\"stderr_sha256\":null,\"phases\":{\"Startup\":{\"ns\":0,\"calls\":0,\"segments\":0},\"SourceRead\":{\"ns\":0,\"calls\":0,\"segments\":0},\"Parse\":{\"ns\":51441,\"calls\":1,\"segments\":1},\"LoadCompileInstall\":{\"ns\":0,\"calls\":0,\"segments\":0},\"QueryLowerCompile\":{\"ns\":0,\"calls\":0,\"segments\":0},\"Execute\":{\"ns\":0,\"calls\":0,\"segments\":0},\"Format\":{\"ns\":0,\"calls\":0,\"segments\":0}}}\nError: unexpected end of input inside S-expression\n",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "c7195c3bab8b9180183e2c84bbab6d5e480956abb810def8c55a76d52dadb65a",
+  "wall_ns": 9211524,
+  "phase": {
+    "schema": "wam.phase_sample.v1",
+    "kind": "phase_sample",
+    "run_id": "targeted-20261213T192504Z",
+    "git_rev": "eec065fe5f473517fd6dd8c9466b2ebdcd11fac1",
+    "backend": "wam",
+    "binary": "instrumented",
+    "probe": "parse_error",
+    "input_sha256": "6385e3bcd9a682a9b635b68271d41316393bd3e2b5157acf92cac52a18fa9c0a",
+    "exit_code": 1,
+    "timed_out": false,
+    "partial": true,
+    "phase_profile_present": true,
+    "stdout_sha256": null,
+    "stderr_sha256": null,
+    "phases": {
+      "Startup": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "SourceRead": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "Parse": {
+        "ns": 51441,
+        "calls": 1,
+        "segments": 1
+      },
+      "LoadCompileInstall": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "QueryLowerCompile": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "Execute": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "Format": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      }
+    }
+  },
+  "stderr_other": [
+    "Error: unexpected end of input inside S-expression"
+  ],
+  "note": "parse/load error: malformed syntax"
+}

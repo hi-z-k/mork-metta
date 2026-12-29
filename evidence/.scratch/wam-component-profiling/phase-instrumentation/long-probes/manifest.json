@@ -1,0 +1,36 @@
+{
+  "schema": "wam.phase_long_probes.manifest.v1",
+  "timeout_s": 120,
+  "cases": [
+    {
+      "id": "inc_rule_20000",
+      "input_file": "inputs/inc_rule_20000.metta",
+      "shape": "inc_rule_distinct_queries",
+      "input_sha256": "d1be8b6b351e282d8e7e9a615ecc268c9ee6cd3145bd00ab5ff37e5fa8a02c84",
+      "input_bytes": 248916,
+      "expected_count": 20000,
+      "expected_multiset_sha256": "ddfc6ea37213438c9cf11ac073cd60d803ecc2f984fb54f6024c8adb8513f21b",
+      "expected_ordered_sha256": "ddfc6ea37213438c9cf11ac073cd60d803ecc2f984fb54f6024c8adb8513f21b"
+    },
+    {
+      "id": "join_none_20000",
+      "input_file": "inputs/join_none_20000.metta",
+      "shape": "join_all_fail_unique_facts",
+      "input_sha256": "05c3314f0c4ce88780605cfc13df1324922d1d88cc00c0eabfc00177d033d7f7",
+      "input_bytes": 208974,
+      "expected_count": 0,
+      "expected_multiset_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "expected_ordered_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "broad_match_20000",
+      "input_file": "inputs/broad_match_20000.metta",
+      "shape": "broad_match_selective_unique_facts",
+      "input_sha256": "823c22cbc31059cc67522874c53c9fda3262b2e943ea6dc019aadc1c05a9e030",
+      "input_bytes": 248933,
+      "expected_count": 2000,
+      "expected_multiset_sha256": "5ecc73cf9ed22b90cbd04472d6f204871eb4c246aba1493890e1170fc2496de2",
+      "expected_ordered_sha256": "5ecc73cf9ed22b90cbd04472d6f204871eb4c246aba1493890e1170fc2496de2"
+    }
+  ]
+}

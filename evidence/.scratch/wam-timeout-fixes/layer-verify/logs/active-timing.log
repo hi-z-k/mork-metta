@@ -1,0 +1,13 @@
+herdr-heavy: another heavy job holds the lock - waiting...
+1 baseline peano_K150 5187640167
+1 baseline permutations_K6 1801539476
+1 baseline scale-100000-load 3725875289
+1 prototype peano_K150 5354778598
+1 prototype permutations_K6 1867111161
+1 prototype scale-100000-load 4070142380
+2 baseline peano_K150 5232974454
+2 baseline permutations_K6 1750741778
+2 baseline scale-100000-load 3672761480
+2 prototype peano_K150 5027461515
+2 prototype permutations_K6 1615366464
+2 prototype scale-100000-load 3666495264

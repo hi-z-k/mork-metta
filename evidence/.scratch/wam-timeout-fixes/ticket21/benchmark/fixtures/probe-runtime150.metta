@@ -1,0 +1,6 @@
+(= (make $n) (if (== $n 0) Z (S (make (- $n 1)))))
+(= (hits $x $n) (if (== $n 0) done (let $_ (collapse (once (match &self (num $x) $x))) (hits $x (- $n 1)))))
+(= (probe $x $n) (if (== $n 0) done (let* (($a (hits $x 149)) ($b (collapse (once (match &self (num (S $x)) $x))))) (probe $x (- $n 1)))))
+!(let $x (make 150) (let $_ (add-atom &self (num $x)) (test (length (collapse (once (match &self (num $x) $x)))) 1)))
+!(let $x (make 150) (test (length (collapse (once (match &self (num (S $x)) $x)))) 0))
+!(let $x (make 150) (probe $x 75))

@@ -1,0 +1,20 @@
+67f2e9d7afb6dfa6d1273d14c1f7112b52e945ad
+09d4fc844fc68fed0287fa3512d58a6d9ca9b7bf
+553d2d2df358968f319744be7e5668a306ff7fd7
+rustc 1.98.0 (88d9e12ae 2026-08-18)
+binary: rustc
+commit-hash: 88d9e12ae178fab0fb5cc050a94da85685d449ea
+commit-date: 2026-08-18
+host: x86_64-unknown-linux-gnu
+release: 1.98.0
+LLVM version: 22.1.8
+28d90c1c74917c09a6b98b6a86b22c57661d4b7b5148c732681adf96d6fb8f91  Cargo.lock
+eb123ecae88afc176253b20a4403935c4cb625b6ac0749733a31593b43bbad26  ../WAM-Core/Cargo.lock
+aa0b72736e6bdf945dab8b14dba382a010717fff434010760b0972347a685c78  .scratch/native-wam-core/run/startup-15/../bin/reviewed
+3681ff8c03425e3dffa9d48966c62d98b60d8ee654202fe37f8b38fe685887b6  .scratch/native-wam-core/run/startup-15/phases-baseline
+powersave
+6b907d6255f343da2b119494549ec04393e05fa78cedcd88945f2fa6ce49b6d6  /home/hi-z-k/Projects/mork-metta/target/release/mork-metta
+4ac7d7c313111644d59bc75ff9d5350803a542ccf95e8f20bf6cef675c9d7a2f  /home/hi-z-k/Projects/mork-metta/.scratch/native-wam-core/run/startup-15/phases-candidate
+e2151c93efd2b2a1401fd4a2f80dd22680856bd47116d50d8bf2f1943695a9ba  -
+6b907d6255f343da2b119494549ec04393e05fa78cedcd88945f2fa6ce49b6d6  .scratch/native-wam-core/run/startup-15/candidate-cli
+94366a7ff0e756baf2c4eae406cabe503ff3163b

@@ -1,0 +1,46 @@
+   Compiling scryer-prolog v0.10.0 (/home/hi-z-k/Projects/mork-metta/vendor/scryer-prolog)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.60s
+     Running unittests src/lib.rs (target/debug/deps/scryer_prolog-e2c9197b146a568e)
+
+running 1 test
+
+thread 'machine::lib_machine::tests::probe_module_reload_after_failure' (1908895) panicked at src/raw_block.rs:322:9:
+Shrink cannot grow: new_size = 208 > allocated = 192
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/panicking.rs:679:5
+   1: core::panicking::panic_fmt
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/panicking.rs:80:14
+   2: <scryer_prolog::raw_block::RawBlock<scryer_prolog::machine::stack::Stack>>::shift_back
+             at ./src/raw_block.rs:322:9
+   3: <scryer_prolog::machine::stack::Stack>::truncate
+             at ./src/machine/stack.rs:287:18
+   4: <scryer_prolog::machine::machine_state::MachineState>::deallocate
+             at ./src/machine/machine_state_impl.rs:984:24
+   5: <scryer_prolog::machine::Machine>::dispatch_loop
+             at ./src/machine/dispatch.rs:1521:64
+   6: <scryer_prolog::machine::Machine>::run_module_predicate
+             at ./src/machine/mod.rs:273:34
+   7: <scryer_prolog::machine::Machine>::load_file
+             at ./src/machine/mod.rs:303:14
+   8: <scryer_prolog::machine::Machine>::load_module_string::<&str>
+             at ./src/machine/lib_machine/mod.rs:590:14
+   9: scryer_prolog::machine::lib_machine::tests::probe_module_reload_after_failure
+             at ./src/machine/lib_machine/tests.rs:1308:4
+  10: scryer_prolog::machine::lib_machine::tests::probe_module_reload_after_failure::{closure#0}
+             at ./src/machine/lib_machine/tests.rs:1304:39
+  11: <scryer_prolog::machine::lib_machine::tests::probe_module_reload_after_failure::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ops/function.rs:250:5
+  12: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+test machine::lib_machine::tests::probe_module_reload_after_failure ... FAILED
+
+failures:
+
+failures:
+    machine::lib_machine::tests::probe_module_reload_after_failure
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 78 filtered out; finished in 9.21s
+
+error: test failed, to rerun pass `--lib`

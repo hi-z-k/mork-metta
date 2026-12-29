@@ -1,0 +1,717 @@
+--------------------------------------------------------------------------------
+Profile data file '/bench/callgrind-01/compatible.comp_c5_space_exact_5000.wam.callgrind' (creator: callgrind-3.19.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 271515801
+Trigger: Program termination
+Profiled target:  /bench/target-callgrind/release/mork-metta --wam /bench/inputs/comp_c5_space_exact_5000.metta (PID 45, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       90
+Include dirs:     
+User annotated:   
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir                     
+--------------------------------------------------------------------------------
+1,521,254,627 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                    file:function
+--------------------------------------------------------------------------------
+172,156,866 (11.32%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/dispatch.rs:<wam_core::machine::Machine>::dispatch_loop [/bench/target-callgrind/release/mork-metta]
+ 46,884,497 ( 3.08%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/index.rs:<wam_core::machine::Machine>::dispatch_loop
+ 43,651,483 ( 2.87%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state.rs:<wam_core::machine::Machine>::dispatch_loop
+ 36,492,632 ( 2.40%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::dispatch_loop
+ 26,752,025 ( 1.76%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/sparse.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::next_state_unchecked [/bench/target-callgrind/release/mork-metta]
+ 23,422,576 ( 1.54%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 22,288,217 ( 1.47%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/uint_macros.rs:<wam_core::machine::Machine>::dispatch_loop
+ 21,857,215 ( 1.44%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::Machine>::dispatch_loop
+ 21,831,072 ( 1.44%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:bstr::unicode::grapheme::decode_grapheme [/bench/target-callgrind/release/mork-metta]
+ 16,913,759 ( 1.11%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/heap_iter.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>>::follow [/bench/target-callgrind/release/mork-metta]
+ 16,683,665 ( 1.10%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::next_clause_applicable [/bench/target-callgrind/release/mork-metta]
+ 16,584,263 ( 1.09%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<wam_core::machine::Machine>::dispatch_loop
+ 15,247,945 ( 1.00%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal
+ 10,952,501 ( 0.72%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::Machine>::dispatch_loop
+ 10,521,848 ( 0.69%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal [/bench/target-callgrind/release/mork-metta]
+ 10,459,067 ( 0.69%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/indexing_iter.rs:<wam_core::indexing_iter::IndexingLineIter>::next::<<wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#0}> [/bench/target-callgrind/release/mork-metta]
+  9,852,898 ( 0.65%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_sdallocx [/bench/target-callgrind/release/mork-metta]
+  9,807,244 ( 0.64%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/search.rs:regex_automata::dfa::search::find_fwd::<&regex_automata::dfa::sparse::DFA<&[u8]>> [/bench/target-callgrind/release/mork-metta]
+  9,201,019 ( 0.60%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/iter/range.rs:<wam_core::machine::stack::Stack>::allocate_or_frame
+  9,124,800 ( 0.60%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/stack.rs:<wam_core::machine::stack::Stack>::allocate_or_frame [/bench/target-callgrind/release/mork-metta]
+  8,937,177 ( 0.59%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/cache_bin.h:_rjem_sdallocx
+  8,915,094 ( 0.59%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::trail [/bench/target-callgrind/release/mork-metta]
+  8,877,623 ( 0.58%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<wam_core::machine::Machine>::dispatch_loop
+  8,762,918 ( 0.58%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_calloc [/bench/target-callgrind/release/mork-metta]
+  8,577,149 ( 0.56%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::machine_state::MachineState>::bind
+  8,428,728 ( 0.55%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/macros.rs:<wam_core::machine::Machine>::dispatch_loop
+  8,139,151 ( 0.54%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/iter/range.rs:<wam_core::machine::stack::Stack>::allocate_and_frame
+  7,843,506 ( 0.52%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/hash/sip.rs:<core::hash::sip::Hasher<core::hash::sip::Sip13Rounds> as core::hash::Hasher>::write [/bench/target-callgrind/release/mork-metta]
+  7,537,028 ( 0.50%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::skip_grapheme [/bench/target-callgrind/release/mork-metta]
+  7,231,301 ( 0.48%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/lib.rs:<wam_core::machine::stack::Stack>::allocate_or_frame
+  7,181,440 ( 0.47%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/tikv-jemallocator-0.6.1/src/lib.rs:__rustc::__rust_dealloc [/bench/target-callgrind/release/mork-metta]
+  7,090,145 ( 0.47%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/indexing_scan.rs:wam_core::machine::indexing_scan::switch_on_term_ptr::<wam_core::types::HeapCellValue, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#1}, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#2}> [/bench/target-callgrind/release/mork-metta]
+  7,021,108 ( 0.46%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/iter/range.rs:<wam_core::machine::Machine>::dispatch_loop
+  6,826,017 ( 0.45%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/compact_str-0.10.0/src/repr/mod.rs:<compact_str::repr::Repr>::push_str [/bench/target-callgrind/release/mork-metta]
+  6,671,510 ( 0.44%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/arena.c:_rjem_je_arena_ralloc [/bench/target-callgrind/release/mork-metta]
+  6,571,637 ( 0.43%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::unwind_trail [/bench/target-callgrind/release/mork-metta]
+  6,406,621 ( 0.42%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/const_ptr.rs:<wam_core::machine::Machine>::dispatch_loop
+  6,367,052 ( 0.42%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/index.rs:<wam_core::machine::Machine>::next_clause_applicable
+  6,301,142 ( 0.41%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/cache_bin.h:_rjem_malloc
+  6,275,265 ( 0.41%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVecInner>::finish_grow [/bench/target-callgrind/release/mork-metta]
+  6,155,400 ( 0.40%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/stack.rs:<wam_core::machine::stack::Stack>::allocate_and_frame [/bench/target-callgrind/release/mork-metta]
+  6,021,133 ( 0.40%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/heap.rs:<wam_core::machine::Machine>::dispatch_loop
+  5,983,269 ( 0.39%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::indexing_iter::IndexingLineIter>::next::<<wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#0}>
+  5,975,994 ( 0.39%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/opt_in_buf_reader.rs:<core::io::cursor::Cursor<&str> as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme [/bench/target-callgrind/release/mork-metta]
+  5,924,901 ( 0.39%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::machine::Machine>::dispatch_loop
+  5,854,528 ( 0.38%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/iterators.rs:<wam_core::iterators::FactIterator as core::iter::traits::iterator::Iterator>::next [/bench/target-callgrind/release/mork-metta]
+  5,770,974 ( 0.38%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/index.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::next_state_unchecked
+  5,637,953 ( 0.37%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/lib.rs:<wam_core::machine::stack::Stack>::allocate_and_frame
+  5,474,880 ( 0.36%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/const_ptr.rs:<wam_core::machine::stack::Stack>::allocate_or_frame
+  5,205,940 ( 0.34%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/indexing_scan.rs:<wam_core::machine::Machine>::dispatch_loop
+  5,140,164 ( 0.34%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/raw_block.rs:<wam_core::machine::Machine>::dispatch_loop
+  5,023,680 ( 0.33%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:do_rallocx [/bench/target-callgrind/release/mork-metta]
+  4,954,828 ( 0.33%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/cmp.rs:<wam_core::machine::stack::Stack>::allocate_or_frame
+  4,717,898 ( 0.31%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/compact_str-0.10.0/src/repr/inline.rs:<core::io::cursor::Cursor<&str> as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme
+  4,698,740 ( 0.31%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/raw.rs:<wam_core::machine::Machine>::dispatch_loop
+  4,691,555 ( 0.31%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::bind [/bench/target-callgrind/release/mork-metta]
+  4,636,245 ( 0.30%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/cmp.rs:<wam_core::machine::Machine>::dispatch_loop
+  4,581,824 ( 0.30%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::scan_for_layout [/bench/target-callgrind/release/mork-metta]
+  4,405,379 ( 0.29%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/jemalloc_internal_inlines_c.h:_rjem_malloc [/bench/target-callgrind/release/mork-metta]
+  4,368,081 ( 0.29%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/tikv-jemallocator-0.6.1/src/lib.rs:__rustc::__rust_alloc [/bench/target-callgrind/release/mork-metta]
+  4,286,848 ( 0.28%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal
+  4,115,570 ( 0.27%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  4,104,510 ( 0.27%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/arena.c:_rjem_je_arena_cache_bin_fill_small [/bench/target-callgrind/release/mork-metta]
+  4,055,566 ( 0.27%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::Machine>::dispatch_loop
+  4,033,167 ( 0.27%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/automaton.rs:regex_automata::dfa::search::find_fwd::<&regex_automata::dfa::sparse::DFA<&[u8]>>
+  4,029,744 ( 0.26%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/cmp.rs:<wam_core::machine::stack::Stack>::allocate_and_frame
+  4,002,673 ( 0.26%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::next_token [/bench/target-callgrind/release/mork-metta]
+  3,968,748 ( 0.26%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::types::HeapCellValue>::syntactic_eq
+  3,963,720 ( 0.26%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/arena.c:_rjem_je_arena_ralloc_no_move [/bench/target-callgrind/release/mork-metta]
+  3,834,268 ( 0.25%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal
+  3,833,790 ( 0.25%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/tsd.h:_rjem_calloc
+  3,812,565 ( 0.25%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>>::follow
+  3,810,858 ( 0.25%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/lib.rs:<wam_core::machine::Machine>::dispatch_loop
+  3,693,240 ( 0.24%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/const_ptr.rs:<wam_core::machine::stack::Stack>::allocate_and_frame
+  3,690,846 ( 0.24%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/forms.rs:<wam_core::types::HeapCellValue>::syntactic_eq [/bench/target-callgrind/release/mork-metta]
+  3,581,368 ( 0.24%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/sz.h:_rjem_sdallocx
+  3,556,215 ( 0.23%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_insts.rs:<wam_core::arena::stream_insts::StaticStringStream as wam_core::arena::opt_in_buf_reader::GraphemeRead>::peek_grapheme [/bench/target-callgrind/release/mork-metta]
+  3,556,189 ( 0.23%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:<wam_core::arena::stream_insts::StaticStringStream as wam_core::arena::opt_in_buf_reader::GraphemeRead>::peek_grapheme
+  3,548,785 ( 0.23%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::read_s [/bench/target-callgrind/release/mork-metta]
+  3,495,279 ( 0.23%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/repr.rs:<dashu_int::repr::Repr as core::clone::Clone>::clone [/bench/target-callgrind/release/mork-metta]
+  3,406,918 ( 0.22%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/push_pop.rs:<wam_core::machine::Machine>::dispatch_loop
+  3,273,785 ( 0.22%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/compact_str-0.10.0/src/repr/mod.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::scan_for_layout
+  3,193,680 ( 0.21%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/raw_block.rs:<wam_core::machine::stack::Stack>::allocate_or_frame
+  3,091,830 ( 0.20%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/indexing_iter.rs:<wam_core::machine::Machine>::dispatch_loop
+  3,036,628 ( 0.20%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/parser.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_layout::Stream>>::read_term [/bench/target-callgrind/release/mork-metta]
+  2,921,472 ( 0.19%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/codegen.rs:<wam_core::codegen::CodeGenerator>::compile_seq [/bench/target-callgrind/release/mork-metta]
+  2,889,350 ( 0.19%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/raw.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal
+  2,829,981 ( 0.19%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>>::follow
+  2,829,739 ( 0.19%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/offset_table.rs:<wam_core::machine::Machine>::dispatch_loop
+  2,746,744 ( 0.18%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::machine::machine_state::MachineState>::bind
+  2,740,736 ( 0.18%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/result.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::skip_grapheme
+  2,711,318 ( 0.18%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/indexing_scan.rs:<wam_core::indexing_iter::IndexingLineIter>::next::<<wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#0}>
+  2,694,321 ( 0.18%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/raw.rs:wam_core::machine::indexing_scan::switch_on_term_ptr::<wam_core::types::HeapCellValue, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#1}, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#2}>
+  2,654,325 ( 0.17%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/macros.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal
+  2,609,286 ( 0.17%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/forms.rs:<wam_core::types::HeapCellValue>::syntactic_hash::<fxhash::FxHasher> [/bench/target-callgrind/release/mork-metta]
+  2,601,644 ( 0.17%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/control/bitmask.rs:wam_core::machine::indexing_scan::switch_on_term_ptr::<wam_core::types::HeapCellValue, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#1}, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#2}>
+  2,563,819 ( 0.17%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/result.rs:<wam_core::machine::Machine>::dispatch_loop
+  2,553,012 ( 0.17%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::types::HeapCellValue>::syntactic_eq
+  2,541,879 ( 0.17%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_fixnum [/bench/target-callgrind/release/mork-metta]
+  2,516,208 ( 0.17%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/compact_str-0.10.0/src/repr/mod.rs:<core::io::cursor::Cursor<&str> as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme
+  2,490,424 ( 0.16%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/sz.h:_rjem_malloc
+  2,490,385 ( 0.16%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/macros.rs:<wam_core::indexing_iter::IndexingLineIter>::next::<<wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#0}>
+  2,475,875 ( 0.16%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/compact_str-0.10.0/src/repr/inline.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::scan_for_layout
+  2,464,638 ( 0.16%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/cache_bin.h:_rjem_calloc
+  2,464,551 ( 0.16%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/sz.h:_rjem_calloc
+  2,438,075 ( 0.16%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/rtree.h:tcache_bin_flush_edatas_lookup.constprop.0
+  2,398,144 ( 0.16%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_layout.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::skip_grapheme
+  2,372,315 ( 0.16%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/sz.h:_rjem_je_arena_ralloc_no_move
+  2,349,064 ( 0.15%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/mod.rs:bstr::unicode::grapheme::decode_grapheme
+  2,324,617 ( 0.15%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::atom_table::Atom>::as_str [/bench/target-callgrind/release/mork-metta]
+  2,289,857 ( 0.15%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/uint_macros.rs:<alloc::raw_vec::RawVecInner>::finish_grow
+  2,260,656 ( 0.15%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_realloc [/bench/target-callgrind/release/mork-metta]
+  2,190,874 ( 0.14%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/thread_event.h:_rjem_calloc
+  2,183,182 ( 0.14%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/bit-vec-0.8.0/src/lib.rs:<wam_core::machine::disjuncts::BranchMap>::separate_and_classify_variables
+  2,179,115 ( 0.14%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_indices.rs:<wam_core::machine::Machine>::dispatch_loop
+  2,154,390 ( 0.14%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/raw_block.rs:<wam_core::machine::stack::Stack>::allocate_and_frame
+  2,139,536 ( 0.14%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/indexing_iter.rs:wam_core::machine::indexing_scan::switch_on_term_ptr::<wam_core::types::HeapCellValue, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#1}, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#2}>
+  2,109,256 ( 0.14%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/macros/mod.rs:bstr::unicode::grapheme::decode_grapheme
+  2,077,104 ( 0.14%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<wam_core::machine::Machine>::dispatch_loop
+  2,074,761 ( 0.14%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/collections/vec_deque/mod.rs:<wam_core::iterators::FactIterator as core::iter::traits::iterator::Iterator>::next
+  2,065,876 ( 0.14%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/parser.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_insts::BorrowedByteStream>>::shift [/bench/target-callgrind/release/mork-metta]
+  2,055,550 ( 0.14%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/cmp.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::skip_grapheme
+  2,027,306 ( 0.13%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::instructions::Instruction> [/bench/target-callgrind/release/mork-metta]
+  2,021,179 ( 0.13%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/variable_records.rs:<wam_core::machine::disjuncts::BranchMap>::separate_and_classify_variables
+  2,009,907 ( 0.13%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global> [/bench/target-callgrind/release/mork-metta]
+  2,009,472 ( 0.13%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/tsd.h:do_rallocx
+  2,003,647 ( 0.13%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/arithmetic_ops.rs:<wam_core::machine::machine_state::MachineState>::get_number [/bench/target-callgrind/release/mork-metta]
+  1,975,675 ( 0.13%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/opt_in_buf_reader.rs:<wam_core::arena::stream_insts::StaticStringStream as wam_core::arena::opt_in_buf_reader::GraphemeRead>::peek_grapheme
+  1,968,987 ( 0.13%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/heap_iter.rs:<wam_core::heap_iter::PostOrderIterator<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>> as core::iter::traits::iterator::Iterator>::next [/bench/target-callgrind/release/mork-metta]
+  1,966,455 ( 0.13%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/iterators.rs:<wam_core::iterators::QueryIterator as core::iter::traits::iterator::Iterator>::next [/bench/target-callgrind/release/mork-metta]
+  1,923,658 ( 0.13%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/mod.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::next_state_unchecked
+  1,916,873 ( 0.13%)  /cargo-cache/git/checkouts/pathmap-53a117be370f714c/4f16b17/src/lib.rs:__rustc::__rust_alloc_zeroed [/bench/target-callgrind/release/mork-metta]
+  1,914,631 ( 0.13%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal
+  1,907,760 ( 0.13%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/indexing_scan.rs:<wam_core::machine::Machine>::next_clause_applicable
+  1,886,448 ( 0.12%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/metta_install.rs:wam_core::machine::metta_install::to_ast'2 [/bench/target-callgrind/release/mork-metta]
+  1,845,450 ( 0.12%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::machine_state::MachineState>::skip_max_list [/bench/target-callgrind/release/mork-metta]
+  1,839,141 ( 0.12%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::system_calls::BrentAlgState>::detect_cycles [/bench/target-callgrind/release/mork-metta]
+  1,811,176 ( 0.12%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:<wam_core::machine::disjuncts::VariableClassifier>::probe_body_term [/bench/target-callgrind/release/mork-metta]
+  1,764,024 ( 0.12%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/collections/vec_deque/mod.rs:<wam_core::indexing_iter::IndexingLineIter>::next::<<wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#0}>
+  1,712,960 ( 0.11%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/cmp.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::skip_grapheme
+  1,706,937 ( 0.11%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>>::follow
+  1,705,186 ( 0.11%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/push_pop.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>>::follow
+  1,698,074 ( 0.11%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::machine::Machine>::dispatch_loop
+  1,696,488 ( 0.11%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/sparse.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::match_pattern [/bench/target-callgrind/release/mork-metta]
+  1,681,029 ( 0.11%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/cache_bin.h:_rjem_je_arena_ralloc
+  1,660,884 ( 0.11%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::machine_state::MachineState>::skip_max_list
+  1,650,083 ( 0.11%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<wam_core::machine::Machine>::dispatch_loop
+  1,649,020 ( 0.11%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<wam_core::indexing_iter::IndexingLineIter>::next::<<wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#0}>
+  1,648,977 ( 0.11%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<alloc::vec::Vec<indexmap::Bucket<usize, alloc::vec::Vec<wam_core::forms::OptArgIndexKey>>> as core::ops::drop::Drop>::drop [/bench/target-callgrind/release/mork-metta]
+  1,644,180 ( 0.11%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::indexing_iter::IndexingLineIter>::next::<<wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#0}>
+  1,643,327 ( 0.11%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/tcache_inlines.h:_rjem_calloc
+  1,616,862 ( 0.11%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/sz.h:_rjem_je_arena_ralloc
+  1,610,038 ( 0.11%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::raw_vec::RawVecInner>::finish_grow
+  1,588,762 ( 0.10%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/edata.h:_rjem_je_tcache_bin_flush_small
+  1,580,488 ( 0.10%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/index.rs:<wam_core::arena::stream_insts::StaticStringStream as wam_core::arena::opt_in_buf_reader::GraphemeRead>::peek_grapheme
+  1,572,630 ( 0.10%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:<core::io::cursor::Cursor<&str> as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme
+  1,572,630 ( 0.10%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/uint_macros.rs:<core::io::cursor::Cursor<&str> as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme
+  1,555,166 ( 0.10%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/cmp.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::next_state_unchecked
+  1,555,114 ( 0.10%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/sparse.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::start_state_forward
+  1,531,862 ( 0.10%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::name_token [/bench/target-callgrind/release/mork-metta]
+  1,502,890 ( 0.10%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::Machine>::fast_call::<<wam_core::machine::Machine>::dispatch_loop::{closure#0}>::{closure#0} [/bench/target-callgrind/release/mork-metta]
+  1,500,863 ( 0.10%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mut_ptr.rs:<wam_core::machine::Machine>::dispatch_loop
+  1,487,920 ( 0.10%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<wam_core::indexing_iter::IndexingLineIter>::next::<<wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#0}>
+  1,483,726 ( 0.10%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::parser::ast::Term> [/bench/target-callgrind/release/mork-metta]
+  1,483,205 ( 0.10%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:_rjem_je_tcache_bin_flush_small [/bench/target-callgrind/release/mork-metta]
+  1,479,944 ( 0.10%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::parser::ast::Term>'2 [/bench/target-callgrind/release/mork-metta]
+  1,464,279 ( 0.10%)  ./elf/./elf/dl-lookup.c:do_lookup_x [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  1,456,520 ( 0.10%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.11.3/src/map.rs:<phf::map::Map<&str, wam_core::atom_table::Atom>>::get_entry::<str> [/bench/target-callgrind/release/mork-metta]
+  1,452,631 ( 0.10%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mut_ptr.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>>::follow
+  1,442,854 ( 0.09%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::indexing_iter::IndexingLineIter> [/bench/target-callgrind/release/mork-metta]
+  1,422,824 ( 0.09%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::atom_table::AtomTable>::build_with [/bench/target-callgrind/release/mork-metta]
+  1,420,136 ( 0.09%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_layout.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::scan_for_layout
+  1,413,743 ( 0.09%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/util/lazy.rs:<regex_automata::util::lazy::lazy::Lazy<regex_automata::dfa::sparse::DFA<&[u8]>, fn() -> regex_automata::dfa::sparse::DFA<&[u8]>>>::get [/bench/target-callgrind/release/mork-metta]
+  1,413,740 ( 0.09%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/automaton.rs:bstr::unicode::grapheme::decode_grapheme
+  1,409,680 ( 0.09%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/iterators.rs:<wam_core::iterators::QueryIterator>::push_subterm [/bench/target-callgrind/release/mork-metta]
+  1,408,455 ( 0.09%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<wam_core::machine::Machine>::dispatch_loop
+  1,402,716 ( 0.09%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::types::HeapCellValue>::syntactic_hash::<fxhash::FxHasher>
+  1,397,341 ( 0.09%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/heap_iter.rs:<wam_core::heap_iter::ParallelHeapIter as core::iter::traits::iterator::Iterator>::next [/bench/target-callgrind/release/mork-metta]
+  1,370,688 ( 0.09%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/mod.rs:<wam_core::machine::Machine>::dispatch_loop
+  1,370,370 ( 0.09%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/compact_str-0.10.0/src/repr/mod.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::skip_grapheme
+  1,350,064 ( 0.09%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/thread_event.h:do_rallocx
+  1,346,362 ( 0.09%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::Machine>::quantification_to_module_name [/bench/target-callgrind/release/mork-metta]
+  1,345,918 ( 0.09%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::machine::lib_machine::Term>'2 [/bench/target-callgrind/release/mork-metta]
+  1,336,384 ( 0.09%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/rtree.h:_rjem_je_arena_ralloc_no_move
+  1,336,283 ( 0.09%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arithmetic.rs:<wam_core::forms::Number as core::convert::TryFrom<(wam_core::types::HeapCellValue, &wam_core::offset_table::OffsetTableImpl<ordered_float::OrderedFloat<f64>>)>>::try_from [/bench/target-callgrind/release/mork-metta]
+  1,323,511 ( 0.09%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mut_ptr.rs:<hashbrown::raw::RawTable<usize> as core::clone::Clone>::clone_from
+  1,319,216 ( 0.09%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/index.rs:<wam_core::indexing_iter::IndexingLineIter>::next::<<wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#0}>
+  1,296,842 ( 0.09%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_layout.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::next_token
+  1,292,161 ( 0.08%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/cmp.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::scan_for_layout
+  1,291,244 ( 0.08%)  ./string/../sysdeps/x86_64/multiarch/memcmp-avx2-movbe.S:__memcmp_avx2_movbe [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  1,284,822 ( 0.08%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::Machine>::quantification_to_module_name
+  1,259,369 ( 0.08%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_insts::BorrowedByteStream>>::reduce_op
+  1,258,104 ( 0.08%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/index.rs:<core::io::cursor::Cursor<&str> as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme
+  1,255,920 ( 0.08%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/jemalloc_internal_inlines_c.h:do_rallocx
+  1,255,920 ( 0.08%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/rtree.h:do_rallocx
+  1,238,827 ( 0.08%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::machine_state::MachineState>::trail
+  1,222,610 ( 0.08%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/thread_event.h:_rjem_malloc
+  1,222,212 ( 0.08%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/iterators.rs:wam_core::iterators::breadth_first_iter [/bench/target-callgrind/release/mork-metta]
+  1,204,029 ( 0.08%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::machine_state::MachineState>::read_s
+  1,200,008 ( 0.08%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_malloc
+  1,197,080 ( 0.08%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::Machine>::unwind_trail
+  1,196,419 ( 0.08%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/arena_inlines_b.h:_rjem_je_tcache_bin_flush_small
+  1,173,108 ( 0.08%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<wam_core::machine::Machine>::next_clause_applicable
+  1,163,048 ( 0.08%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::try_arg [/bench/target-callgrind/release/mork-metta]
+  1,162,658 ( 0.08%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/string.rs:<alloc::string::String as core::fmt::Write>::write_str [/bench/target-callgrind/release/mork-metta]
+  1,159,302 ( 0.08%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_layout::Stream>>::read_term
+  1,155,132 ( 0.08%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/compact_str-0.10.0/src/repr/mod.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::name_token
+  1,149,555 ( 0.08%)  /cargo-cache/git/checkouts/pathmap-53a117be370f714c/4f16b17/src/trie_node.rs:<pathmap::trie_node::opaque_dyn_rc_trie_node::TrieNodeODRc<(), alloc::alloc::Global>>::make_unique [/bench/target-callgrind/release/mork-metta]
+  1,134,868 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mut_ptr.rs:wam_core::machine::indexing_scan::switch_on_term_ptr::<wam_core::types::HeapCellValue, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#1}, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#2}>
+  1,134,486 ( 0.07%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/macros.rs:<wam_core::types::HeapCellValue>::syntactic_eq
+  1,134,486 ( 0.07%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::types::HeapCellValue>::syntactic_eq
+  1,133,945 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_layout::Stream>>::read_term
+  1,125,724 ( 0.07%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/control/bitmask.rs:<hashbrown::raw::RawTable<usize> as core::clone::Clone>::clone_from
+  1,120,468 ( 0.07%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/repr.rs:<dashu_int::repr::Repr as core::ops::drop::Drop>::drop [/bench/target-callgrind/release/mork-metta]
+  1,116,253 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/uint_macros.rs:<dashu_int::repr::TypedReprRef as dashu_base::ring::Gcd>::gcd
+  1,108,792 ( 0.07%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/sparse.rs:<regex_automata::dfa::sparse::State>::next_at [/bench/target-callgrind/release/mork-metta]
+  1,106,803 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/intrinsics/mod.rs:<alloc::raw_vec::RawVecInner>::finish_grow
+  1,105,646 ( 0.07%)  ./nptl/./nptl/pthread_mutex_trylock.c:pthread_mutex_trylock@@GLIBC_2.34 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  1,092,341 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<wam_core::machine::stack::Stack>::allocate_and_frame
+  1,086,084 ( 0.07%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-base-0.4.3/src/ring/gcd.rs:<dashu_int::repr::TypedReprRef as dashu_base::ring::Gcd>::gcd
+  1,080,307 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<[mork_metta::parser::Expr]> [/bench/target-callgrind/release/mork-metta]
+  1,070,833 ( 0.07%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/push_pop.rs:<wam_core::machine::machine_state::MachineState>::bind
+  1,051,829 ( 0.07%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/codegen.rs:<wam_core::codegen::CodeGenerator>::subterm_to_instr::<wam_core::targets::QueryInstruction> [/bench/target-callgrind/release/mork-metta]
+  1,050,088 ( 0.07%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::try_functor_unify_components [/bench/target-callgrind/release/mork-metta]
+  1,047,438 ( 0.07%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/ast.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::skip_grapheme
+  1,047,170 ( 0.07%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal
+  1,046,376 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<wam_core::machine::machine_state::MachineState>::trail
+  1,039,112 ( 0.07%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/ast.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_insts::BorrowedByteStream>>::reduce_op
+  1,033,923 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<wam_core::machine::stack::Stack>::allocate_or_frame
+  1,033,415 ( 0.07%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::machine_state::MachineState>::try_arg
+  1,025,590 ( 0.07%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/indexing_iter.rs:<wam_core::machine::Machine>::next_clause_applicable
+  1,017,358 ( 0.07%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal
+  1,014,796 ( 0.07%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::compare_term_test [/bench/target-callgrind/release/mork-metta]
+  1,010,316 ( 0.07%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/lib_machine/mod.rs:<wam_core::machine::lib_machine::Term>::from_heapcell [/bench/target-callgrind/release/mork-metta]
+  1,004,061 ( 0.07%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::types::HeapCellValue>::syntactic_hash::<fxhash::FxHasher>
+  1,001,160 ( 0.07%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/repr.rs:<dashu_ratio::rbig::RBig as core::ops::arith::Sub<&dashu_ratio::rbig::RBig>>::sub
+    995,055 ( 0.07%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/str/validations.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::next_token
+    984,889 ( 0.06%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/char/methods.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::next_token
+    980,069 ( 0.06%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::try_functor [/bench/target-callgrind/release/mork-metta]
+    973,704 ( 0.06%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::Machine>::next_clause_applicable
+    973,098 ( 0.06%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<wam_core::ffi::Value>>::grow_one [/bench/target-callgrind/release/mork-metta]
+    967,457 ( 0.06%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/macros.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>>::forward_if_referent_marked
+    960,127 ( 0.06%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/macros.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>>::follow
+    956,889 ( 0.06%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<alloc::collections::vec_deque::into_iter::IntoIter<wam_core::instructions::Instruction> as core::iter::traits::iterator::Iterator>::fold::<(), <core::iter::adapters::enumerate::Enumerate<_> as core::iter::traits::iterator::Iterator>::fold::enumerate<wam_core::instructions::Instruction, (), core::iter::traits::iterator::Iterator::for_each::call<(usize, wam_core::instructions::Instruction), <alloc::collections::vec_deque::VecDeque<wam_core::instructions::Instruction>>::write_iter<alloc::collections::vec_deque::into_iter::IntoIter<wam_core::instructions::Instruction>>::{closure#0}>::{closure#0}>::{closure#0}>
+    951,835 ( 0.06%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/iter/range.rs:<wam_core::machine::Machine>::unwind_trail
+    950,231 ( 0.06%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/impls.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>>::follow
+    949,891 ( 0.06%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/raw.rs:<indexmap::map::IndexMap<(wam_core::types::HeapCellValue, wam_core::types::HeapCellValue), (), core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full
+    948,380 ( 0.06%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>>::forward_if_referent_marked
+    943,578 ( 0.06%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/cmp.rs:<core::io::cursor::Cursor<&str> as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme
+    938,210 ( 0.06%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::machine_state::MachineState>::finalize_skip_max_list [/bench/target-callgrind/release/mork-metta]
+    932,737 ( 0.06%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/emap.h:tcache_bin_flush_edatas_lookup.constprop.0 [/bench/target-callgrind/release/mork-metta]
+    925,350 ( 0.06%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/fmt/mod.rs:<core::fmt::Formatter>::pad [/bench/target-callgrind/release/mork-metta]
+    923,644 ( 0.06%)  /repo/src/parser.rs:mork_metta::parser::read_token [/bench/target-callgrind/release/mork-metta]
+    918,118 ( 0.06%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/parse/non_power_two.rs:dashu_int::parse::non_power_two::parse [/bench/target-callgrind/release/mork-metta]
+    913,308 ( 0.06%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/result.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::next_token
+    912,480 ( 0.06%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/non_null.rs:<wam_core::machine::stack::Stack>::allocate_or_frame
+    909,894 ( 0.06%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<wam_core::iterators::FactIterator as core::iter::traits::iterator::Iterator>::next
+    897,842 ( 0.06%)  ???:__rustc::__rust_no_alloc_shim_is_unstable_v2 [/bench/target-callgrind/release/mork-metta]
+    895,342 ( 0.06%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/thread_event.h:_rjem_sdallocx
+    894,636 ( 0.06%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<(wam_core::atom_table::Atom, wam_core::parser::ast::Fixity), wam_core::parser::ast::OpDesc, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get_index_of::<(wam_core::atom_table::Atom, wam_core::parser::ast::Fixity)> [/bench/target-callgrind/release/mork-metta]
+    893,192 ( 0.06%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::forms::Number as core::convert::TryFrom<(wam_core::types::HeapCellValue, &wam_core::offset_table::OffsetTableImpl<ordered_float::OrderedFloat<f64>>)>>::try_from
+    890,445 ( 0.06%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<(wam_core::types::HeapCellValue, wam_core::types::HeapCellValue), (), core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full [/bench/target-callgrind/release/mork-metta]
+    889,122 ( 0.06%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/fmt/mod.rs:core::fmt::write [/bench/target-callgrind/release/mork-metta]
+    880,440 ( 0.06%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<(wam_core::types::HeapCellValue, wam_core::types::HeapCellValue), (), core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get_index_of::<(wam_core::types::HeapCellValue, wam_core::types::HeapCellValue)> [/bench/target-callgrind/release/mork-metta]
+    876,672 ( 0.06%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/mul_ops.rs:<dashu_int::repr::TypedReprRef as core::ops::arith::Mul<dashu_int::repr::TypedRepr>>::mul [/bench/target-callgrind/release/mork-metta]
+    868,858 ( 0.06%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/indexing_scan.rs:wam_core::machine::indexing_scan::switch_on_term_ptr::<(wam_core::atom_table::Atom, usize), <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#3}, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#4}> [/bench/target-callgrind/release/mork-metta]
+    865,687 ( 0.06%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_layout.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::name_token
+    862,978 ( 0.06%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_fixnum
+    862,251 ( 0.06%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::machine_state::MachineState>::read_term_from_heap
+    855,922 ( 0.06%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/debray_allocator.rs:<wam_core::debray_allocator::DebrayAllocator as wam_core::allocator::Allocator>::mark_var::<wam_core::targets::QueryInstruction> [/bench/target-callgrind/release/mork-metta]
+    851,620 ( 0.06%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/sz.h:do_rallocx
+    850,034 ( 0.06%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/hash/sip.rs:<std::hash::random::RandomState as core::hash::BuildHasher>::hash_one::<&wam_core::parser::ast::VarPtr>
+    848,244 ( 0.06%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/util/search.rs:bstr::unicode::grapheme::decode_grapheme
+    848,244 ( 0.06%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/util/search.rs:regex_automata::dfa::search::find_fwd::<&regex_automata::dfa::sparse::DFA<&[u8]>>
+    847,538 ( 0.06%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<wam_core::machine::Machine>::next_clause_applicable
+    840,351 ( 0.06%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/int_macros.rs:<dashu_int::repr::Repr as core::ops::drop::Drop>::drop
+    831,793 ( 0.05%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::machine_state::MachineState>::try_functor
+    831,594 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/uint_macros.rs:<regex_automata::dfa::sparse::State>::next_at
+    828,312 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mut_ptr.rs:<wam_core::indexing_iter::IndexingLineIter>::next::<<wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#0}>
+    827,981 ( 0.05%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/raw.rs:<hashbrown::raw::RawTableInner>::drop_inner_table::<usize, allocator_api2::stable::alloc::global::Global> [/bench/target-callgrind/release/mork-metta]
+    824,488 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:core::ptr::drop_glue::<wam_core::indexing_iter::IndexingLineIter>
+    822,140 ( 0.05%)  ./elf/../sysdeps/x86_64/dl-machine.h:_dl_relocate_object
+    821,517 ( 0.05%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/tikv-jemallocator-0.6.1/src/lib.rs:__rustc::__rust_alloc_zeroed
+    821,357 ( 0.05%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:<wam_core::machine::disjuncts::VariableClassifier>::classify_head_variables [/bench/target-callgrind/release/mork-metta]
+    820,352 ( 0.05%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::heap_iter::ParallelHeapIter as core::iter::traits::iterator::Iterator>::next
+    818,829 ( 0.05%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/grapheme_classifiers.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::scan_for_layout
+    818,535 ( 0.05%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/iterators.rs:<wam_core::iterators::FactIterator>::push_subterm [/bench/target-callgrind/release/mork-metta]
+    815,984 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/iter/macros.rs:<wam_core::machine::disjuncts::BranchMap>::separate_and_classify_variables
+    811,020 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/char/methods.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::name_token
+    809,188 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<wam_core::iterators::QueryIterator as core::iter::traits::iterator::Iterator>::next
+    797,436 ( 0.05%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/push_pop.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal
+    797,143 ( 0.05%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/bitmap.h:_rjem_je_tcache_bin_flush_small
+    791,467 ( 0.05%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/bit-set-0.8.0/src/lib.rs:<bit_set::BitSet<usize>>::insert [/bench/target-callgrind/release/mork-metta]
+    791,175 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_insts::BorrowedByteStream>>::reduce_op
+    790,562 ( 0.05%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/raw.rs:<hashbrown::raw::RawTableInner>::fallible_with_capacity::<allocator_api2::stable::alloc::global::Global> [/bench/target-callgrind/release/mork-metta]
+    790,270 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/uint_macros.rs:<wam_core::arena::stream_insts::StaticStringStream as wam_core::arena::opt_in_buf_reader::GraphemeRead>::peek_grapheme
+    782,727 ( 0.05%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/parser.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_insts::BorrowedByteStream>>::reduce_op [/bench/target-callgrind/release/mork-metta]
+    779,226 ( 0.05%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/read.rs:<wam_core::read::TermWriter>::write_term_to_heap [/bench/target-callgrind/release/mork-metta]
+    777,583 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/iter/range.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::next_state_unchecked
+    774,303 ( 0.05%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/compact_str-0.10.0/src/repr/mod.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::next_token
+    767,361 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/collections/vec_deque/mod.rs:<alloc::collections::vec_deque::VecDeque<wam_core::iterators::TermIterState> as core::ops::drop::Drop>::drop [/bench/target-callgrind/release/mork-metta]
+    765,440 ( 0.05%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/raw.rs:<indexmap::map::IndexMap<(wam_core::atom_table::Atom, wam_core::parser::ast::Fixity), wam_core::parser::ast::OpDesc, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get_index_of::<(wam_core::atom_table::Atom, wam_core::parser::ast::Fixity)>
+    761,616 ( 0.05%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::Machine>::predicate_defined
+    754,225 ( 0.05%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/gcd_ops.rs:<dashu_int::repr::TypedReprRef as dashu_base::ring::Gcd>::gcd [/bench/target-callgrind/release/mork-metta]
+    750,214 ( 0.05%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::lib_machine::Term>::from_heapcell
+    749,251 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<wam_core::iterators::QueryIterator as core::iter::traits::iterator::Iterator>::next
+    747,764 ( 0.05%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/heap.rs:<wam_core::machine::heap::Heap>::allocate_cstr [/bench/target-callgrind/release/mork-metta]
+    737,981 ( 0.05%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/ast.rs:<wam_core::machine::Machine>::dispatch_loop
+    731,336 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/result.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::scan_for_layout
+    726,928 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/non_null.rs:<wam_core::machine::disjuncts::BranchMap>::separate_and_classify_variables
+    724,974 ( 0.05%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::types::HeapCellValue>::order_category [/bench/target-callgrind/release/mork-metta]
+    715,156 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/char/methods.rs:mork_metta::parser::read_token
+    712,356 ( 0.05%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/control/tag.rs:<indexmap::map::IndexMap<(wam_core::types::HeapCellValue, wam_core::types::HeapCellValue), (), core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full
+    708,773 ( 0.05%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/raw.rs:<hashbrown::raw::RawTable<usize> as core::clone::Clone>::clone_from [/bench/target-callgrind/release/mork-metta]
+    706,870 ( 0.05%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/automaton.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::start_state_forward [/bench/target-callgrind/release/mork-metta]
+    705,202 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<wam_core::machine::lib_machine::Term>::from_heapcell
+    704,275 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<wam_core::heap_iter::PostOrderIterator<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>> as core::iter::traits::iterator::Iterator>::next
+    704,042 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<[wam_core::forms::QueryTerm]> [/bench/target-callgrind/release/mork-metta]
+    698,376 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/intrinsics/mod.rs:<core::hash::sip::Hasher<core::hash::sip::Sip13Rounds> as core::hash::Hasher>::write
+    687,477 ( 0.05%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/heap_iter.rs:<wam_core::machine::machine_state::MachineState>::compare_term_test
+    686,730 ( 0.05%)  ./nptl/./nptl/pthread_mutex_unlock.c:__pthread_mutex_unlock_usercnt [/usr/lib/x86_64-linux-gnu/libc.so.6]
+    686,404 ( 0.05%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::atom_table::Atom as core::cmp::Ord>::cmp [/bench/target-callgrind/release/mork-metta]
+    686,304 ( 0.05%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/bit_util.h:_rjem_je_arena_cache_bin_fill_small
+    685,184 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/non_null.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::skip_grapheme
+    684,631 ( 0.05%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/const_ptr.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::next_state_unchecked
+    684,626 ( 0.05%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/special.rs:regex_automata::dfa::search::find_fwd::<&regex_automata::dfa::sparse::DFA<&[u8]>>
+    682,074 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/compiler-builtins/compiler-builtins/./lib/builtins/popcountdi2.c:__popcountdi2 [/bench/target-callgrind/release/mork-metta]
+    678,962 ( 0.04%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::machine_state::MachineState>::finalize_skip_max_list
+    666,816 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::string::String as core::fmt::Write>::write_str
+    665,579 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_insts::BorrowedByteStream>>::shift
+    664,742 ( 0.04%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:<wam_core::machine::disjuncts::VariableClassifier>::merge_branches [/bench/target-callgrind/release/mork-metta]
+    661,472 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/str/validations.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::scan_for_layout
+    660,928 ( 0.04%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/tikv-jemallocator-0.6.1/src/lib.rs:__rustc::__rust_realloc [/bench/target-callgrind/release/mork-metta]
+    658,048 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/iter/macros.rs:<indexmap::map::IndexMap<wam_core::atom_table::AtomHashByStr, ()> as core::clone::Clone>::clone
+    654,837 ( 0.04%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_atom
+    653,815 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/array/equality.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal
+    652,657 ( 0.04%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_indices.rs:<wam_core::machine::machine_indices::IndexStore>::get_predicate_code_index [/bench/target-callgrind/release/mork-metta]
+    650,098 ( 0.04%)  /repo/src/parser.rs:mork_metta::parser::parse_sexpr_body [/bench/target-callgrind/release/mork-metta]
+    649,005 ( 0.04%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/debray_allocator.rs:<wam_core::debray_allocator::DebrayAllocator as wam_core::allocator::Allocator>::mark_var::<wam_core::targets::FactInstruction> [/bench/target-callgrind/release/mork-metta]
+    648,026 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<hashbrown::raw::RawTable<usize> as core::clone::Clone>::clone_from
+    645,614 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/nonzero.rs:<hashbrown::raw::RawTable<usize> as core::clone::Clone>::clone_from
+    643,224 ( 0.04%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/compact_str-0.10.0/src/repr/inline.rs:<compact_str::repr::Repr>::push_str
+    635,695 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/option.rs:<wam_core::machine::Machine>::dispatch_loop
+    630,243 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<wam_core::machine::disjuncts::BranchMap>::separate_and_classify_variables
+    629,052 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/io/cursor.rs:<core::io::cursor::Cursor<&str> as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme
+    628,392 ( 0.04%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:_rjem_je_tcache_bin_flush_stashed [/bench/target-callgrind/release/mork-metta]
+    627,648 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::machine::Machine> [/bench/target-callgrind/release/mork-metta]
+    627,510 ( 0.04%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:<wam_core::machine::disjuncts::VariableClassifier>::probe_body_var [/bench/target-callgrind/release/mork-metta]
+    625,647 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/str/validations.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::name_token
+    622,850 ( 0.04%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/heap_iter.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>>::forward_if_referent_marked [/bench/target-callgrind/release/mork-metta]
+    619,831 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/result.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::name_token
+    618,813 ( 0.04%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::Machine>::predicate_defined [/bench/target-callgrind/release/mork-metta]
+    615,918 ( 0.04%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/heap.rs:<wam_core::machine::heap::PStrSegmentIter as core::iter::traits::iterator::Iterator>::next [/bench/target-callgrind/release/mork-metta]
+    615,540 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/non_null.rs:<wam_core::machine::stack::Stack>::allocate_and_frame
+    609,834 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/hash/sip.rs:<std::hash::random::RandomState as core::hash::BuildHasher>::hash_one::<&wam_core::types::Ref>
+    606,547 ( 0.04%)  ./elf/./elf/do-rel.h:_dl_relocate_object
+    603,612 ( 0.04%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:_rjem_je_tcache_alloc_small_hard [/bench/target-callgrind/release/mork-metta]
+    601,598 ( 0.04%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::machine_state::MachineState>::try_functor_unify_components
+    601,467 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/bit.rs:<wam_core::types::HeapCellValue>::syntactic_hash::<fxhash::FxHasher>
+    600,024 ( 0.04%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<wam_core::parser::ast::VarPtr, alloc::vec::Vec<wam_core::machine::disjuncts::BranchInfo>>>::entry [/bench/target-callgrind/release/mork-metta]
+    600,024 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/intrinsics/mod.rs:<std::hash::random::RandomState as core::hash::BuildHasher>::hash_one::<&wam_core::parser::ast::VarPtr>
+    596,975 ( 0.04%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/macros.rs:<wam_core::machine::stack::Stack>::allocate_and_frame
+    594,587 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/cmp.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::scan_for_layout
+    593,666 ( 0.04%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/ast.rs:wam_core::parser::parser::get_op_desc
+    592,947 ( 0.04%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/dispatch.rs:<wam_core::machine::Machine>::dispatch_loop::{closure#1} [/bench/target-callgrind/release/mork-metta]
+    592,016 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/collections/vec_deque/mod.rs:<wam_core::codegen::CodeGenerator>::compile_seq
+    590,306 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/option.rs:mork_metta::parser::skip_whitespace_and_comments
+    587,688 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/option.rs:mork_metta::parser::read_token
+    586,164 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/iter/range.rs:<wam_core::machine::Machine>::fast_call::<<wam_core::machine::Machine>::dispatch_loop::{closure#0}>::{closure#0}
+    579,915 ( 0.04%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/parse/mod.rs:<dashu_int::ubig::UBig>::from_str_radix_no_sign [/bench/target-callgrind/release/mork-metta]
+    579,451 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/mem/mod.rs:<wam_core::machine::Machine>::dispatch_loop
+    574,933 ( 0.04%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/parser.rs:wam_core::parser::parser::get_op_desc [/bench/target-callgrind/release/mork-metta]
+    573,249 ( 0.04%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::get_non_quote_grapheme [/bench/target-callgrind/release/mork-metta]
+    572,801 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/uint_macros.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>>::follow
+    568,963 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/intrinsics/mod.rs:<wam_core::machine::Machine>::dispatch_loop
+    567,466 ( 0.04%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/util.rs:wam_core::machine::indexing_scan::switch_on_term_ptr::<wam_core::types::HeapCellValue, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#1}, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#2}>
+    565,496 ( 0.04%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/util/search.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::start_state_forward
+    565,496 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/result.rs:bstr::unicode::grapheme::decode_grapheme
+    565,496 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/index.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::start_state_forward
+    562,814 ( 0.04%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/raw_block.rs:<wam_core::raw_block::RawBlock<wam_core::machine::stack::Stack>>::shift_back [/bench/target-callgrind/release/mork-metta]
+    551,527 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/non_null.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::next_token
+    550,000 ( 0.04%)  /repo/src/space/core.rs:mork_metta::space::core::encode_atom_inner'2 [/bench/target-callgrind/release/mork-metta]
+    545,946 ( 0.04%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/repr.rs:<dashu_int::ibig::IBig as core::ops::arith::Mul<&dashu_int::ubig::UBig>>::mul
+    542,602 ( 0.04%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:<wam_core::machine::disjuncts::BranchMap>::separate_and_classify_variables [/bench/target-callgrind/release/mork-metta]
+    541,624 ( 0.04%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<wam_core::machine::Machine>::next_clause_applicable
+    541,090 ( 0.04%)  ./elf/../sysdeps/generic/dl-new-hash.h:_dl_lookup_symbol_x
+    540,168 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/memchr.rs:mork_metta::parser::parse_sexpr_body
+    537,535 ( 0.04%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map/entry.rs:<indexmap::map::entry::Entry<wam_core::parser::ast::VarPtr, alloc::vec::Vec<wam_core::machine::disjuncts::BranchInfo>>>::or_default [/bench/target-callgrind/release/mork-metta]
+    537,037 ( 0.04%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/radix.rs:dashu_int::parse::non_power_two::parse
+    535,975 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/int_macros.rs:<wam_core::machine::Machine>::dispatch_loop
+    534,546 ( 0.04%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/opt_in_buf_reader.rs:<core::io::cursor::Cursor<alloc::vec::Vec<u8>> as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme [/bench/target-callgrind/release/mork-metta]
+    534,476 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/fmt/num.rs:<u64>::_fmt_inner [/bench/target-callgrind/release/mork-metta]
+    534,282 ( 0.04%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<indexmap::map::IndexMap<(wam_core::types::HeapCellValue, wam_core::types::HeapCellValue), (), core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full
+    528,308 ( 0.03%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_je_malloc_default [/bench/target-callgrind/release/mork-metta]
+    528,162 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/repr.rs:dashu_ratio::cmp::repr_cmp::<false>
+    527,064 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::dispatch_loop::{closure#1}
+    525,895 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/cmp.rs:<wam_core::machine::Machine>::unwind_trail
+    522,223 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/macros.rs:<wam_core::machine::system_calls::BrentAlgState>::detect_cycles
+    519,307 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs:wam_core::machine::indexing_scan::switch_on_term_ptr::<wam_core::types::HeapCellValue, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#1}, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#2}>
+    519,291 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/control/tag.rs:wam_core::machine::indexing_scan::switch_on_term_ptr::<wam_core::types::HeapCellValue, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#1}, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#2}>
+    513,757 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/dispatch.rs:<wam_core::machine::machine_state::MachineState>::is [/bench/target-callgrind/release/mork-metta]
+    509,985 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/non_null.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::scan_for_layout
+    503,825 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<wam_core::machine::disjuncts::BranchMap>::separate_and_classify_variables
+    501,622 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/iter/traits/iterator.rs:<alloc::vec::Vec<wam_core::parser::ast::Term> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<wam_core::parser::ast::Term, alloc::vec::drain::Drain<wam_core::parser::ast::Term>>>::from_iter
+    499,022 ( 0.03%)  /cargo-cache/git/checkouts/pathmap-53a117be370f714c/4f16b17/src/trie_node.rs:<pathmap::write_zipper::WriteZipperCore<(), alloc::alloc::Global>>::new_with_node_and_path_in
+    490,139 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/macros.rs:<wam_core::machine::lib_machine::Term>::from_heapcell
+    488,166 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/cmp.rs:<compact_str::repr::Repr>::push_str
+    486,573 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_atom
+    486,349 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>>::follow
+    486,082 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::get_single_quoted_grapheme [/bench/target-callgrind/release/mork-metta]
+    482,392 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mut_ptr.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>>::forward_if_referent_marked
+    480,485 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/uint_macros.rs:<std::hash::random::RandomState as core::hash::BuildHasher>::hash_one::<&wam_core::parser::ast::VarPtr>
+    479,064 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_insts::BorrowedByteStream>>::shift
+    478,429 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/collections/vec_deque/mod.rs:<alloc::collections::vec_deque::into_iter::IntoIter<wam_core::instructions::Instruction> as core::iter::traits::iterator::Iterator>::fold::<(), <core::iter::adapters::enumerate::Enumerate<_> as core::iter::traits::iterator::Iterator>::fold::enumerate<wam_core::instructions::Instruction, (), core::iter::traits::iterator::Iterator::for_each::call<(usize, wam_core::instructions::Instruction), <alloc::collections::vec_deque::VecDeque<wam_core::instructions::Instruction>>::write_iter<alloc::collections::vec_deque::into_iter::IntoIter<wam_core::instructions::Instruction>>::{closure#0}>::{closure#0}>::{closure#0}>
+    477,776 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::iterators::TermIterState> [/bench/target-callgrind/release/mork-metta]
+    476,946 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<wam_core::instructions::Instruction>>::grow_one [/bench/target-callgrind/release/mork-metta]
+    476,003 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::machine_state::MachineState>::read_term_from_heap [/bench/target-callgrind/release/mork-metta]
+    475,163 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<wam_core::machine::lib_machine::Term>::from_heapcell
+    473,356 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/compact_str-0.10.0/src/lib.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::name_token
+    471,863 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<alloc::string::String as core::fmt::Write>::write_str
+    471,657 ( 0.03%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/div.h:_rjem_je_tcache_bin_flush_small
+    470,361 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state.rs:<wam_core::machine::machine_state::Nsto as wam_core::machine::machine_state::OccursCheckImpl>::unify [/bench/target-callgrind/release/mork-metta]
+    469,680 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/repr.rs:<dashu_int::ibig::IBig as core::ops::arith::Div<&dashu_int::ubig::UBig>>::div
+    469,476 ( 0.03%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/cache_bin.h:_rjem_je_arena_cache_bin_fill_small
+    467,880 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/uint_macros.rs:<core::hash::sip::Hasher<core::hash::sip::Sip13Rounds> as core::hash::Hasher>::write
+    465,000 ( 0.03%)  /repo/src/parser.rs:mork_metta::parser::expr_to_atom'2 [/bench/target-callgrind/release/mork-metta]
+    464,910 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/partial_string.rs:<wam_core::machine::partial_string::PreCycleDiscoverStepper as wam_core::machine::partial_string::StepperImpl>::step [/bench/target-callgrind/release/mork-metta]
+    464,802 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/fmt/non_power_two.rs:<dashu_int::fmt::InRadixWriter>::fmt
+    459,462 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal
+    458,880 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/mul_ops.rs:<dashu_int::repr::TypedReprRef as core::ops::arith::Mul>::mul [/bench/target-callgrind/release/mork-metta]
+    457,320 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-ratio-0.4.3/src/mul.rs:<dashu_ratio::rbig::RBig as core::ops::arith::Mul<dashu_int::ibig::IBig>>::mul
+    456,240 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/cell.rs:<wam_core::machine::stack::Stack>::allocate_or_frame
+    456,240 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/mem/mod.rs:<wam_core::machine::stack::Stack>::allocate_or_frame
+    454,938 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/uint_macros.rs:<pathmap::write_zipper::WriteZipperCore<(), alloc::alloc::Global>>::new_with_node_and_path_in
+    451,772 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::machine::machine_state::MachineState>::read_s
+    451,004 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/parser.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_insts::BorrowedByteStream>>::push_binary_op [/bench/target-callgrind/release/mork-metta]
+    450,094 ( 0.03%)  /repo/src/wam/lower.rs:<mork_metta::wam::lower::Lowerer>::pattern'2 [/bench/target-callgrind/release/mork-metta]
+    449,548 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/thread/local.rs:<std::thread::local::LocalKey<core::cell::once::OnceCell<alloc::sync::Arc<arcu::epoch_counters::EpochCounter>>>>::with::<arcu::epoch_counters::with_thread_local_epoch_counter<alloc::sync::Arc<wam_core::atom_table::InnerAtomTable>, <arcu::atomic::Arcu<wam_core::atom_table::InnerAtomTable, arcu::epoch_counters::GlobalEpochCounterPool> as arcu::Rcu>::read::{closure#0}>::{closure#0}, alloc::sync::Arc<wam_core::atom_table::InnerAtomTable>> [/bench/target-callgrind/release/mork-metta]
+    446,894 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/heap_iter.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::ListElider>>::push_if_unmarked [/bench/target-callgrind/release/mork-metta]
+    446,600 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/index.rs:<wam_core::machine::disjuncts::BranchMap>::separate_and_classify_variables
+    445,888 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/arithmetic_ops.rs:wam_core::machine::arithmetic_ops::add [/bench/target-callgrind/release/mork-metta]
+    444,482 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/macros.rs:<wam_core::machine::machine_state::MachineState>::try_arg
+    444,454 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_atom [/bench/target-callgrind/release/mork-metta]
+    443,748 ( 0.03%)  ./elf/./elf/dl-lookup.c:_dl_lookup_symbol_x [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+    441,905 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/memchr.rs:<wam_core::atom_table::AtomTable>::build_with
+    437,801 ( 0.03%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/tcache_inlines.h:_rjem_je_malloc_default
+    437,564 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/const_ptr.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal
+    434,155 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<wam_core::heap_iter::ParallelHeapIter as core::iter::traits::iterator::Iterator>::next
+    432,548 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::machine_state::MachineState>::get_number
+    430,048 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:mork_metta::parser::parse_sexpr_body
+    427,305 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs:<indexmap::map::IndexMap<(wam_core::atom_table::Atom, wam_core::parser::ast::Fixity), wam_core::parser::ast::OpDesc, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get_index_of::<(wam_core::atom_table::Atom, wam_core::parser::ast::Fixity)>
+    426,709 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/raw_block.rs:<wam_core::machine::machine_state::MachineState>::bind
+    424,284 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/cmp.rs:<wam_core::machine::Machine>::fast_call::<<wam_core::machine::Machine>::dispatch_loop::{closure#0}>::{closure#0}
+    424,122 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/util/lazy.rs:bstr::unicode::grapheme::decode_grapheme
+    424,122 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/result.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::start_state_forward
+    424,122 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/result.rs:regex_automata::dfa::search::find_fwd::<&regex_automata::dfa::sparse::DFA<&[u8]>>
+    423,177 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/boxed.rs:<wam_core::machine::Machine>::dispatch_loop
+    422,397 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>>::follow
+    422,010 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/compact_str-0.10.0/src/repr/inline.rs:<core::io::cursor::Cursor<alloc::vec::Vec<u8>> as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme
+    420,888 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<(wam_core::atom_table::Atom, usize), wam_core::machine::machine_indices::CodeIndex, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get_index_of::<(wam_core::atom_table::Atom, usize)> [/bench/target-callgrind/release/mork-metta]
+    420,240 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-ratio-0.4.3/src/add.rs:<dashu_ratio::rbig::RBig as core::ops::arith::Sub<&dashu_ratio::rbig::RBig>>::sub
+    417,616 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/memchr.rs:dashu_int::parse::non_power_two::parse
+    413,009 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/util/primitives.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::next_state_unchecked
+    413,009 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/cmp.rs:regex_automata::dfa::search::find_fwd::<&regex_automata::dfa::sparse::DFA<&[u8]>>
+    412,686 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<wam_core::ffi::FunctionDefinition>>::grow_one [/bench/target-callgrind/release/mork-metta]
+    412,250 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<alloc::vec::Vec<indexmap::Bucket<usize, alloc::vec::Vec<wam_core::forms::OptArgIndexKey>>> as core::ops::drop::Drop>::drop
+    412,244 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<wam_core::indexing_iter::IndexingLineIter>
+    411,070 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/fmt/mod.rs:<core::fmt::Formatter>::pad_integral [/bench/target-callgrind/release/mork-metta]
+    410,934 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/cmp.rs:<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+    410,897 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::machine_state::MachineState>::strip_module [/bench/target-callgrind/release/mork-metta]
+    410,100 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::machine::machine_state::MachineState>::skip_max_list
+    406,915 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/heap.rs:<wam_core::machine::heap::ReservedHeapSection>::push_pstr [/bench/target-callgrind/release/mork-metta]
+    406,257 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<wam_core::machine::Machine>::next_clause_applicable
+    405,558 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_insts.rs:<wam_core::arena::stream_insts::ByteStream as wam_core::arena::opt_in_buf_reader::GraphemeRead>::peek_grapheme [/bench/target-callgrind/release/mork-metta]
+    405,553 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:<wam_core::arena::stream_insts::ByteStream as wam_core::arena::opt_in_buf_reader::GraphemeRead>::peek_grapheme
+    403,404 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:mork_metta::parser::read_token
+    401,685 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/macros.rs:<wam_core::types::HeapCellValue>::syntactic_hash::<fxhash::FxHasher>
+    401,382 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::types::HeapCellValue>::syntactic_hash::<fxhash::FxHasher>
+    401,079 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/intrinsics/mod.rs:<wam_core::types::HeapCellValue>::syntactic_hash::<fxhash::FxHasher>
+    397,728 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<wam_core::parser::ast::Term>>::grow_one [/bench/target-callgrind/release/mork-metta]
+    395,568 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/intrinsics/mod.rs:<std::hash::random::RandomState as core::hash::BuildHasher>::hash_one::<&wam_core::types::Ref>
+    395,520 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/helper_macros.rs:<dashu_int::ibig::IBig as core::ops::arith::Mul>::mul [/bench/target-callgrind/release/mork-metta]
+    395,079 ( 0.03%)  /repo/src/wam/mod.rs:mork_metta::wam::back [/bench/target-callgrind/release/mork-metta]
+    394,345 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/nonzero.rs:wam_core::machine::indexing_scan::switch_on_term_ptr::<wam_core::types::HeapCellValue, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#1}, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#2}>
+    393,519 ( 0.03%)  /cargo-cache/git/checkouts/pathmap-53a117be370f714c/4f16b17/src/write_zipper.rs:<pathmap::write_zipper::WriteZipperCore<(), alloc::alloc::Global>>::set_val [/bench/target-callgrind/release/mork-metta]
+    391,494 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/raw.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<wam_core::parser::ast::VarPtr, alloc::vec::Vec<wam_core::machine::disjuncts::BranchInfo>>::{closure#0}> [/bench/target-callgrind/release/mork-metta]
+    391,167 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/sync/atomic.rs:<wam_core::atom_table::Atom>::as_str
+    385,804 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_partial_string [/bench/target-callgrind/release/mork-metta]
+    385,658 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/codegen.rs:<wam_core::codegen::CodeGenerator>::compile_target::<wam_core::targets::FactInstruction, wam_core::iterators::FactIterator> [/bench/target-callgrind/release/mork-metta]
+    383,775 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/raw.rs:<indexmap::map::IndexMap<(wam_core::atom_table::Atom, usize), wam_core::machine::machine_indices::CodeIndex, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get_index_of::<(wam_core::atom_table::Atom, usize)>
+    383,398 ( 0.03%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/arena_inlines_b.h:_rjem_je_arena_ralloc
+    383,319 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/helper_macros.rs:<dashu_int::ubig::UBig as core::ops::arith::Div>::div [/bench/target-callgrind/release/mork-metta]
+    382,818 ( 0.03%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::machine_state::MachineState>::compare_term_test
+    381,475 ( 0.03%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/cmp.rs:<wam_core::machine::disjuncts::BranchMap>::separate_and_classify_variables
+    381,046 ( 0.03%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/compact_str-0.10.0/src/lib.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::next_token
+    379,920 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal
+    378,839 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<wam_core::machine::Machine>::next_clause_applicable
+    378,507 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/debray_allocator.rs:<wam_core::codegen::CodeGenerator>::compile_seq
+    378,276 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/cell.rs:<wam_core::machine::Machine>::dispatch_loop
+    375,083 ( 0.02%)  /repo/src/wam/mork_space.rs:mork_metta::wam::mork_space::space_expr'2 [/bench/target-callgrind/release/mork-metta]
+    374,405 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::heap_iter::EagerStackfulPreOrderHeapIter>::follow
+    367,466 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/mul_ops.rs:<dashu_int::repr::TypedRepr as core::ops::arith::Mul>::mul [/bench/target-callgrind/release/mork-metta]
+    367,092 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::machine::Machine>::quantification_to_module_name
+    367,092 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::machine::Machine>::quantification_to_module_name
+    366,593 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/fmt/mod.rs:alloc::fmt::format::format_inner
+    366,155 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/raw.rs:<indexmap::map::IndexMap<wam_core::parser::ast::VarPtr, alloc::vec::Vec<wam_core::machine::disjuncts::BranchInfo>>>::entry
+    365,410 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<alloc::collections::vec_deque::VecDeque<wam_core::iterators::TermIterState> as core::ops::drop::Drop>::drop
+    365,064 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/bit-set-0.8.0/src/lib.rs:<wam_core::machine::disjuncts::BranchMap>::separate_and_classify_variables
+    364,554 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/forms.rs:<wam_core::forms::ChunkedTermVec>::push_chunk_term [/bench/target-callgrind/release/mork-metta]
+    360,196 ( 0.02%)  /repo/src/parser.rs:mork_metta::parser::skip_whitespace_and_comments [/bench/target-callgrind/release/mork-metta]
+    360,050 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/option.rs:mork_metta::parser::parse_sexpr_body
+    359,357 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/bit-vec-0.8.0/src/lib.rs:<bit_set::BitSet<usize>>::insert
+    358,309 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/non_null.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::name_token
+    357,451 ( 0.02%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/tsd.h:_rjem_je_malloc_default
+    357,249 ( 0.02%)  ./elf/./elf/dl-reloc.c:_dl_relocate_object [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+    356,211 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::Machine>::dispatch_loop
+    356,180 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs:<indexmap::map::IndexMap<(wam_core::types::HeapCellValue, wam_core::types::HeapCellValue), (), core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full
+    355,704 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/debray_allocator.rs:<wam_core::debray_allocator::DebrayAllocator>::alloc_reg_to_non_var [/bench/target-callgrind/release/mork-metta]
+    354,950 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/iterators.rs:<wam_core::iterators::ClauseIterator as core::iter::traits::iterator::Iterator>::next [/bench/target-callgrind/release/mork-metta]
+    350,124 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arithmetic.rs:<wam_core::forms::Number as core::cmp::PartialOrd<usize>>::partial_cmp [/bench/target-callgrind/release/mork-metta]
+    349,574 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<wam_core::iterators::QueryIterator>::push_subterm
+    349,467 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::machine::disjuncts::ChunkInfo> [/bench/target-callgrind/release/mork-metta]
+    349,020 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/bit-vec-0.8.0/src/lib.rs:<bit_vec::BitVec<usize>>::grow [/bench/target-callgrind/release/mork-metta]
+    348,800 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/spec_from_iter_nested.rs:<alloc::vec::Vec<wam_core::parser::ast::Term> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<wam_core::parser::ast::Term, alloc::vec::drain::Drain<wam_core::parser::ast::Term>>>::from_iter [/bench/target-callgrind/release/mork-metta]
+    348,280 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<alloc::vec::Vec<wam_core::parser::ast::Term> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<wam_core::parser::ast::Term, alloc::vec::drain::Drain<wam_core::parser::ast::Term>>>::from_iter
+    346,080 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/repr.rs:<dashu_int::ibig::IBig as core::ops::arith::Mul>::mul
+    345,920 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>>::forward_if_referent_marked
+    345,618 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::Machine>::next_clause_applicable
+    344,548 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/hash/mod.rs:<std::hash::random::RandomState as core::hash::BuildHasher>::hash_one::<&wam_core::parser::ast::VarPtr> [/bench/target-callgrind/release/mork-metta]
+    344,340 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<wam_core::iterators::QueryIterator>::push_subterm
+    343,376 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/str/validations.rs:mork_metta::parser::read_token
+    343,343 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::machine::machine_state::MachineState>::trail
+    343,343 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/push_pop.rs:<wam_core::machine::machine_state::MachineState>::trail
+    342,592 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/uint_macros.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::skip_grapheme
+    341,986 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:<wam_core::machine::disjuncts::VariableClassifier>::classify_rule::<wam_core::machine::loader::LiveLoadAndMachineState> [/bench/target-callgrind/release/mork-metta]
+    340,280 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:<wam_core::machine::disjuncts::VariableClassifier>::classify_body_variables::<wam_core::machine::metta_install::ClauseLoadState>::{closure#1} [/bench/target-callgrind/release/mork-metta]
+    340,060 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/heap.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal
+    339,799 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/collections/vec_deque/mod.rs:<alloc::collections::vec_deque::VecDeque<wam_core::instructions::Instruction>>::grow [/bench/target-callgrind/release/mork-metta]
+    339,510 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/heap.rs:<wam_core::machine::machine_state::MachineState>::bind
+    338,262 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::machine_state::MachineState>::read_term_body
+    334,386 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::next_inner_applicable_clause [/bench/target-callgrind/release/mork-metta]
+    331,748 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/collections/vec_deque/mod.rs:<wam_core::read::TermWriter>::write_term_to_heap
+    330,222 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/result.rs:wam_core::machine::metta_install::to_ast'2
+    330,066 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/fmt/mod.rs:<dashu_int::fmt::InRadixWriter>::format_prepared [/bench/target-callgrind/release/mork-metta]
+    329,804 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/const_ptr.rs:<wam_core::indexing_iter::IndexingLineIter>::next::<<wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#0}>
+    329,804 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<wam_core::indexing_iter::IndexingLineIter>::next::<<wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#0}>
+    329,484 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/non_null.rs:<alloc::collections::vec_deque::into_iter::IntoIter<wam_core::instructions::Instruction> as core::iter::traits::iterator::Iterator>::fold::<(), <core::iter::adapters::enumerate::Enumerate<_> as core::iter::traits::iterator::Iterator>::fold::enumerate<wam_core::instructions::Instruction, (), core::iter::traits::iterator::Iterator::for_each::call<(usize, wam_core::instructions::Instruction), <alloc::collections::vec_deque::VecDeque<wam_core::instructions::Instruction>>::write_iter<alloc::collections::vec_deque::into_iter::IntoIter<wam_core::instructions::Instruction>>::{closure#0}>::{closure#0}>::{closure#0}>
+    329,415 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_indices.rs:<wam_core::machine::Machine>::dispatch_loop::{closure#1}
+    329,415 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state.rs:<wam_core::machine::Machine>::dispatch_loop::{closure#1}
+    329,415 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/boxed.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_insts::BorrowedByteStream>>::shift
+    328,363 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::Machine>::fast_call::<<wam_core::machine::Machine>::dispatch_loop::{closure#0}>::{closure#0}
+    327,938 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:<<wam_core::machine::machine_state::MachineState>::new::{closure#0} as core::ops::function::FnOnce<(&mut wam_core::machine::Machine,)>>::call_once [/bench/target-callgrind/release/mork-metta]
+    327,500 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/hash/sip.rs:<std::hash::random::RandomState as core::hash::BuildHasher>::hash_one::<&wam_core::forms::BranchNumber>
+    325,962 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/drain.rs:<alloc::vec::drain::Drain<wam_core::parser::ast::Term> as core::ops::drop::Drop>::drop [/bench/target-callgrind/release/mork-metta]
+    325,725 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/repr.rs:<dashu_int::ubig::UBig as core::ops::arith::Mul<&dashu_int::ubig::UBig>>::mul
+    324,940 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::system_calls::BrentAlgState>::detect_cycles
+    324,813 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<(wam_core::atom_table::Atom, usize), alloc::vec::Vec<wam_core::forms::MetaSpec>, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get::<(wam_core::atom_table::Atom, usize)> [/bench/target-callgrind/release/mork-metta]
+    324,616 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<compact_str::repr::Repr>::push_str
+    323,272 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/partial_string.rs:<wam_core::machine::partial_string::HeapPStrIter>::step [/bench/target-callgrind/release/mork-metta]
+    323,106 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/macros.rs:<wam_core::machine::Machine>::next_clause_applicable
+    322,807 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/clone.rs:<hashbrown::raw::RawTable<usize> as core::clone::Clone>::clone_from
+    322,806 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/lib.rs:<indexmap::map::IndexMap<wam_core::atom_table::AtomHashByStr, ()> as core::clone::Clone>::clone
+    322,806 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<indexmap::map::IndexMap<wam_core::atom_table::AtomHashByStr, ()> as core::clone::Clone>::clone
+    322,273 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:wam_core::machine::indexing_scan::switch_on_term_ptr::<(wam_core::atom_table::Atom, usize), <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#3}, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#4}>
+    322,124 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<wam_core::machine::disjuncts::VariableClassifier>::merge_branches
+    321,764 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:<wam_core::machine::disjuncts::VariableClassifier>::classify_rule::<wam_core::machine::loader::BootstrappingLoadState> [/bench/target-callgrind/release/mork-metta]
+    321,360 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-ratio-0.4.3/src/helper_macros.rs:<dashu_ratio::rbig::RBig as core::ops::arith::Sub<&dashu_ratio::rbig::RBig>>::sub [/bench/target-callgrind/release/mork-metta]
+    320,598 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<wam_core::types::TrailEntry>>::grow_one [/bench/target-callgrind/release/mork-metta]
+    318,234 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/offset_table.rs:<wam_core::offset_table::OffsetTableImpl<wam_core::machine::machine_indices::IndexPtr> as wam_core::offset_table::OffsetTable<wam_core::machine::machine_indices::IndexPtr>>::build_with [/bench/target-callgrind/release/mork-metta]
+    317,236 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/lib.rs:<wam_core::machine::Machine>::dispatch_loop
+    317,024 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/raw.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<(wam_core::forms::GenContext, usize), ()>::{closure#0}> [/bench/target-callgrind/release/mork-metta]
+    316,074 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/helper_macros.rs:<dashu_int::ibig::IBig as core::ops::arith::Mul<&dashu_int::ubig::UBig>>::mul [/bench/target-callgrind/release/mork-metta]
+    315,215 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<wam_core::codegen::CodeGenerator>::compile_seq
+    314,546 ( 0.02%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/atomic.h:tcache_bin_flush_edatas_lookup.constprop.0
+    314,546 ( 0.02%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/util.h:tcache_bin_flush_edatas_lookup.constprop.0
+    314,526 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_insts.rs:<wam_core::arena::stream_insts::StaticStringStream as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme [/bench/target-callgrind/release/mork-metta]
+    314,526 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/io/cursor.rs:<core::io::cursor::Cursor<&str> as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme
+    313,574 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::machine_state::Nsto as wam_core::machine::machine_state::OccursCheckImpl>::unify
+    313,158 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/uint_macros.rs:<std::hash::random::RandomState as core::hash::BuildHasher>::hash_one::<&wam_core::types::Ref>
+    312,000 ( 0.02%)  /cargo-cache/git/checkouts/pathmap-53a117be370f714c/4f16b17/src/utils/mod.rs:<pathmap::write_zipper::WriteZipperCore<(), alloc::alloc::Global>>::new_with_node_and_path_in
+    310,851 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/compact_str-0.10.0/src/repr/mod.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_insts::BorrowedByteStream>>::shift
+    310,738 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<wam_core::heap_iter::PostOrderIterator<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>> as core::iter::traits::iterator::Iterator>::next
+    310,428 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::machine::Machine>::next_clause_applicable
+    309,094 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/iterators.rs:<wam_core::iterators::QueryIterator>::new [/bench/target-callgrind/release/mork-metta]
+    309,000 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/helper_macros.rs:<dashu_int::ibig::IBig as core::ops::arith::Sub>::sub [/bench/target-callgrind/release/mork-metta]
+    309,000 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/repr.rs:<dashu_ratio::rbig::RBig as core::ops::arith::Mul<dashu_int::ibig::IBig>>::mul
+    307,943 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::machine_state::MachineState>::keysort
+    307,770 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/cell.rs:<wam_core::machine::stack::Stack>::allocate_and_frame
+    307,770 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/mem/mod.rs:<wam_core::machine::stack::Stack>::allocate_and_frame
+    306,372 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:wam_core::parser::parser::get_op_desc
+    304,898 ( 0.02%)  /cargo-cache/git/checkouts/pathmap-53a117be370f714c/4f16b17/src/line_list_node.rs:<pathmap::line_list_node::LineListNode<(), alloc::alloc::Global> as pathmap::trie_node::TrieNode<(), alloc::alloc::Global>>::node_set_val [/bench/target-callgrind/release/mork-metta]
+    304,111 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/iter/macros.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_layout::Stream>>::read_term
+    300,922 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/raw_block.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal
+    299,760 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_partial_string
+    299,310 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/collections/vec_deque/mod.rs:<alloc::collections::vec_deque::VecDeque<wam_core::instructions::Instruction> as alloc::collections::vec_deque::spec_extend::SpecExtend<wam_core::instructions::Instruction, alloc::collections::vec_deque::into_iter::IntoIter<wam_core::instructions::Instruction>>>::spec_extend
+    298,232 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::forms::Number as core::convert::TryFrom<(wam_core::types::HeapCellValue, &wam_core::offset_table::OffsetTableImpl<ordered_float::OrderedFloat<f64>>)>>::try_from
+    298,137 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/div_ops.rs:<dashu_int::repr::TypedRepr as core::ops::arith::Div<dashu_int::repr::TypedReprRef>>::div [/bench/target-callgrind/release/mork-metta]
+    297,505 ( 0.02%)  /bench/target-callgrind/release/build/wam-core-546cc324077dc5a0/out/instructions.rs:<wam_core::instructions::ClauseType>::from [/bench/target-callgrind/release/mork-metta]
+    297,136 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mut_ptr.rs:<alloc::collections::vec_deque::into_iter::IntoIter<wam_core::instructions::Instruction> as core::iter::traits::iterator::Iterator>::fold::<(), <core::iter::adapters::enumerate::Enumerate<_> as core::iter::traits::iterator::Iterator>::fold::enumerate<wam_core::instructions::Instruction, (), core::iter::traits::iterator::Iterator::for_each::call<(usize, wam_core::instructions::Instruction), <alloc::collections::vec_deque::VecDeque<wam_core::instructions::Instruction>>::write_iter<alloc::collections::vec_deque::into_iter::IntoIter<wam_core::instructions::Instruction>>::{closure#0}>::{closure#0}>::{closure#0}>
+    296,829 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/util.rs:<indexmap::map::IndexMap<(wam_core::types::HeapCellValue, wam_core::types::HeapCellValue), (), core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full
+    296,815 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<indexmap::map::IndexMap<(wam_core::types::HeapCellValue, wam_core::types::HeapCellValue), (), core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full
+    296,640 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-ratio-0.4.3/src/helper_macros.rs:<dashu_ratio::rbig::RBig as core::ops::arith::Mul<dashu_int::ibig::IBig>>::mul [/bench/target-callgrind/release/mork-metta]
+    294,595 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/collections/vec_deque/mod.rs:<wam_core::iterators::FactIterator>::push_subterm
+    294,282 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<wam_core::machine::disjuncts::VariableClassifier>::probe_body_term
+    293,600 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/sync.rs:<wam_core::atom_table::Atom>::as_str
+    293,526 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/debray_allocator.rs:<wam_core::debray_allocator::DebrayAllocator>::evacuate_arg::<wam_core::targets::FactInstruction> [/bench/target-callgrind/release/mork-metta]
+    292,640 ( 0.02%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/thread_event.c:_rjem_je_te_event_trigger [/bench/target-callgrind/release/mork-metta]
+    287,739 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<wam_core::atom_table::AtomHashByStr, ()>>::get_key_value::<str> [/bench/target-callgrind/release/mork-metta]
+    287,270 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::machine_state::MachineState>::name_and_arity_from_heap
+    286,877 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::meta_predicate_property [/bench/target-callgrind/release/mork-metta]
+    286,374 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/const_ptr.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_layout::Stream>>::read_term
+    285,058 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/collections/vec_deque/mod.rs:<wam_core::codegen::CodeGenerator>::subterm_to_instr::<wam_core::targets::QueryInstruction>
+    283,762 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mut_ptr.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_layout::Stream>>::read_term
+    283,498 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::heap_iter::PostOrderIterator<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>> as core::iter::traits::iterator::Iterator>::next
+    283,391 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<usize, usize, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get::<usize> [/bench/target-callgrind/release/mork-metta]
+    282,748 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/start.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::start_state_forward
+    282,748 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/util/wire.rs:regex_automata::util::wire::read_state_id_unchecked
+    282,748 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/uint_macros.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::start_state_forward
+    282,748 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/index.rs:regex_automata::util::wire::read_state_id_unchecked [/bench/target-callgrind/release/mork-metta]
+    281,645 ( 0.02%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/cache_bin.h:_rjem_je_malloc_default
+    281,523 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/cmp.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::name_token
+    280,720 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/collections/vec_deque/mod.rs:<alloc::collections::vec_deque::VecDeque<wam_core::instructions::Instruction> as core::ops::drop::Drop>::drop [/bench/target-callgrind/release/mork-metta]
+    280,136 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/char/methods.rs:mork_metta::parser::skip_whitespace_and_comments
+    280,056 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/parse/mod.rs:<dashu_int::ibig::IBig>::from_str_radix [/bench/target-callgrind/release/mork-metta]
+    279,645 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::ListElider>>::push_if_unmarked
+    279,550 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::machine::disjuncts::BranchInfo> [/bench/target-callgrind/release/mork-metta]
+    278,514 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<usize, usize, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full [/bench/target-callgrind/release/mork-metta]
+    277,198 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/result.rs:<regex_automata::dfa::sparse::State>::next_at
+    276,448 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/hash/sip.rs:<std::hash::random::RandomState as core::hash::BuildHasher>::hash_one::<&str>
+    276,104 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/uint_macros.rs:<wam_core::indexing_iter::IndexingLineIter>::next::<<wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#0}>
+    275,741 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/stack.rs:<wam_core::machine::Machine>::dispatch_loop
+    274,881 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/load_state.rs:wam_core::machine::load_state::set_code_index::<wam_core::machine::loader::LiveLoadAndMachineState> [/bench/target-callgrind/release/mork-metta]
+    272,272 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<wam_core::forms::BranchNumber, ()>>::get_index_of::<wam_core::forms::BranchNumber> [/bench/target-callgrind/release/mork-metta]
+    272,233 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/lib.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>>::follow
+    271,931 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/codegen.rs:<wam_core::debray_allocator::DebrayAllocator>::add_call [/bench/target-callgrind/release/mork-metta]
+    271,920 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/helper_macros.rs:<dashu_int::ibig::IBig as core::ops::arith::Div<&dashu_int::ubig::UBig>>::div [/bench/target-callgrind/release/mork-metta]
+    271,630 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/accel.rs:regex_automata::dfa::search::find_fwd::<&regex_automata::dfa::sparse::DFA<&[u8]>>
+    271,040 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arithmetic.rs:<wam_core::forms::Number as core::cmp::Ord>::cmp [/bench/target-callgrind/release/mork-metta]
+    270,332 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/boxed.rs:wam_core::machine::metta_install::to_ast'2
+    270,202 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/heap.rs:<wam_core::machine::heap::ReservedHeapSection>::functor_writer::{closure#0} [/bench/target-callgrind/release/mork-metta]
+    270,108 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<mork_metta::atom::Atom>'2 [/bench/target-callgrind/release/mork-metta]
+    269,675 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/option.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::scan_for_layout
+    269,568 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::machine_state::MachineState>::read_predicate_key
+    268,510 ( 0.02%)  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/arena_inlines_b.h:_rjem_je_arena_cache_bin_fill_small
+    267,520 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::skip_max_list
+    267,329 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/ast.rs:wam_core::parser::ast::unfold_by_str [/bench/target-callgrind/release/mork-metta]
+    266,360 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::machine::machine_state::MachineState>::read_term_from_heap
+    265,945 ( 0.02%)  ./elf/./elf/dl-lookup.c:check_match [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+    265,446 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/iter/macros.rs:<alloc::collections::vec_deque::into_iter::IntoIter<wam_core::instructions::Instruction> as core::iter::traits::iterator::Iterator>::fold::<(), <core::iter::adapters::enumerate::Enumerate<_> as core::iter::traits::iterator::Iterator>::fold::enumerate<wam_core::instructions::Instruction, (), core::iter::traits::iterator::Iterator::for_each::call<(usize, wam_core::instructions::Instruction), <alloc::collections::vec_deque::VecDeque<wam_core::instructions::Instruction>>::write_iter<alloc::collections::vec_deque::into_iter::IntoIter<wam_core::instructions::Instruction>>::{closure#0}>::{closure#0}>::{closure#0}>
+    265,225 ( 0.02%)  /repo/src/wam/mod.rs:<mork_metta::wam::Wam>::load_from_dir [/bench/target-callgrind/release/mork-metta]
+    264,420 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::machine::machine_state::MachineState>::try_arg
+    264,240 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/sync/rwlock/futex.rs:<wam_core::atom_table::Atom>::as_str
+    262,960 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<wam_core::codegen::CodeGenerator>::subterm_to_instr::<wam_core::targets::QueryInstruction>
+    262,054 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<wam_core::machine::machine_state::MachineState>::compare_term_test
+    260,234 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/alloc/layout.rs:alloc::sync::arcinner_layout_for_value_layout
+    260,042 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:mork_metta::parser::parse_sexpr_body
+    258,940 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/compact_str-0.10.0/src/repr/inline.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::get_non_quote_grapheme
+    258,650 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/collections/btree/search.rs:<regex_automata::dfa::sparse::DFA<&[u8]>>::from_bytes
+    258,586 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/macros.rs:<wam_core::machine::machine_state::MachineState>::try_functor
+    258,447 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/add_ops.rs:<dashu_int::repr::TypedRepr as dashu_int::add_ops::SubSigned<dashu_int::repr::TypedRepr>>::sub_signed [/bench/target-callgrind/release/mork-metta]
+    257,863 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::ListElider>>::push_if_unmarked
+    255,591 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:<wam_core::machine::disjuncts::VariableClassifier>::classify_rule::<wam_core::machine::metta_install::ClauseLoadState> [/bench/target-callgrind/release/mork-metta]
+    255,478 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/char/methods.rs:<str>::trim_matches::<<char>::is_whitespace>
+    255,368 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::ListElider>>::push_if_unmarked
+    255,209 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/preprocessor.rs:wam_core::machine::preprocessor::clause_to_query_term::<wam_core::machine::metta_install::ClauseLoadState> [/bench/target-callgrind/release/mork-metta]
+    255,074 ( 0.02%)  /repo/src/space/core.rs:mork_metta::space::core::encode_atom_inner [/bench/target-callgrind/release/mork-metta]
+    255,000 ( 0.02%)  /repo/src/wam/mod.rs:mork_metta::wam::push_space_assertion [/bench/target-callgrind/release/mork-metta]
+    254,231 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/raw.rs:wam_core::machine::indexing_scan::switch_on_term_ptr::<(wam_core::atom_table::Atom, usize), <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#3}, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#4}>
+    252,436 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/lib.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_atom
+    250,132 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/str/validations.rs:mork_metta::parser::skip_whitespace_and_comments
+    249,832 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/grapheme_classifiers.rs:<&str as wam_core::parser::grapheme_classifiers::MatchGrapheme>::matches_char_pred::<wam_core::parser::grapheme_classifiers::is_graphic_grapheme<&str>::{closure#0}>
+    248,940 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/collections/vec_deque/spec_extend.rs:<alloc::collections::vec_deque::VecDeque<wam_core::instructions::Instruction> as alloc::collections::vec_deque::spec_extend::SpecExtend<wam_core::instructions::Instruction, alloc::collections::vec_deque::into_iter::IntoIter<wam_core::instructions::Instruction>>>::spec_extend [/bench/target-callgrind/release/mork-metta]
+    247,435 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/iter/macros.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::next_token
+    246,573 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/result.rs:<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+    245,898 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/mod.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_layout::Stream>>::read_term
+    245,767 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/raw.rs:<indexmap::map::IndexMap<(wam_core::forms::GenContext, usize), (), core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full
+    245,449 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/raw.rs:<indexmap::map::IndexMap<(wam_core::atom_table::Atom, usize), alloc::vec::Vec<wam_core::forms::MetaSpec>, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get::<(wam_core::atom_table::Atom, usize)>
+    245,429 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.1/src/raw.rs:<indexmap::map::entry::Entry<wam_core::parser::ast::VarPtr, alloc::vec::Vec<wam_core::machine::disjuncts::BranchInfo>>>::or_default
+    245,226 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_fixnum
+    245,070 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::machine::lib_machine::Term>::from_heapcell
+    245,048 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/indexing_iter.rs:wam_core::machine::indexing_scan::switch_on_term_ptr::<(wam_core::atom_table::Atom, usize), <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#3}, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#4}>
+    240,048 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/fmt/digit_writer.rs:<dashu_int::fmt::digit_writer::DigitWriter>::flush [/bench/target-callgrind/release/mork-metta]
+    240,048 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-int-0.4.3/src/repr.rs:<dashu_int::ibig::IBig>::from_str_radix
+    240,048 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/result.rs:<dashu_int::ibig::IBig>::from_str_radix
+    240,031 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<wam_core::iterators::FactIterator as core::iter::traits::iterator::Iterator>::next
+    239,416 ( 0.02%)  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<wam_core::machine::Machine>::unwind_trail
+    239,416 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/index.rs:<wam_core::machine::Machine>::unwind_trail
+    239,140 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<wam_core::heap_iter::EagerStackfulPreOrderHeapIter>::follow [/bench/target-callgrind/release/mork-metta]
+    238,790 ( 0.02%)  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::stack::Stack>::allocate_and_frame
+    238,790 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/uint_macros.rs:<wam_core::machine::stack::Stack>::allocate_and_frame
+    238,374 ( 0.02%)  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone [/bench/target-callgrind/release/mork-metta]
+

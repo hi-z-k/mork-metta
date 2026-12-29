@@ -1,0 +1,44 @@
+=== 01_bind_self_new_space | wam_parity=False ===
+  baseline_wam: exit=0 stdout='[()] | [()] | [(1)]' stderr=''
+  candidate_wam: exit=0 stdout='[()] | [()] | [()]' stderr=''
+  candidate_vm: exit=0 stdout='true | true | (1)' stderr=''
+=== 02_bind_self_alias_other | wam_parity=False ===
+  baseline_wam: exit=0 stdout='[()] | [()] | [()] | [()] | [(42)]' stderr=''
+  candidate_wam: exit=0 stdout='[()] | [()] | [()] | [()] | [()]' stderr=''
+  candidate_vm: exit=0 stdout='true | true | true | () | (42)' stderr=''
+=== 03_bind_self_invalid_space | wam_parity=False ===
+  baseline_wam: exit=1 stdout='' stderr='Error: expected space reference, got 123'
+  candidate_wam: exit=0 stdout='[()] | [()]' stderr=''
+  candidate_vm: exit=0 stdout='true | true' stderr=''
+=== 04_bind_self_mixed_rule_and_data | wam_parity=False ===
+  baseline_wam: exit=0 stdout='[()] | [()] | [()] | [((item 1) (= (dyn $_) (+ $_ 10)))] | [(dyn 5)]' stderr=''
+  candidate_wam: exit=0 stdout='[()] | [()] | [()] | [((= (dyn $_) (+ $_ 10)))] | [(dyn 5)]' stderr=''
+  candidate_vm: exit=0 stdout='true | true | true | ((dyn (dyn $a)) (implies false false) (implies false true) (implies true false) (implies true true) (xor false false) (xor false true) (xor true false) (xor tr...(891 chars)' stderr=''
+=== 05_quoted_cons_improper_lists | wam_parity=True ===
+  baseline_wam: exit=0 stdout='[()] | [()] | [()] | [()] | [()] | [()] | [()] | [()] | [((+ 1 2))] | [(eq2)] | [(eq4)] | [((. (a $_)) (. (a b)))] | [(110)] | [(210)] | [(not-rule 10)]' stderr=''
+  candidate_wam: exit=0 stdout='[()] | [()] | [()] | [()] | [()] | [()] | [()] | [()] | [((+ 1 2))] | [(eq2)] | [(eq4)] | [((. (a $_)) (. (a b)))] | [(110)] | [(210)] | [(not-rule 10)]' stderr=''
+  candidate_vm: exit=0 stdout='true | true | true | true | true | true | true | true | ((+ 1 2)) | (eq2) | (eq4) | (((quote =) ((not-rule $a) $a)) (a b) (a $a) (partial = ((cons (dyn2 $a) (cons (+ $a 2) ())))) (...(219 chars)' stderr=''
+=== 06_output_constraints_and_order | wam_parity=True ===
+  baseline_wam: exit=0 stdout='[False] | [False] | [()] | [True] | [(1)]' stderr=''
+  candidate_wam: exit=0 stdout='[False] | [False] | [()] | [True] | [(1)]' stderr=''
+  candidate_vm: exit=0 stdout='(succeedsPredicate (put-fact 1)) | (succeedsPredicate (wrap-put (Pair 1 ok))) | () | (succeedsPredicate (put-fact ())) | ()' stderr=''
+=== 06b_bind_self_invalid_output_constraint | wam_parity=False ===
+  baseline_wam: exit=1 stdout='' stderr='Error: expected space reference, got 123'
+  candidate_wam: exit=0 stdout='[()] | [False] | [True]' stderr=''
+  candidate_vm: exit=0 stdout='true | (succeedsPredicate (put-fact 1)) | (succeedsPredicate (put-fact ()))' stderr=''
+=== 07a_var_binding_and_seq | wam_parity=True ===
+  baseline_wam: exit=0 stdout='[77] | [(77)] | [(() () (1 2))] | [()] | [((99999999999999999999999999 1.5 "ok"))]' stderr=''
+  candidate_wam: exit=0 stdout='[77] | [(77)] | [(() () (1 2))] | [()] | [((99999999999999999999999999 1.5 "ok"))]' stderr=''
+  candidate_vm: exit=0 stdout='77 | (77) | (true true (1 2)) | true | ((99999999999999999999999999 1.5 "ok"))' stderr=''
+=== 07b_error_effect_order | wam_parity=True ===
+  baseline_wam: exit=1 stdout='' stderr='Error: expected space reference, got bogus'
+  candidate_wam: exit=1 stdout='' stderr='Error: expected space reference, got bogus'
+  candidate_vm: exit=1 stdout='' stderr="Error: expected space reference, got bogus (in '/verif/repros/07b_error_effect_order.metta' near line 1)"
+=== 08_dynamic_rules_all_shapes | wam_parity=True ===
+  baseline_wam: exit=0 stdout='[15] | [(dyn-lit 5)] | [12] | [7] | [10] | [29]' stderr=''
+  candidate_wam: exit=0 stdout='[15] | [(dyn-lit 5)] | [12] | [7] | [10] | [29]' stderr=''
+  candidate_vm: exit=1 stdout='' stderr="Error: +: expected number, got () (in '/verif/repros/08_dynamic_rules_all_shapes.metta' near line 3)"
+=== 09_remove_and_duplicates | wam_parity=True ===
+  baseline_wam: exit=0 stdout='[()] | [()] | [((1 a))] | [()] | [()] | [((2 b))] | [()] | [((1 a) (2 b))]' stderr=''
+  candidate_wam: exit=0 stdout='[()] | [()] | [((1 a))] | [()] | [()] | [((2 b))] | [()] | [((1 a) (2 b))]' stderr=''
+  candidate_vm: exit=0 stdout='true | true | ((1 a)) | true | true | ((2 b)) | true | ((1 a) (2 b))' stderr=''

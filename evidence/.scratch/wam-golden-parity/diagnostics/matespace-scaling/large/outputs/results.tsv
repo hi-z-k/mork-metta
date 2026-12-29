@@ -1,0 +1,5 @@
+case	backend	exit	elapsed_ms	peak_rss_kb	stdout	stderr	verdict
+matespace2_K10	wam	0	1200	unavailable	[1190]		COUNT=1190
+matespace2_K20	wam	0	2228	unavailable	[4780]		COUNT=4780
+matespace2_K40	wam	0	9439	unavailable	[19160]		COUNT=19160
+matespace2_K80	wam	124	10055	unavailable			TIMEOUT

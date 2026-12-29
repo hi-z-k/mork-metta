@@ -1,0 +1,213 @@
+{
+  "timestamp": "2026-12-10T04:43:09+0000",
+  "host": "365e2cf029f2",
+  "kernel": "7.2.15-1-omarchy",
+  "roles": {
+    "historical_wam": {
+      "cmd": [
+        "/project/.scratch/wam-timeout-fixes/implementation-pass/logs/history-a-binary",
+        "--wam"
+      ],
+      "sha256": "4f05d0d7eb260c08445ace3401fd2b0ee99fdcd18a8c2d3d99f704ee98906b5f"
+    },
+    "current_wam": {
+      "cmd": [
+        "/project/.scratch/wam-core/benchmark-63/bin/mork-metta",
+        "--wam"
+      ],
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177"
+    },
+    "vm": {
+      "cmd": [
+        "/project/.scratch/wam-core/benchmark-63/bin/mork-metta"
+      ],
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177"
+    }
+  },
+  "cases": [
+    {
+      "id": "superpose_dup_4",
+      "probe": "probes/01_superpose_dup.metta",
+      "expected": {
+        "historical_wam": [
+          "[(1 2 2 3)]"
+        ],
+        "current_wam": [
+          "[(1 2 2 3)]"
+        ],
+        "vm": [
+          "(1 2 2 3)"
+        ]
+      },
+      "semantic_answers": [
+        "1",
+        "2",
+        "2",
+        "3"
+      ],
+      "notes": "collapse(superpose) preserves duplicates and order; equivalent."
+    },
+    {
+      "id": "superpose_order_dup_5",
+      "probe": "probes/04_superpose_order.metta",
+      "expected": {
+        "historical_wam": [
+          "[(z a z m a)]"
+        ],
+        "current_wam": [
+          "[(z a z m a)]"
+        ],
+        "vm": [
+          "(z a z m a)"
+        ]
+      },
+      "semantic_answers": [
+        "z",
+        "a",
+        "z",
+        "m",
+        "a"
+      ],
+      "notes": "order+duplicates preserved; equivalent."
+    },
+    {
+      "id": "collapse_empty",
+      "probe": "probes/05_empty.metta",
+      "expected": {
+        "historical_wam": [
+          "[()]"
+        ],
+        "current_wam": [
+          "[()]"
+        ],
+        "vm": [
+          "()"
+        ]
+      },
+      "semantic_answers": [],
+      "notes": "empty collapse; one collapsed empty result."
+    },
+    {
+      "id": "collapse_match_nested_2",
+      "probe": "probes/06_nested.metta",
+      "expected": {
+        "historical_wam": [
+          "[((r a) (r b))]"
+        ],
+        "current_wam": [
+          "[((r a) (r b))]"
+        ],
+        "vm": [
+          "((r a) (r b))"
+        ]
+      },
+      "semantic_answers": [
+        "(r a)",
+        "(r b)"
+      ],
+      "notes": "collapse over match with nested values; no duplicates; equivalent."
+    },
+    {
+      "id": "two_collapse_queries",
+      "probe": "probes/07_two_queries.metta",
+      "expected": {
+        "historical_wam": [
+          "[(x y)]",
+          "[(z)]"
+        ],
+        "current_wam": [
+          "[(x y)]",
+          "[(z)]"
+        ],
+        "vm": [
+          "(x y)",
+          "(z)"
+        ]
+      },
+      "semantic_answers": [
+        [
+          "x",
+          "y"
+        ],
+        [
+          "z"
+        ]
+      ],
+      "notes": "two queries in one file; per-query ordering preserved."
+    }
+  ],
+  "excluded": [
+    {
+      "id": "collapse_match_dup_space",
+      "probe": "probes/02_collapse_match.metta",
+      "reason": "NOT equivalent across roles. Historical preserves duplicates/order [(a b b c)]. Current WAM drops duplicate [(a b c)]. VM drops duplicate and reorders [(a c b)].",
+      "observed": {
+        "historical_wam": [
+          "[(a b b c)]"
+        ],
+        "current_wam": [
+          "[(a b c)]"
+        ],
+        "vm": [
+          "(a c b)"
+        ]
+      }
+    },
+    {
+      "id": "match_multi_nocollapse_dup_space",
+      "probe": "probes/03_match_multi.metta",
+      "reason": "NOT equivalent. Historical [a,b,b,c] (4 answers, dup preserved). Current WAM [a,b,c] (dup dropped). VM emits only first answer [a] on separate lines; also different surface format.",
+      "observed": {
+        "historical_wam": [
+          "[a, b, b, c]"
+        ],
+        "current_wam": [
+          "[a, b, c]"
+        ],
+        "vm": [
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "collapse_match_nodup_space",
+      "probe": "probes/02b_collapse_match_nodup.metta",
+      "reason": "No duplicates but VM ordering differs [(a c b)] vs WAMs [(a b c)]; not order-equivalent.",
+      "observed": {
+        "historical_wam": [
+          "[(a b c)]"
+        ],
+        "current_wam": [
+          "[(a b c)]"
+        ],
+        "vm": [
+          "(a c b)"
+        ]
+      }
+    },
+    {
+      "id": "match_multi_nocollapse_nodup_space",
+      "probe": "probes/03b_match_multi_nodup.metta",
+      "reason": "VM returns only first answer [a]; WAMs return all 3. Not count-equivalent.",
+      "observed": {
+        "historical_wam": [
+          "[a, b, c]"
+        ],
+        "current_wam": [
+          "[a, b, c]"
+        ],
+        "vm": [
+          "a"
+        ]
+      }
+    }
+  ],
+  "iterations": 5,
+  "warmup": 1,
+  "notes": [
+    "Only equivalent cases are timed. Correctness verified on every run (exact lines).",
+    "Each run is a fresh process (cold process per sample).",
+    "Timing includes process startup+load+eval+teardown; no phase isolation.",
+    "Single-run/small-sample exploratory measurement; not confirmatory."
+  ]
+}

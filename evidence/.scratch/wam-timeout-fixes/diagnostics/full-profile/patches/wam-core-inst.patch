@@ -1,0 +1,1232 @@
+diff --git i/build/instructions_template.rs w/build/instructions_template.rs
+index 221e9390..b98daf93 100644
+--- i/build/instructions_template.rs
++++ w/build/instructions_template.rs
+@@ -421,6 +421,22 @@ enum SystemClauseType {
+     HostCall,
+     #[strum_discriminants(strum(props(Arity = "3", Name = "$host_eval")))]
+     HostEval,
++    #[strum_discriminants(strum(props(Arity = "1", Name = "$prof_now_ns")))]
++    ProfNowNs,
++    #[strum_discriminants(strum(props(Arity = "2", Name = "$prof_inc")))]
++    ProfInc,
++    #[strum_discriminants(strum(props(Arity = "2", Name = "$prof_span")))]
++    ProfSpan,
++    #[strum_discriminants(strum(props(Arity = "1", Name = "$prof_set_conj_depth")))]
++    ProfSetConjDepth,
++    #[strum_discriminants(strum(props(Arity = "1", Name = "$prof_conj_attempt")))]
++    ProfConjAttempt,
++    #[strum_discriminants(strum(props(Arity = "4", Name = "$prof_apply")))]
++    ProfApply,
++    #[strum_discriminants(strum(props(Arity = "5", Name = "$prof_hp_round")))]
++    ProfHpRound,
++    #[strum_discriminants(strum(props(Arity = "6", Name = "$prof_hp_branch")))]
++    ProfHpBranch,
+     #[strum_discriminants(strum(props(Arity = "3", Name = "$stream_property")))]
+     StreamProperty,
+     #[strum_discriminants(strum(props(Arity = "2", Name = "$set_stream_position")))]
+diff --git i/src/instructions.rs w/src/instructions.rs
+index 3eda4f2f..9ae40231 100644
+--- i/src/instructions.rs
++++ w/src/instructions.rs
+@@ -1046,6 +1046,14 @@ fn to_functor(&self, arena: &mut Arena) -> MachineStub {
+             | &Instruction::CallSpHMatch
+             | &Instruction::CallHostCall
+             | &Instruction::CallHostEval
++            | &Instruction::CallProfNowNs
++            | &Instruction::CallProfInc
++            | &Instruction::CallProfSpan
++            | &Instruction::CallProfSetConjDepth
++            | &Instruction::CallProfConjAttempt
++            | &Instruction::CallProfApply
++            | &Instruction::CallProfHpRound
++            | &Instruction::CallProfHpBranch
+             | &Instruction::CallStreamProperty
+             | &Instruction::CallSetStreamPosition
+             | &Instruction::CallInferenceLevel
+@@ -1315,6 +1323,14 @@ fn to_functor(&self, arena: &mut Arena) -> MachineStub {
+             | &Instruction::ExecuteSpHMatch
+             | &Instruction::ExecuteHostCall
+             | &Instruction::ExecuteHostEval
++            | &Instruction::ExecuteProfNowNs
++            | &Instruction::ExecuteProfInc
++            | &Instruction::ExecuteProfSpan
++            | &Instruction::ExecuteProfSetConjDepth
++            | &Instruction::ExecuteProfConjAttempt
++            | &Instruction::ExecuteProfApply
++            | &Instruction::ExecuteProfHpRound
++            | &Instruction::ExecuteProfHpBranch
+             | &Instruction::ExecuteStreamProperty
+             | &Instruction::ExecuteSetStreamPosition
+             | &Instruction::ExecuteInferenceLevel
+diff --git i/src/lib.rs w/src/lib.rs
+index 4fbabaff..f5f34a25 100644
+--- i/src/lib.rs
++++ w/src/lib.rs
+@@ -39,6 +39,7 @@
+ 
+ mod iterators;
+ pub(crate) mod machine;
++pub mod prof;
+ mod raw_block;
+ pub(crate) mod read;
+ #[cfg(feature = "repl")]
+diff --git i/src/machine/dispatch.rs w/src/machine/dispatch.rs
+index 29947b42..2e638216 100644
+--- i/src/machine/dispatch.rs
++++ w/src/machine/dispatch.rs
+@@ -139,6 +139,12 @@ pub fn copy_term(&mut self, attr_var_policy: AttrVarPolicy) {
+         let a2 = self.registers[2];
+ 
+         step_or_resource_error!(self, copy_term(CopyTerm::new(self), a1, attr_var_policy));
++        let new_h = self.heap.cell_len();
++        crate::prof::inc(crate::prof::Metric::CoreCopyTermCalls, 1);
++        crate::prof::inc(
++            crate::prof::Metric::CoreCopyTermCells,
++            new_h.saturating_sub(old_h) as u64,
++        );
+ 
+         unify_fn!(*self, heap_loc_as_cell!(old_h), a2);
+     }
+@@ -3244,11 +3250,14 @@ pub(super) fn dispatch_loop(&mut self) -> std::process::ExitCode {
+                             .machine_st
+                             .store(self.machine_st.deref(self.machine_st[r]));
+ 
++                        crate::prof::inc(crate::prof::Metric::CoreArithGuardCalls, 1);
+                         match Number::try_from((d, &self.machine_st.arena.f64_tbl)) {
+                             Ok(_) => {
++                                crate::prof::inc(crate::prof::Metric::CoreArithGuardOk, 1);
+                                 self.machine_st.p += 1;
+                             }
+                             _ => {
++                                crate::prof::inc(crate::prof::Metric::CoreArithGuardFail, 1);
+                                 self.machine_st.backtrack();
+                             }
+                         }
+@@ -3258,11 +3267,14 @@ pub(super) fn dispatch_loop(&mut self) -> std::process::ExitCode {
+                             .machine_st
+                             .store(self.machine_st.deref(self.machine_st[r]));
+ 
++                        crate::prof::inc(crate::prof::Metric::CoreArithGuardCalls, 1);
+                         match Number::try_from((d, &self.machine_st.arena.f64_tbl)) {
+                             Ok(_) => {
++                                crate::prof::inc(crate::prof::Metric::CoreArithGuardOk, 1);
+                                 self.machine_st.p = self.machine_st.cp;
+                             }
+                             _ => {
++                                crate::prof::inc(crate::prof::Metric::CoreArithGuardFail, 1);
+                                 self.machine_st.backtrack();
+                             }
+                         }
+@@ -4523,6 +4535,70 @@ fn dynamic_external_of_clause_is_valid(
+                         self.sp_host_eval();
+                         step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
+                     }
++                    Instruction::CallProfNowNs => {
++                        self.prof_now_ns();
++                        step_or_fail!(self.machine_st, self.machine_st.p += 1);
++                    }
++                    Instruction::ExecuteProfNowNs => {
++                        self.prof_now_ns();
++                        step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
++                    }
++                    Instruction::CallProfInc => {
++                        self.prof_inc();
++                        step_or_fail!(self.machine_st, self.machine_st.p += 1);
++                    }
++                    Instruction::ExecuteProfInc => {
++                        self.prof_inc();
++                        step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
++                    }
++                    Instruction::CallProfSpan => {
++                        self.prof_span();
++                        step_or_fail!(self.machine_st, self.machine_st.p += 1);
++                    }
++                    Instruction::ExecuteProfSpan => {
++                        self.prof_span();
++                        step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
++                    }
++                    Instruction::CallProfSetConjDepth => {
++                        self.prof_set_conj_depth();
++                        step_or_fail!(self.machine_st, self.machine_st.p += 1);
++                    }
++                    Instruction::ExecuteProfSetConjDepth => {
++                        self.prof_set_conj_depth();
++                        step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
++                    }
++                    Instruction::CallProfConjAttempt => {
++                        self.prof_conj_attempt();
++                        step_or_fail!(self.machine_st, self.machine_st.p += 1);
++                    }
++                    Instruction::ExecuteProfConjAttempt => {
++                        self.prof_conj_attempt();
++                        step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
++                    }
++                    Instruction::CallProfApply => {
++                        self.prof_apply();
++                        step_or_fail!(self.machine_st, self.machine_st.p += 1);
++                    }
++                    Instruction::ExecuteProfApply => {
++                        self.prof_apply();
++                        step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
++                    }
++                    Instruction::CallProfHpRound => {
++                        self.prof_hp_round();
++                        step_or_fail!(self.machine_st, self.machine_st.p += 1);
++                    }
++                    Instruction::ExecuteProfHpRound => {
++                        self.prof_hp_round();
++                        step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
++                    }
++                    Instruction::CallProfHpBranch => {
++                        self.prof_hp_branch();
++                        step_or_fail!(self.machine_st, self.machine_st.p += 1);
++                    }
++                    Instruction::ExecuteProfHpBranch => {
++                        self.prof_hp_branch();
++                        step_or_fail!(self.machine_st, self.machine_st.p = self.machine_st.cp);
++                    }
+                     Instruction::CallStoreGlobalVar => {
+                         self.store_global_var();
+                         self.machine_st.p += 1;
+diff --git i/src/machine/heap.rs w/src/machine/heap.rs
+index e4dae5d8..d9c7aabc 100644
+--- i/src/machine/heap.rs
++++ w/src/machine/heap.rs
+@@ -88,6 +88,8 @@ unsafe fn grow(&mut self) -> bool {
+         if !new_ptr.is_null() {
+             self.ptr = new_ptr;
+             self.byte_cap = new_cap;
++            crate::prof::inc(crate::prof::Metric::CoreHeapGrowCalls, 1);
++            crate::prof::inc(crate::prof::Metric::CoreHeapGrowBytes, new_cap as u64);
+ 
+             true
+         } else {
+@@ -480,6 +482,8 @@ pub(crate) fn write_with_error_handling<R, E>(
+         let old_section_cell_len = self.section.heap_cell_len;
+         let result = writer(&mut self.section)?;
+         *self.heap_byte_len = heap_index!(self.section.heap_cell_len);
++        let cells = (self.section.heap_cell_len - old_section_cell_len) as u64;
++        crate::prof::inc(crate::prof::Metric::CoreHeapCellsPushed, cells);
+ 
+         // return the number of bytes written
+         Ok(HeapSectionWriteResult {
+@@ -495,6 +499,8 @@ pub(crate) fn write_with<R>(
+         let old_section_cell_len = self.section.heap_cell_len;
+         let result = writer(&mut self.section);
+         *self.heap_byte_len = heap_index!(self.section.heap_cell_len);
++        let cells = (self.section.heap_cell_len - old_section_cell_len) as u64;
++        crate::prof::inc(crate::prof::Metric::CoreHeapCellsPushed, cells);
+ 
+         HeapSectionWriteResult {
+             bytes_written: heap_index!(self.section.heap_cell_len - old_section_cell_len),
+@@ -675,6 +681,10 @@ pub(crate) fn append(&mut self, other_heap: &impl SizedHeap) -> Result<(), Alloc
+ 
+                 heap_slice.copy_from_slice(other_heap.as_slice());
+                 self.inner.byte_len += heap_index!(other_heap.cell_len());
++                crate::prof::inc(
++                    crate::prof::Metric::CoreHeapCellsPushed,
++                    other_heap.cell_len() as u64,
++                );
+                 break;
+             } else if unsafe { !self.grow() } {
+                 return Err(AllocError);
+@@ -769,6 +779,7 @@ pub(crate) fn push_cell(&mut self, cell: HeapCellValue) -> Result<(), AllocError
+             cell_ptr.write(cell);
+             // self.pstr_vec.push(false);
+             self.inner.byte_len += heap_index!(1);
++            crate::prof::inc(crate::prof::Metric::CoreHeapCellsPushed, 1);
+         }
+ 
+         Ok(())
+diff --git i/src/machine/machine_state.rs w/src/machine/machine_state.rs
+index 5fd93093..3030427e 100644
+--- i/src/machine/machine_state.rs
++++ w/src/machine/machine_state.rs
+@@ -1092,6 +1092,7 @@ pub(crate) struct CWIL {
+     local_count: u128,
+     pub(crate) global_count: u128,
+     limits: Vec<(u128, usize)>,
++    starts: Vec<(u128, usize)>,
+     pub(crate) inference_limit_exceeded: bool,
+ }
+ 
+@@ -1101,6 +1102,7 @@ pub(crate) fn new() -> Self {
+             local_count: 0,
+             global_count: 0,
+             limits: vec![],
++            starts: vec![],
+             inference_limit_exceeded: false,
+         }
+     }
+@@ -1113,6 +1115,7 @@ pub(crate) fn add_limit(&mut self, mut limit: u128, block: usize) -> u128 {
+             _ => self.limits.push((limit, block)),
+         }
+ 
++        self.starts.push((self.local_count, block));
+         self.local_count
+     }
+ 
+@@ -1123,6 +1126,12 @@ pub(crate) fn remove_limit(&mut self, block: usize) -> u128 {
+         {
+             self.limits.pop();
+         }
++        if let Some((start, bl)) = self.starts.last().copied()
++            && bl == block
++        {
++            self.starts.pop();
++            crate::prof::set_last_cwil_consumed(self.local_count.saturating_sub(start) as u64);
++        }
+ 
+         self.local_count
+     }
+@@ -1131,6 +1140,7 @@ pub(crate) fn remove_limit(&mut self, block: usize) -> u128 {
+     pub(crate) fn reset(&mut self) {
+         self.local_count = 0;
+         self.limits.clear();
++        self.starts.clear();
+         self.inference_limit_exceeded = false;
+     }
+ 
+diff --git i/src/machine/mod.rs w/src/machine/mod.rs
+index fcd83099..302a12f5 100644
+--- i/src/machine/mod.rs
++++ w/src/machine/mod.rs
+@@ -201,6 +201,14 @@ pub(crate) fn import_builtin_impls(code_dir: &CodeDir, builtins: &mut Module) {
+         (atom!("$sp_hmatch"), 3),
+         (atom!("$host_call"), 4),
+         (atom!("$host_eval"), 3),
++        (atom!("$prof_now_ns"), 1),
++        (atom!("$prof_inc"), 2),
++        (atom!("$prof_span"), 2),
++        (atom!("$prof_set_conj_depth"), 1),
++        (atom!("$prof_conj_attempt"), 1),
++        (atom!("$prof_apply"), 4),
++        (atom!("$prof_hp_round"), 5),
++        (atom!("$prof_hp_branch"), 6),
+     ];
+ 
+     for key in keys {
+@@ -488,6 +496,14 @@ pub(crate) fn add_impls_to_indices(&mut self) {
+             Instruction::ExecuteSpHMatch,
+             Instruction::ExecuteHostCall,
+             Instruction::ExecuteHostEval,
++            Instruction::ExecuteProfNowNs,
++            Instruction::ExecuteProfInc,
++            Instruction::ExecuteProfSpan,
++            Instruction::ExecuteProfSetConjDepth,
++            Instruction::ExecuteProfConjAttempt,
++            Instruction::ExecuteProfApply,
++            Instruction::ExecuteProfHpRound,
++            Instruction::ExecuteProfHpBranch,
+         ]);
+ 
+         for (p, instr) in self.code[impls_offset..].iter().enumerate() {
+diff --git i/src/machine/system_calls.rs w/src/machine/system_calls.rs
+index 7c4e7a68..636516d3 100644
+--- i/src/machine/system_calls.rs
++++ w/src/machine/system_calls.rs
+@@ -914,6 +914,13 @@ pub(crate) fn copy_findall_solution(
+         );
+ 
+         let pstr_boundary = copy_term(copy_ball_term, copy_target, AttrVarPolicy::StripAttributes)?;
++        let copied = self
++            .lifted_heap
++            .cell_len()
++            .saturating_sub(old_lifted_cell_len)
++            + 5;
++        crate::prof::inc(crate::prof::Metric::CoreFindallSolutions, 1);
++        crate::prof::inc(crate::prof::Metric::CoreFindallCopiedCells, copied as u64);
+ 
+         Ok(FindallCopyInfo {
+             offset: threshold + lh_offset + 2,
+@@ -7479,6 +7486,26 @@ fn space_hook_input(&mut self) -> Option<(String, crate::Term)> {
+         Some((name, term))
+     }
+ 
++    fn prof_term_nodes(term: &crate::Term) -> u64 {
++        match term {
++            crate::Term::Compound(_, args) => {
++                1 + args.iter().map(Self::prof_term_nodes).sum::<u64>()
++            }
++            crate::Term::List(items) => 1 + items.iter().map(Self::prof_term_nodes).sum::<u64>(),
++            _ => 1,
++        }
++    }
++
++    fn prof_term_is_ground(term: &crate::Term) -> bool {
++        match term {
++            crate::Term::Var(_) => false,
++            crate::Term::Atom(s) => !s.starts_with('$'),
++            crate::Term::Compound(_, args) => args.iter().all(Self::prof_term_is_ground),
++            crate::Term::List(items) => items.iter().all(Self::prof_term_is_ground),
++            _ => true,
++        }
++    }
++
+     fn throw_space_error(&mut self, message: &str) {
+         let functor = AtomTable::build_with(&self.machine_st.atom_tbl, "$space_error");
+         let message = AtomTable::build_with(&self.machine_st.atom_tbl, message);
+@@ -7488,14 +7515,26 @@ fn throw_space_error(&mut self, message: &str) {
+ 
+     /// Invoke the host add or remove callback for a term.
+     pub(crate) fn sp_hadd(&mut self) {
++        let t_in = crate::prof::now_ns();
+         let Some((space, term)) = self.space_hook_input() else {
+             self.machine_st.fail = true;
+             return;
+         };
++        let input_ns = crate::prof::now_ns().saturating_sub(t_in);
++        let nodes = Self::prof_term_nodes(&term);
++        let is_remove = matches!(&term, crate::Term::Compound(name, _) if name == "$host_remove");
++        if is_remove {
++            crate::prof::inc(crate::prof::Metric::CoreHAddRemoveCalls, 1);
++        } else {
++            crate::prof::inc(crate::prof::Metric::CoreHAddCalls, 1);
++            crate::prof::inc(crate::prof::Metric::CoreHAddInputNodes, nodes);
++            crate::prof::add_ns(crate::prof::Metric::CoreHAddInputNs, input_ns);
++        }
+         let Some(hooks) = self.indices.space_hooks.as_mut() else {
+             self.machine_st.fail = true;
+             return;
+         };
++        let t_hook = crate::prof::now_ns();
+         let result = match &term {
+             crate::Term::Compound(name, fields) if name == "$host_remove" => {
+                 let [atom] = fields.as_slice() else {
+@@ -7506,6 +7545,12 @@ pub(crate) fn sp_hadd(&mut self) {
+             }
+             _ => hooks.add(&space, &term),
+         };
++        if !is_remove {
++            crate::prof::add_ns(
++                crate::prof::Metric::CoreHAddHookNs,
++                crate::prof::now_ns().saturating_sub(t_hook),
++            );
++        }
+         if let Err(err) = result {
+             self.throw_space_error(&err.to_string());
+         }
+@@ -7513,14 +7558,19 @@ pub(crate) fn sp_hadd(&mut self) {
+ 
+     /// Unify the output with the host's ordered snapshot of matching terms.
+     pub(crate) fn sp_hmatch(&mut self) {
++        let t_in = crate::prof::now_ns();
+         let Some((space, pattern)) = self.space_hook_input() else {
+             self.machine_st.fail = true;
+             return;
+         };
++        let input_ns = crate::prof::now_ns().saturating_sub(t_in);
++        let nodes = Self::prof_term_nodes(&pattern);
++        let is_ground = Self::prof_term_is_ground(&pattern);
+         let Some(hooks) = self.indices.space_hooks.as_mut() else {
+             self.machine_st.fail = true;
+             return;
+         };
++        let t_hook = crate::prof::now_ns();
+         let matches = match hooks.matches(&space, &pattern) {
+             Ok(matches) => matches,
+             Err(err) => {
+@@ -7528,6 +7578,41 @@ pub(crate) fn sp_hmatch(&mut self) {
+                 return;
+             }
+         };
++        let hook_ns = crate::prof::now_ns().saturating_sub(t_hook);
++        let rows = matches.len() as u64;
++        let shape = if !is_ground {
++            2usize
++        } else if rows > 0 {
++            0usize
++        } else {
++            1usize
++        };
++        use crate::prof::Metric;
++        crate::prof::inc(Metric::CoreHMatchCalls, 1);
++        match shape {
++            0 => {
++                crate::prof::inc(Metric::CoreHMatchGhCalls, 1);
++                crate::prof::inc(Metric::CoreHMatchGhInputNodes, nodes);
++                crate::prof::add_ns(Metric::CoreHMatchGhInputNs, input_ns);
++                crate::prof::add_ns(Metric::CoreHMatchGhHookNs, hook_ns);
++                crate::prof::inc(Metric::CoreHMatchGhRows, rows);
++            }
++            1 => {
++                crate::prof::inc(Metric::CoreHMatchGmCalls, 1);
++                crate::prof::inc(Metric::CoreHMatchGmInputNodes, nodes);
++                crate::prof::add_ns(Metric::CoreHMatchGmInputNs, input_ns);
++                crate::prof::add_ns(Metric::CoreHMatchGmHookNs, hook_ns);
++            }
++            _ => {
++                crate::prof::inc(Metric::CoreHMatchVarCalls, 1);
++                crate::prof::inc(Metric::CoreHMatchVarInputNodes, nodes);
++                crate::prof::add_ns(Metric::CoreHMatchVarInputNs, input_ns);
++                crate::prof::add_ns(Metric::CoreHMatchVarHookNs, hook_ns);
++                crate::prof::inc(Metric::CoreHMatchVarRows, rows);
++            }
++        }
++
++        let t_out = crate::prof::now_ns();
+         let term = crate::Term::List(matches);
+         let ast = match super::metta_install::space_term_to_ast(
+             &self.machine_st.atom_tbl,
+@@ -7540,8 +7625,50 @@ pub(crate) fn sp_hmatch(&mut self) {
+                 return;
+             }
+         };
++        let out_ns = crate::prof::now_ns().saturating_sub(t_out);
++        crate::prof::add_ns(
++            match shape {
++                0 => Metric::CoreHMatchGhOutListNs,
++                1 => Metric::CoreHMatchGmOutListNs,
++                _ => Metric::CoreHMatchVarOutListNs,
++            },
++            out_ns,
++        );
++
++        let heap_before = self.machine_st.heap.cell_len();
++        let t_hw = crate::prof::now_ns();
+         let write_result = write_term_to_heap(&ast, &mut self.machine_st.heap);
++        let hw_ns = crate::prof::now_ns().saturating_sub(t_hw);
++        let heap_cells = self.machine_st.heap.cell_len().saturating_sub(heap_before) as u64;
++        crate::prof::add_ns(
++            match shape {
++                0 => Metric::CoreHMatchGhHeapWriteNs,
++                1 => Metric::CoreHMatchGmHeapWriteNs,
++                _ => Metric::CoreHMatchVarHeapWriteNs,
++            },
++            hw_ns,
++        );
++        crate::prof::inc(
++            match shape {
++                0 => Metric::CoreHMatchGhHeapCells,
++                1 => Metric::CoreHMatchGmHeapCells,
++                _ => Metric::CoreHMatchVarHeapCells,
++            },
++            heap_cells,
++        );
++
++        let t_drop = crate::prof::now_ns();
+         super::metta_install::drop_term_iterative(ast);
++        let drop_ns = crate::prof::now_ns().saturating_sub(t_drop);
++        crate::prof::add_ns(
++            match shape {
++                0 => Metric::CoreHMatchGhDropNs,
++                1 => Metric::CoreHMatchGmDropNs,
++                _ => Metric::CoreHMatchVarDropNs,
++            },
++            drop_ns,
++        );
++
+         let value = match write_result {
+             Ok(value) => value,
+             Err(CompilationError::FiniteMemoryInHeap(err)) => {
+@@ -7554,7 +7681,108 @@ pub(crate) fn sp_hmatch(&mut self) {
+             }
+         };
+         let value = self.machine_st.heap[value.heap_loc];
++        let t_unify = crate::prof::now_ns();
+         unify!(self.machine_st, self.machine_st.registers[3], value);
++        let unify_ns = crate::prof::now_ns().saturating_sub(t_unify);
++        crate::prof::add_ns(
++            match shape {
++                0 => Metric::CoreHMatchGhUnifyNs,
++                1 => Metric::CoreHMatchGmUnifyNs,
++                _ => Metric::CoreHMatchVarUnifyNs,
++            },
++            unify_ns,
++        );
++    }
++
++    fn prof_i64_arg(&self, i: usize) -> Option<i64> {
++        let c = self
++            .machine_st
++            .store(self.machine_st.deref(self.machine_st.registers[i]));
++        match Number::try_from((c, &self.machine_st.arena.f64_tbl)) {
++            Ok(Number::Fixnum(n)) => Some(n.get_num()),
++            _ => None,
++        }
++    }
++
++    fn prof_atom_arg(&self, i: usize) -> Option<String> {
++        let c = self.deref_register(i);
++        if c.get_tag() == HeapCellValueTag::Atom {
++            Some(cell_as_atom!(c).as_str().to_string())
++        } else {
++            None
++        }
++    }
++
++    pub(crate) fn prof_now_ns(&mut self) {
++        let now = crate::prof::now_ns() as i64;
++        let r1 = self.deref_register(1);
++        if let Ok(value) = Fixnum::build_with_checked(now) {
++            self.machine_st.unify_fixnum(value, r1);
++        }
++    }
++
++    pub(crate) fn prof_inc(&mut self) {
++        let Some(name) = self.prof_atom_arg(1) else {
++            return;
++        };
++        let delta = self.prof_i64_arg(2).unwrap_or(1).max(0) as u64;
++        if let Some(m) = crate::prof::metric_from_name(&name) {
++            crate::prof::inc(m, delta);
++        }
++    }
++
++    pub(crate) fn prof_span(&mut self) {
++        let Some(name) = self.prof_atom_arg(1) else {
++            return;
++        };
++        let Some(t0) = self.prof_i64_arg(2) else {
++            return;
++        };
++        let dt = (crate::prof::now_ns() as i64).saturating_sub(t0).max(0) as u64;
++        if let Some(m) = crate::prof::metric_from_name(&name) {
++            crate::prof::add_ns(m, dt);
++        }
++    }
++
++    pub(crate) fn prof_set_conj_depth(&mut self) {
++        if let Some(d) = self.prof_i64_arg(1) {
++            crate::prof::set_conj_depth(d);
++        }
++    }
++
++    pub(crate) fn prof_conj_attempt(&mut self) {
++        if let Some(d) = self.prof_i64_arg(1) {
++            crate::prof::record_conj_attempt(d);
++        }
++    }
++
++    pub(crate) fn prof_apply(&mut self) {
++        let head = self.prof_atom_arg(1).unwrap_or_else(|| "other".to_string());
++        let arity = self.prof_i64_arg(2).unwrap_or(0).max(0) as usize;
++        let kind = self.prof_atom_arg(3).unwrap_or_else(|| "other".to_string());
++        let t0 = self.prof_i64_arg(4).unwrap_or(0);
++        let dt = (crate::prof::now_ns() as i64).saturating_sub(t0).max(0) as u64;
++        crate::prof::record_apply(&head, arity, &kind, dt);
++    }
++
++    pub(crate) fn prof_hp_round(&mut self) {
++        let round = self.prof_i64_arg(1).unwrap_or(0).max(0) as u64;
++        let budget = self.prof_i64_arg(2).unwrap_or(0).max(0) as u64;
++        let attempts = self.prof_i64_arg(3).unwrap_or(0).max(0) as u64;
++        let done_len = self.prof_i64_arg(4).unwrap_or(0).max(0) as u64;
++        let left_len = self.prof_i64_arg(5).unwrap_or(0).max(0) as u64;
++        crate::prof::record_hp_round(round, budget, attempts, done_len, left_len);
++    }
++
++    pub(crate) fn prof_hp_branch(&mut self) {
++        let round = self.prof_i64_arg(1).unwrap_or(0).max(0) as u64;
++        let branch_id = self.prof_i64_arg(2).unwrap_or(0).max(0) as u64;
++        let budget = self.prof_i64_arg(3).unwrap_or(0).max(0) as u64;
++        let status = self.prof_atom_arg(4).unwrap_or_else(|| "ok".to_string());
++        let nres = self.prof_i64_arg(5).unwrap_or(0).max(0) as u64;
++        let t0 = self.prof_i64_arg(6).unwrap_or(0);
++        let dt = (crate::prof::now_ns() as i64).saturating_sub(t0).max(0) as u64;
++        crate::prof::record_hp_branch(round, branch_id, budget, &status, nres, dt);
+     }
+ 
+     fn deref_host_space(&mut self) -> Option<String> {
+diff --git 1/src/prof.rs 2/src/prof.rs
+new file mode 100644
+index 00000000..465f684a
+--- /dev/null
++++ 2/src/prof.rs
+@@ -0,0 +1,595 @@
++//! Lightweight WAM phase counters and timers for Ticket 16 profiling.
++
++use std::sync::OnceLock;
++use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
++use std::time::Instant;
++
++static START: OnceLock<Instant> = OnceLock::new();
++static LAST_CHECKPOINT_NS: AtomicU64 = AtomicU64::new(0);
++static CHECKPOINT_LOCK: AtomicBool = AtomicBool::new(false);
++static TICK_COUNTER: AtomicU64 = AtomicU64::new(0);
++static CONJ_DEPTH: AtomicI64 = AtomicI64::new(-1);
++static LAST_CWIL_CONSUMED: AtomicU64 = AtomicU64::new(0);
++
++const MAX_CONJ_DEPTH: usize = 32;
++
++/// Fixed table of stable profiling counters and nanosecond timers.
++#[allow(missing_docs)]
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++#[repr(usize)]
++pub enum Metric {
++    StartupNewNs = 0,
++    LoadNs,
++    LoadFormsParseNs,
++    LoadClausesCompileNs,
++    LoadAssertsRunNs,
++    EvalCalls,
++    EvalTotalNs,
++    EvalLowerNs,
++    EvalCompileNs,
++    EvalRunNs,
++    EvalBackNs,
++
++    CoreHAddCalls,
++    CoreHAddRemoveCalls,
++    CoreHAddInputNodes,
++    CoreHAddInputNs,
++    CoreHAddHookNs,
++
++    CoreHMatchCalls,
++    CoreHMatchGhCalls,
++    CoreHMatchGmCalls,
++    CoreHMatchVarCalls,
++    CoreHMatchGhInputNodes,
++    CoreHMatchGmInputNodes,
++    CoreHMatchVarInputNodes,
++    CoreHMatchGhInputNs,
++    CoreHMatchGmInputNs,
++    CoreHMatchVarInputNs,
++    CoreHMatchGhHookNs,
++    CoreHMatchGmHookNs,
++    CoreHMatchVarHookNs,
++    CoreHMatchGhOutListNs,
++    CoreHMatchGmOutListNs,
++    CoreHMatchVarOutListNs,
++    CoreHMatchGhHeapWriteNs,
++    CoreHMatchGmHeapWriteNs,
++    CoreHMatchVarHeapWriteNs,
++    CoreHMatchGhDropNs,
++    CoreHMatchGmDropNs,
++    CoreHMatchVarDropNs,
++    CoreHMatchGhUnifyNs,
++    CoreHMatchGmUnifyNs,
++    CoreHMatchVarUnifyNs,
++    CoreHMatchGhRows,
++    CoreHMatchVarRows,
++    CoreHMatchGhHeapCells,
++    CoreHMatchGmHeapCells,
++    CoreHMatchVarHeapCells,
++
++    MorkAddCalls,
++    MorkAddSpaceExprNs,
++    MorkAddStoreNs,
++    MorkAddEncodeNs,
++    MorkAddBtmInsertNs,
++
++    MorkMatchesGhSpaceExprNs,
++    MorkMatchesGmSpaceExprNs,
++    MorkMatchesVarSpaceExprNs,
++    MorkMatchesGhSpaceTermNs,
++    MorkMatchesVarSpaceTermNs,
++
++    MorkSpaceGhEncodeNs,
++    MorkSpaceGhLookupNs,
++    MorkSpaceGmEncodeNs,
++    MorkSpaceGmLookupNs,
++    MorkSpaceVarPrefixEncodeNs,
++    MorkSpaceVarTraverseNs,
++    MorkSpaceVarPrefixCandidates,
++    MorkSpaceVarFallbackScans,
++    MorkSpaceVarFallbackTraverseNs,
++    MorkSpaceVarFallbackCandidates,
++    MorkSpaceVarVerifyNs,
++    MorkSpaceVarParallelCalls,
++    MorkSpaceVarVerifiedRows,
++
++    PlSpaceMatchCalls,
++    PlSpaceMatchYields,
++    PlSpaceMatchResolveNs,
++    PlSpaceMatchHMatchNs,
++    PlSpaceMatchAllCalls,
++    PlSpaceMatchEachCalls,
++
++    PlSpaceAddCalls,
++    PlSpaceAddNs,
++    PlSpaceResolveCalls,
++    PlSpaceResolveNs,
++    PlSpacePutCalls,
++    PlSpacePutNs,
++    PlRuleAddCalls,
++    PlRuleAddRuleHits,
++    PlRuleAddNs,
++
++    CoreHeapGrowCalls,
++    CoreHeapGrowBytes,
++    CoreHeapCellsPushed,
++    CoreFindallSolutions,
++    CoreFindallCopiedCells,
++    CoreCopyTermCalls,
++    CoreCopyTermCells,
++    CoreArithGuardCalls,
++    CoreArithGuardOk,
++    CoreArithGuardFail,
++
++    PlApplyCalls,
++    PlApplyNs,
++    PlApplyVarHead,
++    PlApplyLambda,
++    PlApplyPartial,
++    PlApplyCompoundHead,
++    PlApplyRtValue,
++    PlApplyPredCall,
++    PlApplyUnderSat,
++    PlApplyFallback,
++    PlApplyArity0,
++    PlApplyArity1,
++    PlApplyArity2,
++    PlApplyArity3Plus,
++    PlApplyTargetAdd,
++    PlApplyTargetSub,
++    PlApplyTargetMul,
++    PlApplyTargetPartialAdd,
++    PlApplyTargetOther,
++    PlRtArithCalls,
++    PlNumValCalls,
++
++    HpCalls,
++    HpRounds,
++    HpBranchAttempts,
++    HpBranchRestarts,
++    HpBranchCompletions,
++    HpResultsDelivered,
++    HpTotalBudgetAllocated,
++    HpTotalInferencesConsumed,
++    HpReplayedInferences,
++    HpBranchExecNs,
++
++    Count,
++}
++
++const NAMES: [&str; Metric::Count as usize] = [
++    "startup_new_ns",
++    "load_ns",
++    "load_forms_parse_ns",
++    "load_clauses_compile_ns",
++    "load_asserts_run_ns",
++    "eval_calls",
++    "eval_total_ns",
++    "eval_lower_ns",
++    "eval_compile_ns",
++    "eval_run_ns",
++    "eval_back_ns",
++    "core_hadd_calls",
++    "core_hadd_remove_calls",
++    "core_hadd_input_nodes",
++    "core_hadd_input_ns",
++    "core_hadd_hook_ns",
++    "core_hmatch_calls",
++    "core_hmatch_gh_calls",
++    "core_hmatch_gm_calls",
++    "core_hmatch_var_calls",
++    "core_hmatch_gh_input_nodes",
++    "core_hmatch_gm_input_nodes",
++    "core_hmatch_var_input_nodes",
++    "core_hmatch_gh_input_ns",
++    "core_hmatch_gm_input_ns",
++    "core_hmatch_var_input_ns",
++    "core_hmatch_gh_hook_ns",
++    "core_hmatch_gm_hook_ns",
++    "core_hmatch_var_hook_ns",
++    "core_hmatch_gh_out_list_ns",
++    "core_hmatch_gm_out_list_ns",
++    "core_hmatch_var_out_list_ns",
++    "core_hmatch_gh_heap_write_ns",
++    "core_hmatch_gm_heap_write_ns",
++    "core_hmatch_var_heap_write_ns",
++    "core_hmatch_gh_drop_ns",
++    "core_hmatch_gm_drop_ns",
++    "core_hmatch_var_drop_ns",
++    "core_hmatch_gh_unify_ns",
++    "core_hmatch_gm_unify_ns",
++    "core_hmatch_var_unify_ns",
++    "core_hmatch_gh_rows",
++    "core_hmatch_var_rows",
++    "core_hmatch_gh_heap_cells",
++    "core_hmatch_gm_heap_cells",
++    "core_hmatch_var_heap_cells",
++    "mork_add_calls",
++    "mork_add_space_expr_ns",
++    "mork_add_store_ns",
++    "mork_add_encode_ns",
++    "mork_add_btm_insert_ns",
++    "mork_matches_gh_space_expr_ns",
++    "mork_matches_gm_space_expr_ns",
++    "mork_matches_var_space_expr_ns",
++    "mork_matches_gh_space_term_ns",
++    "mork_matches_var_space_term_ns",
++    "mork_space_gh_encode_ns",
++    "mork_space_gh_lookup_ns",
++    "mork_space_gm_encode_ns",
++    "mork_space_gm_lookup_ns",
++    "mork_space_var_prefix_encode_ns",
++    "mork_space_var_traverse_ns",
++    "mork_space_var_prefix_candidates",
++    "mork_space_var_fallback_scans",
++    "mork_space_var_fallback_traverse_ns",
++    "mork_space_var_fallback_candidates",
++    "mork_space_var_verify_ns",
++    "mork_space_var_parallel_calls",
++    "mork_space_var_verified_rows",
++    "pl_space_match_calls",
++    "pl_space_match_yields",
++    "pl_space_match_resolve_ns",
++    "pl_space_match_hmatch_ns",
++    "pl_space_match_all_calls",
++    "pl_space_match_each_calls",
++    "pl_space_add_calls",
++    "pl_space_add_ns",
++    "pl_space_resolve_calls",
++    "pl_space_resolve_ns",
++    "pl_space_put_calls",
++    "pl_space_put_ns",
++    "pl_rule_add_calls",
++    "pl_rule_add_rule_hits",
++    "pl_rule_add_ns",
++    "core_heap_grow_calls",
++    "core_heap_grow_bytes",
++    "core_heap_cells_pushed",
++    "core_findall_solutions",
++    "core_findall_copied_cells",
++    "core_copy_term_calls",
++    "core_copy_term_cells",
++    "core_arith_guard_calls",
++    "core_arith_guard_ok",
++    "core_arith_guard_fail",
++    "pl_apply_calls",
++    "pl_apply_ns",
++    "pl_apply_var_head",
++    "pl_apply_lambda",
++    "pl_apply_partial",
++    "pl_apply_compound_head",
++    "pl_apply_rt_value",
++    "pl_apply_pred_call",
++    "pl_apply_under_sat",
++    "pl_apply_fallback",
++    "pl_apply_arity_0",
++    "pl_apply_arity_1",
++    "pl_apply_arity_2",
++    "pl_apply_arity_3plus",
++    "pl_apply_target_add",
++    "pl_apply_target_sub",
++    "pl_apply_target_mul",
++    "pl_apply_target_partial_add",
++    "pl_apply_target_other",
++    "pl_rt_arith_calls",
++    "pl_num_val_calls",
++    "hp_calls",
++    "hp_rounds",
++    "hp_branch_attempts",
++    "hp_branch_restarts",
++    "hp_branch_completions",
++    "hp_results_delivered",
++    "hp_total_budget_allocated",
++    "hp_total_inferences_consumed",
++    "hp_replayed_inferences",
++    "hp_branch_exec_ns",
++];
++
++static COUNTERS: [AtomicU64; Metric::Count as usize] =
++    [const { AtomicU64::new(0) }; Metric::Count as usize];
++static CONJ_ATTEMPTS: [AtomicU64; MAX_CONJ_DEPTH] = [const { AtomicU64::new(0) }; MAX_CONJ_DEPTH];
++static CONJ_SNAPSHOT_OPENS: [AtomicU64; MAX_CONJ_DEPTH] =
++    [const { AtomicU64::new(0) }; MAX_CONJ_DEPTH];
++static CONJ_PREFIX_CANDS: [AtomicU64; MAX_CONJ_DEPTH] =
++    [const { AtomicU64::new(0) }; MAX_CONJ_DEPTH];
++static CONJ_FALLBACK_SCANS: [AtomicU64; MAX_CONJ_DEPTH] =
++    [const { AtomicU64::new(0) }; MAX_CONJ_DEPTH];
++static CONJ_VERIFIED_ROWS: [AtomicU64; MAX_CONJ_DEPTH] =
++    [const { AtomicU64::new(0) }; MAX_CONJ_DEPTH];
++
++/// Initializes the monotonic start timestamp if not already set.
++#[inline]
++pub fn init() {
++    START.get_or_init(Instant::now);
++}
++
++/// Returns monotonic nanoseconds elapsed since profiler initialization.
++#[inline]
++pub fn now_ns() -> u64 {
++    let start = START.get_or_init(Instant::now);
++    start.elapsed().as_nanos() as u64
++}
++
++/// Increments a counter metric by `delta`.
++#[inline]
++pub fn inc(metric: Metric, delta: u64) {
++    COUNTERS[metric as usize].fetch_add(delta, Ordering::Relaxed);
++    tick_checkpoint();
++}
++
++/// Adds `ns` nanoseconds to a timer metric.
++#[inline]
++pub fn add_ns(metric: Metric, ns: u64) {
++    COUNTERS[metric as usize].fetch_add(ns, Ordering::Relaxed);
++}
++
++/// Looks up a metric by its stable string name.
++pub fn metric_from_name(name: &str) -> Option<Metric> {
++    NAMES
++        .iter()
++        .position(|n| *n == name)
++        .map(|idx| unsafe { std::mem::transmute::<usize, Metric>(idx) })
++}
++
++/// Sets the active conjunction depth (`< 0` clears it).
++#[inline]
++pub fn set_conj_depth(depth: i64) {
++    CONJ_DEPTH.store(depth, Ordering::Relaxed);
++}
++
++/// Returns the active conjunction depth clamped to `0..MAX_CONJ_DEPTH`.
++#[inline]
++pub fn get_conj_depth() -> Option<usize> {
++    let d = CONJ_DEPTH.load(Ordering::Relaxed);
++    if d < 0 {
++        None
++    } else {
++        Some((d as usize).min(MAX_CONJ_DEPTH - 1))
++    }
++}
++
++/// Records one conjunction step attempt at `depth`.
++#[inline]
++pub fn record_conj_attempt(depth: i64) {
++    if depth >= 0 {
++        let idx = (depth as usize).min(MAX_CONJ_DEPTH - 1);
++        CONJ_ATTEMPTS[idx].fetch_add(1, Ordering::Relaxed);
++        tick_checkpoint();
++    }
++}
++
++/// Records MORK snapshot opens/candidates/fallback/verified rows at the active conjunction depth.
++#[inline]
++pub fn record_conj_snapshot(prefix_cands: u64, fallback_scans: u64, verified_rows: u64) {
++    if let Some(idx) = get_conj_depth() {
++        CONJ_SNAPSHOT_OPENS[idx].fetch_add(1, Ordering::Relaxed);
++        CONJ_PREFIX_CANDS[idx].fetch_add(prefix_cands, Ordering::Relaxed);
++        CONJ_FALLBACK_SCANS[idx].fetch_add(fallback_scans, Ordering::Relaxed);
++        CONJ_VERIFIED_ROWS[idx].fetch_add(verified_rows, Ordering::Relaxed);
++    }
++}
++
++/// Stores the latest `call_with_inference_limit` consumed inference count.
++#[inline]
++pub fn set_last_cwil_consumed(count: u64) {
++    LAST_CWIL_CONSUMED.store(count, Ordering::Relaxed);
++}
++
++/// Reads the latest `call_with_inference_limit` consumed inference count.
++#[inline]
++pub fn take_last_cwil_consumed() -> u64 {
++    LAST_CWIL_CONSUMED.swap(0, Ordering::Relaxed)
++}
++
++/// Records a Prolog `apply_p` dispatch event.
++pub fn record_apply(head: &str, arity: usize, kind: &str, ns: u64) {
++    COUNTERS[Metric::PlApplyCalls as usize].fetch_add(1, Ordering::Relaxed);
++    COUNTERS[Metric::PlApplyNs as usize].fetch_add(ns, Ordering::Relaxed);
++
++    let kind_m = match kind {
++        "var" => Metric::PlApplyVarHead,
++        "lambda" => Metric::PlApplyLambda,
++        "partial" => Metric::PlApplyPartial,
++        "compound" => Metric::PlApplyCompoundHead,
++        "rt" => Metric::PlApplyRtValue,
++        "pred" => Metric::PlApplyPredCall,
++        "under_sat" => Metric::PlApplyUnderSat,
++        _ => Metric::PlApplyFallback,
++    };
++    COUNTERS[kind_m as usize].fetch_add(1, Ordering::Relaxed);
++
++    let arity_m = match arity {
++        0 => Metric::PlApplyArity0,
++        1 => Metric::PlApplyArity1,
++        2 => Metric::PlApplyArity2,
++        _ => Metric::PlApplyArity3Plus,
++    };
++    COUNTERS[arity_m as usize].fetch_add(1, Ordering::Relaxed);
++
++    let target_m = match head {
++        "+" => Metric::PlApplyTargetAdd,
++        "-" => Metric::PlApplyTargetSub,
++        "*" => Metric::PlApplyTargetMul,
++        "partial_add" => Metric::PlApplyTargetPartialAdd,
++        _ => Metric::PlApplyTargetOther,
++    };
++    COUNTERS[target_m as usize].fetch_add(1, Ordering::Relaxed);
++    tick_checkpoint();
++}
++
++/// Records a `hyperpose` round summary and writes a trace line to `stderr`.
++pub fn record_hp_round(round: u64, budget: u64, attempts: u64, done_len: u64, left_len: u64) {
++    COUNTERS[Metric::HpRounds as usize].fetch_add(1, Ordering::Relaxed);
++    eprintln!(
++        "PROF_HP_ROUND {{\"elapsed_ns\":{},\"round\":{},\"budget\":{},\"attempts\":{},\"done\":{},\"left\":{}}}",
++        now_ns(),
++        round,
++        budget,
++        attempts,
++        done_len,
++        left_len
++    );
++}
++
++/// Records a `hyperpose` branch attempt and writes a trace line to `stderr`.
++pub fn record_hp_branch(
++    round: u64,
++    branch_id: u64,
++    budget: u64,
++    status: &str,
++    num_results: u64,
++    wall_ns: u64,
++) {
++    let consumed = take_last_cwil_consumed();
++    COUNTERS[Metric::HpBranchAttempts as usize].fetch_add(1, Ordering::Relaxed);
++    COUNTERS[Metric::HpTotalBudgetAllocated as usize].fetch_add(budget, Ordering::Relaxed);
++    COUNTERS[Metric::HpTotalInferencesConsumed as usize].fetch_add(consumed, Ordering::Relaxed);
++    COUNTERS[Metric::HpBranchExecNs as usize].fetch_add(wall_ns, Ordering::Relaxed);
++    if status == "limit" {
++        COUNTERS[Metric::HpBranchRestarts as usize].fetch_add(1, Ordering::Relaxed);
++        COUNTERS[Metric::HpReplayedInferences as usize].fetch_add(consumed, Ordering::Relaxed);
++    } else {
++        COUNTERS[Metric::HpBranchCompletions as usize].fetch_add(1, Ordering::Relaxed);
++    }
++    eprintln!(
++        "PROF_HP_BRANCH {{\"elapsed_ns\":{},\"round\":{},\"branch\":{},\"budget\":{},\"consumed\":{},\"status\":\"{}\",\"results\":{},\"wall_ns\":{}}}",
++        now_ns(),
++        round,
++        branch_id,
++        budget,
++        consumed,
++        status,
++        num_results,
++        wall_ns
++    );
++}
++
++/// Reads current `VmRSS` and `VmHWM` in KiB from `/proc/self/status` on Linux.
++pub fn proc_rss_kib() -> (u64, u64) {
++    let Ok(text) = std::fs::read_to_string("/proc/self/status") else {
++        return (0, 0);
++    };
++    let mut rss = 0u64;
++    let mut hwm = 0u64;
++    for line in text.lines() {
++        if let Some(rest) = line.strip_prefix("VmRSS:") {
++            rss = rest
++                .split_whitespace()
++                .next()
++                .and_then(|s| s.parse().ok())
++                .unwrap_or(0);
++        } else if let Some(rest) = line.strip_prefix("VmHWM:") {
++            hwm = rest
++                .split_whitespace()
++                .next()
++                .and_then(|s| s.parse().ok())
++                .unwrap_or(0);
++        }
++    }
++    (rss, hwm)
++}
++
++/// Emits a per-form evaluation timing/RSS event to `stderr`.
++pub fn record_eval_form(
++    idx: usize,
++    wall_ns: u64,
++    first_yield_ns: Option<u64>,
++    lower_ns: u64,
++    compile_ns: u64,
++    run_ns: u64,
++    back_ns: u64,
++    num_results: usize,
++) {
++    let (rss_kib, hwm_kib) = proc_rss_kib();
++    let fy = first_yield_ns.map_or_else(|| "null".to_string(), |v| v.to_string());
++    eprintln!(
++        "PROF_EVAL_FORM {{\"idx\":{},\"elapsed_ns\":{},\"wall_ns\":{},\"first_yield_ns\":{},\"lower_ns\":{},\"compile_ns\":{},\"run_ns\":{},\"back_ns\":{},\"results\":{},\"rss_kib\":{},\"hwm_kib\":{}}}",
++        idx,
++        now_ns(),
++        wall_ns,
++        fy,
++        lower_ns,
++        compile_ns,
++        run_ns,
++        back_ns,
++        num_results,
++        rss_kib,
++        hwm_kib
++    );
++}
++
++#[inline]
++fn tick_checkpoint() {
++    let t = TICK_COUNTER.fetch_add(1, Ordering::Relaxed);
++    if (t & 0x0FFF) == 0 {
++        maybe_checkpoint();
++    }
++}
++
++/// Emits a periodic checkpoint to `stderr` if at least 1.0 s has elapsed since the last one.
++pub fn maybe_checkpoint() {
++    let now = now_ns();
++    let prev = LAST_CHECKPOINT_NS.load(Ordering::Relaxed);
++    if now.saturating_sub(prev) < 1_000_000_000 {
++        return;
++    }
++    if CHECKPOINT_LOCK
++        .compare_exchange(false, true, Ordering::Acquire, Ordering::Relaxed)
++        .is_err()
++    {
++        return;
++    }
++    let prev2 = LAST_CHECKPOINT_NS.load(Ordering::Relaxed);
++    if now.saturating_sub(prev2) >= 1_000_000_000 {
++        LAST_CHECKPOINT_NS.store(now, Ordering::Relaxed);
++        emit_snapshot("PROF_CHECKPOINT", now);
++    }
++    CHECKPOINT_LOCK.store(false, Ordering::Release);
++}
++
++/// Emits the final profiling summary line to `stderr`.
++pub fn emit_final() {
++    emit_snapshot("PROF_FINAL", now_ns());
++}
++
++fn emit_snapshot(tag: &str, elapsed_ns: u64) {
++    let (rss_kib, hwm_kib) = proc_rss_kib();
++    let mut out = String::with_capacity(2048);
++    use std::fmt::Write;
++    let _ = write!(
++        out,
++        "{tag} {{\"elapsed_ns\":{elapsed_ns},\"rss_kib\":{rss_kib},\"hwm_kib\":{hwm_kib},\"counters\":{{"
++    );
++    let mut first = true;
++    for (idx, name) in NAMES.iter().enumerate() {
++        let v = COUNTERS[idx].load(Ordering::Relaxed);
++        if v != 0 {
++            if !first {
++                out.push(',');
++            }
++            first = false;
++            let _ = write!(out, "\"{name}\":{v}");
++        }
++    }
++    out.push_str("},\"conj_depth\":[");
++    let mut d_first = true;
++    for d in 0..MAX_CONJ_DEPTH {
++        let att = CONJ_ATTEMPTS[d].load(Ordering::Relaxed);
++        let opens = CONJ_SNAPSHOT_OPENS[d].load(Ordering::Relaxed);
++        let pc = CONJ_PREFIX_CANDS[d].load(Ordering::Relaxed);
++        let fb = CONJ_FALLBACK_SCANS[d].load(Ordering::Relaxed);
++        let vr = CONJ_VERIFIED_ROWS[d].load(Ordering::Relaxed);
++        if att != 0 || opens != 0 || pc != 0 || fb != 0 || vr != 0 {
++            if !d_first {
++                out.push(',');
++            }
++            d_first = false;
++            let _ = write!(
++                out,
++                "{{\"depth\":{d},\"attempts\":{att},\"snapshot_opens\":{opens},\"prefix_cands\":{pc},\"fallback_scans\":{fb},\"verified_rows\":{vr}}}"
++            );
++        }
++    }
++    out.push_str("]}");
++    eprintln!("{out}");
++}

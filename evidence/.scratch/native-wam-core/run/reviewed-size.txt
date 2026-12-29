@@ -1,0 +1,2 @@
+/home/hi-z-k/Projects/mork-metta/.scratch/native-wam-core/run/bin/base.stripped 8670632
+/home/hi-z-k/Projects/mork-metta/.scratch/native-wam-core/run/bin/reviewed.stripped 7746888

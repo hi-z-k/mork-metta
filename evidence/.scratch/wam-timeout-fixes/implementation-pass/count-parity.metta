@@ -1,0 +1,6 @@
+!(test (length (collapse (empty))) 0)
+!(test (length (collapse (superpose (one two one)))) 3)
+!(add-atom &self (seed 1))
+!(add-atom &self (seed 2))
+!(test (length (collapse (match &self (seed $n) (let $_ (add-atom &self (seen $n)) $n)))) 2)
+!(test (length (collapse (match &self (seen $n) $n))) 2)

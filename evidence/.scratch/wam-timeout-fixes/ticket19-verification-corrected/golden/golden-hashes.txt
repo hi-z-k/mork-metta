@@ -1,0 +1,6 @@
+3c98b7a870a2052118bf40e3c2430179fef6fa3f85935c6eccde662138c8fa07  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/golden/candidate-passing-wam.txt
+e8f145f8a5ee0328da7832b0ef5126c23c257d5d60fa963a3ad86858118330c1  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/golden/candidate-STATUS-wam.md
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/golden/passing-diff.patch
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/golden/status-diff.patch
+3c98b7a870a2052118bf40e3c2430179fef6fa3f85935c6eccde662138c8fa07  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/golden/ticket18-passing-wam.txt
+e8f145f8a5ee0328da7832b0ef5126c23c257d5d60fa963a3ad86858118330c1  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/golden/ticket18-STATUS-wam.md

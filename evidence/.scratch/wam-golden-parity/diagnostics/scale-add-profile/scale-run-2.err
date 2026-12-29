@@ -1,0 +1,2 @@
+MORK_STATS_TOTAL matches=0 input_ns=0 match_atoms_ns=0 output_ns=0 hook_returned=0 candidates=0 decoded=0 returned=0
+ADD_STATS count=100000 convert_ns=173352699 store_ns=398947156

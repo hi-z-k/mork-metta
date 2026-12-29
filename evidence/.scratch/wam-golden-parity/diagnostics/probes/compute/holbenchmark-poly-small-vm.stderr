@@ -1,0 +1,1 @@
+is (poly (partial + (1)) 10000), should 50015000. ❌ 

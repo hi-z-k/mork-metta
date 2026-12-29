@@ -1,0 +1,255 @@
+{
+  "args": {
+    "image": "localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f",
+    "mode": "screen",
+    "out": ".scratch/wam-component-profiling/search-probes/artifacts/smoke-screen-2",
+    "reps": 5,
+    "root": ".",
+    "run_id": "smoke-screen-2",
+    "screen_timeout": 60.0,
+    "timeout": 120.0,
+    "warmups": 1
+  },
+  "binary_info": {
+    "current_wam": {
+      "expected_sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "expected_size": 280430256,
+      "path": ".scratch/wam-core/benchmark-63/bin/mork-metta",
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "sha256_match": true,
+      "size": 280430256,
+      "size_match": true
+    },
+    "historical_wam": {
+      "expected_sha256": "4f05d0d7eb260c08445ace3401fd2b0ee99fdcd18a8c2d3d99f704ee98906b5f",
+      "expected_size": 271988848,
+      "path": ".scratch/wam-timeout-fixes/implementation-pass/logs/history-a-binary",
+      "sha256": "4f05d0d7eb260c08445ace3401fd2b0ee99fdcd18a8c2d3d99f704ee98906b5f",
+      "sha256_match": true,
+      "size": 271988848,
+      "size_match": true
+    },
+    "vm": {
+      "expected_sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "expected_size": 280430256,
+      "path": ".scratch/wam-core/benchmark-63/bin/mork-metta",
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "sha256_match": true,
+      "size": 280430256,
+      "size_match": true
+    }
+  },
+  "cases": [
+    {
+      "branches": 100,
+      "expected_count": 0,
+      "id": "search_zero_absent_n100",
+      "input_sha256": "d41306523cb6050c23b6a39e27f82991126a253a6bdb5635ead405bcb87c42e0",
+      "notes": "N distinct facts; exact-key query for absent key yields zero answers",
+      "shape": "zero_absent_key",
+      "size": 100
+    },
+    {
+      "branches": 100,
+      "expected_count": 1,
+      "id": "search_one_exact_n100",
+      "input_sha256": "595c016673cb392bc7d3b56289b3f47c122e948f9efd5ab32b04c60fb7e327cc",
+      "notes": "N distinct facts; exact-key query yields exactly one answer",
+      "shape": "one_exact",
+      "size": 100
+    },
+    {
+      "branches": 100,
+      "expected_count": 10,
+      "id": "search_many_selective_n100",
+      "input_sha256": "17743499c72ce334f4dbd53cc8300c32c80656b8c948a1eb0ce87d5644c72737",
+      "notes": "N distinct facts; select i%10==0 yields 10 answers",
+      "shape": "many_selective",
+      "size": 100
+    },
+    {
+      "branches": 100,
+      "expected_count": 1,
+      "id": "search_join_last_n100",
+      "input_sha256": "1ef9371778581813bb66c12ac4e50b5102816679ad56379918694d949ffe6d9e",
+      "notes": "N left facts, right matches only last; join searches N branches, succeeds late",
+      "shape": "join_late_success",
+      "size": 100
+    },
+    {
+      "branches": 100,
+      "expected_count": 0,
+      "id": "search_join_none_n100",
+      "input_sha256": "cf494c4d1320febbbb240cff81e9c080d11a7a041057fb807c5d73e2a11196a5",
+      "notes": "N left facts, right has no matching key; join searches N branches, all fail",
+      "shape": "join_all_fail",
+      "size": 100
+    },
+    {
+      "branches": 1000,
+      "expected_count": 0,
+      "id": "search_zero_absent_n1000",
+      "input_sha256": "866d11fa868a18bc06106488efacac31784b8d463652bfe10b35302ad41eaa65",
+      "notes": "N distinct facts; exact-key query for absent key yields zero answers",
+      "shape": "zero_absent_key",
+      "size": 1000
+    },
+    {
+      "branches": 1000,
+      "expected_count": 1,
+      "id": "search_one_exact_n1000",
+      "input_sha256": "d96c89d280a27f250683fd4db5685ceb82578bc24c6e9cf85d0b885d323ff706",
+      "notes": "N distinct facts; exact-key query yields exactly one answer",
+      "shape": "one_exact",
+      "size": 1000
+    },
+    {
+      "branches": 1000,
+      "expected_count": 100,
+      "id": "search_many_selective_n1000",
+      "input_sha256": "4631db8e5c35075187dc43421e9311aae8b3ce31e614cebb4a758062959f4a7f",
+      "notes": "N distinct facts; select i%10==0 yields 100 answers",
+      "shape": "many_selective",
+      "size": 1000
+    },
+    {
+      "branches": 1000,
+      "expected_count": 1,
+      "id": "search_join_last_n1000",
+      "input_sha256": "9877aed20bf7fb86a68a100fe2479f1249c10abb9fbdb42a3f8cf3012909d0e5",
+      "notes": "N left facts, right matches only last; join searches N branches, succeeds late",
+      "shape": "join_late_success",
+      "size": 1000
+    },
+    {
+      "branches": 1000,
+      "expected_count": 0,
+      "id": "search_join_none_n1000",
+      "input_sha256": "6a8e886bcb9c92deb79ded31ea81b0fcfc640cecd12418ce756231f1140da256",
+      "notes": "N left facts, right has no matching key; join searches N branches, all fail",
+      "shape": "join_all_fail",
+      "size": 1000
+    },
+    {
+      "branches": 10000,
+      "expected_count": 0,
+      "id": "search_zero_absent_n10000",
+      "input_sha256": "db2176d3fd0594839643cf17d4e99236adb42b75aa43eb56ab6566dc1bd512cd",
+      "notes": "N distinct facts; exact-key query for absent key yields zero answers",
+      "shape": "zero_absent_key",
+      "size": 10000
+    },
+    {
+      "branches": 10000,
+      "expected_count": 1,
+      "id": "search_one_exact_n10000",
+      "input_sha256": "d9147ed5c9d7c98bf12f0017691cefd4cc0c737c1dcdd59865586c740be3e4c3",
+      "notes": "N distinct facts; exact-key query yields exactly one answer",
+      "shape": "one_exact",
+      "size": 10000
+    },
+    {
+      "branches": 10000,
+      "expected_count": 1000,
+      "id": "search_many_selective_n10000",
+      "input_sha256": "ecbe7bf8ecf74b68afc41b59f4b6a483d22b4f1d6530eb4c95e51bff275dc43f",
+      "notes": "N distinct facts; select i%10==0 yields 1000 answers",
+      "shape": "many_selective",
+      "size": 10000
+    },
+    {
+      "branches": 10000,
+      "expected_count": 1,
+      "id": "search_join_last_n10000",
+      "input_sha256": "47673ca0db85ad3f64e9fe195e263832d8b4befc59f36e5ebf177c8f8a39c47e",
+      "notes": "N left facts, right matches only last; join searches N branches, succeeds late",
+      "shape": "join_late_success",
+      "size": 10000
+    },
+    {
+      "branches": 10000,
+      "expected_count": 0,
+      "id": "search_join_none_n10000",
+      "input_sha256": "906bf9182b76bfb95814d7fd2cb5f7f380e7cfb504d2fa42fcf486dd421011d2",
+      "notes": "N left facts, right has no matching key; join searches N branches, all fail",
+      "shape": "join_all_fail",
+      "size": 10000
+    }
+  ],
+  "expected_binary_sha256": {
+    "current_wam": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+    "historical_wam": "4f05d0d7eb260c08445ace3401fd2b0ee99fdcd18a8c2d3d99f704ee98906b5f",
+    "vm": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177"
+  },
+  "expected_binary_size": {
+    "current_wam": 280430256,
+    "historical_wam": 271988848,
+    "vm": 280430256
+  },
+  "host": {
+    "cgroup": {
+      "cgroup_self": "0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-t3code.slice/app-t3code-agents.slice/app-t3code-agents-7d7991a4d941.slice/t3code-opencode-fd596efb.scope",
+      "cpu_max": null,
+      "cpuset_effective": "0-7",
+      "memory_max": null
+    },
+    "cpu": {
+      "governor_cpu0": "powersave",
+      "logical_cpus": 8,
+      "model": "11th Gen Intel(R) Core(TM) i5-1145G7 @ 2.60GHz"
+    },
+    "meminfo": {
+      "MemAvailable": "6026092 kB",
+      "MemTotal": "15844324 kB",
+      "SwapFree": "25736984 kB"
+    },
+    "uname": "posix.uname_result(sysname='Linux', nodename='hi-z-k', release='7.2.15-1-omarchy', version='#1 SMP PREEMPT_DYNAMIC Mon, 02 Nov 2026 10:32:17 +0000', machine='x86_64')"
+  },
+  "image": "localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f",
+  "load_after_screen": {
+    "load1": 0.65966796875,
+    "load15": 1.23046875,
+    "load5": 0.96630859375
+  },
+  "load_start": {
+    "load1": 0.5029296875,
+    "load15": 1.2275390625,
+    "load5": 0.94775390625
+  },
+  "out": ".scratch/wam-component-profiling/search-probes/artifacts/smoke-screen-2",
+  "pins": {
+    "current_app_revision": "eec065fe5f473517fd6dd8c9466b2ebdcd11fac1",
+    "historical_app_revision": "f1207fcd5150d234ca38ba09b9928198e29b96cd",
+    "historical_scryer_revision": "47f2c4e7cf9232137e2d43c7190c5504eb1a0045",
+    "mork_revision": "47694d1adf9ae5d7afc87a533b35b6f8f126e7b9",
+    "wam_core_revision": "82d2901fbfd72a4cdb905237edfa822bfff82127"
+  },
+  "roles": [
+    "historical_wam",
+    "current_wam",
+    "vm"
+  ],
+  "run_id": "smoke-screen-2",
+  "schema": 1,
+  "screen_comparable": [],
+  "screen_non_comparable": [
+    "search_zero_absent_n100",
+    "search_one_exact_n100",
+    "search_many_selective_n100",
+    "search_join_last_n100",
+    "search_join_none_n100",
+    "search_zero_absent_n1000",
+    "search_one_exact_n1000",
+    "search_many_selective_n1000",
+    "search_join_last_n1000",
+    "search_join_none_n1000",
+    "search_zero_absent_n10000",
+    "search_one_exact_n10000",
+    "search_many_selective_n10000",
+    "search_join_last_n10000",
+    "search_join_none_n10000"
+  ],
+  "screen_summary_file": "screen/summary.json",
+  "semantics_note": "Whole-process probe. Not phase-isolated. Not equal-internals claim. Ordering/duplicate mismatches recorded separately from speed claims.",
+  "timestamp_utc": "2026-12-13T16:30:51Z"
+}

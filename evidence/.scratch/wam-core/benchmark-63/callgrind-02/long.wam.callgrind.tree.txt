@@ -1,0 +1,574 @@
+--------------------------------------------------------------------------------
+Profile data file '/bench/callgrind-02/long.wam.callgrind' (creator: callgrind-3.19.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 373063578
+Trigger: Program termination
+Profiled target:  /bench/target-callgrind/release/mork-metta --wam /bench/callgrind-02/long_10q.metta (PID 32, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       98
+Include dirs:     
+User annotated:   
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir                     
+--------------------------------------------------------------------------------
+2,158,448,952 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+
+2,158,448,952 (100.0%)  *  ???:0x000000000001aba0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+2,153,524,672 (99.77%)  >   ???:(below main) (1x) [/bench/target-callgrind/release/mork-metta]
+    4,880,374 ( 0.23%)  >   ./elf/./elf/rtld.c:_dl_start (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+       43,891 ( 0.00%)  >   ./elf/./elf/dl-init.c:_dl_init (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+
+2,153,524,672 (99.77%)  < ???:0x000000000001aba0 (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+2,153,524,672 (99.77%)  *  ???:(below main) [/bench/target-callgrind/release/mork-metta]
+2,153,524,661 (99.77%)  >   ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34 (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+2,153,524,661 (99.77%)  < ???:(below main) (1x) [/bench/target-callgrind/release/mork-metta]
+2,153,524,661 (99.77%)  *  ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+2,153,469,493 (99.77%)  >   ./csu/../sysdeps/nptl/libc_start_call_main.h:(below main) (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       53,954 ( 0.00%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:jemalloc_constructor (1x) [/bench/target-callgrind/release/mork-metta]
+        1,024 ( 0.00%)  >   ./elf/../sysdeps/x86_64/dl-trampoline.h:_dl_runtime_resolve_xsave (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+           74 ( 0.00%)  >   ./stdlib/./stdlib/cxa_atexit.c:__cxa_atexit (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+           12 ( 0.00%)  >   ???:0x000000000046f0e0 (1x) [/bench/target-callgrind/release/mork-metta]
+            6 ( 0.00%)  >   ???:0x0000000000e0244c (1x) [???]
+            4 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/args/unix.rs:std::sys::args::unix::imp::ARGV_INIT_ARRAY::init_wrapper (1x) [/bench/target-callgrind/release/mork-metta]
+            4 ( 0.00%)  >   ./elf/./elf/dl-audit.c:_dl_audit_preinit (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+
+2,153,469,493 (99.77%)  < ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34 (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+2,153,469,493 (99.77%)  *  ./csu/../sysdeps/nptl/libc_start_call_main.h:(below main) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+2,153,466,299 (99.77%)  >   ???:main (1x) [/bench/target-callgrind/release/mork-metta]
+        3,141 ( 0.00%)  >   ./stdlib/./stdlib/exit.c:exit (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+           28 ( 0.00%)  >   ./setjmp/../sysdeps/x86_64/bsd-_setjmp.S:_setjmp (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+2,153,466,299 (99.77%)  < ./csu/../sysdeps/nptl/libc_start_call_main.h:(below main) (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+2,153,466,299 (99.77%)  *  ???:main [/bench/target-callgrind/release/mork-metta]
+2,153,466,287 (99.77%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/rt.rs:std::rt::lang_start_internal (1x) [/bench/target-callgrind/release/mork-metta]
+
+2,153,466,287 (99.77%)  < ???:main (1x) [/bench/target-callgrind/release/mork-metta]
+2,153,466,287 (99.77%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/rt.rs:std::rt::lang_start_internal [/bench/target-callgrind/release/mork-metta]
+
+2,153,302,611 (99.76%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:std::rt::lang_start_internal
+2,153,302,610 (99.76%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/rt.rs:std::rt::lang_start::<()>::{closure#0} (1x) [/bench/target-callgrind/release/mork-metta]
+
+2,153,302,610 (99.76%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:std::rt::lang_start_internal (1x)
+2,153,302,610 (99.76%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/rt.rs:std::rt::lang_start::<()>::{closure#0} [/bench/target-callgrind/release/mork-metta]
+2,153,302,604 (99.76%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/backtrace.rs:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> (1x) [/bench/target-callgrind/release/mork-metta]
+
+2,153,302,604 (99.76%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/rt.rs:std::rt::lang_start::<()>::{closure#0} (1x) [/bench/target-callgrind/release/mork-metta]
+2,153,302,604 (99.76%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/backtrace.rs:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> [/bench/target-callgrind/release/mork-metta]
+
+2,153,302,601 (99.76%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>
+2,153,302,600 (99.76%)  >   /repo/src/main.rs:mork_metta::main (1x) [/bench/target-callgrind/release/mork-metta]
+
+2,153,302,600 (99.76%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> (1x)
+2,153,302,600 (99.76%)  *  /repo/src/main.rs:mork_metta::main [/bench/target-callgrind/release/mork-metta]
+2,153,275,957 (99.76%)  >   /repo/src/wam/mod.rs:mork_metta::wam::run_source (1x) [/bench/target-callgrind/release/mork-metta]
+        9,286 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/env.rs:std::env::args (1x) [/bench/target-callgrind/release/mork-metta]
+        6,382 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/io/stdio.rs:std::io::stdio::_print (10x) [/bench/target-callgrind/release/mork-metta]
+
+2,153,275,957 (99.76%)  < /repo/src/main.rs:mork_metta::main (1x) [/bench/target-callgrind/release/mork-metta]
+2,153,275,957 (99.76%)  *  /repo/src/wam/mod.rs:mork_metta::wam::run_source [/bench/target-callgrind/release/mork-metta]
+1,221,707,617 (56.60%)  >   /repo/src/wam/mod.rs:<mork_metta::wam::Wam>::eval (10x) [/bench/target-callgrind/release/mork-metta]
+  929,680,555 (43.07%)  >   /repo/src/wam/mod.rs:<mork_metta::wam::Wam>::new (1x) [/bench/target-callgrind/release/mork-metta]
+    1,248,845 ( 0.06%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<mork_metta::wam::Wam> (1x) [/bench/target-callgrind/release/mork-metta]
+      559,621 ( 0.03%)  >   /repo/src/wam/mod.rs:<mork_metta::wam::Wam>::load_from_dir (1x) [/bench/target-callgrind/release/mork-metta]
+       54,008 ( 0.00%)  >   /repo/src/parser.rs:mork_metta::parser::parse_forms (1x) [/bench/target-callgrind/release/mork-metta]
+
+1,221,364,462 (56.59%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/lib_machine/mod.rs:<wam_core::machine::lib_machine::QueryState as core::iter::traits::iterator::Iterator>::next (12x) [/bench/target-callgrind/release/mork-metta]
+  703,893,293 (32.61%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::run_module_predicate (4x) [/bench/target-callgrind/release/mork-metta]
+1,925,257,755 (89.20%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/dispatch.rs:<wam_core::machine::Machine>::dispatch_loop [/bench/target-callgrind/release/mork-metta]
+  108,078,743 ( 5.01%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/dispatch.rs:<wam_core::machine::machine_state::MachineState>::is (410,931x) [/bench/target-callgrind/release/mork-metta]
+   51,907,639 ( 2.40%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::flush_term_queue (509x) [/bench/target-callgrind/release/mork-metta]
+   43,531,113 ( 2.02%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/arithmetic_ops.rs:<wam_core::machine::machine_state::MachineState>::get_number (835,012x) [/bench/target-callgrind/release/mork-metta]
+   27,357,398 ( 1.27%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::clause_to_evacuable (947x) [/bench/target-callgrind/release/mork-metta]
+   12,704,701 ( 0.59%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::try_functor (28,955x) [/bench/target-callgrind/release/mork-metta]
+   10,877,887 ( 0.50%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::try_arg (22,035x) [/bench/target-callgrind/release/mork-metta]
+    9,147,556 ( 0.42%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/arithmetic_ops.rs:wam_core::machine::arithmetic_ops::add (207,899x) [/bench/target-callgrind/release/mork-metta]
+    8,265,760 ( 0.38%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state.rs:<wam_core::machine::machine_state::MachineState>::increment_call_count (413,288x) [/bench/target-callgrind/release/mork-metta]
+    6,824,077 ( 0.32%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arithmetic.rs:<wam_core::forms::Number as core::convert::TryFrom<(wam_core::types::HeapCellValue, &wam_core::offset_table::OffsetTableImpl<ordered_float::OrderedFloat<f64>>)>>::try_from (401,549x) [/bench/target-callgrind/release/mork-metta]
+    6,151,375 ( 0.28%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/dispatch.rs:<wam_core::machine::machine_state::MachineState>::keysort (1,051x) [/bench/target-callgrind/release/mork-metta]
+    6,102,619 ( 0.28%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::compare_term_test (14,841x) [/bench/target-callgrind/release/mork-metta]
+    5,322,911 ( 0.25%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::read_s (114,767x) [/bench/target-callgrind/release/mork-metta]
+    3,812,980 ( 0.18%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::Machine>::predicate_defined (15,867x) [/bench/target-callgrind/release/mork-metta]
+    3,589,771 ( 0.17%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::machine_state::MachineState>::skip_max_list (5,980x) [/bench/target-callgrind/release/mork-metta]
+    3,230,064 ( 0.15%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_fixnum (29,908x) [/bench/target-callgrind/release/mork-metta]
+    2,826,877 ( 0.13%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::declare_module (17x) [/bench/target-callgrind/release/mork-metta]
+    1,871,116 ( 0.09%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::meta_predicate_property (6,761x) [/bench/target-callgrind/release/mork-metta]
+    1,658,034 ( 0.08%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::conclude_load (18x) [/bench/target-callgrind/release/mork-metta]
+    1,415,952 ( 0.07%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state.rs:<wam_core::machine::machine_state::Nsto as wam_core::machine::machine_state::OccursCheckImpl>::bind (14,544x) [/bench/target-callgrind/release/mork-metta]
+    1,182,294 ( 0.05%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state.rs:<wam_core::machine::machine_state::Nsto as wam_core::machine::machine_state::OccursCheckImpl>::unify (4,685x) [/bench/target-callgrind/release/mork-metta]
+      907,386 ( 0.04%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::load_compiled_library (68x) [/bench/target-callgrind/release/mork-metta]
+      890,108 ( 0.04%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::add_term_expansion_clause (5x) [/bench/target-callgrind/release/mork-metta]
+      855,303 ( 0.04%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::add_goal_expansion_clause (7x) [/bench/target-callgrind/release/mork-metta]
+      401,829 ( 0.02%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::is_consistent_with_term_queue (1,345x) [/bench/target-callgrind/release/mork-metta]
+      203,225 ( 0.01%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::pop_load_state_payload (18x) [/bench/target-callgrind/release/mork-metta]
+      129,906 ( 0.01%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/tikv-jemallocator-0.6.1/src/lib.rs:__rustc::__rust_dealloc (3,786x) [/bench/target-callgrind/release/mork-metta]
+      118,629 ( 0.01%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::use_module (15x) [/bench/target-callgrind/release/mork-metta]
+       99,344 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arithmetic.rs:<wam_core::forms::Number as core::cmp::Ord>::cmp (3,548x) [/bench/target-callgrind/release/mork-metta]
+       63,634 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/heap.rs:<wam_core::machine::heap::Heap>::allocate_pstr (265x) [/bench/target-callgrind/release/mork-metta]
+       25,509 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::ground_test (21x) [/bench/target-callgrind/release/mork-metta]
+       16,343 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state.rs:<wam_core::machine::machine_state::MachineState>::read_predicate_key (277x) [/bench/target-callgrind/release/mork-metta]
+        9,598 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::push_load_context (18x) [/bench/target-callgrind/release/mork-metta]
+        9,234 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/heap.rs:<wam_core::machine::heap::Heap>::push_cell (486x) [/bench/target-callgrind/release/mork-metta]
+        7,313 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::add_in_situ_filename_module (18x) [/bench/target-callgrind/release/mork-metta]
+        6,093 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::push_load_state_payload (21x) [/bench/target-callgrind/release/mork-metta]
+        6,061 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::dynamic_property (35x) [/bench/target-callgrind/release/mork-metta]
+        4,600 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal (12x) [/bench/target-callgrind/release/mork-metta]
+        2,931 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::add_non_counted_backtracking (6x) [/bench/target-callgrind/release/mork-metta]
+        1,302 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/heap.rs:<wam_core::machine::heap::PStrSegmentIter as core::iter::traits::iterator::Iterator>::next (42x) [/bench/target-callgrind/release/mork-metta]
+          720 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/arithmetic_ops.rs:wam_core::machine::arithmetic_ops::idiv (12x) [/bench/target-callgrind/release/mork-metta]
+          672 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/arithmetic_ops.rs:wam_core::machine::arithmetic_ops::modulus (12x) [/bench/target-callgrind/release/mork-metta]
+
+1,221,707,617 (56.60%)  < /repo/src/wam/mod.rs:mork_metta::wam::run_source (10x) [/bench/target-callgrind/release/mork-metta]
+1,221,707,617 (56.60%)  *  /repo/src/wam/mod.rs:<mork_metta::wam::Wam>::eval [/bench/target-callgrind/release/mork-metta]
+1,221,314,273 (56.58%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/lib_machine/mod.rs:<wam_core::machine::lib_machine::QueryState as core::iter::traits::iterator::Iterator>::next (20x) [/bench/target-callgrind/release/mork-metta]
+      214,674 ( 0.01%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/metta_install.rs:<wam_core::machine::Machine>::add_clauses (10x) [/bench/target-callgrind/release/mork-metta]
+       24,860 ( 0.00%)  >   /repo/src/wam/lower.rs:<mork_metta::wam::lower::Lowerer>::body (10x) [/bench/target-callgrind/release/mork-metta]
+        4,640 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::machine::lib_machine::QueryState> (10x) [/bench/target-callgrind/release/mork-metta]
+        1,280 ( 0.00%)  >   /repo/src/wam/mod.rs:mork_metta::wam::collect_literal_op_names (20x) [/bench/target-callgrind/release/mork-metta]
+          890 ( 0.00%)  >   /repo/src/wam/lower.rs:mork_metta::wam::lower::conjunction (10x) [/bench/target-callgrind/release/mork-metta]
+          847 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone (10x) [/bench/target-callgrind/release/mork-metta]
+          810 ( 0.00%)  >   /repo/src/wam/mod.rs:mork_metta::wam::has_nonliteral_import_prolog_function (10x) [/bench/target-callgrind/release/mork-metta]
+          720 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<mork_metta::wam::lower::Lowerer> (10x) [/bench/target-callgrind/release/mork-metta]
+          650 ( 0.00%)  >   /repo/src/wam/mod.rs:mork_metta::wam::back (10x) [/bench/target-callgrind/release/mork-metta]
+          500 ( 0.00%)  >   /repo/src/wam/mod.rs:mork_metta::wam::collect_metta_imports (10x) [/bench/target-callgrind/release/mork-metta]
+          290 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (10x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          220 ( 0.00%)  >   /repo/src/wam/mod.rs:<mork_metta::wam::Wam>::preload_imports (10x) [/bench/target-callgrind/release/mork-metta]
+          190 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<alloc::vec::Vec<mork_metta::wam::lower::MettaImportTarget>> (10x) [/bench/target-callgrind/release/mork-metta]
+
+1,221,314,273 (56.58%)  < /repo/src/wam/mod.rs:<mork_metta::wam::Wam>::eval (20x) [/bench/target-callgrind/release/mork-metta]
+       73,031 ( 0.00%)  < /repo/src/wam/mod.rs:<mork_metta::wam::Wam>::new (4x) [/bench/target-callgrind/release/mork-metta]
+1,221,387,304 (56.59%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/lib_machine/mod.rs:<wam_core::machine::lib_machine::QueryState as core::iter::traits::iterator::Iterator>::next [/bench/target-callgrind/release/mork-metta]
+1,221,364,462 (56.59%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/dispatch.rs:<wam_core::machine::Machine>::dispatch_loop (12x) [/bench/target-callgrind/release/mork-metta]
+       14,206 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/lib_machine/mod.rs:<wam_core::machine::lib_machine::Term>::from_heapcell (10x) [/bench/target-callgrind/release/mork-metta]
+        3,370 ( 0.00%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<wam_core::types::HeapCellValue, wam_core::parser::ast::VarPtr> as core::clone::Clone>::clone (10x) [/bench/target-callgrind/release/mork-metta]
+        1,570 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/collections/btree/map.rs:<alloc::collections::btree::map::BTreeMap<alloc::string::String, wam_core::machine::lib_machine::Term>>::insert (10x) [/bench/target-callgrind/release/mork-metta]
+
+  929,680,555 (43.07%)  < /repo/src/wam/mod.rs:mork_metta::wam::run_source (1x) [/bench/target-callgrind/release/mork-metta]
+  929,680,555 (43.07%)  *  /repo/src/wam/mod.rs:<mork_metta::wam::Wam>::new [/bench/target-callgrind/release/mork-metta]
+  741,320,806 (34.35%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/config.rs:<wam_core::machine::config::MachineBuilder>::build (1x) [/bench/target-callgrind/release/mork-metta]
+       73,031 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/lib_machine/mod.rs:<wam_core::machine::lib_machine::QueryState as core::iter::traits::iterator::Iterator>::next (4x) [/bench/target-callgrind/release/mork-metta]
+       34,859 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/lib_machine/mod.rs:<wam_core::machine::Machine>::run_query::<&str> (2x) [/bench/target-callgrind/release/mork-metta]
+          858 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (4x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          268 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::machine::lib_machine::QueryState> (2x) [/bench/target-callgrind/release/mork-metta]
+
+  741,320,806 (34.35%)  < /repo/src/wam/mod.rs:<mork_metta::wam::Wam>::new (1x) [/bench/target-callgrind/release/mork-metta]
+  741,320,806 (34.35%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/config.rs:<wam_core::machine::config::MachineBuilder>::build [/bench/target-callgrind/release/mork-metta]
+  401,967,363 (18.62%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::load_top_level (1x) [/bench/target-callgrind/release/mork-metta]
+  113,736,757 ( 5.27%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::load_special_forms (1x) [/bench/target-callgrind/release/mork-metta]
+      128,552 ( 0.01%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::configure_modules (1x) [/bench/target-callgrind/release/mork-metta]
+       64,282 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:wam_core::machine::loader::load_module (2x) [/bench/target-callgrind/release/mork-metta]
+       55,212 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::new (1x) [/bench/target-callgrind/release/mork-metta]
+       26,330 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::add_impls_to_indices (1x) [/bench/target-callgrind/release/mork-metta]
+        9,534 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:wam_core::machine::import_builtin_impls (1x) [/bench/target-callgrind/release/mork-metta]
+        1,082 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (4x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          970 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/args.rs:<wam_core::machine::args::MachineArgs>::new (1x) [/bench/target-callgrind/release/mork-metta]
+          486 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/path.rs:<std::path::PathBuf>::pop (2x) [/bench/target-callgrind/release/mork-metta]
+          178 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/config.rs:<wam_core::machine::config::OutputStreamConfig>::into_stream (2x) [/bench/target-callgrind/release/mork-metta]
+
+  401,956,223 (18.62%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::load_top_level (1x) [/bench/target-callgrind/release/mork-metta]
+  188,219,981 ( 8.72%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/lib_machine/mod.rs:<mork_metta::wam::Wam>::new (1x)
+  113,717,921 ( 5.27%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::load_special_forms (2x) [/bench/target-callgrind/release/mork-metta]
+  703,894,125 (32.61%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::run_module_predicate [/bench/target-callgrind/release/mork-metta]
+  703,893,293 (32.61%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/dispatch.rs:<wam_core::machine::Machine>::dispatch_loop (4x) [/bench/target-callgrind/release/mork-metta]
+          188 ( 0.00%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<wam_core::atom_table::Atom, wam_core::forms::Module, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get::<wam_core::atom_table::Atom> (4x) [/bench/target-callgrind/release/mork-metta]
+
+  401,967,363 (18.62%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/config.rs:<wam_core::machine::config::MachineBuilder>::build (1x) [/bench/target-callgrind/release/mork-metta]
+  401,967,363 (18.62%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::load_top_level [/bench/target-callgrind/release/mork-metta]
+  401,956,223 (18.62%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::run_module_predicate (1x) [/bench/target-callgrind/release/mork-metta]
+        8,400 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::atom_table::AtomTable>::build_with (1x) [/bench/target-callgrind/release/mork-metta]
+          704 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:wam_core::machine::loader::load_module (1x) [/bench/target-callgrind/release/mork-metta]
+          672 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:wam_core::machine::current_dir (1x) [/bench/target-callgrind/release/mork-metta]
+           47 ( 0.00%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<wam_core::atom_table::Atom, wam_core::forms::Module, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get::<wam_core::atom_table::Atom> (1x) [/bench/target-callgrind/release/mork-metta]
+
+  278,994,096 (12.93%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::dispatch_loop
+  100,588,779 ( 4.66%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/stack.rs:<wam_core::machine::stack::Stack>::allocate_or_frame (1,021,178x) [/bench/target-callgrind/release/mork-metta]
+   51,006,792 ( 2.36%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::next_clause_applicable (1,009,985x) [/bench/target-callgrind/release/mork-metta]
+   29,560,964 ( 1.37%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::unwind_trail (1,606,121x) [/bench/target-callgrind/release/mork-metta]
+    1,390,196 ( 0.06%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::next_inner_applicable_clause (11,314x) [/bench/target-callgrind/release/mork-metta]
+      115,098 ( 0.01%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<(wam_core::atom_table::Atom, usize), wam_core::machine::machine_indices::CodeIndex, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get::<(wam_core::atom_table::Atom, usize)> (1,462x) [/bench/target-callgrind/release/mork-metta]
+
+  225,265,393 (10.44%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:<wam_core::machine::config::MachineBuilder>::build
+  225,265,251 (10.44%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::BootstrappingLoadState>>::load (3x) [/bench/target-callgrind/release/mork-metta]
+
+  225,265,251 (10.44%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:<wam_core::machine::config::MachineBuilder>::build (3x)
+  225,265,251 (10.44%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::BootstrappingLoadState>>::load [/bench/target-callgrind/release/mork-metta]
+   82,931,944 ( 3.84%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::BootstrappingLoadState>>::compile_and_submit (306x) [/bench/target-callgrind/release/mork-metta]
+    1,930,406 ( 0.09%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::loader::BootstrappingLoadState as wam_core::machine::loader::LoadState>::evacuate (3x) [/bench/target-callgrind/release/mork-metta]
+       98,951 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/mod.rs:<wam_core::parser::ast::Term as wam_core::forms::ClauseInfo>::is_consistent (867x) [/bench/target-callgrind/release/mork-metta]
+       34,702 ( 0.00%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<wam_core::atom_table::Atom, wam_core::forms::Module, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get::<wam_core::atom_table::Atom> (758x) [/bench/target-callgrind/release/mork-metta]
+          537 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/load_state.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::LiveLoadAndMachineState>>::add_indexing_specs (1x) [/bench/target-callgrind/release/mork-metta]
+          192 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (3x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+  108,798,271 ( 5.04%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/term_stream.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::BootstrappingLoadState>>::load (867x)
+   98,109,589 ( 4.55%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/read.rs:<wam_core::machine::machine_state::MachineState>::read (1,051x) [/bench/target-callgrind/release/mork-metta]
+   12,034,506 ( 0.56%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/term_stream.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::BootstrappingLoadState>>::load'2 (181x)
+  218,942,366 (10.14%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/parser.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_layout::Stream>>::read_term [/bench/target-callgrind/release/mork-metta]
+  180,679,128 ( 8.37%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::next_token (83,262x) [/bench/target-callgrind/release/mork-metta]
+   14,127,384 ( 0.65%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/parser.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_insts::BorrowedByteStream>>::shift (67,059x) [/bench/target-callgrind/release/mork-metta]
+    5,399,743 ( 0.25%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/parser.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_insts::BorrowedByteStream>>::reduce_op (39,429x) [/bench/target-callgrind/release/mork-metta]
+    5,118,715 ( 0.24%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/parser.rs:wam_core::parser::parser::get_op_desc (17,988x) [/bench/target-callgrind/release/mork-metta]
+      212,197 ( 0.01%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/parser.rs:wam_core::parser::parser::as_partial_string (746x) [/bench/target-callgrind/release/mork-metta]
+      198,277 ( 0.01%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::parser::ast::Term> (7,850x) [/bench/target-callgrind/release/mork-metta]
+        1,677 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/ast.rs:wam_core::parser::ast::unfold_by_str_once (34x) [/bench/target-callgrind/release/mork-metta]
+
+  188,220,074 ( 8.72%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/lib_machine/mod.rs:<mork_metta::wam::Wam>::new
+  188,219,981 ( 8.72%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::run_module_predicate (1x) [/bench/target-callgrind/release/mork-metta]
+           81 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::atom_table::AtomTable>::build_with (1x) [/bench/target-callgrind/release/mork-metta]
+
+  186,892,535 ( 8.66%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::Machine>::dispatch_loop
+   87,144,678 ( 4.04%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/stack.rs:<wam_core::machine::stack::Stack>::allocate_and_frame (777,736x) [/bench/target-callgrind/release/mork-metta]
+   77,645,839 ( 3.60%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::compare_term_test (206,586x) [/bench/target-callgrind/release/mork-metta]
+    6,681,317 ( 0.31%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal (48,261x) [/bench/target-callgrind/release/mork-metta]
+    1,347,351 ( 0.06%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::unify::CompositeUnifierForOccursCheck<wam_core::machine::unify::DefaultUnifier> as wam_core::machine::unify::Unifier>::unify_internal (209x) [/bench/target-callgrind/release/mork-metta]
+      485,167 ( 0.02%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_atom (4,286x) [/bench/target-callgrind/release/mork-metta]
+        2,052 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_fixnum (24x) [/bench/target-callgrind/release/mork-metta]
+
+  180,679,128 ( 8.37%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/parser.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_layout::Stream>>::read_term (83,262x) [/bench/target-callgrind/release/mork-metta]
+  180,679,128 ( 8.37%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::next_token [/bench/target-callgrind/release/mork-metta]
+   82,280,008 ( 3.81%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::scan_for_layout (83,262x) [/bench/target-callgrind/release/mork-metta]
+   55,171,111 ( 2.56%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::name_token (17,514x) [/bench/target-callgrind/release/mork-metta]
+   16,591,396 ( 0.77%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::skip_grapheme (102,148x) [/bench/target-callgrind/release/mork-metta]
+      689,605 ( 0.03%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::char_code_list_token (75x) [/bench/target-callgrind/release/mork-metta]
+      257,678 ( 0.01%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::skip_underscore_in_number (1,531x) [/bench/target-callgrind/release/mork-metta]
+      106,952 ( 0.00%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/compact_str-0.10.0/src/repr/mod.rs:<compact_str::CompactString as core::cmp::PartialEq<&str>>::eq (3,688x) [/bench/target-callgrind/release/mork-metta]
+      104,037 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_insts::BorrowedByteStream>>::parse_integer_by_radix (1,205x) [/bench/target-callgrind/release/mork-metta]
+       58,688 ( 0.00%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/compact_str-0.10.0/src/lib.rs:<compact_str::CompactString>::new::<&str> (2,096x) [/bench/target-callgrind/release/mork-metta]
+       39,938 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::hexadecimal_constant (27x) [/bench/target-callgrind/release/mork-metta]
+
+  157,652,008 ( 7.30%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::Machine>::dispatch_loop
+  131,370,394 ( 6.09%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state.rs:<wam_core::machine::machine_state::MachineState>::read_term::<<wam_core::machine::machine_state::MachineState>::read_term_eof_handler> (1,051x) [/bench/target-callgrind/release/mork-metta]
+   15,960,752 ( 0.74%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/read.rs:wam_core::read::devour_whitespace::<wam_core::arena::stream_layout::Stream> (1,066x) [/bench/target-callgrind/release/mork-metta]
+    2,195,098 ( 0.10%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::machine_state::MachineState>::variable_set::<core::hash::BuildHasherDefault<fxhash::FxHasher>> (1,117x) [/bench/target-callgrind/release/mork-metta]
+    1,209,371 ( 0.06%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_indices.rs:<wam_core::machine::machine_indices::IndexStore>::get_predicate_code_index (11,716x) [/bench/target-callgrind/release/mork-metta]
+    1,094,892 ( 0.05%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::Machine>::quantification_to_module_name (29,040x) [/bench/target-callgrind/release/mork-metta]
+      951,185 ( 0.04%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::Machine>::fast_call::<<wam_core::machine::Machine>::dispatch_loop::{closure#0}>::{closure#0} (15,877x) [/bench/target-callgrind/release/mork-metta]
+      726,136 ( 0.03%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::machine_state::MachineState>::strip_module (11,794x) [/bench/target-callgrind/release/mork-metta]
+      597,942 ( 0.03%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::machine_state::MachineState>::name_and_arity_from_heap (11,701x) [/bench/target-callgrind/release/mork-metta]
+      460,433 ( 0.02%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/dispatch.rs:<wam_core::machine::Machine>::dispatch_loop::{closure#1} (15,877x) [/bench/target-callgrind/release/mork-metta]
+      398,250 ( 0.02%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/streams.rs:<wam_core::machine::machine_state::MachineState>::get_stream_or_alias (3,186x) [/bench/target-callgrind/release/mork-metta]
+      307,282 ( 0.01%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/heap.rs:<wam_core::machine::heap::Heap>::functor_writer::{closure#0} (1,051x) [/bench/target-callgrind/release/mork-metta]
+      150,409 ( 0.01%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::atom_table::AtomTable>::build_with (32x) [/bench/target-callgrind/release/mork-metta]
+      149,234 ( 0.01%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<<wam_core::machine::heap::Heap>::functor_writer::{closure#0}> (1,051x) [/bench/target-callgrind/release/mork-metta]
+       74,073 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/heap.rs:wam_core::machine::heap::sized_iter_to_heap_list::<wam_core::types::HeapCellValue, indexmap::set::iter::IntoIter<wam_core::types::HeapCellValue>> (392x) [/bench/target-callgrind/release/mork-metta]
+       67,252 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::setup_call_n_init_goal_info (1,462x) [/bench/target-callgrind/release/mork-metta]
+       64,711 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:<wam_core::machine::Machine>::get_or_insert_qualified_code_index (277x) [/bench/target-callgrind/release/mork-metta]
+       38,376 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::parser::parser::Parser<wam_core::arena::stream_layout::Stream>> (1,066x) [/bench/target-callgrind/release/mork-metta]
+       36,785 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/heap.rs:<wam_core::machine::heap::Heap>::functor_writer (1,051x) [/bench/target-callgrind/release/mork-metta]
+       14,348 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/heap.rs:<wam_core::machine::heap::Heap>::copy_slice_to_end::<core::ops::range::RangeInclusive<usize>> (255x) [/bench/target-callgrind/release/mork-metta]
+       13,965 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::machine_state::MachineState>::value_to_str_like (18x) [/bench/target-callgrind/release/mork-metta]
+       10,901 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::set_ball (2x) [/bench/target-callgrind/release/mork-metta]
+        9,408 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:wam_core::machine::current_dir (14x) [/bench/target-callgrind/release/mork-metta]
+        5,856 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::atom_table::Atom>::as_char (12x) [/bench/target-callgrind/release/mork-metta]
+        4,845 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/heap.rs:<wam_core::machine::heap::Heap>::push_cell (255x) [/bench/target-callgrind/release/mork-metta]
+        3,786 ( 0.00%)  >   ???:__rustc::__rust_no_alloc_shim_is_unstable_v2 (3,786x) [/bench/target-callgrind/release/mork-metta]
+        2,957 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/heap.rs:<wam_core::machine::heap::Heap>::allocate_cstr (12x) [/bench/target-callgrind/release/mork-metta]
+        1,945 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::atom_table::Atom>::as_str (52x) [/bench/target-callgrind/release/mork-metta]
+        1,820 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::bind (20x) [/bench/target-callgrind/release/mork-metta]
+        1,297 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_layout.rs:<wam_core::arena::stream_layout::Stream>::close (18x) [/bench/target-callgrind/release/mork-metta]
+          920 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::types::HeapCellValue>::is_string_terminator::<wam_core::machine::heap::Heap> (40x) [/bench/target-callgrind/release/mork-metta]
+          694 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state.rs:<wam_core::machine::machine_state::Ball>::copy_and_align_to (2x) [/bench/target-callgrind/release/mork-metta]
+          638 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/heap.rs:<wam_core::machine::heap::HeapWriter>::write_with::<(), <wam_core::machine::Machine>::compile_inline_or_expanded_goal::{closure#6}> (22x) [/bench/target-callgrind/release/mork-metta]
+          314 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_indices.rs:<wam_core::machine::machine_indices::IndexStore>::remove_stream (18x) [/bench/target-callgrind/release/mork-metta]
+          312 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::atom_table::AtomString as core::ops::deref::Deref>::deref (24x) [/bench/target-callgrind/release/mork-metta]
+          204 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arithmetic.rs:<wam_core::forms::Number as core::convert::TryFrom<(wam_core::types::HeapCellValue, &wam_core::offset_table::OffsetTableImpl<ordered_float::OrderedFloat<f64>>)>>::try_from (12x) [/bench/target-callgrind/release/mork-metta]
+           32 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:<<wam_core::machine::machine_state::MachineState>::new::{closure#0} as core::ops::function::FnOnce<(&mut wam_core::machine::Machine,)>>::call_once (16x) [/bench/target-callgrind/release/mork-metta]
+
+  131,370,394 ( 6.09%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::Machine>::dispatch_loop (1,051x)
+  131,370,394 ( 6.09%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state.rs:<wam_core::machine::machine_state::MachineState>::read_term::<<wam_core::machine::machine_state::MachineState>::read_term_eof_handler> [/bench/target-callgrind/release/mork-metta]
+  107,455,900 ( 4.98%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/read.rs:<wam_core::machine::machine_state::MachineState>::read (1,051x) [/bench/target-callgrind/release/mork-metta]
+   23,797,704 ( 1.10%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state.rs:<wam_core::machine::machine_state::MachineState>::read_term_body (1,048x) [/bench/target-callgrind/release/mork-metta]
+       63,060 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/streams.rs:<wam_core::machine::machine_state::MachineState>::check_stream_properties (1,051x) [/bench/target-callgrind/release/mork-metta]
+        2,394 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state.rs:<wam_core::machine::machine_state::MachineState>::write_read_term_options (3x) [/bench/target-callgrind/release/mork-metta]
+
+  116,805,607 ( 5.41%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/term_stream.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::BootstrappingLoadState>>::load
+  108,798,271 ( 5.04%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/parser.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_layout::Stream>>::read_term (867x) [/bench/target-callgrind/release/mork-metta]
+    7,999,524 ( 0.37%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/read.rs:wam_core::read::devour_whitespace::<wam_core::arena::stream_layout::Stream> (870x) [/bench/target-callgrind/release/mork-metta]
+
+  113,736,757 ( 5.27%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/config.rs:<wam_core::machine::config::MachineBuilder>::build (1x) [/bench/target-callgrind/release/mork-metta]
+  113,736,757 ( 5.27%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::load_special_forms [/bench/target-callgrind/release/mork-metta]
+  113,717,921 ( 5.27%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::run_module_predicate (2x) [/bench/target-callgrind/release/mork-metta]
+       14,393 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::atom_table::AtomTable>::build_with (2x) [/bench/target-callgrind/release/mork-metta]
+        1,344 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:wam_core::machine::current_dir (2x) [/bench/target-callgrind/release/mork-metta]
+           47 ( 0.00%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<wam_core::atom_table::Atom, wam_core::forms::Module, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get::<wam_core::atom_table::Atom> (1x) [/bench/target-callgrind/release/mork-metta]
+
+   82,280,008 ( 3.81%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::next_token (83,262x) [/bench/target-callgrind/release/mork-metta]
+   27,801,995 ( 1.29%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/read.rs:wam_core::read::devour_whitespace::<wam_core::arena::stream_layout::Stream> (2,120x) [/bench/target-callgrind/release/mork-metta]
+  110,082,003 ( 5.10%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::scan_for_layout [/bench/target-callgrind/release/mork-metta]
+   54,852,733 ( 2.54%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::skip_grapheme (133,908x) [/bench/target-callgrind/release/mork-metta]
+
+  108,078,743 ( 5.01%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/dispatch.rs:<wam_core::machine::Machine>::dispatch_loop (410,931x) [/bench/target-callgrind/release/mork-metta]
+  108,078,743 ( 5.01%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/dispatch.rs:<wam_core::machine::machine_state::MachineState>::is [/bench/target-callgrind/release/mork-metta]
+   20,957,481 ( 0.97%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/arithmetic_ops.rs:<wam_core::machine::machine_state::MachineState>::get_number (410,931x) [/bench/target-callgrind/release/mork-metta]
+
+  107,455,900 ( 4.98%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state.rs:<wam_core::machine::machine_state::MachineState>::read_term::<<wam_core::machine::machine_state::MachineState>::read_term_eof_handler> (1,051x) [/bench/target-callgrind/release/mork-metta]
+  107,455,900 ( 4.98%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/read.rs:<wam_core::machine::machine_state::MachineState>::read [/bench/target-callgrind/release/mork-metta]
+   98,109,589 ( 4.55%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/parser.rs:<wam_core::parser::parser::Parser<wam_core::arena::stream_layout::Stream>>::read_term (1,051x) [/bench/target-callgrind/release/mork-metta]
+    7,606,810 ( 0.35%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/read.rs:<wam_core::read::TermWriter>::write_term_to_heap (1,048x) [/bench/target-callgrind/release/mork-metta]
+    1,486,315 ( 0.07%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::parser::ast::Term> (1,048x) [/bench/target-callgrind/release/mork-metta]
+      173,178 ( 0.01%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::parser::parser::Parser<wam_core::arena::stream_insts::BorrowedByteStream>> (1,051x) [/bench/target-callgrind/release/mork-metta]
+          141 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/read.rs:wam_core::read::error_after_read_term::<wam_core::arena::stream_layout::Stream> (3x) [/bench/target-callgrind/release/mork-metta]
+
+  100,588,779 ( 4.66%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::dispatch_loop (1,021,178x)
+  100,588,779 ( 4.66%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/stack.rs:<wam_core::machine::stack::Stack>::allocate_or_frame [/bench/target-callgrind/release/mork-metta]
+
+   43,470,557 ( 2.01%)  < /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:<wam_core::arena::stream_insts::StaticStringStream as wam_core::arena::opt_in_buf_reader::GraphemeRead>::peek_grapheme (395,135x)
+   43,346,223 ( 2.01%)  < /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:<core::io::cursor::Cursor<&str> as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme (314,526x)
+    4,002,162 ( 0.19%)  < /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:<wam_core::arena::stream_insts::ByteStream as wam_core::arena::opt_in_buf_reader::GraphemeRead>::peek_grapheme (45,290x)
+    3,094,081 ( 0.14%)  < /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:<core::io::cursor::Cursor<alloc::vec::Vec<u8>> as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme (28,228x)
+      210,641 ( 0.01%)  < /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:<wam_core::atom_table::Atom>::as_char (1,222x)
+   94,123,664 ( 4.36%)  *  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:bstr::unicode::grapheme::decode_grapheme [/bench/target-callgrind/release/mork-metta]
+
+   82,931,944 ( 3.84%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::BootstrappingLoadState>>::load (306x) [/bench/target-callgrind/release/mork-metta]
+    6,093,296 ( 0.28%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::BootstrappingLoadState>>::load'2 (78x) [/bench/target-callgrind/release/mork-metta]
+    2,080,317 ( 0.10%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::loader::BootstrappingLoadState as wam_core::machine::loader::LoadState>::evacuate (5x) [/bench/target-callgrind/release/mork-metta]
+   91,105,557 ( 4.22%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::BootstrappingLoadState>>::compile_and_submit [/bench/target-callgrind/release/mork-metta]
+   90,918,988 ( 4.21%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::BootstrappingLoadState>>::compile (389x) [/bench/target-callgrind/release/mork-metta]
+       43,267 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_indices.rs:<wam_core::machine::machine_indices::IndexStore>::get_local_predicate_skeleton (389x) [/bench/target-callgrind/release/mork-metta]
+       28,471 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/forms.rs:<wam_core::parser::ast::Term as wam_core::forms::ClauseInfo>::arity (389x) [/bench/target-callgrind/release/mork-metta]
+
+   90,918,988 ( 4.21%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::BootstrappingLoadState>>::compile_and_submit (389x) [/bench/target-callgrind/release/mork-metta]
+   90,918,988 ( 4.21%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::BootstrappingLoadState>>::compile [/bench/target-callgrind/release/mork-metta]
+   67,077,624 ( 3.11%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/preprocessor.rs:<wam_core::machine::preprocessor::Preprocessor>::try_term_to_tl::<wam_core::machine::loader::BootstrappingLoadState> (773x) [/bench/target-callgrind/release/mork-metta]
+   22,480,218 ( 1.04%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/codegen.rs:<wam_core::codegen::CodeGenerator>::compile_predicate (389x) [/bench/target-callgrind/release/mork-metta]
+      260,378 ( 0.01%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::debray_allocator::DebrayAllocator> (389x) [/bench/target-callgrind/release/mork-metta]
+       96,234 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/load_state.rs:wam_core::machine::load_state::set_code_index::<wam_core::machine::loader::BootstrappingLoadState> (389x) [/bench/target-callgrind/release/mork-metta]
+       43,743 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_indices.rs:<wam_core::machine::machine_indices::IndexStore>::get_indexing_specs (389x) [/bench/target-callgrind/release/mork-metta]
+        7,056 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:wam_core::machine::compile::print_overwrite_warning (389x) [/bench/target-callgrind/release/mork-metta]
+
+   89,497,541 ( 4.15%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state.rs:<wam_core::machine::Machine>::dispatch_loop
+      917,892 ( 0.04%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:<<wam_core::machine::machine_state::MachineState>::new::{closure#0} as core::ops::function::FnOnce<(&mut wam_core::machine::Machine,)>>::call_once (458,946x) [/bench/target-callgrind/release/mork-metta]
+
+   88,187,547 ( 4.09%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/index.rs:<wam_core::machine::Machine>::dispatch_loop
+
+   54,852,733 ( 2.54%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::scan_for_layout (133,908x) [/bench/target-callgrind/release/mork-metta]
+   16,591,396 ( 0.77%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::next_token (102,148x) [/bench/target-callgrind/release/mork-metta]
+   14,124,501 ( 0.65%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::name_token (92,317x) [/bench/target-callgrind/release/mork-metta]
+    2,289,386 ( 0.11%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::get_non_quote_grapheme (13,917x) [/bench/target-callgrind/release/mork-metta]
+       22,950 ( 0.00%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::char_code_list_token (150x) [/bench/target-callgrind/release/mork-metta]
+       15,147 ( 0.00%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::hexadecimal_constant (99x) [/bench/target-callgrind/release/mork-metta]
+        4,284 ( 0.00%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::get_control_escape_sequence (28x) [/bench/target-callgrind/release/mork-metta]
+        2,907 ( 0.00%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::get_single_quoted_grapheme (19x) [/bench/target-callgrind/release/mork-metta]
+          918 ( 0.00%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::get_hexadecimal_escape_sequence (6x) [/bench/target-callgrind/release/mork-metta]
+   87,904,222 ( 4.07%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::skip_grapheme [/bench/target-callgrind/release/mork-metta]
+
+   77,645,839 ( 3.60%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::Machine>::dispatch_loop (206,586x)
+    6,102,619 ( 0.28%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/dispatch.rs:<wam_core::machine::Machine>::dispatch_loop (14,841x) [/bench/target-callgrind/release/mork-metta]
+    4,125,549 ( 0.19%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/dispatch.rs:core::slice::sort::shared::smallsort::insertion_sort_shift_left::<(wam_core::types::HeapCellValue, wam_core::types::HeapCellValue), <[(wam_core::types::HeapCellValue, wam_core::types::HeapCellValue)]>::sort_by<<wam_core::machine::machine_state::MachineState>::keysort::{closure#1}>::{closure#0}> (6,306x)
+   87,874,007 ( 4.07%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::compare_term_test [/bench/target-callgrind/release/mork-metta]
+   52,219,639 ( 2.42%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/heap_iter.rs:<wam_core::heap_iter::ParallelHeapIter as core::iter::traits::iterator::Iterator>::next (228,183x) [/bench/target-callgrind/release/mork-metta]
+
+   87,144,678 ( 4.04%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::Machine>::dispatch_loop (777,736x)
+   87,144,678 ( 4.04%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/stack.rs:<wam_core::machine::stack::Stack>::allocate_and_frame [/bench/target-callgrind/release/mork-metta]
+
+   70,412,364 ( 3.26%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_layout.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::skip_grapheme
+   63,161,377 ( 2.93%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_insts.rs:<wam_core::arena::stream_insts::StaticStringStream as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme (314,526x) [/bench/target-callgrind/release/mork-metta]
+    4,852,843 ( 0.22%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_insts.rs:<wam_core::arena::stream_insts::ByteStream as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme (28,066x) [/bench/target-callgrind/release/mork-metta]
+
+   67,077,624 ( 3.11%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::BootstrappingLoadState>>::compile (773x) [/bench/target-callgrind/release/mork-metta]
+   67,077,624 ( 3.11%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/preprocessor.rs:<wam_core::machine::preprocessor::Preprocessor>::try_term_to_tl::<wam_core::machine::loader::BootstrappingLoadState> [/bench/target-callgrind/release/mork-metta]
+   66,608,331 ( 3.09%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:<wam_core::machine::disjuncts::VariableClassifier>::classify_rule::<wam_core::machine::loader::BootstrappingLoadState> (671x) [/bench/target-callgrind/release/mork-metta]
+      293,481 ( 0.01%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/preprocessor.rs:<wam_core::machine::preprocessor::Preprocessor>::setup_fact (102x) [/bench/target-callgrind/release/mork-metta]
+       36,905 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:<wam_core::machine::disjuncts::VariableClassifier>::new (671x) [/bench/target-callgrind/release/mork-metta]
+          225 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::parser::ast::Term> (9x) [/bench/target-callgrind/release/mork-metta]
+
+   66,608,331 ( 3.09%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/preprocessor.rs:<wam_core::machine::preprocessor::Preprocessor>::try_term_to_tl::<wam_core::machine::loader::BootstrappingLoadState> (671x) [/bench/target-callgrind/release/mork-metta]
+   66,608,331 ( 3.09%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:<wam_core::machine::disjuncts::VariableClassifier>::classify_rule::<wam_core::machine::loader::BootstrappingLoadState> [/bench/target-callgrind/release/mork-metta]
+   18,015,761 ( 0.83%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:<wam_core::machine::disjuncts::BranchMap>::separate_and_classify_variables (671x) [/bench/target-callgrind/release/mork-metta]
+   17,511,753 ( 0.81%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:<wam_core::machine::disjuncts::VariableClassifier>::merge_branches (671x) [/bench/target-callgrind/release/mork-metta]
+   10,732,518 ( 0.50%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:<wam_core::machine::disjuncts::VariableClassifier>::classify_body_variables::<wam_core::machine::loader::BootstrappingLoadState>::{closure#1} (2,085x) [/bench/target-callgrind/release/mork-metta]
+    9,843,556 ( 0.46%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:<wam_core::machine::disjuncts::VariableClassifier>::classify_head_variables (671x) [/bench/target-callgrind/release/mork-metta]
+    4,441,667 ( 0.21%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::machine::disjuncts::VariableClassifier> (671x) [/bench/target-callgrind/release/mork-metta]
+    1,012,574 ( 0.05%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/forms.rs:<wam_core::forms::BranchNumber>::split (364x) [/bench/target-callgrind/release/mork-metta]
+      908,056 ( 0.04%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:<wam_core::machine::disjuncts::VariableClassifier>::probe_in_situ_var (862x) [/bench/target-callgrind/release/mork-metta]
+      330,572 ( 0.02%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/forms.rs:<wam_core::forms::BranchNumber>::incr_by_delta (364x) [/bench/target-callgrind/release/mork-metta]
+      281,984 ( 0.01%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/forms.rs:<wam_core::forms::BranchNumber>::halve_delta (246x) [/bench/target-callgrind/release/mork-metta]
+      210,449 ( 0.01%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/ast.rs:wam_core::parser::ast::unfold_by_str (770x) [/bench/target-callgrind/release/mork-metta]
+      175,091 ( 0.01%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:wam_core::machine::disjuncts::flatten_into_disjunct (610x) [/bench/target-callgrind/release/mork-metta]
+      171,253 ( 0.01%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:<wam_core::machine::disjuncts::VariableClassifier>::probe_body_term (144x) [/bench/target-callgrind/release/mork-metta]
+      141,172 ( 0.01%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/forms.rs:<wam_core::forms::ChunkedTermVec>::push_chunk_term (953x) [/bench/target-callgrind/release/mork-metta]
+       56,119 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/forms.rs:<wam_core::forms::ChunkedTermVec>::reserve_branch (246x) [/bench/target-callgrind/release/mork-metta]
+       46,196 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/preprocessor.rs:wam_core::machine::preprocessor::qualified_clause_to_query_term::<wam_core::machine::loader::BootstrappingLoadState> (64x) [/bench/target-callgrind/release/mork-metta]
+       40,203 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/preprocessor.rs:wam_core::machine::preprocessor::clause_to_query_term::<wam_core::machine::loader::BootstrappingLoadState> (107x) [/bench/target-callgrind/release/mork-metta]
+       31,182 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/disjuncts.rs:<wam_core::machine::disjuncts::VarData>::emit_initial_get_level (671x) [/bench/target-callgrind/release/mork-metta]
+        6,600 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::parser::ast::Term> (264x) [/bench/target-callgrind/release/mork-metta]
+        4,096 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<alloc::vec::Vec<wam_core::parser::ast::Term>> (64x) [/bench/target-callgrind/release/mork-metta]
+        3,029 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::machine::disjuncts::TraversalState> (233x) [/bench/target-callgrind/release/mork-metta]
+        1,000 ( 0.00%)  >   /bench/target-callgrind/release/build/wam-core-546cc324077dc5a0/out/instructions.rs:<wam_core::instructions::ClauseType>::is_inlined (64x) [/bench/target-callgrind/release/mork-metta]
+
+   43,531,113 ( 2.02%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/dispatch.rs:<wam_core::machine::Machine>::dispatch_loop (835,012x) [/bench/target-callgrind/release/mork-metta]
+   20,957,481 ( 0.97%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/dispatch.rs:<wam_core::machine::machine_state::MachineState>::is (410,931x) [/bench/target-callgrind/release/mork-metta]
+   64,488,594 ( 2.99%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/arithmetic_ops.rs:<wam_core::machine::machine_state::MachineState>::get_number [/bench/target-callgrind/release/mork-metta]
+   14,139,648 ( 0.66%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arithmetic.rs:<wam_core::forms::Number as core::convert::TryFrom<(wam_core::types::HeapCellValue, &wam_core::offset_table::OffsetTableImpl<ordered_float::OrderedFloat<f64>>)>>::try_from (831,744x) [/bench/target-callgrind/release/mork-metta]
+
+   64,072,850 ( 2.97%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/indexing_scan.rs:<wam_core::machine::Machine>::dispatch_loop
+   32,681,677 ( 1.51%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/indexing_iter.rs:<wam_core::indexing_iter::IndexingLineIter>::next::<<wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#0}> (304,881x) [/bench/target-callgrind/release/mork-metta]
+   13,530,304 ( 0.63%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::indexing_iter::IndexingLineIter> (281,066x) [/bench/target-callgrind/release/mork-metta]
+    7,804,690 ( 0.36%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/indexing_scan.rs:wam_core::machine::indexing_scan::switch_on_term_ptr::<wam_core::types::HeapCellValue, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#1}, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#2}> (220,523x) [/bench/target-callgrind/release/mork-metta]
+    3,138,177 ( 0.15%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/indexing_scan.rs:wam_core::machine::indexing_scan::switch_on_term_ptr::<(wam_core::atom_table::Atom, usize), <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#3}, <wam_core::machine::machine_state::MachineState>::switch_on_term::{closure#4}> (30,607x) [/bench/target-callgrind/release/mork-metta]
+        1,939 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/indexing.rs:<wam_core::indexing::CodeOffsets<wam_core::instructions::StaticIndexedChoiceInstruction>>::compute_indices (1x) [/bench/target-callgrind/release/mork-metta]
+        1,512 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/indexing_scan.rs:wam_core::machine::indexing_scan::indices_of_arg::<wam_core::instructions::StaticIndexedChoiceInstruction, core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::iter::Iter<wam_core::instructions::StaticIndexedChoiceInstructionOffset>>> (1x) [/bench/target-callgrind/release/mork-metta]
+           31 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/collections/vec_deque/mod.rs:<alloc::collections::vec_deque::VecDeque<wam_core::instructions::Appended>>::iter (1x) [/bench/target-callgrind/release/mork-metta]
+           29 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+           16 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::instructions::IndexedChoiceInstructionTable> (1x) [/bench/target-callgrind/release/mork-metta]
+           10 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/indexing_scan.rs:wam_core::machine::indexing_scan::incr_internal_term_ptr::<wam_core::types::HeapCellValue> (1x) [/bench/target-callgrind/release/mork-metta]
+           10 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/indexing_scan.rs:wam_core::machine::indexing_scan::incr_internal_term_ptr::<(wam_core::atom_table::Atom, usize)> (1x) [/bench/target-callgrind/release/mork-metta]
+
+   63,779,185 ( 2.95%)  *  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/automaton.rs:bstr::unicode::grapheme::decode_grapheme
+   62,415,225 ( 2.89%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/search.rs:regex_automata::dfa::search::find_fwd::<&regex_automata::dfa::sparse::DFA<&[u8]>> (136,396x) [/bench/target-callgrind/release/mork-metta]
+
+   63,161,377 ( 2.93%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_layout.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::skip_grapheme (314,526x)
+   63,161,377 ( 2.93%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_insts.rs:<wam_core::arena::stream_insts::StaticStringStream as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme [/bench/target-callgrind/release/mork-metta]
+   62,846,851 ( 2.91%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/opt_in_buf_reader.rs:<core::io::cursor::Cursor<&str> as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme (314,526x) [/bench/target-callgrind/release/mork-metta]
+
+   62,846,851 ( 2.91%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_insts.rs:<wam_core::arena::stream_insts::StaticStringStream as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme (314,526x) [/bench/target-callgrind/release/mork-metta]
+   62,846,851 ( 2.91%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/opt_in_buf_reader.rs:<core::io::cursor::Cursor<&str> as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme [/bench/target-callgrind/release/mork-metta]
+
+   62,415,225 ( 2.89%)  < /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/automaton.rs:bstr::unicode::grapheme::decode_grapheme (136,396x)
+   62,415,225 ( 2.89%)  *  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/search.rs:regex_automata::dfa::search::find_fwd::<&regex_automata::dfa::sparse::DFA<&[u8]>> [/bench/target-callgrind/release/mork-metta]
+
+   58,995,642 ( 2.73%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::machine::Machine>::dispatch_loop
+       36,112 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::atom_table::Atom>::as_char (74x) [/bench/target-callgrind/release/mork-metta]
+        5,355 ( 0.00%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/lib.rs:<wam_core::types::HeapCellValue>::set_val (255x) [/bench/target-callgrind/release/mork-metta]
+
+   37,527,882 ( 1.74%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_fixnum (468,577x) [/bench/target-callgrind/release/mork-metta]
+    8,880,337 ( 0.41%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal (98,088x) [/bench/target-callgrind/release/mork-metta]
+    4,232,997 ( 0.20%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/macros.rs:<wam_core::machine::Machine>::dispatch_loop (44,833x)
+    3,678,163 ( 0.17%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_atom (43,053x) [/bench/target-callgrind/release/mork-metta]
+    1,686,038 ( 0.08%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state.rs:<wam_core::machine::machine_state::Nsto as wam_core::machine::machine_state::OccursCheckImpl>::bind (18,115x) [/bench/target-callgrind/release/mork-metta]
+       24,084 ( 0.00%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:wam_core::machine::unify::bind_with_occurs_check::<wam_core::machine::unify::DefaultUnifier> (257x) [/bench/target-callgrind/release/mork-metta]
+       22,059 ( 0.00%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_partial_string (279x) [/bench/target-callgrind/release/mork-metta]
+        1,820 ( 0.00%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs:<wam_core::machine::Machine>::dispatch_loop (20x)
+        1,719 ( 0.00%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::push_load_state_payload (21x) [/bench/target-callgrind/release/mork-metta]
+   56,055,099 ( 2.60%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::bind [/bench/target-callgrind/release/mork-metta]
+   22,143,135 ( 1.03%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::trail (673,243x) [/bench/target-callgrind/release/mork-metta]
+
+   55,171,111 ( 2.56%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::next_token (17,514x) [/bench/target-callgrind/release/mork-metta]
+   55,171,111 ( 2.56%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::name_token [/bench/target-callgrind/release/mork-metta]
+   14,124,501 ( 0.65%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::skip_grapheme (92,317x) [/bench/target-callgrind/release/mork-metta]
+   10,547,241 ( 0.49%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::atom_table::AtomTable>::build_with (17,389x) [/bench/target-callgrind/release/mork-metta]
+    6,705,943 ( 0.31%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/parser/lexer.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::get_single_quoted_grapheme (14,386x) [/bench/target-callgrind/release/mork-metta]
+       47,902 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::parser::ast::ParserError> (1,114x) [/bench/target-callgrind/release/mork-metta]
+        2,390 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::atom_table::AtomCell>::from_codepoint (125x) [/bench/target-callgrind/release/mork-metta]
+
+   35,492,015 ( 1.64%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_layout.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::scan_for_layout (146,722x)
+    9,241,896 ( 0.43%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_layout.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::next_token (128,867x)
+    8,138,154 ( 0.38%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_layout.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::name_token (91,373x)
+      934,079 ( 0.04%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_layout.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::get_single_quoted_grapheme (13,280x)
+      876,968 ( 0.04%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_layout.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::get_non_quote_grapheme (12,133x)
+      125,330 ( 0.01%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_layout.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::skip_underscore_in_number (1,503x)
+      108,911 ( 0.01%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_layout.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::char_code_list_token (1,101x)
+       10,211 ( 0.00%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_layout.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::hexadecimal_constant (126x)
+        1,464 ( 0.00%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_layout.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::get_control_escape_sequence (24x)
+          366 ( 0.00%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_layout.rs:<wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>>::get_hexadecimal_escape_sequence (6x)
+   54,929,394 ( 2.54%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arena/stream_insts.rs:<wam_core::arena::stream_insts::StaticStringStream as wam_core::arena::opt_in_buf_reader::GraphemeRead>::peek_grapheme [/bench/target-callgrind/release/mork-metta]
+
+   51,833,301 ( 2.40%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::flush_term_queue (412x) [/bench/target-callgrind/release/mork-metta]
+    1,650,388 ( 0.08%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::conclude_load (18x) [/bench/target-callgrind/release/mork-metta]
+   53,483,689 ( 2.48%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::LiveLoadAndMachineState>>::compile_and_submit [/bench/target-callgrind/release/mork-metta]
+   53,067,583 ( 2.46%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::LiveLoadAndMachineState>>::compile (430x) [/bench/target-callgrind/release/mork-metta]
+      215,774 ( 0.01%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/path.rs:<std::path::Path>::is_file (860x) [/bench/target-callgrind/release/mork-metta]
+       47,360 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_indices.rs:<wam_core::machine::machine_indices::IndexStore>::get_local_predicate_skeleton (430x) [/bench/target-callgrind/release/mork-metta]
+       33,264 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/forms.rs:<wam_core::parser::ast::Term as wam_core::forms::ClauseInfo>::arity (430x) [/bench/target-callgrind/release/mork-metta]
+
+   53,418,645 ( 2.47%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/num/uint_macros.rs:<wam_core::machine::Machine>::dispatch_loop
+
+   53,067,583 ( 2.46%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::LiveLoadAndMachineState>>::compile_and_submit (430x) [/bench/target-callgrind/release/mork-metta]
+      260,849 ( 0.01%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::LiveLoadAndMachineState>>::incremental_compile_clause (2x) [/bench/target-callgrind/release/mork-metta]
+   53,328,432 ( 2.47%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::LiveLoadAndMachineState>>::compile [/bench/target-callgrind/release/mork-metta]
+   31,137,966 ( 1.44%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/preprocessor.rs:<wam_core::machine::preprocessor::Preprocessor>::try_term_to_tl::<wam_core::machine::loader::LiveLoadAndMachineState> (900x) [/bench/target-callgrind/release/mork-metta]
+   18,397,132 ( 0.85%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/codegen.rs:<wam_core::codegen::CodeGenerator>::compile_predicate (432x) [/bench/target-callgrind/release/mork-metta]
+      229,453 ( 0.01%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::debray_allocator::DebrayAllocator> (432x) [/bench/target-callgrind/release/mork-metta]
+      206,261 ( 0.01%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/load_state.rs:wam_core::machine::load_state::set_code_index::<wam_core::machine::loader::LiveLoadAndMachineState> (432x) [/bench/target-callgrind/release/mork-metta]
+       38,684 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_indices.rs:<wam_core::machine::machine_indices::IndexStore>::get_indexing_specs (432x) [/bench/target-callgrind/release/mork-metta]
+       10,446 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:wam_core::machine::compile::print_overwrite_warning (432x) [/bench/target-callgrind/release/mork-metta]
+        1,273 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/load_state.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::LiveLoadAndMachineState>>::add_local_extensible_predicate (2x) [/bench/target-callgrind/release/mork-metta]
+          684 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/load_state.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::LiveLoadAndMachineState>>::add_extensible_predicate (2x) [/bench/target-callgrind/release/mork-metta]
+          490 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/path.rs:<std::path::Path>::is_file (2x) [/bench/target-callgrind/release/mork-metta]
+          234 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_indices.rs:<wam_core::machine::machine_indices::IndexStore>::get_local_predicate_skeleton_mut (2x) [/bench/target-callgrind/release/mork-metta]
+
+   52,219,639 ( 2.42%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::compare_term_test (228,183x) [/bench/target-callgrind/release/mork-metta]
+   52,219,639 ( 2.42%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/heap_iter.rs:<wam_core::heap_iter::ParallelHeapIter as core::iter::traits::iterator::Iterator>::next [/bench/target-callgrind/release/mork-metta]
+    8,445,031 ( 0.39%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/types.rs:<wam_core::types::HeapCellValue>::order_category (457,266x) [/bench/target-callgrind/release/mork-metta]
+    6,000,000 ( 0.28%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arithmetic.rs:<wam_core::forms::Number as core::convert::TryFrom<(wam_core::types::HeapCellValue, &wam_core::offset_table::OffsetTableImpl<ordered_float::OrderedFloat<f64>>)>>::try_from (400,000x) [/bench/target-callgrind/release/mork-metta]
+    5,600,000 ( 0.26%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arithmetic.rs:<wam_core::forms::Number as core::cmp::Ord>::cmp (200,000x) [/bench/target-callgrind/release/mork-metta]
+    5,034,172 ( 0.23%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::atom_table::Atom as core::cmp::Ord>::cmp (22,177x) [/bench/target-callgrind/release/mork-metta]
+
+   51,907,639 ( 2.40%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/dispatch.rs:<wam_core::machine::Machine>::dispatch_loop (509x) [/bench/target-callgrind/release/mork-metta]
+   51,907,639 ( 2.40%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::flush_term_queue [/bench/target-callgrind/release/mork-metta]
+   51,833,301 ( 2.40%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::LiveLoadAndMachineState>>::compile_and_submit (412x) [/bench/target-callgrind/release/mork-metta]
+       16,288 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::LiveLoadAndMachineState> as core::ops::drop::Drop>::drop (509x) [/bench/target-callgrind/release/mork-metta]
+        5,599 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/loader.rs:<wam_core::machine::Machine>::restore_load_state_payload (509x) [/bench/target-callgrind/release/mork-metta]
+
+   44,384,426 ( 2.06%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::is (410,931x)
+    3,230,064 ( 0.15%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/dispatch.rs:<wam_core::machine::Machine>::dispatch_loop (29,908x) [/bench/target-callgrind/release/mork-metta]
+    2,259,746 ( 0.10%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::try_functor_unify_components (23,613x) [/bench/target-callgrind/release/mork-metta]
+    1,282,287 ( 0.06%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/macros.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal (17,132x)
+      638,706 ( 0.03%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::finalize_skip_max_list (5,980x)
+        2,052 ( 0.00%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::Machine>::dispatch_loop (24x)
+   51,797,281 ( 2.40%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_fixnum [/bench/target-callgrind/release/mork-metta]
+   37,527,882 ( 1.74%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::bind (468,577x) [/bench/target-callgrind/release/mork-metta]
+      323,187 ( 0.01%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/arithmetic.rs:<wam_core::forms::Number as core::convert::TryFrom<(wam_core::types::HeapCellValue, &wam_core::offset_table::OffsetTableImpl<ordered_float::OrderedFloat<f64>>)>>::try_from (19,011x) [/bench/target-callgrind/release/mork-metta]
+
+   51,006,792 ( 2.36%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::dispatch_loop (1,009,985x)
+      739,018 ( 0.03%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::next_inner_applicable_clause (11,314x) [/bench/target-callgrind/release/mork-metta]
+   51,745,810 ( 2.40%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/mod.rs:<wam_core::machine::Machine>::next_clause_applicable [/bench/target-callgrind/release/mork-metta]
+
+   50,152,346 ( 2.32%)  *  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/automaton.rs:regex_automata::dfa::search::find_fwd::<&regex_automata::dfa::sparse::DFA<&[u8]>>
+   39,618,147 ( 1.84%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/sparse.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::next_state_unchecked (408,031x) [/bench/target-callgrind/release/mork-metta]
+    4,910,256 ( 0.23%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/automaton.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::start_state_forward (136,396x) [/bench/target-callgrind/release/mork-metta]
+    1,636,752 ( 0.08%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/sparse.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::match_pattern (136,396x) [/bench/target-callgrind/release/mork-metta]
+       38,650 ( 0.00%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/sparse.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::next_eoi_state (585x) [/bench/target-callgrind/release/mork-metta]
+
+   49,205,544 ( 2.28%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/macros.rs:<wam_core::machine::Machine>::dispatch_loop
+   28,062,246 ( 1.30%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state.rs:<wam_core::machine::machine_state::Nsto as wam_core::machine::machine_state::OccursCheckImpl>::unify (104,772x) [/bench/target-callgrind/release/mork-metta]
+    4,232,997 ( 0.20%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::bind (44,833x) [/bench/target-callgrind/release/mork-metta]
+        3,315 ( 0.00%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/lib.rs:<wam_core::atom_table::AtomCell>::build_with (255x) [/bench/target-callgrind/release/mork-metta]
+          228 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/atom_table.rs:<wam_core::atom_table::AtomCell>::from_codepoint (12x) [/bench/target-callgrind/release/mork-metta]
+
+   36,128,563 ( 1.67%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::Nsto as wam_core::machine::machine_state::OccursCheckImpl>::unify (136,744x)
+    6,681,317 ( 0.31%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::Machine>::dispatch_loop (48,261x)
+    4,466,553 ( 0.21%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::try_functor_unify_components (25,384x) [/bench/target-callgrind/release/mork-metta]
+    1,203,364 ( 0.06%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::finalize_skip_max_list (5,980x)
+      212,215 ( 0.01%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::Machine>::next_clause_applicable (3,025x)
+      206,869 ( 0.01%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::Machine>::meta_predicate_property (393x)
+        4,600 ( 0.00%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/dispatch.rs:<wam_core::machine::Machine>::dispatch_loop (12x) [/bench/target-callgrind/release/mork-metta]
+          639 ( 0.00%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::read_term::<<wam_core::machine::machine_state::MachineState>::read_term_eof_handler> (3x)
+   48,904,120 ( 2.27%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_internal [/bench/target-callgrind/release/mork-metta]
+    8,880,337 ( 0.41%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::bind (98,088x) [/bench/target-callgrind/release/mork-metta]
+    4,523,716 ( 0.21%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_atom (48,380x) [/bench/target-callgrind/release/mork-metta]
+      134,989 ( 0.01%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_partial_string (890x) [/bench/target-callgrind/release/mork-metta]
+
+   47,671,874 ( 2.21%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/machine_state_impl.rs:<wam_core::machine::machine_state::MachineState>::is
+   44,384,426 ( 2.06%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/unify.rs:<wam_core::machine::unify::DefaultUnifier as wam_core::machine::unify::Unifier>::unify_fixnum (410,931x) [/bench/target-callgrind/release/mork-metta]
+
+   47,026,746 ( 2.18%)  *  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:<wam_core::arena::stream_insts::StaticStringStream as wam_core::arena::opt_in_buf_reader::GraphemeRead>::peek_grapheme
+   43,470,557 ( 2.01%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:bstr::unicode::grapheme::decode_grapheme (395,135x) [/bench/target-callgrind/release/mork-metta]
+
+   44,918,853 ( 2.08%)  *  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:<core::io::cursor::Cursor<&str> as wam_core::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme
+   43,346,223 ( 2.01%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:bstr::unicode::grapheme::decode_grapheme (314,526x) [/bench/target-callgrind/release/mork-metta]
+
+   22,480,218 ( 1.04%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::BootstrappingLoadState>>::compile (389x) [/bench/target-callgrind/release/mork-metta]
+   18,397,132 ( 0.85%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::LiveLoadAndMachineState>>::compile (432x) [/bench/target-callgrind/release/mork-metta]
+      296,569 ( 0.01%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:<wam_core::machine::loader::Loader<wam_core::machine::loader::LiveLoadAndMachineState>>::incremental_compile_clause (10x) [/bench/target-callgrind/release/mork-metta]
+      190,541 ( 0.01%)  < /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/compile.rs:<wam_core::machine::loader::Loader<wam_core::machine::metta_install::ClauseLoadState>>::compile (12x) [/bench/target-callgrind/release/mork-metta]
+   41,364,460 ( 1.92%)  *  /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/codegen.rs:<wam_core::codegen::CodeGenerator>::compile_predicate [/bench/target-callgrind/release/mork-metta]
+   29,112,680 ( 1.35%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/codegen.rs:<wam_core::codegen::CodeGenerator>::compile_rule (1,378x) [/bench/target-callgrind/release/mork-metta]
+    1,894,884 ( 0.09%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/indexing.rs:<wam_core::indexing::CodeOffsets<wam_core::instructions::StaticIndexedChoiceInstruction>>::compute_indices (183x) [/bench/target-callgrind/release/mork-metta]
+      739,793 ( 0.03%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/codegen.rs:<wam_core::codegen::CodeGenerator>::compile_fact (317x) [/bench/target-callgrind/release/mork-metta]
+      416,764 ( 0.02%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/indexing.rs:<wam_core::indexing::CodeOffsets<wam_core::instructions::StaticIndexedChoiceInstruction>>::map_clause_offset_to_arg_key (1,738x) [/bench/target-callgrind/release/mork-metta]
+      242,442 ( 0.01%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/indexing.rs:<wam_core::indexing::CodeOffsets<wam_core::instructions::StaticIndexedChoiceInstruction>>::index_key::<<wam_core::codegen::CodeGenerator>::compile_pred_subseq<wam_core::instructions::StaticIndexedChoiceInstruction>::{closure#1}> (706x) [/bench/target-callgrind/release/mork-metta]
+       58,729 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<wam_core::indexing::CodeOffsets<wam_core::instructions::StaticIndexedChoiceInstruction>> (991x) [/bench/target-callgrind/release/mork-metta]
+       37,959 ( 0.00%)  >   /cargo-cache/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/forms.rs:<wam_core::forms::OptArgIndexKey as core::convert::From<&wam_core::parser::ast::Term>>::from (1,760x) [/bench/target-callgrind/release/mork-metta]
+        5,307 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (183x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+

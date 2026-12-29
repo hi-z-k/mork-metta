@@ -1,0 +1,8 @@
+{
+  "case": "torch",
+  "backend": "wam",
+  "exit_status": 0,
+  "elapsed_sec": 0.4701,
+  "max_rss_kb": 30296,
+  "verdict": "FAIL"
+}

@@ -1,0 +1,825 @@
+diff -ru '--exclude=target' '--exclude=.git' '--exclude=.cargo-ok' /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs .scratch/wam-timeout-fixes/peano-core/src/machine/system_calls.rs
+--- /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/machine/system_calls.rs	2026-12-04 19:57:11.150812388 +0300
++++ .scratch/wam-timeout-fixes/peano-core/src/machine/system_calls.rs	2026-12-07 18:34:26.174697986 +0300
+@@ -1197,6 +1197,14 @@
+     }
+ }
+ 
++fn drain_host_terms_iterative(mut pending: Vec<crate::Term>) {
++    while let Some(term) = pending.pop() {
++        if let crate::Term::Compound(_, mut children) | crate::Term::List(mut children) = term {
++            pending.append(&mut children);
++        }
++    }
++}
++
+ impl Machine {
+     #[inline(always)]
+     pub(crate) fn delete_all_attributes_from_var(&mut self) {
+@@ -7528,32 +7536,60 @@
+                 return;
+             }
+         };
+-        let term = crate::Term::List(matches);
+-        let ast = match super::metta_install::space_term_to_ast(
++        let result = write_host_match_list(
++            &matches,
+             &self.machine_st.atom_tbl,
+             &mut self.machine_st.arena,
+-            &term,
+-        ) {
+-            Ok(ast) => ast,
+-            Err(message) => {
+-                self.throw_space_error(&message);
+-                return;
++            &mut self.machine_st.heap,
++        );
++        let value = match result {
++            Ok(loc) => {
++                drain_host_terms_iterative(matches);
++                self.machine_st.heap[loc]
++            }
++            Err(HostMatchWriteError::UnsupportedTerm) => {
++                let term = crate::Term::List(matches);
++                let ast_result = super::metta_install::space_term_to_ast(
++                    &self.machine_st.atom_tbl,
++                    &mut self.machine_st.arena,
++                    &term,
++                );
++                if let crate::Term::List(matches) = term {
++                    drain_host_terms_iterative(matches);
++                }
++                let ast = match ast_result {
++                    Ok(ast) => ast,
++                    Err(message) => {
++                        self.throw_space_error(&message);
++                        return;
++                    }
++                };
++                let write_result = write_term_to_heap(&ast, &mut self.machine_st.heap);
++                super::metta_install::drop_term_iterative(ast);
++                let value = match write_result {
++                    Ok(value) => value,
++                    Err(CompilationError::FiniteMemoryInHeap(err)) => {
++                        self.machine_st.throw_resource_error(err);
++                        return;
++                    }
++                    Err(err) => {
++                        self.throw_space_error(&format!("{err:?}"));
++                        return;
++                    }
++                };
++                self.machine_st.heap[value.heap_loc]
+             }
+-        };
+-        let write_result = write_term_to_heap(&ast, &mut self.machine_st.heap);
+-        super::metta_install::drop_term_iterative(ast);
+-        let value = match write_result {
+-            Ok(value) => value,
+-            Err(CompilationError::FiniteMemoryInHeap(err)) => {
++            Err(HostMatchWriteError::Compilation(CompilationError::FiniteMemoryInHeap(err))) => {
++                drain_host_terms_iterative(matches);
+                 self.machine_st.throw_resource_error(err);
+                 return;
+             }
+-            Err(err) => {
++            Err(HostMatchWriteError::Compilation(err)) => {
++                drain_host_terms_iterative(matches);
+                 self.throw_space_error(&format!("{err:?}"));
+                 return;
+             }
+         };
+-        let value = self.machine_st.heap[value.heap_loc];
+         unify!(self.machine_st, self.machine_st.registers[3], value);
+     }
+ 
+diff -ru '--exclude=target' '--exclude=.git' '--exclude=.cargo-ok' /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/read.rs .scratch/wam-timeout-fixes/peano-core/src/read.rs
+--- /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/82d2901/src/read.rs	2026-12-04 19:57:11.156265176 +0300
++++ .scratch/wam-timeout-fixes/peano-core/src/read.rs	2026-12-07 18:41:45.210381196 +0300
+@@ -7,18 +7,21 @@
+ use crate::parser::lexer::Lexer;
+ use crate::parser::parser::*;
+ 
++use crate::arena::alloc::*;
+ use crate::arena::opt_in_buf_reader::*;
+ use crate::arena::stream_layout::*;
+ use crate::atom_table::*;
+ use crate::forms::*;
+ use crate::iterators::*;
+ use crate::machine::heap::*;
++use crate::machine::lib_machine::Term as HostTerm;
+ use crate::machine::machine_errors::*;
+ use crate::machine::machine_indices::*;
+ use crate::machine::machine_state::MachineState;
++use crate::offset_table::OffsetTable;
+ use crate::types::*;
+ 
+-use fxhash::FxBuildHasher;
++use fxhash::{FxBuildHasher, FxHashMap};
+ 
+ use std::collections::VecDeque;
+ 
+@@ -81,15 +84,170 @@
+     term: &Term,
+     heap: &mut Heap,
+ ) -> Result<TermWriteResult, CompilationError> {
+-    let term_writer = TermWriter::new(heap);
+-    term_writer.write_term_to_heap(term)
++    let term_writer = TermWriter::new(heap, HeapVarDict::with_hasher(FxBuildHasher::default()));
++    let (heap_loc, var_dict) = term_writer.write_nodes(
++        breadth_first_iter(term, RootIterationPolicy::Iterated).map(WriteNode::from),
++    )?;
++    Ok(TermWriteResult { heap_loc, var_dict })
++}
++
++trait VarSlotMap<K> {
++    fn get_slot(&self, key: &K) -> Option<HeapCellValue>;
++    fn insert_slot(&mut self, key: K, value: HeapCellValue);
++    fn insert_anon(&mut self, _heap_offset: usize, _value: HeapCellValue) {}
++}
++
++impl VarSlotMap<VarKey> for HeapVarDict {
++    #[inline]
++    fn get_slot(&self, key: &VarKey) -> Option<HeapCellValue> {
++        self.get(key).copied()
++    }
++
++    #[inline]
++    fn insert_slot(&mut self, key: VarKey, value: HeapCellValue) {
++        self.insert(key, value);
++    }
++
++    #[inline]
++    fn insert_anon(&mut self, heap_offset: usize, value: HeapCellValue) {
++        self.insert(VarKey::AnonVar(heap_offset), value);
++    }
++}
++
++impl<'a> VarSlotMap<&'a str> for FxHashMap<&'a str, HeapCellValue> {
++    #[inline]
++    fn get_slot(&self, key: &&'a str) -> Option<HeapCellValue> {
++        self.get(key).copied()
++    }
++
++    #[inline]
++    fn insert_slot(&mut self, key: &'a str, value: HeapCellValue) {
++        self.insert(key, value);
++    }
++}
++
++enum WriteNode<K> {
++    Pair,
++    Compound(Atom, usize),
++    Variable(K),
++    Anonymous,
++    Literal(HeapCellValue),
++    External(HeapCellValue),
++    CompleteString(std::rc::Rc<String>),
++    PartialString(std::rc::Rc<String>),
++}
++
++impl From<TermRef<'_>> for WriteNode<VarKey> {
++    fn from(term: TermRef<'_>) -> Self {
++        match term {
++            TermRef::Cons(..) => Self::Pair,
++            TermRef::Clause(_, _, name, args) => Self::Compound(name, args.len()),
++            TermRef::Var(_, _, var) => Self::Variable(VarKey::VarPtr(var)),
++            TermRef::AnonVar(_) => Self::Anonymous,
++            TermRef::Literal(_, _, value) => Self::Literal((*value).into()),
++            TermRef::Stream(_, _, value) => Self::External(value.into()),
++            TermRef::Process(_, _, value) => Self::External(value.into()),
++            TermRef::CompleteString(_, _, value) => Self::CompleteString(value),
++            TermRef::PartialString(_, _, value, _) => Self::PartialString(value),
++        }
++    }
++}
++
++pub(crate) enum HostMatchWriteError {
++    UnsupportedTerm,
++    Compilation(CompilationError),
++}
++
++enum HostNode<'a> {
++    Term(&'a HostTerm),
++    List(&'a [HostTerm]),
++}
++
++pub(crate) fn write_host_match_list(
++    rows: &[HostTerm],
++    atom_tbl: &AtomTable,
++    arena: &mut Arena,
++    heap: &mut Heap,
++) -> Result<usize, HostMatchWriteError> {
++    // Pre-validate so unsupported terms leave heap, arena, and atom table untouched for fallback.
++    let mut pending = vec![rows.iter()];
++    while let Some(items) = pending.last_mut() {
++        match items.next() {
++            Some(HostTerm::Rational(_) | HostTerm::String(_)) => {
++                return Err(HostMatchWriteError::UnsupportedTerm);
++            }
++            Some(HostTerm::Compound(_, args) | HostTerm::List(args)) => pending.push(args.iter()),
++            Some(_) => {}
++            None => {
++                pending.pop();
++            }
++        }
++    }
++
++    let mut queue = VecDeque::from([HostNode::List(rows)]);
++    let nodes = std::iter::from_fn(|| {
++        let mut next = queue.pop_front()?;
++        if let HostNode::Term(HostTerm::List(items)) = next {
++            next = HostNode::List(items);
++        }
++        let node = match next {
++            HostNode::List([head, tail @ ..]) => {
++                queue.push_back(HostNode::Term(head));
++                queue.push_back(HostNode::List(tail));
++                WriteNode::Pair
++            }
++            HostNode::List([]) => WriteNode::Literal(Literal::Atom(atom!("[]")).into()),
++            HostNode::Term(HostTerm::Compound(name, args)) => {
++                if name == "[|]" && args.len() == 2 {
++                    queue.extend(args.iter().map(HostNode::Term));
++                    WriteNode::Pair
++                } else if args.is_empty() {
++                    WriteNode::Literal(Literal::Atom(AtomTable::build_with(atom_tbl, name)).into())
++                } else {
++                    queue.extend(args.iter().map(HostNode::Term));
++                    WriteNode::Compound(AtomTable::build_with(atom_tbl, name), args.len())
++                }
++            }
++            HostNode::Term(HostTerm::Atom(name)) => {
++                WriteNode::Literal(Literal::Atom(AtomTable::build_with(atom_tbl, name)).into())
++            }
++            HostNode::Term(HostTerm::Integer(value)) => {
++                let small = i64::try_from(value)
++                    .ok()
++                    .and_then(|n| Fixnum::build_with_checked(n).ok());
++                let literal = match small {
++                    Some(value) => Literal::Fixnum(value),
++                    None => Literal::Integer(arena_alloc!(value.clone(), arena)),
++                };
++                WriteNode::Literal(literal.into())
++            }
++            HostNode::Term(HostTerm::Float(value)) => {
++                let value = ordered_float::OrderedFloat(*value);
++                let offset = arena.f64_tbl.build_with(value);
++                WriteNode::Literal(Literal::F64(offset, value).into())
++            }
++            HostNode::Term(HostTerm::Var(name)) => WriteNode::Variable(name.as_str()),
++            HostNode::Term(HostTerm::Rational(_) | HostTerm::String(_) | HostTerm::List(_)) => {
++                unreachable!("host terms were validated and list nodes normalized")
++            }
++        };
++        Some(node)
++    });
++    let start = heap.cell_len();
++    match TermWriter::new(heap, FxHashMap::default()).write_nodes(nodes) {
++        Ok((heap_loc, _)) => Ok(heap_loc),
++        Err(error) => {
++            heap.truncate(start);
++            Err(HostMatchWriteError::Compilation(error))
++        }
++    }
+ }
+ 
+ #[derive(Debug)]
+-struct TermWriter<'a> {
++struct TermWriter<'a, D> {
+     heap: &'a mut Heap,
+     queue: SubtermDeque,
+-    var_dict: HeapVarDict,
++    var_dict: D,
+ }
+ 
+ #[derive(Debug)]
+@@ -98,25 +256,26 @@
+     pub var_dict: HeapVarDict,
+ }
+ 
+-impl<'a> TermWriter<'a> {
++impl<'a, D> TermWriter<'a, D> {
+     #[inline]
+-    fn new(heap: &'a mut Heap) -> Self {
++    fn new(heap: &'a mut Heap, var_dict: D) -> Self {
+         TermWriter {
+             heap,
+             queue: SubtermDeque::new(),
+-            var_dict: HeapVarDict::with_hasher(FxBuildHasher::default()),
++            var_dict,
+         }
+     }
+ 
+     #[inline]
+-    fn modify_head_of_queue(&mut self, term: &TermRef, h: usize) {
+-        if let Some((arity, site_h)) = self.queue.pop_front() {
+-            self.heap[site_h] = self.term_as_addr(term, h);
+-
+-            if arity > 1 {
+-                self.queue.push_front((arity - 1, site_h + 1));
+-            }
++    fn fill_child_slot(&mut self, value: Option<HeapCellValue>) -> Option<usize> {
++        let (arity, site) = self.queue.pop_front()?;
++        if let Some(value) = value {
++            self.heap[site] = value;
+         }
++        if arity > 1 {
++            self.queue.push_front((arity - 1, site + 1));
++        }
++        Some(site)
+     }
+ 
+     #[inline]
+@@ -130,162 +289,114 @@
+         Ok(self.heap.push_cell(cell)?)
+     }
+ 
+-    fn term_as_addr(&mut self, term: &TermRef, h: usize) -> HeapCellValue {
+-        match term {
+-            &TermRef::Cons(..) => list_loc_as_cell!(h),
+-            &TermRef::AnonVar(_) | &TermRef::Var(..) => heap_loc_as_cell!(h),
+-            TermRef::PartialString(..) | TermRef::CompleteString(..) => heap_loc_as_cell!(h),
+-            &TermRef::Literal(_, _, literal) => HeapCellValue::from(*literal),
+-            &TermRef::Clause(_, _, _, subterms) if subterms.is_empty() => heap_loc_as_cell!(h),
+-            &TermRef::Clause(..) => str_loc_as_cell!(h),
+-            &TermRef::Stream(_, _, stream) => HeapCellValue::from(stream),
+-            &TermRef::Process(_, _, process) => HeapCellValue::from(process),
+-        }
+-    }
+-
+-    fn write_term_to_heap(mut self, term: &Term) -> Result<TermWriteResult, CompilationError> {
++    fn write_nodes<K>(
++        mut self,
++        nodes: impl IntoIterator<Item = WriteNode<K>>,
++    ) -> Result<(usize, D), CompilationError>
++    where
++        D: VarSlotMap<K>,
++    {
+         let heap_loc = self.heap.cell_len();
+-
+-        for term in breadth_first_iter(term, RootIterationPolicy::Iterated) {
++        for (index, node) in nodes.into_iter().enumerate() {
++            let root = index == 0;
+             let h = self.heap.cell_len();
+-
+-            match &term {
+-                &TermRef::Cons(Level::Root, ..) => {
+-                    self.queue.push_back((2, h + 1));
+-                    self.push_cell(list_loc_as_cell!(h + 1))?;
+-
+-                    self.push_stub_addr()?;
+-                    self.push_stub_addr()?;
+-
+-                    continue;
+-                }
+-                &TermRef::Cons(..) => {
+-                    self.queue.push_back((2, h));
+-
++            let addr = match node {
++                WriteNode::Pair => {
++                    let pair = h + usize::from(root);
++                    let addr = list_loc_as_cell!(pair);
++                    if root {
++                        self.push_cell(addr)?;
++                    }
++                    self.queue.push_back((2, pair));
+                     self.push_stub_addr()?;
+                     self.push_stub_addr()?;
++                    addr
+                 }
+-                &TermRef::Clause(Level::Root, _, name, subterms) => {
+-                    if subterms.len() > MAX_ARITY {
++                WriteNode::Compound(name, arity) => {
++                    if arity > MAX_ARITY {
+                         return Err(CompilationError::ExceededMaxArity);
+                     }
+-
+-                    self.push_cell(if subterms.is_empty() {
+-                        heap_loc_as_cell!(heap_loc + 1)
++                    let header = h + usize::from(root);
++                    let addr = if arity == 0 {
++                        heap_loc_as_cell!(header)
+                     } else {
+-                        str_loc_as_cell!(heap_loc + 1)
+-                    })?;
+-
+-                    self.queue.push_back((subterms.len(), h + 2));
+-                    let named = atom_as_cell!(name, subterms.len());
+-
+-                    self.push_cell(named)?;
+-
+-                    for _ in 0..subterms.len() {
+-                        self.push_stub_addr()?;
++                        str_loc_as_cell!(header)
++                    };
++                    if root {
++                        self.push_cell(addr)?;
+                     }
+-
+-                    continue;
+-                }
+-                &TermRef::Clause(_, _, name, subterms) => {
+-                    self.queue.push_back((subterms.len(), h + 1));
+-                    let named = atom_as_cell!(name, subterms.len());
+-
+-                    self.push_cell(named)?;
+-
+-                    for _ in 0..subterms.len() {
++                    if arity > 0 {
++                        self.queue.push_back((arity, header + 1));
++                    }
++                    self.push_cell(atom_as_cell!(name, arity))?;
++                    for _ in 0..arity {
+                         self.push_stub_addr()?;
+                     }
++                    addr
+                 }
+-                &TermRef::AnonVar(Level::Root) | TermRef::Literal(Level::Root, ..) => {
+-                    let addr = self.term_as_addr(&term, h);
+-                    self.push_cell(addr)?;
+-                }
+-                &TermRef::Var(Level::Root, _, ref var_ptr) => {
+-                    let addr = self.term_as_addr(&term, h);
+-                    self.var_dict.insert(VarKey::VarPtr(var_ptr.clone()), addr);
+-                    self.push_cell(addr)?;
++                WriteNode::Literal(value) => {
++                    if root {
++                        self.push_cell(value)?;
++                    }
++                    value
+                 }
+-                &TermRef::AnonVar(_) => {
+-                    if let Some((arity, site_h)) = self.queue.pop_front() {
+-                        self.var_dict
+-                            .insert(VarKey::AnonVar(h), heap_loc_as_cell!(site_h));
+-
+-                        if arity > 1 {
+-                            self.queue.push_front((arity - 1, site_h + 1));
++                WriteNode::External(value) => value,
++                WriteNode::Anonymous | WriteNode::Variable(_) => {
++                    if root {
++                        let addr = heap_loc_as_cell!(h);
++                        if let WriteNode::Variable(key) = node {
++                            self.var_dict.insert_slot(key, addr);
++                        }
++                        self.push_cell(addr)?;
++                    } else {
++                        let addr = match &node {
++                            WriteNode::Variable(key) => self.var_dict.get_slot(key),
++                            _ => None,
++                        };
++                        if let Some(site) = self.fill_child_slot(addr)
++                            && addr.is_none()
++                        {
++                            let cell = heap_loc_as_cell!(site);
++                            match node {
++                                WriteNode::Variable(key) => self.var_dict.insert_slot(key, cell),
++                                _ => self.var_dict.insert_anon(h, cell),
++                            }
+                         }
+                     }
+-
+                     continue;
+                 }
+-                TermRef::CompleteString(lvl, _, src) => {
+-                    if let Level::Root = lvl {
++                WriteNode::CompleteString(text) => {
++                    if root {
+                         self.push_stub_addr()?;
+                     }
+-
+-                    let cell = self.heap.allocate_cstr(src.as_bytes())?;
+-
+-                    let new_h = self.heap.cell_len();
++                    let cell = self.heap.allocate_cstr(text.as_bytes())?;
++                    let string = self.heap.cell_len();
+                     self.push_cell(cell)?;
+-
+-                    if !matches!(lvl, Level::Root) {
+-                        self.modify_head_of_queue(&term, new_h);
+-                    } else {
++                    if root {
+                         self.heap[h] = cell;
+                     }
+-
+-                    continue;
++                    heap_loc_as_cell!(string)
+                 }
+-                TermRef::PartialString(lvl, _, src, _) => {
+-                    if let Level::Root = lvl {
++                WriteNode::PartialString(text) => {
++                    if root {
+                         self.push_stub_addr()?;
+                     }
+-
+-                    let cell = self.heap.allocate_pstr(src.as_bytes())?;
+-
+-                    let tail_h = self.heap.cell_len();
++                    let cell = self.heap.allocate_pstr(text.as_bytes())?;
++                    let tail = self.heap.cell_len();
+                     self.push_stub_addr()?;
+-
+-                    if matches!(lvl, Level::Root) {
++                    if root {
+                         self.heap[h] = cell;
+                     } else {
+                         self.push_cell(cell)?;
+-                    };
+-
+-                    self.queue.push_back((1, tail_h));
+-
+-                    if !matches!(lvl, Level::Root) {
+-                        self.modify_head_of_queue(&term, tail_h + 1);
+                     }
+-
+-                    continue;
++                    self.queue.push_back((1, tail));
++                    heap_loc_as_cell!(tail + 1)
+                 }
+-                TermRef::Var(.., var) => {
+-                    if let Some((arity, site_h)) = self.queue.pop_front() {
+-                        let var_key = VarKey::VarPtr(var.clone());
+-
+-                        if let Some(addr) = self.var_dict.get(&var_key).cloned() {
+-                            self.heap[site_h] = addr;
+-                        } else {
+-                            self.var_dict.insert(var_key, heap_loc_as_cell!(site_h));
+-                        }
+-
+-                        if arity > 1 {
+-                            self.queue.push_front((arity - 1, site_h + 1));
+-                        }
+-                    }
+-
+-                    continue;
+-                }
+-                _ => {}
+             };
+-
+-            self.modify_head_of_queue(&term, h);
++            if !root {
++                self.fill_child_slot(Some(addr));
++            }
+         }
+-
+-        Ok(TermWriteResult {
+-            heap_loc,
+-            var_dict: self.var_dict,
+-        })
++        Ok((heap_loc, self.var_dict))
+     }
+ }
+diff -ru '--exclude=target' '--exclude=.git' '--exclude=.cargo-ok' /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/82d2901/tests/space_hooks.rs .scratch/wam-timeout-fixes/peano-core/tests/space_hooks.rs
+--- /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/82d2901/tests/space_hooks.rs	2026-12-04 19:57:11.187039355 +0300
++++ .scratch/wam-timeout-fixes/peano-core/tests/space_hooks.rs	2026-12-07 18:50:33.431011027 +0300
+@@ -43,6 +43,249 @@
+ }
+ 
+ #[test]
++fn space_hook_snapshot_preserves_order_and_variable_identity() {
++    let mut m = MachineBuilder::default().build();
++    m.set_space_hooks(Mem(vec![
++        Term::compound("row", [Term::variable("X"), Term::variable("Y")]),
++        Term::compound("row", [Term::variable("X"), Term::variable("Z")]),
++    ]));
++    let answers = m
++        .run_query("'$sp_hmatch'(s, any, [row(A,B),row(C,D)]), A = first, C = first, B = second, D = third.")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert!(!answers.is_empty());
++    assert!(
++        answers
++            .iter()
++            .all(|answer| !matches!(answer, LeafAnswer::False | LeafAnswer::Exception(_)))
++    );
++    let conflicting = m
++        .run_query("'$sp_hmatch'(s, any, [row(A,_),row(C,_)]), A = first, C = other.")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(conflicting, vec![LeafAnswer::False]);
++
++    m.set_space_hooks(Mem(vec![Term::atom("first"), Term::atom("second")]));
++    let ordered = m
++        .run_query("'$sp_hmatch'(s, any, [first,second]).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(ordered, vec![LeafAnswer::True]);
++    let reversed = m
++        .run_query("'$sp_hmatch'(s, any, [second,first]).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(reversed, vec![LeafAnswer::False]);
++}
++
++#[test]
++fn space_hook_snapshot_handles_empty_and_large_flat_results() {
++    let mut m = MachineBuilder::default().build();
++    m.set_space_hooks(Mem(Vec::new()));
++    let empty = m
++        .run_query("'$sp_hmatch'(s, any, []).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(empty, vec![LeafAnswer::True]);
++
++    let lists = m
++        .run_query("use_module(library(lists)).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(lists, vec![LeafAnswer::True]);
++    m.set_space_hooks(Mem((0..10_000).map(Term::integer).collect()));
++    let large = m
++        .run_query("'$sp_hmatch'(s, any, Rows), length(Rows, 10000).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert!(!large.is_empty());
++    assert!(
++        large
++            .iter()
++            .all(|answer| !matches!(answer, LeafAnswer::False | LeafAnswer::Exception(_)))
++    );
++}
++
++#[test]
++fn space_hook_snapshot_preserves_improper_list_and_numeric_cells() {
++    let mut m = MachineBuilder::default().build();
++    m.set_space_hooks(Mem(vec![
++        Term::compound("[|]", [Term::atom("head"), Term::atom("tail")]),
++        Term::integer(u64::MAX),
++        Term::float(1.25),
++        Term::compound("unit", []),
++    ]));
++    let answer = m
++        .run_query("'$sp_hmatch'(s, any, [[head|tail],18446744073709551615,1.25,unit]).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(answer, vec![LeafAnswer::True]);
++}
++
++#[test]
++fn space_hook_snapshot_preserves_duplicates_and_isolation_across_mutations() {
++    let mut m = MachineBuilder::default().build();
++    m.set_space_hooks(Mem(vec![
++        Term::compound("row", [Term::atom("first")]),
++        Term::compound("row", [Term::atom("first")]),
++        Term::compound("row", [Term::atom("second")]),
++    ]));
++    assert_eq!(
++        m.run_query("use_module(library(lists)).")
++            .collect::<Result<Vec<_>, _>>()
++            .unwrap(),
++        vec![LeafAnswer::True]
++    );
++
++    let enumerated: Vec<_> = m
++        .run_query(
++            "findall(X, ('$sp_hmatch'(s, any, Rows), member(row(X), Rows), '$sp_hadd'(s, row(third))), Xs).",
++        )
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(
++        enumerated,
++        vec![LeafAnswer::from_bindings([(
++            "Xs",
++            Term::list([
++                Term::atom("first"),
++                Term::atom("first"),
++                Term::atom("second"),
++            ]),
++        )])]
++    );
++
++    let after = m
++        .run_query(
++            "'$sp_hmatch'(s, any, [row(first),row(first),row(second),row(third),row(third),row(third)]).",
++        )
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(after, vec![LeafAnswer::True]);
++}
++
++#[test]
++fn space_hook_snapshot_handles_zero_arity_compound_and_nested_terms() {
++    let mut m = MachineBuilder::default().build();
++    m.set_space_hooks(Mem(vec![
++        Term::compound("unit", []),
++        Term::atom("after"),
++        Term::compound(
++            "wrap",
++            [
++                Term::compound("inner", []),
++                Term::list([Term::integer(-7), Term::float(-0.5)]),
++                Term::compound("[|]", [Term::atom("solo")]),
++            ],
++        ),
++        Term::integer(1u128 << 100),
++        Term::integer(-(1i128 << 100)),
++    ]));
++    let answer = m
++        .run_query(
++            "'$sp_hmatch'(s, any, [unit, after, wrap(inner, [-7, -0.5], '[|]'(solo)), 1267650600228229401496703205376, -1267650600228229401496703205376]).",
++        )
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(answer, vec![LeafAnswer::True]);
++}
++
++#[test]
++fn space_hook_snapshot_handles_deep_nesting_without_stack_overflow() {
++    struct DeepHook;
++    impl SpaceHooks for DeepHook {
++        fn add(&mut self, _space: &str, _term: &Term) -> Result<(), SpaceHookError> {
++            Ok(())
++        }
++        fn remove(&mut self, _space: &str, _term: &Term) -> Result<(), SpaceHookError> {
++            Ok(())
++        }
++        fn matches(&mut self, _space: &str, _pattern: &Term) -> Result<Vec<Term>, SpaceHookError> {
++            let mut deep = Term::atom("leaf");
++            for _ in 0..50_000 {
++                deep = Term::list([deep]);
++            }
++            Ok(vec![deep])
++        }
++    }
++    let mut m = MachineBuilder::default().build();
++    m.set_space_hooks(DeepHook);
++    let answer = m
++        .run_query("'$sp_hmatch'(s, any, [[_|_]|_]).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(
++        answer,
++        vec![LeafAnswer::from_bindings(std::iter::empty::<(&str, Term)>())]
++    );
++}
++
++#[test]
++fn space_hook_snapshot_unsupported_fallback_and_max_arity_error() {
++    let mut m = MachineBuilder::default().build();
++
++    let rational_ans = m
++        .run_query("X is 1 rdiv 3.")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    let rational = match &rational_ans[0] {
++        LeafAnswer::LeafAnswer { bindings, .. } => bindings["X"].clone(),
++        other => panic!("expected rational binding, got {other:?}"),
++    };
++
++    struct DynamicHooks(Vec<Term>);
++    impl SpaceHooks for DynamicHooks {
++        fn add(&mut self, _space: &str, term: &Term) -> Result<(), SpaceHookError> {
++            self.0.push(term.clone());
++            Ok(())
++        }
++        fn remove(&mut self, _space: &str, term: &Term) -> Result<(), SpaceHookError> {
++            self.0.retain(|stored| stored != term);
++            Ok(())
++        }
++        fn matches(&mut self, _space: &str, _pattern: &Term) -> Result<Vec<Term>, SpaceHookError> {
++            Ok(self.0.clone())
++        }
++    }
++
++    m.set_space_hooks(DynamicHooks(vec![Term::list([rational])]));
++    let rational_err = m
++        .run_query("catch('$sp_hmatch'(s, any, _), E, true).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(
++        rational_err,
++        vec![LeafAnswer::from_bindings([(
++            "E",
++            Term::compound("$space_error", [Term::atom("unsupported term kind")])
++        )])]
++    );
++
++    m.set_space_hooks(DynamicHooks(vec![Term::compound(
++        "too_wide",
++        (0..256).map(Term::integer),
++    )]));
++    let arity_err = m
++        .run_query("catch('$sp_hmatch'(s, any, _), E, true).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(
++        arity_err,
++        vec![LeafAnswer::from_bindings([(
++            "E",
++            Term::compound("$space_error", [Term::atom("ExceededMaxArity")])
++        )])]
++    );
++
++    m.set_space_hooks(DynamicHooks(vec![Term::atom("ok")]));
++    let recovered = m
++        .run_query("'$sp_hmatch'(s, any, [ok]).")
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    assert_eq!(recovered, vec![LeafAnswer::True]);
++}
++
++#[test]
+ fn space_hooks_unset_fails() {
+     let mut m = MachineBuilder::default().build();
+     let ans: Vec<_> = m

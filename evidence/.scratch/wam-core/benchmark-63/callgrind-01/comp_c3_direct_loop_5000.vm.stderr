@@ -1,0 +1,49 @@
+==13== Callgrind, a call-graph generating cache profiler
+==13== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==13== Using Valgrind-3.19.0 and LibVEX; rerun with -h for copyright info
+==13== Command: /bench/bin/mork-metta /bench/inputs/comp_c3_direct_loop_5000.metta
+==13== 
+==13== For interactive control, run 'callgrind_control -h'.
+vex amd64->IR: unhandled instruction bytes: 0x62 0xF2 0x7D 0x8 0x7A 0xC0 0x31 0xC0 0xC5 0xF1
+vex amd64->IR:   REX=0 REX.W=0 REX.R=0 REX.X=0 REX.B=0
+vex amd64->IR:   VEX=0 VEX.L=0 VEX.nVVVV=0x0 ESC=NONE
+vex amd64->IR:   PFX.66=0 PFX.F2=0 PFX.F3=0
+==13== valgrind: Unrecognised instruction at address 0x6b6d3e.
+==13==    at 0x6B6D3E: <hashbrown::map::HashMap<alloc::string::String, std::collections::hash::map::HashMap<u8, alloc::sync::Arc<mork_metta::func::Function>, rustc_hash::FxBuildHasher>, rustc_hash::FxBuildHasher>>::rustc_entry (src/raw.rs:0)
+==13==    by 0x5FA247: <mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#0}> (library/std/src/collections/hash/map.rs:1014)
+==13==    by 0x6AA100: mork_metta::builtins::arithmetic::register_arithmetic_builtins (arithmetic.rs:156)
+==13==    by 0x6B5503: <mork_metta::Runtime>::with_space (mod.rs:14)
+==13==    by 0x578DA6: std::sys::backtrace::__rust_begin_short_backtrace::<mork_metta::main::{closure#3}, core::result::Result<(), alloc::string::String>> (main.rs:53)
+==13==    by 0x57D980: <std::thread::lifecycle::spawn_unchecked<mork_metta::main::{closure#3}, core::result::Result<(), alloc::string::String>>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} (library/std/src/thread/lifecycle.rs:70)
+==13==    by 0xDCEC7E: <std::sys::thread::unix::Thread>::new::thread_start (boxed.rs:2319)
+==13==    by 0x5474914: start_thread (pthread_create.c:442)
+==13==    by 0x54F426F: clone (clone.S:100)
+==13== Your program just tried to execute an instruction that Valgrind
+==13== did not recognise.  There are two possible reasons for this.
+==13== 1. Your program has a bug and erroneously jumped to a non-code
+==13==    location.  If you are running Memcheck and you just saw a
+==13==    warning about a bad jump, it's probably your program's fault.
+==13== 2. The instruction is legitimate but Valgrind doesn't handle it,
+==13==    i.e. it's Valgrind's fault.  If you think this is the case or
+==13==    you are not sure, please let us know and we'll try to fix it.
+==13== Either way, Valgrind will now raise a SIGILL signal which will
+==13== probably kill your program.
+==13== 
+==13== Process terminating with default action of signal 4 (SIGILL): dumping core
+==13==  Illegal opcode at address 0x6B6D3E
+==13==    at 0x6B6D3E: <hashbrown::map::HashMap<alloc::string::String, std::collections::hash::map::HashMap<u8, alloc::sync::Arc<mork_metta::func::Function>, rustc_hash::FxBuildHasher>, rustc_hash::FxBuildHasher>>::rustc_entry (src/raw.rs:0)
+==13==    by 0x5FA247: <mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#0}> (library/std/src/collections/hash/map.rs:1014)
+==13==    by 0x6AA100: mork_metta::builtins::arithmetic::register_arithmetic_builtins (arithmetic.rs:156)
+==13==    by 0x6B5503: <mork_metta::Runtime>::with_space (mod.rs:14)
+==13==    by 0x578DA6: std::sys::backtrace::__rust_begin_short_backtrace::<mork_metta::main::{closure#3}, core::result::Result<(), alloc::string::String>> (main.rs:53)
+==13==    by 0x57D980: <std::thread::lifecycle::spawn_unchecked<mork_metta::main::{closure#3}, core::result::Result<(), alloc::string::String>>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} (library/std/src/thread/lifecycle.rs:70)
+==13==    by 0xDCEC7E: <std::sys::thread::unix::Thread>::new::thread_start (boxed.rs:2319)
+==13==    by 0x5474914: start_thread (pthread_create.c:442)
+==13==    by 0x54F426F: clone (clone.S:100)
+==13== 
+==13== Events    : Ir
+==13== Collected : 5230607
+==13== 
+==13== I   refs:      5,230,607
+timeout: the monitored command dumped core
+Illegal instruction

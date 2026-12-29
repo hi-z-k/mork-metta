@@ -1,0 +1,15 @@
+true
+true
+true
+true
+true
+true
+true
+true
+((+ 1 2))
+(eq2)
+(eq4)
+(((quote =) ((not-rule $a) $a)) (a b) (a $a) (partial = ((cons (dyn2 $a) (cons (+ $a 2) ())))) (partial = (((dyn1 $a) (+ $a 1)))))
+(110)
+(210)
+(not-rule 10)

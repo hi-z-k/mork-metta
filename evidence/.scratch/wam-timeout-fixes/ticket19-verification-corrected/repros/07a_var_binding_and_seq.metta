@@ -1,0 +1,8 @@
+(= (bind-and-add $x) (let $_ (add-atom &self (bound-item $x)) $x))
+!(bind-and-add 77)
+!(collapse (match &self (bound-item $v) $v))
+!(let* (($a (add-atom &self (seq 1)))
+        ($b (add-atom &self (seq 2))))
+       ($a $b (collapse (match &self (seq $n) $n))))
+!(add-atom &self (big 99999999999999999999999999 1.5 "ok"))
+!(collapse (match &self (big $n $d $s) ($n $d $s)))

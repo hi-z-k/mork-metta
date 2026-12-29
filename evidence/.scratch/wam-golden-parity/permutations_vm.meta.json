@@ -1,0 +1,8 @@
+{
+  "case": "permutations",
+  "backend": "vm",
+  "exit_status": 0,
+  "elapsed_sec": 7.2091,
+  "max_rss_kb": 1095268,
+  "verdict": "PASS"
+}

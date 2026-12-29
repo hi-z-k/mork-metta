@@ -1,0 +1,8 @@
+{
+  "case": "torch",
+  "backend": "vm",
+  "exit_status": 1,
+  "elapsed_sec": 0.0103,
+  "max_rss_kb": 892,
+  "verdict": "CRASH"
+}

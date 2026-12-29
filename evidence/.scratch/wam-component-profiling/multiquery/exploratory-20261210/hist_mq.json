@@ -1,0 +1,66 @@
+[
+  {
+    "probe": "01_superpose_dup.metta",
+    "role": "historical_wam",
+    "exit": 0,
+    "wall_s": 0.369949064,
+    "lines": [
+      "[(1 2 2 3)]"
+    ]
+  },
+  {
+    "probe": "02_collapse_match.metta",
+    "role": "historical_wam",
+    "exit": 0,
+    "wall_s": 0.379418124,
+    "lines": [
+      "[(a b b c)]"
+    ]
+  },
+  {
+    "probe": "03_match_multi.metta",
+    "role": "historical_wam",
+    "exit": 0,
+    "wall_s": 0.391225122,
+    "lines": [
+      "[a, b, b, c]"
+    ]
+  },
+  {
+    "probe": "04_superpose_order.metta",
+    "role": "historical_wam",
+    "exit": 0,
+    "wall_s": 0.356540143,
+    "lines": [
+      "[(z a z m a)]"
+    ]
+  },
+  {
+    "probe": "05_empty.metta",
+    "role": "historical_wam",
+    "exit": 0,
+    "wall_s": 0.317440319,
+    "lines": [
+      "[()]"
+    ]
+  },
+  {
+    "probe": "06_nested.metta",
+    "role": "historical_wam",
+    "exit": 0,
+    "wall_s": 0.317129435,
+    "lines": [
+      "[((r a) (r b))]"
+    ]
+  },
+  {
+    "probe": "07_two_queries.metta",
+    "role": "historical_wam",
+    "exit": 0,
+    "wall_s": 0.36773006,
+    "lines": [
+      "[(x y)]",
+      "[(z)]"
+    ]
+  }
+]

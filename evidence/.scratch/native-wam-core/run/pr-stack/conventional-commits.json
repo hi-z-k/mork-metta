@@ -1,0 +1,60 @@
+[
+  {
+    "title": "feat(wam): add MORK-backed MeTTa evaluation",
+    "intro": "Add an opt-in WAM library for MeTTa. Enable it with the `wam` Cargo feature and use `Wam::load` and `Wam::eval` to load definitions and run expressions.",
+    "bullets": [
+      "Convert MeTTa rules into clause terms for WAM-Core.",
+      "Use the existing MeTTa parser and MORK space. Attach MORK hooks to add, remove, and match atoms in `&self`.",
+      "Load facts in groups. Keep temporary variables separate between facts.",
+      "Pin WAM-Core to a Git revision so Cargo can repeat the build."
+    ]
+  },
+  {
+    "title": "feat(wam): support Prolog calls and MeTTa imports",
+    "intro": "Lets MeTTa programs import definitions and call Prolog predicates through WAM.",
+    "bullets": [
+      "Load MeTTa definitions with `import!`.",
+      "Register callable predicates with `import_prolog_function`.",
+      "Apply `add-translator-rule!` rules when preparing Prolog calls.",
+      "Report Prolog exceptions as evaluation errors."
+    ]
+  },
+  {
+    "title": "feat(wam): reuse the Python bridge",
+    "intro": "Lets MeTTa programs call Python from WAM with the `python-bridge` Cargo feature.",
+    "bullets": [
+      "Reuse the existing Python bridge for `py-call` and `py-eval`.",
+      "Convert values between Python and MeTTa.",
+      "Call methods on Python objects and reuse objects in later calls."
+    ]
+  },
+  {
+    "title": "perf(wam): reduce query overhead and restore state after errors",
+    "intro": "Reduces the work needed to run queries through WAM and restores the machine after a query fails.",
+    "bullets": [
+      "Call compiled predicates directly when the target is known.",
+      "Use direct numeric operations when the operand types are known.",
+      "Release temporary query code and restore the loader state after errors."
+    ]
+  },
+  {
+    "title": "perf(wam): reduce startup and fact-loading work",
+    "intro": "Reduces WAM startup time and the work needed to install facts and match atoms.",
+    "bullets": [
+      "Load optional Prolog libraries on first use.",
+      "Insert eligible ground facts directly in the existing MORK space.",
+      "Use the general loader for facts that cannot use direct insertion.",
+      "Group compatible MORK match operations. Load precompiled built-ins from WAM-Core."
+    ]
+  },
+  {
+    "title": "test(wam): add shared VM and WAM regression coverage",
+    "intro": "Adds focused WAM tests and checks both backends against the same set of expected results.",
+    "bullets": [
+      "Check rule installation, arithmetic, backtracking, imports, and MORK space operations.",
+      "Check that both backends still pass their previously passing examples.",
+      "Run WAM fixtures in a test-only process to isolate timeouts.",
+      "Check that MeTTa examples keep the same structure after parsing and printing."
+    ]
+  }
+]

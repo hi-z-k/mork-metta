@@ -1,0 +1,6 @@
+!(let $_ (add-atom &self (= (dyn-lit $x) (+ $x 10))) (dyn-lit 5))
+!(let $_ (remove-atom &self (= (dyn-lit $x) (+ $x 10))) (dyn-lit 5))
+!(let $r (quote (= (dyn-lit $x) (* $x 2))) (let $_ (add-atom &self $r) (dyn-lit 6)))
+!(let $_ (remove-atom &self (= (dyn-lit $x) (* $x 2))) (let $eq = (let $_2 (add-atom &self ($eq (dyn-lit $x) (+ $x 3))) (dyn-lit 4))))
+!(let $_ (remove-atom &self (= (dyn-lit $x) (+ $x 3))) (let $_2 (add-atom &self (cons = ((dyn-lit $x) (+ $x 1)))) (dyn-lit 9)))
+!(let $_ (remove-atom &self (= (dyn-lit $x) (+ $x 1))) (let $_2 (add-atom &self (cons = (cons (dyn-lit $x) (cons (+ $x 20) ())))) (dyn-lit 9)))

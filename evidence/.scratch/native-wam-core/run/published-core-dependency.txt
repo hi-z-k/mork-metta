@@ -1,0 +1,2 @@
+wam-core v0.10.0 (https://github.com/hi-z-k/WAM-Core.git?rev=553d2d2df358968f319744be7e5668a306ff7fd7#553d2d2d)
+└── mork-metta v0.1.0 (/home/hi-z-k/Projects/mork-metta)

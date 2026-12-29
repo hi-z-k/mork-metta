@@ -1,0 +1,24 @@
+{
+  "python3_version": "3.14.8 (main, Oct  2 2026, 10:23:31) [GCC 16.2.1 20260810]",
+  "python_available": true,
+  "torch_available": false,
+  "binary": "/home/hi-z-k/Projects/mork-metta/target/release/mork-metta",
+  "cases": [
+    "matespace_small",
+    "python",
+    "torch",
+    "holbenchmark",
+    "hyperpose_primes",
+    "matespace",
+    "matespace2",
+    "matespacefast",
+    "peano",
+    "permutations",
+    "scale"
+  ],
+  "backends": [
+    "vm",
+    "wam"
+  ],
+  "timeout_s": 10
+}

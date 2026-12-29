@@ -1,0 +1,8 @@
+!(add-atom &self (dup 1 a))
+!(add-atom &self (dup 1 a))
+!(collapse (match &self (dup $k $v) ($k $v)))
+!(add-atom &self (dup 2 b))
+!(remove-atom &self (dup 1 a))
+!(collapse (match &self (dup $k $v) ($k $v)))
+!(add-atom &self (dup 1 a))
+!(collapse (match &self (dup $k $v) ($k $v)))

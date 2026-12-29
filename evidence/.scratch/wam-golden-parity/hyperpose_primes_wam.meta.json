@@ -1,0 +1,8 @@
+{
+  "case": "hyperpose_primes",
+  "backend": "wam",
+  "exit_status": 124,
+  "elapsed_sec": 10.0125,
+  "max_rss_kb": 30352,
+  "verdict": "TIMEOUT"
+}

@@ -1,0 +1,91 @@
+{
+  "schema": 2,
+  "kind": "strict-duplicate-order-probes",
+  "description": "Matched probe files from the reviewed RESULTS.md: exact answer count, order and duplicate multiplicity. Each sample is one fresh process.",
+  "cases": [
+    {
+      "id": "01_superpose_dup.metta",
+      "path": "probes/01_superpose_dup.metta",
+      "expected": {
+        "historical_wam": [
+          "[(1 2 2 3)]"
+        ],
+        "current_wam": [
+          "[(1 2 2 3)]"
+        ],
+        "vm": [
+          "(1 2 2 3)"
+        ]
+      }
+    },
+    {
+      "id": "04_superpose_order.metta",
+      "path": "probes/04_superpose_order.metta",
+      "expected": {
+        "historical_wam": [
+          "[(z a z m a)]"
+        ],
+        "current_wam": [
+          "[(z a z m a)]"
+        ],
+        "vm": [
+          "(z a z m a)"
+        ]
+      }
+    },
+    {
+      "id": "05_empty.metta",
+      "path": "probes/05_empty.metta",
+      "expected": {
+        "historical_wam": [
+          "[()]"
+        ],
+        "current_wam": [
+          "[()]"
+        ],
+        "vm": [
+          "()"
+        ]
+      }
+    },
+    {
+      "id": "06_nested.metta",
+      "path": "probes/06_nested.metta",
+      "expected": {
+        "historical_wam": [
+          "[((r a) (r b))]"
+        ],
+        "current_wam": [
+          "[((r a) (r b))]"
+        ],
+        "vm": [
+          "((r a) (r b))"
+        ]
+      }
+    },
+    {
+      "id": "07_two_queries.metta",
+      "path": "probes/07_two_queries.metta",
+      "expected": {
+        "historical_wam": [
+          "[(x y)]",
+          "[(z)]"
+        ],
+        "current_wam": [
+          "[(x y)]",
+          "[(z)]"
+        ],
+        "vm": [
+          "(x y)",
+          "(z)"
+        ]
+      }
+    }
+  ],
+  "excluded_not_scored": {
+    "02_collapse_match.metta": "duplicate/order mismatch",
+    "03_match_multi.metta": "count+format mismatch; VM bare match returns first only",
+    "02b_collapse_match_nodup.metta": "VM order differs",
+    "03b_match_multi_nodup.metta": "VM returns only first answer"
+  }
+}

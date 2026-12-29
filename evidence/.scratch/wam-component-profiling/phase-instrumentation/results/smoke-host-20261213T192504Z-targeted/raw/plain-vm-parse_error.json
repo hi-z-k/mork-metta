@@ -1,0 +1,23 @@
+{
+  "kind": "plain",
+  "backend": "vm",
+  "probe": "parse_error",
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    ".scratch/wam-component-profiling/phase-instrumentation/target-plain-host/release/mork-metta",
+    ".scratch/wam-component-profiling/phase-instrumentation/inputs/parse_error.metta"
+  ],
+  "exit_code": 1,
+  "stdout": "",
+  "stderr_raw": "Error: unclosed '(' in '.scratch/wam-component-profiling/phase-instrumentation/inputs/parse_error.metta' at line 1\n",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "e42bead87b0c33aab3389d6fccf500f30929e96a79e72878aa68a40bb4ffda90",
+  "wall_ns": 10512646,
+  "phase": null,
+  "stderr_other": [
+    "Error: unclosed '(' in '.scratch/wam-component-profiling/phase-instrumentation/inputs/parse_error.metta' at line 1"
+  ],
+  "note": "parse/load error: malformed syntax"
+}

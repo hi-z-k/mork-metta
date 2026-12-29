@@ -1,0 +1,5 @@
+(succeedsPredicate (put-fact 1))
+(succeedsPredicate (wrap-put (Pair 1 ok)))
+()
+(succeedsPredicate (put-fact ()))
+()

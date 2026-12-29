@@ -1,0 +1,1301 @@
+--- a/src/space/core.rs
++++ b/src/space/core.rs
+@@ -264,13 +264,26 @@
+         encode_pattern_inner(pattern, &mut pdp, &mut ez, &mut vars)?;
+         Ok(ez.loc)
+     }
++
++    /// Checks whether `atom` is present in the trie using the same encoder as ground matching.
++    ///
++    /// # Errors
++    /// Returns an error if `atom` cannot be encoded into MORK bytes.
++    pub fn contains_exact_atom(&self, atom: &Atom) -> Result<bool, String> {
++        MORK_SPACE_ENCODE_BUF.with(|cell| {
++            let mut buf = cell.borrow_mut();
++            let inner = self.inner.read().unwrap();
++            let len = Self::encode_atom_direct(atom, &*inner, &mut buf)?;
++            Ok(inner.btm.get_val_at(&buf[..len]).is_some())
++        })
++    }
+ }
+ 
+ fn approx_size(atom: &Atom) -> usize {
+     match atom {
+         Atom::Sym(s) => s.len() + 2,
+         Atom::Str(s) => s.len() + 10,
+-        Atom::Num(_) => 32,
++        Atom::Num(_) => 65,
+         Atom::Expr(items) => 2 + items.iter().map(approx_size).sum::<usize>(),
+         Atom::Closure(_) => 128,
+         Atom::Gnd(_) => 128,
+--- a/src/wam/lower.rs
++++ b/src/wam/lower.rs
+@@ -1789,7 +1789,9 @@
+         match rest {
+             [e] => {
+                 let mut inner = Vec::new();
+-                self.body_for_aggregation(e, out, &mut inner)?;
++                if !self.try_lower_once_exact_match(e, out, &mut inner)? {
++                    self.body_for_aggregation(e, out, &mut inner)?;
++                }
+                 goals.push(Term::Compound("once".into(), vec![conjunction(inner)]));
+                 Ok(true)
+             }
+@@ -1797,6 +1799,34 @@
+         }
+     }
+ 
++    fn try_lower_once_exact_match(
++        &mut self,
++        e: &Expr,
++        out: &Term,
++        goals: &mut Vec<Term>,
++    ) -> Result<bool, String> {
++        let Expr::List(items) = e else {
++            return Ok(false);
++        };
++        let [Expr::Symbol(m), space, pat, tmpl] = &items[..] else {
++            return Ok(false);
++        };
++        if m != "match" {
++            return Ok(false);
++        }
++        let (Expr::Symbol(pat_sym), Expr::Symbol(tmpl_sym)) = (pat, tmpl) else {
++            return Ok(false);
++        };
++        if pat_sym != tmpl_sym || !pat_sym.starts_with('$') {
++            return Ok(false);
++        }
++        let sv = self.fresh();
++        self.body(space, &sv, goals)?;
++        let pv = self.pattern(pat)?;
++        goals.push(Term::compound("space_match_exact_", [sv, pv, out.clone()]));
++        Ok(true)
++    }
++
+     /// `(foldall f gen init)` and `(forall gen pred)`: collect every result of `gen`, then fold or test.
+     fn b_foldall(
+         &mut self,
+@@ -2725,6 +2755,143 @@
+         );
+     }
+ 
++    #[test]
++    fn once_exact_match_lowering_guard() {
++        let defs = HashMap::new();
++
++        let (direct_clause, direct_aux) = lower_rule_and_aux(
++            &defs,
++            "(= (exists $s $a) (once (match $s $a $a)))",
++        );
++        assert!(term_has_functor(&direct_clause, "space_match_exact_"));
++        assert!(!term_has_functor(&direct_clause, "space_match_"));
++        assert!(direct_aux.is_empty());
++
++        for non_exact in [
++            "(= (lit) (once (match &self foo foo)))",
++            "(= (diff $a $b) (once (match &self $a $b)))",
++            "(= (multi $a) (once (match &self (, $a) $a)))",
++            "(= (col $s $a) (collapse (match $s $a $a)))",
++            "(= (bare $s $a) (match $s $a $a))",
++            "(= (wrapped $s $a) (once (let $r (match $s $a $a) $r)))",
++        ] {
++            let (clause, aux) = lower_rule_and_aux(&defs, non_exact);
++            assert!(
++                !term_has_functor(&clause, "space_match_exact_")
++                    && !aux.iter().any(|t| term_has_functor(t, "space_match_exact_")),
++                "unexpected space_match_exact_ for {non_exact}"
++            );
++        }
++    }
++
++    #[test]
++    fn once_exact_match_runtime_parity_across_hits_misses_fallbacks_and_spaces() {
++        let src = "\
++            (atom_sym)
++            (num Z)
++            (num (S Z))
++            (neg -42)
++            (zero 0)
++            (big 1267650600228229401496703205376)
++            ()
++            (dec 1.5)
++            (str_item \"hello\")
++            (short_syms (a b))
++            (row first first)
++            (row first second)
++            !(add-atom &self (bigneg -1267650600228229401496703205376))
++            !(bind! &alias (new-space))
++            !(bind! self_alias &self)
++            (= (exists $s $a) (once (match $s $a $a)))
++            !(exists &self (num Z))
++            !(exists &self (num (S Z)))
++            !(exists &self (neg -42))
++            !(exists &self (zero 0))
++            !(exists &self (big 1267650600228229401496703205376))
++            !(exists &self (bigneg -1267650600228229401496703205376))
++            !(exists &self ())
++            !(exists &self (missing item))
++            !(exists &self (dec 1.50))
++            !(exists &self (dec (+ 1 0.5)))
++            !(exists &self (str_item \"hello\"))
++            !(exists &self (short_syms (a b)))
++            !(exists &self $unbound)
++            !(let $p (row $x $x) (exists &self $p))
++            !(exists &missing (num Z))
++            !(exists bogus (num Z))
++            !(exists 123 (num Z))
++            !(exists &alias (aliased 1))
++            !(add-atom &alias (aliased 1))
++            !(exists &alias (aliased 1))
++            !(exists self_alias (num Z))
++            !(remove-atom &alias (aliased 1))
++            !(exists &alias (aliased 1))
++            !(exists (superpose (&missing &self)) (num Z))";
++
++        assert_eq!(
++            crate::wam::run_source(src).unwrap(),
++            vec![
++                "[()]",
++                "[()]",
++                "[()]",
++                "[(num Z)]",
++                "[(num (S Z))]",
++                "[(neg -42)]",
++                "[(zero 0)]",
++                "[(big 1267650600228229401496703205376)]",
++                "[(bigneg -1267650600228229401496703205376)]",
++                "[()]",
++                "[]",
++                "[(dec 1.5)]",
++                "[(dec 1.5)]",
++                "[(str_item \"hello\")]",
++                "[(short_syms (a b))]",
++                "[()]",
++                "[(row first first)]",
++                "[]",
++                "[]",
++                "[]",
++                "[]",
++                "[()]",
++                "[(aliased 1)]",
++                "[(num Z)]",
++                "[()]",
++                "[]",
++                "[(num Z)]",
++            ]
++        );
++    }
++
++    #[test]
++    fn once_exact_match_preserves_ordered_snapshots_and_variable_identity() {
++        let src = "\
++            (pair a a)
++            (pair b c)
++            (ord a_first)
++            (ord b_second)
++            (= (exists $s $a) (once (match $s $a $a)))
++            !(let $p (pair $x $x) (exists &self $p))
++            !(let $p (pair $x $y) (exists &self $p))
++            !(let $p (ord $x) (exists &self $p))
++            !(remove-atom &self (ord a_first))
++            !(let $p (ord $x) (exists &self $p))
++            !(add-atom &self (ord a_first))
++            !(let $p (ord $x) (exists &self $p))";
++
++        assert_eq!(
++            crate::wam::run_source(src).unwrap(),
++            vec![
++                "[(pair a a)]",
++                "[(pair a a)]",
++                "[(ord a_first)]",
++                "[()]",
++                "[(ord b_second)]",
++                "[()]",
++                "[(ord a_first)]",
++            ]
++        );
++    }
++
+     #[test]
+     fn translate_predicate_generic_member_and_arithmetic() {
+         let cases = [
+--- a/src/wam/mod.rs
++++ b/src/wam/mod.rs
+@@ -811,6 +811,439 @@
+         let _ = std::fs::remove_dir_all(&dir);
+         assert_eq!(cycle_res.unwrap(), vec!["[True]", "[True]", "[11]"]);
+     }
++
++    #[derive(Default)]
++    struct HookStats {
++        contains_exact_calls: Vec<(String, Term, Option<bool>)>,
++        matches_calls: Vec<(String, Term)>,
++    }
++
++    struct InstrumentedMorkHooks {
++        inner: MorkHooks,
++        stats: std::sync::Arc<std::sync::Mutex<HookStats>>,
++    }
++
++    impl wam_core::SpaceHooks for InstrumentedMorkHooks {
++        fn add(&mut self, space: &str, term: &Term) -> Result<(), wam_core::SpaceHookError> {
++            self.inner.add(space, term)
++        }
++
++        fn remove(&mut self, space: &str, term: &Term) -> Result<(), wam_core::SpaceHookError> {
++            self.inner.remove(space, term)
++        }
++
++        fn matches(&mut self, space: &str, term: &Term) -> Result<Vec<Term>, wam_core::SpaceHookError> {
++            self.stats
++                .lock()
++                .unwrap()
++                .matches_calls
++                .push((space.to_owned(), term.clone()));
++            self.inner.matches(space, term)
++        }
++
++        fn contains_exact(
++            &mut self,
++            space: &str,
++            pattern: &Term,
++        ) -> Result<Option<bool>, wam_core::SpaceHookError> {
++            let res = self.inner.contains_exact(space, pattern)?;
++            self.stats.lock().unwrap().contains_exact_calls.push((
++                space.to_owned(),
++                pattern.clone(),
++                res,
++            ));
++            Ok(res)
++        }
++    }
++
++    #[test]
++    fn once_exact_match_instrumented_call_path_and_fallback_parity() {
++        use std::sync::{Arc, Mutex};
++
++        let stats = Arc::new(Mutex::new(HookStats::default()));
++        let mut wam = Wam::new();
++        wam.machine.set_space_hooks(InstrumentedMorkHooks {
++            inner: MorkHooks::default(),
++            stats: Arc::clone(&stats),
++        });
++
++        let defs = "\
++            (num Z)
++            (num (S Z))
++            (num (S (S Z)))
++            (num (S (S (S Z))))
++            (uni (α β))
++            (α β)
++            ()
++            (str_box \"SZ\")
++            (str_empty \"\")
++            (n 42)
++            (big 1267650600228229401496703205376)
++            (dec 1.5)
++            (row first first)
++            (row first second)
++            (= (exists $s $a) (once (match $s $a $a)))
++            (= (exists_fallback $s $a) (once (let $r (match $s $a $a) $r)))
++            (= (add-atom-no-duplicate $s $a)
++               (if (== () (collapse (once (match $s $a $a))))
++                   (add-atom $s $a)
++                   (empty)))";
++        wam.load(defs).unwrap();
++
++        let eval_expr = |w: &mut Wam, expr_src: &str| -> Vec<String> {
++            let forms = parse_forms(&format!("!{expr_src}")).unwrap();
++            let TopForm::Runnable(e) = &forms[0] else {
++                panic!("expected runnable form for {expr_src}");
++            };
++            w.eval(e).unwrap().iter().map(show).collect()
++        };
++
++        // Add bare top-level genuine strings via add-atom and create an empty `&other` space.
++        assert_eq!(eval_expr(&mut wam, "(add-atom &self \"hello\")"), vec!["()"]);
++        assert_eq!(eval_expr(&mut wam, "(add-atom &self \"\")"), vec!["()"]);
++        assert_eq!(eval_expr(&mut wam, "(bind! &other (new-space))"), vec!["()"]);
++
++        let overlong_big = format!("1{}", "0".repeat(64));
++        let cases: Vec<(&str, &str, Option<bool>, usize, Vec<&str>)> = vec![
++            // Nested Peano hits -> Some(true), 0 matches
++            ("&self", "(num Z)", Some(true), 0, vec!["(num Z)"]),
++            ("&self", "(num (S Z))", Some(true), 0, vec!["(num (S Z))"]),
++            (
++                "&self",
++                "(num (S (S Z)))",
++                Some(true),
++                0,
++                vec!["(num (S (S Z)))"],
++            ),
++            (
++                "&self",
++                "(num (S (S (S Z))))",
++                Some(true),
++                0,
++                vec!["(num (S (S (S Z))))"],
++            ),
++            // Nested Peano misses -> Some(false), 0 matches
++            ("&self", "(num (S (S (S (S Z)))))", Some(false), 0, vec![]),
++            ("&self", "(S Z)", Some(false), 0, vec![]),
++            // Unicode hits and misses -> Some(true)/Some(false), 0 matches
++            ("&self", "(uni (α β))", Some(true), 0, vec!["(uni (α β))"]),
++            ("&self", "(α β)", Some(true), 0, vec!["(α β)"]),
++            ("&self", "(uni (α γ))", Some(false), 0, vec![]),
++            ("&self", "(β α)", Some(false), 0, vec![]),
++            // Empty list hit and miss -> Some(true)/Some(false), 0 matches
++            ("&self", "()", Some(true), 0, vec!["()"]),
++            ("&other", "()", Some(false), 0, vec![]),
++            // Genuine strings fall back (None) and never conflate with Peano lists
++            ("&self", "\"hello\"", None, 1, vec!["\"hello\""]),
++            ("&self", "\"\"", None, 1, vec!["\"\""]),
++            ("&self", "(str_empty \"\")", None, 1, vec!["(str_empty \"\")"]),
++            ("&self", "\"SZ\"", None, 1, vec![]),
++            (
++                "&self",
++                "(str_box \"SZ\")",
++                None,
++                1,
++                vec!["(str_box \"SZ\")"],
++            ),
++            ("&self", "(str_box (S Z))", Some(false), 0, vec![]),
++            // Variables fall back (None), 1 matches
++            ("&self", "$unbound", None, 1, vec!["()"]),
++            ("&self", "(num (S $x))", None, 1, vec!["(num (S (S (S Z))))"]),
++            (
++                "&self",
++                "(let $p (row $x $x) $p)",
++                None,
++                1,
++                vec!["(row first first)"],
++            ),
++            // Numerics: safe ints take fast path, decimals/overlong ints fall back
++            ("&self", "(n 42)", Some(true), 0, vec!["(n 42)"]),
++            ("&self", "(n -42)", Some(false), 0, vec![]),
++            (
++                "&self",
++                "(big 1267650600228229401496703205376)",
++                Some(true),
++                0,
++                vec!["(big 1267650600228229401496703205376)"],
++            ),
++            ("&self", "(big 99)", Some(false), 0, vec![]),
++            ("&self", "(dec 1.50)", None, 1, vec!["(dec 1.5)"]),
++        ];
++
++        for (space, arg, expected_exact, expected_matches, expected_out) in &cases {
++            let exact_query = format!("(exists {space} {arg})");
++            let fallback_query = format!("(exists_fallback {space} {arg})");
++
++            {
++                let mut guard = stats.lock().unwrap();
++                guard.contains_exact_calls.clear();
++                guard.matches_calls.clear();
++            }
++            let exact_res = eval_expr(&mut wam, &exact_query);
++            let (exact_calls, match_calls) = {
++                let guard = stats.lock().unwrap();
++                (
++                    guard.contains_exact_calls.clone(),
++                    guard.matches_calls.clone(),
++                )
++            };
++
++            assert_eq!(
++                exact_res,
++                expected_out
++                    .iter()
++                    .map(|s| (*s).to_owned())
++                    .collect::<Vec<_>>(),
++                "unexpected result for {exact_query}"
++            );
++            assert_eq!(
++                exact_calls.len(),
++                1,
++                "expected exactly one contains_exact call for {exact_query}"
++            );
++            assert_eq!(
++                exact_calls[0].2, *expected_exact,
++                "unexpected contains_exact result for {exact_query}: {:?}",
++                exact_calls[0]
++            );
++            assert_eq!(
++                match_calls.len(),
++                *expected_matches,
++                "unexpected matches() count for {exact_query}: {match_calls:?}"
++            );
++
++            // Verify fallback parity with non-exact `once(let $r (match ...) $r)`.
++            {
++                let mut guard = stats.lock().unwrap();
++                guard.contains_exact_calls.clear();
++                guard.matches_calls.clear();
++            }
++            let fallback_res = eval_expr(&mut wam, &fallback_query);
++            {
++                let guard = stats.lock().unwrap();
++                assert!(
++                    guard.contains_exact_calls.is_empty(),
++                    "fallback query unexpectedly hit contains_exact: {fallback_query}"
++                );
++            }
++            assert_eq!(
++                exact_res, fallback_res,
++                "fallback parity mismatch for {arg} in {space}"
++            );
++        }
++
++        // Overlong numeric (>63 bytes) falls back cleanly.
++        let overlong_query = format!("(exists &self (big {overlong_big}))");
++        let overlong_fallback = format!("(exists_fallback &self (big {overlong_big}))");
++        {
++            let mut guard = stats.lock().unwrap();
++            guard.contains_exact_calls.clear();
++            guard.matches_calls.clear();
++        }
++        let overlong_res = eval_expr(&mut wam, &overlong_query);
++        {
++            let guard = stats.lock().unwrap();
++            assert_eq!(guard.contains_exact_calls.len(), 1);
++            assert_eq!(guard.contains_exact_calls[0].2, None);
++            assert_eq!(guard.matches_calls.len(), 1);
++        }
++        assert_eq!(overlong_res, eval_expr(&mut wam, &overlong_fallback));
++
++        // End-to-end `add-atom-no-duplicate` on nested Peano term:
++        // miss takes Some(false) (0 matches) and inserts; repeat takes Some(true) (0 matches).
++        {
++            let mut guard = stats.lock().unwrap();
++            guard.contains_exact_calls.clear();
++            guard.matches_calls.clear();
++        }
++        assert_eq!(
++            eval_expr(&mut wam, "(add-atom-no-duplicate &self (num (S (S (S (S Z))))))"),
++            vec!["()"]
++        );
++        {
++            let guard = stats.lock().unwrap();
++            assert_eq!(guard.contains_exact_calls.len(), 1);
++            assert_eq!(guard.contains_exact_calls[0].2, Some(false));
++            assert!(guard.matches_calls.is_empty());
++        }
++
++        {
++            let mut guard = stats.lock().unwrap();
++            guard.contains_exact_calls.clear();
++            guard.matches_calls.clear();
++        }
++        assert_eq!(
++            eval_expr(&mut wam, "(add-atom-no-duplicate &self (num (S (S (S (S Z))))))"),
++            Vec::<String>::new()
++        );
++        {
++            let guard = stats.lock().unwrap();
++            assert_eq!(guard.contains_exact_calls.len(), 1);
++            assert_eq!(guard.contains_exact_calls[0].2, Some(true));
++            assert!(guard.matches_calls.is_empty());
++        }
++    }
++
++    #[test]
++    fn once_exact_match_empty_atom_takes_none_and_matches_baseline_fallback() {
++        use std::sync::{Arc, Mutex};
++
++        let stats = Arc::new(Mutex::new(HookStats::default()));
++        let mut wam = Wam::new();
++        wam.machine.set_space_hooks(InstrumentedMorkHooks {
++            inner: MorkHooks::default(),
++            stats: Arc::clone(&stats),
++        });
++
++        let defs = "\
++            (alpha 1)
++            (wrap $nested_var)
++            (pair $p_var alpha)
++            (= (exists $s $a) (once (match $s $a $a)))
++            (= (exists_fallback $s $a) (once (let $r (match $s $a $a) $r)))";
++        wam.load(defs).unwrap();
++
++        let eval_expr = |w: &mut Wam, expr_src: &str| -> Vec<String> {
++            let forms = parse_forms(&format!("!{expr_src}")).unwrap();
++            let TopForm::Runnable(e) = &forms[0] else {
++                panic!("expected runnable form for {expr_src}");
++            };
++            w.eval(e).unwrap().iter().map(show).collect()
++        };
++
++        assert_eq!(eval_expr(&mut wam, "(add-atom &self $stored_var)"), vec!["()"]);
++        assert_eq!(eval_expr(&mut wam, "(bind! &no_vars (new-space))"), vec!["()"]);
++        assert_eq!(eval_expr(&mut wam, "(add-atom &no_vars (alpha 1))"), vec!["()"]);
++        assert_eq!(eval_expr(&mut wam, "(add-atom &no_vars (wrap ok))"), vec!["()"]);
++
++        let snapshot = |w: &mut Wam| -> (Vec<String>, Vec<String>, Vec<String>) {
++            (
++                eval_expr(w, "(collapse (get-atoms &self))"),
++                eval_expr(w, "(collapse (get-atoms &no_vars))"),
++                eval_expr(w, "(collapse (get-atoms &missing))"),
++            )
++        };
++        let before = snapshot(&mut wam);
++
++        let nested_empty_term = Term::list([Term::atom("wrap"), Term::atom("")]);
++        let nested_pair_term =
++            Term::list([Term::atom("pair"), Term::atom(""), Term::atom("alpha")]);
++        let singleton_empty_term = Term::list([Term::atom("")]);
++
++        let cases = [
++            (
++                "&self",
++                "(let $ok (callPredicate (atom_codes $e ())) (let $r (exists &self $e) (callPredicate (== $r $e))))",
++                "(let $ok (callPredicate (atom_codes $e ())) (let $r (exists_fallback &self $e) (callPredicate (== $r $e))))",
++                Term::atom(""),
++                vec!["True"],
++            ),
++            (
++                "&self",
++                "(let $ok (callPredicate (atom_codes $e ())) (let $w (wrap $e) (exists &self $w)))",
++                "(let $ok (callPredicate (atom_codes $e ())) (let $w (wrap $e) (exists_fallback &self $w)))",
++                nested_empty_term.clone(),
++                vec!["(wrap )"],
++            ),
++            (
++                "&self",
++                "(let $ok (callPredicate (atom_codes $e ())) (let $w (pair $e alpha) (exists &self $w)))",
++                "(let $ok (callPredicate (atom_codes $e ())) (let $w (pair $e alpha) (exists_fallback &self $w)))",
++                nested_pair_term,
++                vec!["(pair  alpha)"],
++            ),
++            (
++                "&self",
++                "(let $ok (callPredicate (atom_codes $e ())) (let $w ($e) (exists &self $w)))",
++                "(let $ok (callPredicate (atom_codes $e ())) (let $w ($e) (exists_fallback &self $w)))",
++                singleton_empty_term,
++                vec![],
++            ),
++            (
++                "&space1",
++                "(let $ok (callPredicate (atom_codes $e ())) (exists &no_vars $e))",
++                "(let $ok (callPredicate (atom_codes $e ())) (exists_fallback &no_vars $e))",
++                Term::atom(""),
++                vec![],
++            ),
++            (
++                "&space1",
++                "(let $ok (callPredicate (atom_codes $e ())) (let $w (wrap $e) (exists &no_vars $w)))",
++                "(let $ok (callPredicate (atom_codes $e ())) (let $w (wrap $e) (exists_fallback &no_vars $w)))",
++                nested_empty_term.clone(),
++                vec![],
++            ),
++            (
++                "&missing",
++                "(let $ok (callPredicate (atom_codes $e ())) (exists &missing $e))",
++                "(let $ok (callPredicate (atom_codes $e ())) (exists_fallback &missing $e))",
++                Term::atom(""),
++                vec![],
++            ),
++            (
++                "&missing",
++                "(let $ok (callPredicate (atom_codes $e ())) (let $w (wrap $e) (exists &missing $w)))",
++                "(let $ok (callPredicate (atom_codes $e ())) (let $w (wrap $e) (exists_fallback &missing $w)))",
++                nested_empty_term,
++                vec![],
++            ),
++        ];
++
++        for (space, exact_query, fallback_query, expected_term, expected_out) in &cases {
++            {
++                let mut guard = stats.lock().unwrap();
++                guard.contains_exact_calls.clear();
++                guard.matches_calls.clear();
++            }
++            let exact_res = eval_expr(&mut wam, exact_query);
++            {
++                let guard = stats.lock().unwrap();
++                assert_eq!(
++                    guard.contains_exact_calls.len(),
++                    1,
++                    "expected 1 contains_exact call for {exact_query}"
++                );
++                assert_eq!(guard.contains_exact_calls[0].0, *space);
++                assert_eq!(guard.contains_exact_calls[0].1, *expected_term);
++                assert_eq!(
++                    guard.contains_exact_calls[0].2, None,
++                    "expected None fallback for {exact_query}"
++                );
++                assert_eq!(
++                    guard.matches_calls.len(),
++                    1,
++                    "expected fallback matches() call for {exact_query}"
++                );
++            }
++
++            {
++                let mut guard = stats.lock().unwrap();
++                guard.contains_exact_calls.clear();
++                guard.matches_calls.clear();
++            }
++            let fallback_res = eval_expr(&mut wam, fallback_query);
++            {
++                let guard = stats.lock().unwrap();
++                assert!(
++                    guard.contains_exact_calls.is_empty(),
++                    "fallback query unexpectedly hit contains_exact: {fallback_query}"
++                );
++                assert_eq!(guard.matches_calls.len(), 1);
++            }
++
++            let expected: Vec<String> = expected_out.iter().map(|s| (*s).to_owned()).collect();
++            assert_eq!(
++                exact_res, expected,
++                "unexpected result for {exact_query}"
++            );
++            assert_eq!(
++                exact_res, fallback_res,
++                "fallback parity mismatch for {exact_query}"
++            );
++        }
++
++        assert_eq!(snapshot(&mut wam), before, "spaces must not be mutated");
++    }
+ }
+ 
+ /// Finds calls `(f .. sym ..)` where `sym` fills an `Atom`-typed slot of `f`, and builds the
+--- a/src/wam/mork_space.rs
++++ b/src/wam/mork_space.rs
+@@ -2,7 +2,7 @@
+ 
+ use wam_core::{SpaceHookError, SpaceHooks, Term};
+ 
+-use crate::atom::{Atom, Numeric};
++use crate::atom::{Atom, Numeric, expr_data};
+ use crate::parser::{Expr, expr_to_atom};
+ use crate::space::{MorkSpace, Pattern, Space};
+ 
+@@ -47,6 +47,111 @@
+             .map(|(index, found)| space_term(&found.atom, index))
+             .collect()
+     }
++
++    fn contains_exact(&mut self, space: &str, pattern: &Term) -> Result<Option<bool>, SpaceHookError> {
++        let Some(atom) = exact_ground_atom(pattern) else {
++            return Ok(None);
++        };
++        let Some(space) = self.spaces.get(space) else {
++            return Ok(Some(false));
++        };
++        space
++            .contains_exact_atom(&atom)
++            .map(Some)
++            .map_err(SpaceHookError::new)
++    }
++}
++
++const MAX_EXACT_SYMBOL_BYTES: usize = 63;
++const MAX_EXACT_LIST_ARITY: usize = 16_383;
++const MAX_EXACT_DEPTH: usize = 256;
++
++fn is_mork_integer_sym(s: &str) -> bool {
++    let digits = s.strip_prefix('-').unwrap_or(s);
++    !digits.is_empty()
++        && digits.bytes().all(|b| b.is_ascii_digit())
++        && s.parse::<dashu::Integer>().is_ok()
++}
++
++fn exact_ground_symbol(s: &str) -> Option<Atom> {
++    if s.is_empty()
++        || s == "[]"
++        || s.starts_with('$')
++        || s.len() > MAX_EXACT_SYMBOL_BYTES
++        || parse_decimal_sym(s).is_some()
++        || is_mork_integer_sym(s)
++    {
++        return None;
++    }
++    let atom = Atom::sym(s);
++    match &atom {
++        Atom::Sym(sym) if sym.as_ref() == s => Some(atom),
++        _ => None,
++    }
++}
++
++fn exact_ground_atom(term: &Term) -> Option<Atom> {
++    let (atom, expected) = exact_ground_atom_inner(term, 0)?;
++    let roundtrip = space_term(&atom, 0).ok()?;
++    (roundtrip == expected).then_some(atom)
++}
++
++fn exact_ground_atom_inner(term: &Term, depth: usize) -> Option<(Atom, Term)> {
++    if depth > MAX_EXACT_DEPTH {
++        return None;
++    }
++    match term {
++        Term::Atom(s) => {
++            let atom = exact_ground_symbol(s)?;
++            Some((atom, Term::Atom(s.clone())))
++        }
++        Term::Integer(value) => {
++            if value.to_string().len() > MAX_EXACT_SYMBOL_BYTES {
++                return None;
++            }
++            Some((
++                Atom::Num(Numeric::Int(value.clone())),
++                Term::Integer(value.clone()),
++            ))
++        }
++        Term::List(items) => {
++            if items.len() > MAX_EXACT_LIST_ARITY {
++                return None;
++            }
++            let mut converted = Vec::with_capacity(items.len());
++            let mut expected = Vec::with_capacity(items.len());
++            for item in items {
++                let (atom, exp) = exact_ground_atom_inner(item, depth + 1)?;
++                converted.push(atom);
++                expected.push(exp);
++            }
++            Some((Atom::Expr(expr_data(converted)), Term::List(expected)))
++        }
++        // Scryer's Term::from_heapcell folds non-empty proper lists of one-character atoms
++        // (such as `['S', 'Z']`) into Term::String; validate each char as a ground symbol
++        // and compare round-tripped space_term output against the expected Term::List.
++        Term::String(s) => {
++            if s.is_empty() || depth + 1 > MAX_EXACT_DEPTH {
++                return None;
++            }
++            let char_count = s.chars().count();
++            if char_count > MAX_EXACT_LIST_ARITY {
++                return None;
++            }
++            let mut converted = Vec::with_capacity(char_count);
++            let mut expected = Vec::with_capacity(char_count);
++            let mut buf = [0u8; 4];
++            for ch in s.chars() {
++                let piece = ch.encode_utf8(&mut buf);
++                let atom = exact_ground_symbol(piece)?;
++                converted.push(atom);
++                expected.push(Term::Atom(piece.to_owned()));
++            }
++            Some((Atom::Expr(expr_data(converted)), Term::List(expected)))
++        }
++        Term::Var(_) | Term::Float(_) | Term::Rational(_) | Term::Compound(_, _) => None,
++        _ => None,
++    }
+ }
+ 
+ fn space_expr(term: &Term) -> Result<Expr, SpaceHookError> {
+@@ -174,4 +279,498 @@
+         let expr = space_expr(&term).unwrap();
+         assert_eq!(expr, Expr::Number(Numeric::Dec(value)));
+     }
++
++    #[test]
++    fn contains_exact_handles_ground_subset_mutations_and_missing_spaces() {
++        let mut hooks = MorkHooks::default();
++        let bigint_pos = dashu::Integer::from(1u128 << 100);
++        let bigint_neg = -dashu::Integer::from(1u128 << 100);
++
++        // Missing space: eligible ground term -> Some(false), ineligible -> None.
++        assert_eq!(
++            hooks.contains_exact("&missing", &Term::atom("alpha")).unwrap(),
++            Some(false)
++        );
++        assert_eq!(
++            hooks.contains_exact("&missing", &Term::Var("X".into())).unwrap(),
++            None
++        );
++
++        let present_terms = vec![
++            Term::atom("alpha"),
++            Term::atom("true"),
++            Term::integer(0),
++            Term::integer(42),
++            Term::integer(-42),
++            Term::integer(bigint_pos.clone()),
++            Term::integer(bigint_neg.clone()),
++            Term::list([]),
++            Term::list([
++                Term::atom("num"),
++                Term::list([Term::atom("succ"), Term::integer(-7)]),
++            ]),
++        ];
++        for term in &present_terms {
++            hooks.add("&self", term).unwrap();
++        }
++
++        for term in &present_terms {
++            assert_eq!(
++                hooks.contains_exact("&self", term).unwrap(),
++                Some(true),
++                "expected hit for {term:?}"
++            );
++            let matches = hooks.matches("&self", term).unwrap();
++            assert_eq!(matches, vec![term.clone()]);
++        }
++
++        let absent_terms = vec![
++            Term::atom("beta"),
++            Term::integer(99),
++            Term::integer(-99),
++            Term::list([Term::atom("num"), Term::atom("other")]),
++        ];
++        for term in &absent_terms {
++            assert_eq!(
++                hooks.contains_exact("&self", term).unwrap(),
++                Some(false),
++                "expected miss for {term:?}"
++            );
++            assert!(hooks.matches("&self", term).unwrap().is_empty());
++        }
++
++        // Mutations: remove -> miss -> re-add -> hit.
++        let target = Term::list([Term::atom("num"), Term::integer(-42)]);
++        hooks.add("&self", &target).unwrap();
++        assert_eq!(hooks.contains_exact("&self", &target).unwrap(), Some(true));
++        hooks.remove("&self", &target).unwrap();
++        assert_eq!(hooks.contains_exact("&self", &target).unwrap(), Some(false));
++        hooks.add("&self", &target).unwrap();
++        assert_eq!(hooks.contains_exact("&self", &target).unwrap(), Some(true));
++    }
++
++    #[test]
++    fn contains_exact_falls_back_on_ambiguous_and_excluded_terms() {
++        let mut hooks = MorkHooks::default();
++        hooks.add("&self", &Term::integer(42)).unwrap();
++        hooks.add("&self", &Term::integer(-7)).unwrap();
++        hooks.add("&self", &Term::atom("True")).unwrap();
++        hooks
++            .add(
++                "&self",
++                &Term::compound(DEC, [Term::atom("1.5")]),
++            )
++            .unwrap();
++        hooks
++            .add(
++                "&self",
++                &Term::compound(STR, [Term::atom("hello")]),
++            )
++            .unwrap();
++
++        let overlong_sym = "a".repeat(MAX_EXACT_SYMBOL_BYTES + 1);
++        let overlong_string = "a".repeat(MAX_EXACT_LIST_ARITY + 1);
++        let overlong_int: dashu::Integer = format!("1{}", "0".repeat(MAX_EXACT_SYMBOL_BYTES))
++            .parse()
++            .unwrap();
++
++        let fallback_terms = [
++            Term::Var("X".into()),
++            Term::list([Term::atom("num"), Term::Var("X".into())]),
++            Term::atom("$x"),
++            Term::list([Term::atom("num"), Term::atom("$x")]),
++            Term::float(1.5),
++            Term::compound(DEC, [Term::atom("1.5")]),
++            Term::atom("1.5"),
++            Term::atom("1e3"),
++            Term::atom("42"),
++            Term::atom("-7"),
++            Term::atom("007"),
++            Term::atom("-0"),
++            Term::atom("True"),
++            Term::atom("False"),
++            Term::atom("[]"),
++            Term::atom(""),
++            Term::list([Term::atom("wrap"), Term::atom("")]),
++            Term::string(""),
++            Term::string("5"),
++            Term::string("a5"),
++            Term::string("$"),
++            Term::string("a$b"),
++            Term::string(&overlong_string),
++            Term::compound(STR, [Term::atom("hello")]),
++            Term::compound("pair", [Term::integer(1), Term::integer(2)]),
++            Term::compound("[|]", [Term::atom("head"), Term::atom("tail")]),
++            Term::atom(overlong_sym),
++            Term::integer(overlong_int),
++            Term::list([Term::atom("ok"), Term::float(1.5)]),
++        ];
++
++        for term in &fallback_terms {
++            assert_eq!(
++                hooks.contains_exact("&self", term).unwrap(),
++                None,
++                "expected None fallback for {term:?}"
++            );
++        }
++    }
++
++    #[test]
++    fn mork_space_contains_exact_atom_matches_ground_lookup_and_errors() {
++        let space = MorkSpace::new();
++        let a = Atom::expr(vec![Atom::sym("num"), Atom::Num(Numeric::Int((-5).into()))]);
++        assert!(!space.contains_exact_atom(&a).unwrap());
++        space.add_atom(&a).unwrap();
++        assert!(space.contains_exact_atom(&a).unwrap());
++        space.remove_atom(&a).unwrap();
++        assert!(!space.contains_exact_atom(&a).unwrap());
++
++        let closure = Atom::Closure(Box::new(crate::atom::ClosureData {
++            params: vec![],
++            body: Expr::Symbol("x".into()),
++            env: crate::env::Env::new(),
++        }));
++        let err = space.contains_exact_atom(&closure).unwrap_err();
++        assert!(err.contains("Closure"), "unexpected error: {err}");
++    }
++
++    #[test]
++    fn contains_exact_handles_nonempty_term_string_peano_unicode_and_str_separation() {
++        let mut hooks = MorkHooks::default();
++
++        let peano_0 = Term::list([Term::atom("num"), Term::atom("Z")]);
++        let peano_1 = Term::list([Term::atom("num"), Term::string("SZ")]);
++        let peano_2 = Term::list([
++            Term::atom("num"),
++            Term::list([Term::atom("S"), Term::string("SZ")]),
++        ]);
++        let peano_3 = Term::list([
++            Term::atom("num"),
++            Term::list([
++                Term::atom("S"),
++                Term::list([Term::atom("S"), Term::string("SZ")]),
++            ]),
++        ]);
++        let peano_4_absent = Term::list([
++            Term::atom("num"),
++            Term::list([
++                Term::atom("S"),
++                Term::list([
++                    Term::atom("S"),
++                    Term::list([Term::atom("S"), Term::string("SZ")]),
++                ]),
++            ]),
++        ]);
++
++        let unicode_pair = Term::string("αβ");
++        let unicode_nested = Term::list([Term::atom("tag"), Term::string("πλ")]);
++        let unicode_emoji = Term::string("🦀✨");
++        let mixed_num = Term::list([Term::atom("n"), Term::integer(42), Term::string("SZ")]);
++        let empty_list = Term::list([]);
++        let genuine_str_sz = Term::compound(STR, [Term::atom("SZ")]);
++        let nested_genuine_str = Term::list([Term::atom("pair"), genuine_str_sz.clone()]);
++        let nested_peano_pair = Term::list([Term::atom("pair"), Term::string("SZ")]);
++
++        for term in [
++            &peano_0,
++            &peano_1,
++            &peano_2,
++            &peano_3,
++            &unicode_pair,
++            &unicode_nested,
++            &unicode_emoji,
++            &mixed_num,
++            &empty_list,
++            &genuine_str_sz,
++            &nested_genuine_str,
++        ] {
++            hooks.add("&self", term).unwrap();
++        }
++
++        for present in [
++            &peano_0,
++            &peano_1,
++            &peano_2,
++            &peano_3,
++            &unicode_pair,
++            &unicode_nested,
++            &unicode_emoji,
++            &mixed_num,
++            &empty_list,
++        ] {
++            assert_eq!(
++                hooks.contains_exact("&self", present).unwrap(),
++                Some(true),
++                "expected hit for {present:?}"
++            );
++        }
++
++        // Genuine `$str` terms must fall back and never conflate with `Term::String`.
++        assert_eq!(hooks.contains_exact("&self", &genuine_str_sz).unwrap(), None);
++        assert_eq!(
++            hooks.contains_exact("&self", &nested_genuine_str).unwrap(),
++            None
++        );
++        assert_eq!(
++            hooks.contains_exact("&self", &Term::string("SZ")).unwrap(),
++            Some(false)
++        );
++        assert_eq!(
++            hooks.contains_exact("&self", &nested_peano_pair).unwrap(),
++            Some(false)
++        );
++        assert_eq!(
++            hooks.contains_exact("&self", &peano_4_absent).unwrap(),
++            Some(false)
++        );
++        assert_eq!(
++            hooks.contains_exact("&self", &Term::string("αγ")).unwrap(),
++            Some(false)
++        );
++        assert_eq!(
++            hooks
++                .contains_exact("&self", &Term::list([Term::atom("n"), Term::integer(-42), Term::string("SZ")]))
++                .unwrap(),
++            Some(false)
++        );
++
++        // Empty Term::String must still fall back even when `()` is in `&self`.
++        assert_eq!(hooks.contains_exact("&self", &Term::string("")).unwrap(), None);
++
++        // Remove and re-add nested Peano term.
++        hooks.remove("&self", &peano_2).unwrap();
++        assert_eq!(hooks.contains_exact("&self", &peano_2).unwrap(), Some(false));
++        hooks.add("&self", &peano_2).unwrap();
++        assert_eq!(hooks.contains_exact("&self", &peano_2).unwrap(), Some(true));
++
++        // Depth limit matches Term::List: 255 wrappers puts Term::String at depth 255
++        // (char atoms at depth 256 -> eligible), 256 wrappers puts char atoms at 257 -> None.
++        let mut at_limit = Term::string("SZ");
++        for _ in 0..(MAX_EXACT_DEPTH - 1) {
++            at_limit = Term::list([at_limit]);
++        }
++        assert_eq!(hooks.contains_exact("&self", &at_limit).unwrap(), Some(false));
++        let over_limit = Term::list([at_limit]);
++        assert_eq!(hooks.contains_exact("&self", &over_limit).unwrap(), None);
++    }
++
++    #[test]
++    fn contains_exact_core_to_mork_hooks_direct_call_path() {
++        use std::sync::{Arc, Mutex};
++        use wam_core::{LeafAnswer, MachineBuilder};
++
++        struct RecordingMorkHooks {
++            inner: MorkHooks,
++            exact_calls: Arc<Mutex<Vec<(String, Term, Option<bool>)>>>,
++            match_calls: Arc<Mutex<Vec<(String, Term)>>>,
++        }
++
++        impl SpaceHooks for RecordingMorkHooks {
++            fn add(&mut self, space: &str, term: &Term) -> Result<(), SpaceHookError> {
++                self.inner.add(space, term)
++            }
++
++            fn remove(&mut self, space: &str, term: &Term) -> Result<(), SpaceHookError> {
++                self.inner.remove(space, term)
++            }
++
++            fn matches(&mut self, space: &str, term: &Term) -> Result<Vec<Term>, SpaceHookError> {
++                self.match_calls
++                    .lock()
++                    .unwrap()
++                    .push((space.to_owned(), term.clone()));
++                self.inner.matches(space, term)
++            }
++
++            fn contains_exact(
++                &mut self,
++                space: &str,
++                pattern: &Term,
++            ) -> Result<Option<bool>, SpaceHookError> {
++                let res = self.inner.contains_exact(space, pattern)?;
++                self.exact_calls
++                    .lock()
++                    .unwrap()
++                    .push((space.to_owned(), pattern.clone(), res));
++                Ok(res)
++            }
++        }
++
++        let exact_calls = Arc::new(Mutex::new(Vec::new()));
++        let match_calls = Arc::new(Mutex::new(Vec::new()));
++        let mut machine = MachineBuilder::default().build();
++        machine.set_space_hooks(RecordingMorkHooks {
++            inner: MorkHooks::default(),
++            exact_calls: Arc::clone(&exact_calls),
++            match_calls: Arc::clone(&match_calls),
++        });
++
++        for fact in [
++            "[num, 'Z']",
++            "[num, ['S', 'Z']]",
++            "[num, ['S', ['S', 'Z']]]",
++            "['α', 'β']",
++            "[]",
++            "'$str'('SZ')",
++            "[a, 5]",
++            "1267650600228229401496703205376",
++        ] {
++            let ans: Vec<_> = machine
++                .run_query(format!("'$sp_hadd'('&self', {fact})."))
++                .collect::<Result<Vec<_>, _>>()
++                .unwrap();
++            assert_eq!(ans, vec![LeafAnswer::True], "add failed for {fact}");
++        }
++
++        let cases = [
++            ("'$sp_hexists'('&self', [num, 'Z'], R).", "yes", Some(true)),
++            (
++                "'$sp_hexists'('&self', [num, ['S', 'Z']], R).",
++                "yes",
++                Some(true),
++            ),
++            (
++                "'$sp_hexists'('&self', [num, ['S', ['S', 'Z']]], R).",
++                "yes",
++                Some(true),
++            ),
++            (
++                "'$sp_hexists'('&self', [num, ['S', ['S', ['S', 'Z']]]], R).",
++                "no",
++                Some(false),
++            ),
++            ("'$sp_hexists'('&self', ['α', 'β'], R).", "yes", Some(true)),
++            ("'$sp_hexists'('&self', ['α', 'γ'], R).", "no", Some(false)),
++            ("'$sp_hexists'('&self', [], R).", "yes", Some(true)),
++            (
++                "'$sp_hexists'('&self', '$str'('SZ'), R).",
++                "fallback",
++                None,
++            ),
++            ("'$sp_hexists'('&self', ['S', 'Z'], R).", "no", Some(false)),
++            ("'$sp_hexists'('&self', [a, 5], R).", "yes", Some(true)),
++            ("'$sp_hexists'('&self', [a, '5'], R).", "fallback", None),
++            ("'$sp_hexists'('&self', [a, '$'], R).", "fallback", None),
++            (
++                "'$sp_hexists'('&self', [num, ['S', X]], R).",
++                "fallback",
++                None,
++            ),
++            ("'$sp_hexists'('&self', 1.5, R).", "fallback", None),
++            (
++                "'$sp_hexists'('&self', 1267650600228229401496703205376, R).",
++                "yes",
++                Some(true),
++            ),
++            ("'$sp_hexists'('&self', -99, R).", "no", Some(false)),
++        ];
++
++        for (query, expected_atom, expected_hook_res) in cases {
++            exact_calls.lock().unwrap().clear();
++            let ans: Vec<_> = machine
++                .run_query(query)
++                .collect::<Result<Vec<_>, _>>()
++                .unwrap();
++            assert_eq!(
++                ans,
++                vec![LeafAnswer::from_bindings([("R", Term::atom(expected_atom))])],
++                "unexpected answer for {query}"
++            );
++            let recorded = exact_calls.lock().unwrap();
++            assert_eq!(recorded.len(), 1, "expected 1 hook call for {query}");
++            assert_eq!(recorded[0].0, "&self");
++            assert_eq!(recorded[0].2, expected_hook_res, "query {query}");
++        }
++
++        // Verify Core's Term::from_heapcell actually delivered Term::String for `[num, ['S', 'Z']]`.
++        exact_calls.lock().unwrap().clear();
++        let _ = machine
++            .run_query("'$sp_hexists'('&self', [num, ['S', 'Z']], R).")
++            .collect::<Result<Vec<_>, _>>()
++            .unwrap();
++        let recorded = exact_calls.lock().unwrap();
++        assert_eq!(
++            recorded[0].1,
++            Term::list([Term::atom("num"), Term::string("SZ")])
++        );
++        assert!(
++            match_calls.lock().unwrap().is_empty(),
++            "direct $sp_hexists calls must not call matches()"
++        );
++    }
++
++    #[test]
++    fn contains_exact_rejects_empty_atom_and_nested_empty_atom_without_mutation() {
++        use wam_core::{LeafAnswer, MachineBuilder};
++
++        assert!(exact_ground_symbol("").is_none());
++
++        let mut hooks = MorkHooks::default();
++        hooks
++            .add("&self", &Term::Var("stored_var".into()))
++            .unwrap();
++        hooks
++            .add(
++                "&self",
++                &Term::list([Term::atom("wrap"), Term::Var("nested_var".into())]),
++            )
++            .unwrap();
++        hooks.add("&self", &Term::atom("alpha")).unwrap();
++
++        let before = hooks.matches("&self", &Term::Var("_".into())).unwrap();
++        for term in [
++            Term::atom(""),
++            Term::list([Term::atom("")]),
++            Term::list([Term::atom("wrap"), Term::atom("")]),
++        ] {
++            assert_eq!(hooks.contains_exact("&self", &term).unwrap(), None);
++            assert_eq!(hooks.contains_exact("&missing", &term).unwrap(), None);
++        }
++        assert_eq!(
++            hooks.matches("&self", &Term::Var("_".into())).unwrap(),
++            before
++        );
++        assert!(hooks
++            .matches("&missing", &Term::Var("_".into()))
++            .unwrap()
++            .is_empty());
++
++        let mut machine = MachineBuilder::default().build();
++        machine.set_space_hooks(hooks);
++        for fact in ["'$stored_var'", "[wrap, '$nested_var']", "alpha"] {
++            let add_ans: Vec<_> = machine
++                .run_query(format!("'$sp_hadd'('&self', {fact})."))
++                .collect::<Result<Vec<_>, _>>()
++                .unwrap();
++            assert_eq!(add_ans, vec![LeafAnswer::True]);
++        }
++        let core_before: Vec<_> = machine
++            .run_query("'$sp_hmatch'('&self', _, Atoms).")
++            .collect::<Result<Vec<_>, _>>()
++            .unwrap();
++
++        for query in [
++            "'$sp_hexists'('&self', '', R).",
++            "'$sp_hexists'('&self', [''], R).",
++            "'$sp_hexists'('&self', [wrap, ''], R).",
++            "'$sp_hexists'('&missing', '', R).",
++            "'$sp_hexists'('&missing', [wrap, ''], R).",
++        ] {
++            let ans: Vec<_> = machine
++                .run_query(query)
++                .collect::<Result<Vec<_>, _>>()
++                .unwrap();
++            assert_eq!(
++                ans,
++                vec![LeafAnswer::from_bindings([("R", Term::atom("fallback"))])],
++                "expected fallback for {query}"
++            );
++        }
++
++        let core_after: Vec<_> = machine
++            .run_query("'$sp_hmatch'('&self', _, Atoms).")
++            .collect::<Result<Vec<_>, _>>()
++            .unwrap();
++        assert_eq!(core_after, core_before);
++    }
+ }
+--- a/src/wam/prelude.pl
++++ b/src/wam/prelude.pl
+@@ -283,6 +283,12 @@
+     '$sp_hadd'(S, '$host_remove'(A)), rule_remove_(S, A).
+ space_match_(S0, P) :-
+     space_resolve_(S0, S), space_reference_(S), '$sp_hmatch'(S, P, Atoms), member(A, Atoms), metta_unify_(P, A).
++space_match_exact_(S0, P, Out) :-
++    space_resolve_(S0, S), space_reference_(S), '$sp_hexists'(S, P, Status),
++    (   Status == yes -> Out = P
++    ;   Status == no -> fail
++    ;   '$sp_hmatch'(S, P, Atoms), member(A, Atoms), metta_unify_(P, A), Out = P
++    ).
+ % Compute all conjunction results before the template can change any space.
+ space_match_all_(S, Patterns) :-
+     findall(Patterns, space_match_each_(S, Patterns), Matches), member(Patterns, Matches).

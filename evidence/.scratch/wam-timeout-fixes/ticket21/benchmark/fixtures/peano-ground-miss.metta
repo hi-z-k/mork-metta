@@ -1,0 +1,13 @@
+(= (make-peano $n) (if (== $n 0) Z (S (make-peano (- $n 1)))))
+(= (seed-peano $n)
+   (if (== $n 0)
+       (add-atom &self (num Z))
+       (let* (($v (make-peano $n))
+              ($_ (add-atom &self (num $v))))
+             (seed-peano (- $n 1)))))
+(= (loop-miss $x $n)
+   (if (== $n 0) done
+       (let $_ (collapse (once (match &self (num (S $x)) $x)))
+            (loop-miss $x (- $n 1)))))
+!(seed-peano 150)
+!(let $x (make-peano 150) (loop-miss $x 5000))

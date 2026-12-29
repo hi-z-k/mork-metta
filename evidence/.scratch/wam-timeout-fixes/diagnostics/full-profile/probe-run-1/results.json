@@ -1,0 +1,825 @@
+{
+  "provenance": {
+    "runner": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/run-matrix.py",
+    "manifest_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-manifest.json",
+    "manifest_sha256": "d7be60d53bd72e119ac13d80addb388b8c711e4d775319898a5d1c01679a9f72",
+    "rustc_version": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+    "rustflags": "-C target-cpu=native",
+    "cpu_model": "11th Gen Intel(R) Core(TM) i5-1145G7 @ 2.60GHz",
+    "machine": "x86_64",
+    "roles": {
+      "plain": {
+        "binary": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/bin/plain-mork-metta",
+        "sha256": "121bf836465628272c3c4831d7664a302c9954260ab5886a950c8fecad13229b",
+        "image": "localhost/mork-parity:local",
+        "image_id": "bd7e7bc9ead05606fc0b066684904e836f6b963ac2fce7ecb4bbb7a5b5e020b7",
+        "app_rev": "cc8207d99963e7df27ca7601e67c9ee8a59efa97",
+        "core_rev": "82d2901fbfd72a4cdb905237edfa822bfff82127",
+        "build_checkout": "checkouts/app-plain",
+        "build_log": "build-plain.log",
+        "cargo_flags": "cargo build --release --locked --offline --features wam",
+        "rustflags": "-C target-cpu=native",
+        "rustc_bootstrap": "1",
+        "patch": null,
+        "binary_sha256_verified": "121bf836465628272c3c4831d7664a302c9954260ab5886a950c8fecad13229b"
+      },
+      "instrumented": {
+        "binary": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/bin/inst-mork-metta",
+        "sha256": "e00fd6c87f3c5108acb839a7ae5837cb870b21d5afefdb71852b115539530bd8",
+        "image": "localhost/mork-parity:local",
+        "image_id": "bd7e7bc9ead05606fc0b066684904e836f6b963ac2fce7ecb4bbb7a5b5e020b7",
+        "app_rev": "cc8207d99963e7df27ca7601e67c9ee8a59efa97",
+        "core_rev": "82d2901fbfd72a4cdb905237edfa822bfff82127",
+        "build_checkout": "checkouts/app-inst",
+        "core_checkout": "checkouts/wam-core-inst",
+        "build_log": "build-inst.log",
+        "cargo_flags": "cargo build --release --offline --features wam",
+        "rustflags": "-C target-cpu=native",
+        "rustc_bootstrap": "1",
+        "app_patch": "patches/app-inst.patch",
+        "app_patch_sha256": "102ceb9622a769f987aad89e8cf871a19f3b9753aced1e485c17a62fdbd2ae65",
+        "core_patch": "patches/wam-core-inst.patch",
+        "core_patch_sha256": "a7f18b290e257cb1f23869a13ce1be585a20a0fd0dbe1a5b1b2ae8faa4b15704",
+        "binary_sha256_verified": "e00fd6c87f3c5108acb839a7ae5837cb870b21d5afefdb71852b115539530bd8"
+      }
+    },
+    "fixtures": {
+      "startup-probe": {
+        "group": "startup",
+        "path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/startup-probe.metta",
+        "sha256": "2f9da925893992a3737a589235575fcce4ff1df31796121fff14c9d814bb767d",
+        "cap_s": 10,
+        "pairs": 1,
+        "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+        "notes": ""
+      },
+      "peano-ground-hit": {
+        "group": "ticket-10",
+        "path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/peano-ground-hit.metta",
+        "sha256": "1155b4047d132c9a4e4e178dd8230fc8a3e45e2fbdeffaf0b858ce31e3b50285",
+        "cap_s": 20,
+        "pairs": 1,
+        "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+        "notes": ""
+      },
+      "peano-var-snapshot": {
+        "group": "ticket-10",
+        "path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/peano-var-snapshot.metta",
+        "sha256": "4a42fc27a47619a2dd1ecb598b7d1295e387e6ba5b2df2b53bb61075fcbbf0bc",
+        "cap_s": 20,
+        "pairs": 1,
+        "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+        "notes": ""
+      },
+      "permutations-k6-first": {
+        "group": "ticket-11",
+        "path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/permutations-k6-first.metta",
+        "sha256": "399c379f4ae47c688dc4c7f39cceb7eaee6204898c29fb64f35f6281a4923b4d",
+        "cap_s": 20,
+        "pairs": 1,
+        "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+        "notes": ""
+      },
+      "hyperpose-mixed-once": {
+        "group": "ticket-12",
+        "path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/hyperpose-mixed-once.metta",
+        "sha256": "f869e5be9394e67ab14e842a4865b431d5fd5bc71ffdec1b0008b52ebaa39421",
+        "cap_s": 20,
+        "pairs": 1,
+        "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+        "notes": ""
+      },
+      "scale-write-100k": {
+        "group": "ticket-13",
+        "path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/scale-write.metta",
+        "sha256": "cf2376d2d4447a74210fa2593583e019f14c18d3400fc5e783f962f4ff4d4aa7",
+        "cap_s": 20,
+        "pairs": 1,
+        "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+        "notes": ""
+      },
+      "map-generic": {
+        "group": "ticket-14",
+        "path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/map-generic.metta",
+        "sha256": "170336878b890b485cbdf214dbc1ecc1fd0baf9382d1d16f564a1075fbaf1314",
+        "cap_s": 20,
+        "pairs": 1,
+        "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+        "notes": ""
+      }
+    }
+  },
+  "samples": [
+    {
+      "tag": "warmup-plain",
+      "argv": [
+        "timeout",
+        "10",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/bin/plain-mork-metta",
+        "--wam",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/startup-probe.metta"
+      ],
+      "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "incomplete": false,
+      "wall_s": 0.415601,
+      "user_s": 0.391877,
+      "sys_s": 0.014838,
+      "cpu_s": 0.406715,
+      "rss_kib": 21812,
+      "stdout_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/warmup-plain.stdout",
+      "stderr_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/warmup-plain.stderr",
+      "stdout_sha256": "3f0d1cd20974b0bb72691d77740ceee77c3e899ebab9c43e4f310b9d8d2078b0",
+      "stdout_lines": [
+        "[true]"
+      ],
+      "prof": {
+        "snapshot_kind": "none",
+        "snapshot": null,
+        "eval_forms": [],
+        "hp_rounds": [],
+        "hp_branches": [],
+        "other_stderr": []
+      },
+      "fixture": "warmup",
+      "group": "warmup",
+      "pair": 0,
+      "role": "plain",
+      "cap_s": 10,
+      "verdict": "PASS"
+    },
+    {
+      "tag": "warmup-instrumented",
+      "argv": [
+        "timeout",
+        "10",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/bin/inst-mork-metta",
+        "--wam",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/startup-probe.metta"
+      ],
+      "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+      "exit_code": 1,
+      "timed_out": false,
+      "incomplete": true,
+      "wall_s": 0.314813,
+      "user_s": 0.299558,
+      "sys_s": 0.01067,
+      "cpu_s": 0.310228,
+      "rss_kib": 21944,
+      "stdout_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/warmup-instrumented.stdout",
+      "stderr_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/warmup-instrumented.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_lines": [],
+      "prof": {
+        "snapshot_kind": "none",
+        "snapshot": null,
+        "eval_forms": [],
+        "hp_rounds": [],
+        "hp_branches": [],
+        "other_stderr": [
+          "Error: Atom(\"file_load_error\")"
+        ]
+      },
+      "fixture": "warmup",
+      "group": "warmup",
+      "pair": 0,
+      "role": "instrumented",
+      "cap_s": 10,
+      "verdict": "FAIL"
+    },
+    {
+      "tag": "startup-probe-p1-plain",
+      "argv": [
+        "timeout",
+        "10",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/bin/plain-mork-metta",
+        "--wam",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/startup-probe.metta"
+      ],
+      "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "incomplete": false,
+      "wall_s": 0.377355,
+      "user_s": 0.354881,
+      "sys_s": 0.018419,
+      "cpu_s": 0.3733,
+      "rss_kib": 21484,
+      "stdout_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/startup-probe-p1-plain.stdout",
+      "stderr_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/startup-probe-p1-plain.stderr",
+      "stdout_sha256": "3f0d1cd20974b0bb72691d77740ceee77c3e899ebab9c43e4f310b9d8d2078b0",
+      "stdout_lines": [
+        "[true]"
+      ],
+      "prof": {
+        "snapshot_kind": "none",
+        "snapshot": null,
+        "eval_forms": [],
+        "hp_rounds": [],
+        "hp_branches": [],
+        "other_stderr": []
+      },
+      "fixture": "startup-probe",
+      "group": "startup",
+      "pair": 1,
+      "role": "plain",
+      "cap_s": 10,
+      "verdict": "PASS"
+    },
+    {
+      "tag": "startup-probe-p1-instrumented",
+      "argv": [
+        "timeout",
+        "10",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/bin/inst-mork-metta",
+        "--wam",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/startup-probe.metta"
+      ],
+      "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+      "exit_code": 1,
+      "timed_out": false,
+      "incomplete": true,
+      "wall_s": 0.427597,
+      "user_s": 0.400354,
+      "sys_s": 0.020304,
+      "cpu_s": 0.420658,
+      "rss_kib": 22240,
+      "stdout_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/startup-probe-p1-instrumented.stdout",
+      "stderr_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/startup-probe-p1-instrumented.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_lines": [],
+      "prof": {
+        "snapshot_kind": "none",
+        "snapshot": null,
+        "eval_forms": [],
+        "hp_rounds": [],
+        "hp_branches": [],
+        "other_stderr": [
+          "Error: Atom(\"file_load_error\")"
+        ]
+      },
+      "fixture": "startup-probe",
+      "group": "startup",
+      "pair": 1,
+      "role": "instrumented",
+      "cap_s": 10,
+      "verdict": "FAIL"
+    },
+    {
+      "tag": "peano-ground-hit-p1-plain",
+      "argv": [
+        "timeout",
+        "20",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/bin/plain-mork-metta",
+        "--wam",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/peano-ground-hit.metta"
+      ],
+      "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "incomplete": false,
+      "wall_s": 4.342015,
+      "user_s": 4.208361,
+      "sys_s": 0.076274,
+      "cpu_s": 4.284635,
+      "rss_kib": 55876,
+      "stdout_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/peano-ground-hit-p1-plain.stdout",
+      "stderr_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/peano-ground-hit-p1-plain.stderr",
+      "stdout_sha256": "6654fe3c4587d3d50d26e5ad2012c19fa070b2df517d6ab5a4c402d07989853f",
+      "stdout_lines": [
+        "[()]",
+        "[done]"
+      ],
+      "prof": {
+        "snapshot_kind": "none",
+        "snapshot": null,
+        "eval_forms": [],
+        "hp_rounds": [],
+        "hp_branches": [],
+        "other_stderr": []
+      },
+      "fixture": "peano-ground-hit",
+      "group": "ticket-10",
+      "pair": 1,
+      "role": "plain",
+      "cap_s": 20,
+      "verdict": "PASS"
+    },
+    {
+      "tag": "peano-ground-hit-p1-instrumented",
+      "argv": [
+        "timeout",
+        "20",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/bin/inst-mork-metta",
+        "--wam",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/peano-ground-hit.metta"
+      ],
+      "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+      "exit_code": 1,
+      "timed_out": false,
+      "incomplete": true,
+      "wall_s": 0.373886,
+      "user_s": 0.353569,
+      "sys_s": 0.014926,
+      "cpu_s": 0.368495,
+      "rss_kib": 27080,
+      "stdout_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/peano-ground-hit-p1-instrumented.stdout",
+      "stderr_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/peano-ground-hit-p1-instrumented.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_lines": [],
+      "prof": {
+        "snapshot_kind": "none",
+        "snapshot": null,
+        "eval_forms": [],
+        "hp_rounds": [],
+        "hp_branches": [],
+        "other_stderr": [
+          "Error: Compound(\"error\", [Compound(\"existence_error\", [Atom(\"procedure\"), Compound(\"/\", [Atom(\"space_add_\"), Integer(3)])]), Compound(\"/\", [Atom(\"space_add_\"), Integer(3)])])"
+        ]
+      },
+      "fixture": "peano-ground-hit",
+      "group": "ticket-10",
+      "pair": 1,
+      "role": "instrumented",
+      "cap_s": 20,
+      "verdict": "FAIL"
+    },
+    {
+      "tag": "peano-var-snapshot-p1-plain",
+      "argv": [
+        "timeout",
+        "20",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/bin/plain-mork-metta",
+        "--wam",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/peano-var-snapshot.metta"
+      ],
+      "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "incomplete": false,
+      "wall_s": 4.003966,
+      "user_s": 6.095006,
+      "sys_s": 0.273002,
+      "cpu_s": 6.368008,
+      "rss_kib": 114836,
+      "stdout_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/peano-var-snapshot-p1-plain.stdout",
+      "stderr_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/peano-var-snapshot-p1-plain.stderr",
+      "stdout_sha256": "6654fe3c4587d3d50d26e5ad2012c19fa070b2df517d6ab5a4c402d07989853f",
+      "stdout_lines": [
+        "[()]",
+        "[done]"
+      ],
+      "prof": {
+        "snapshot_kind": "none",
+        "snapshot": null,
+        "eval_forms": [],
+        "hp_rounds": [],
+        "hp_branches": [],
+        "other_stderr": []
+      },
+      "fixture": "peano-var-snapshot",
+      "group": "ticket-10",
+      "pair": 1,
+      "role": "plain",
+      "cap_s": 20,
+      "verdict": "PASS"
+    },
+    {
+      "tag": "peano-var-snapshot-p1-instrumented",
+      "argv": [
+        "timeout",
+        "20",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/bin/inst-mork-metta",
+        "--wam",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/peano-var-snapshot.metta"
+      ],
+      "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+      "exit_code": 1,
+      "timed_out": false,
+      "incomplete": true,
+      "wall_s": 0.437386,
+      "user_s": 0.362513,
+      "sys_s": 0.025521,
+      "cpu_s": 0.388034,
+      "rss_kib": 22096,
+      "stdout_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/peano-var-snapshot-p1-instrumented.stdout",
+      "stderr_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/peano-var-snapshot-p1-instrumented.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_lines": [],
+      "prof": {
+        "snapshot_kind": "none",
+        "snapshot": null,
+        "eval_forms": [],
+        "hp_rounds": [],
+        "hp_branches": [],
+        "other_stderr": [
+          "Error: Compound(\"error\", [Compound(\"existence_error\", [Atom(\"procedure\"), Compound(\"/\", [Atom(\"space_add_\"), Integer(3)])]), Compound(\"/\", [Atom(\"space_add_\"), Integer(3)])])"
+        ]
+      },
+      "fixture": "peano-var-snapshot",
+      "group": "ticket-10",
+      "pair": 1,
+      "role": "instrumented",
+      "cap_s": 20,
+      "verdict": "FAIL"
+    },
+    {
+      "tag": "permutations-k6-first-p1-plain",
+      "argv": [
+        "timeout",
+        "20",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/bin/plain-mork-metta",
+        "--wam",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/permutations-k6-first.metta"
+      ],
+      "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "incomplete": false,
+      "wall_s": 0.430406,
+      "user_s": 0.415707,
+      "sys_s": 0.014954,
+      "cpu_s": 0.430661,
+      "rss_kib": 22448,
+      "stdout_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/permutations-k6-first-p1-plain.stdout",
+      "stderr_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/permutations-k6-first-p1-plain.stderr",
+      "stdout_sha256": "3f0d1cd20974b0bb72691d77740ceee77c3e899ebab9c43e4f310b9d8d2078b0",
+      "stdout_lines": [
+        "[true]"
+      ],
+      "prof": {
+        "snapshot_kind": "none",
+        "snapshot": null,
+        "eval_forms": [],
+        "hp_rounds": [],
+        "hp_branches": [],
+        "other_stderr": []
+      },
+      "fixture": "permutations-k6-first",
+      "group": "ticket-11",
+      "pair": 1,
+      "role": "plain",
+      "cap_s": 20,
+      "verdict": "PASS"
+    },
+    {
+      "tag": "permutations-k6-first-p1-instrumented",
+      "argv": [
+        "timeout",
+        "20",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/bin/inst-mork-metta",
+        "--wam",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/permutations-k6-first.metta"
+      ],
+      "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+      "exit_code": 1,
+      "timed_out": false,
+      "incomplete": true,
+      "wall_s": 0.381583,
+      "user_s": 0.343199,
+      "sys_s": 0.02083,
+      "cpu_s": 0.364029,
+      "rss_kib": 22060,
+      "stdout_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/permutations-k6-first-p1-instrumented.stdout",
+      "stderr_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/permutations-k6-first-p1-instrumented.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_lines": [],
+      "prof": {
+        "snapshot_kind": "none",
+        "snapshot": null,
+        "eval_forms": [],
+        "hp_rounds": [],
+        "hp_branches": [],
+        "other_stderr": [
+          "Error: Compound(\"error\", [Compound(\"existence_error\", [Atom(\"procedure\"), Compound(\"/\", [Atom(\"space_put_\"), Integer(2)])]), Compound(\"/\", [Atom(\"space_put_\"), Integer(2)])])"
+        ]
+      },
+      "fixture": "permutations-k6-first",
+      "group": "ticket-11",
+      "pair": 1,
+      "role": "instrumented",
+      "cap_s": 20,
+      "verdict": "FAIL"
+    },
+    {
+      "tag": "hyperpose-mixed-once-p1-plain",
+      "argv": [
+        "timeout",
+        "20",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/bin/plain-mork-metta",
+        "--wam",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/hyperpose-mixed-once.metta"
+      ],
+      "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+      "exit_code": 124,
+      "timed_out": true,
+      "incomplete": true,
+      "wall_s": 20.036115,
+      "user_s": 19.553095,
+      "sys_s": 0.261358,
+      "cpu_s": 19.814453,
+      "rss_kib": 231768,
+      "stdout_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/hyperpose-mixed-once-p1-plain.stdout",
+      "stderr_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/hyperpose-mixed-once-p1-plain.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_lines": [],
+      "prof": {
+        "snapshot_kind": "none",
+        "snapshot": null,
+        "eval_forms": [],
+        "hp_rounds": [],
+        "hp_branches": [],
+        "other_stderr": []
+      },
+      "fixture": "hyperpose-mixed-once",
+      "group": "ticket-12",
+      "pair": 1,
+      "role": "plain",
+      "cap_s": 20,
+      "verdict": "TIMEOUT"
+    },
+    {
+      "tag": "hyperpose-mixed-once-p1-instrumented",
+      "argv": [
+        "timeout",
+        "20",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/bin/inst-mork-metta",
+        "--wam",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/hyperpose-mixed-once.metta"
+      ],
+      "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+      "exit_code": 1,
+      "timed_out": false,
+      "incomplete": true,
+      "wall_s": 0.388738,
+      "user_s": 0.366982,
+      "sys_s": 0.015877,
+      "cpu_s": 0.382859,
+      "rss_kib": 32804,
+      "stdout_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/hyperpose-mixed-once-p1-instrumented.stdout",
+      "stderr_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/hyperpose-mixed-once-p1-instrumented.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_lines": [],
+      "prof": {
+        "snapshot_kind": "none",
+        "snapshot": null,
+        "eval_forms": [],
+        "hp_rounds": [],
+        "hp_branches": [],
+        "other_stderr": [
+          "Error: Compound(\"error\", [Compound(\"existence_error\", [Atom(\"procedure\"), Compound(\"/\", [Atom(\"hyperpose_\"), Integer(2)])]), Compound(\"/\", [Atom(\"hyperpose_\"), Integer(2)])])"
+        ]
+      },
+      "fixture": "hyperpose-mixed-once",
+      "group": "ticket-12",
+      "pair": 1,
+      "role": "instrumented",
+      "cap_s": 20,
+      "verdict": "FAIL"
+    },
+    {
+      "tag": "scale-write-100k-p1-plain",
+      "argv": [
+        "timeout",
+        "20",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/bin/plain-mork-metta",
+        "--wam",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/scale-write.metta"
+      ],
+      "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "incomplete": false,
+      "wall_s": 4.813006,
+      "user_s": 4.600053,
+      "sys_s": 0.163665,
+      "cpu_s": 4.763718,
+      "rss_kib": 121584,
+      "stdout_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/scale-write-100k-p1-plain.stdout",
+      "stderr_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/scale-write-100k-p1-plain.stderr",
+      "stdout_sha256": "1b81a92d052516057b4be7aaa977418347c7e0421b49bf10f4aebd1461f0ee8e",
+      "stdout_lines": [
+        "[done]",
+        "[true]"
+      ],
+      "prof": {
+        "snapshot_kind": "none",
+        "snapshot": null,
+        "eval_forms": [],
+        "hp_rounds": [],
+        "hp_branches": [],
+        "other_stderr": []
+      },
+      "fixture": "scale-write-100k",
+      "group": "ticket-13",
+      "pair": 1,
+      "role": "plain",
+      "cap_s": 20,
+      "verdict": "PASS"
+    },
+    {
+      "tag": "scale-write-100k-p1-instrumented",
+      "argv": [
+        "timeout",
+        "20",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/bin/inst-mork-metta",
+        "--wam",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/scale-write.metta"
+      ],
+      "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+      "exit_code": 1,
+      "timed_out": false,
+      "incomplete": true,
+      "wall_s": 0.394765,
+      "user_s": 0.379852,
+      "sys_s": 0.009639,
+      "cpu_s": 0.389491,
+      "rss_kib": 30880,
+      "stdout_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/scale-write-100k-p1-instrumented.stdout",
+      "stderr_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/scale-write-100k-p1-instrumented.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_lines": [],
+      "prof": {
+        "snapshot_kind": "none",
+        "snapshot": null,
+        "eval_forms": [],
+        "hp_rounds": [],
+        "hp_branches": [],
+        "other_stderr": [
+          "Error: Compound(\"error\", [Compound(\"existence_error\", [Atom(\"procedure\"), Compound(\"/\", [Atom(\"space_add_\"), Integer(3)])]), Compound(\"/\", [Atom(\"space_add_\"), Integer(3)])])"
+        ]
+      },
+      "fixture": "scale-write-100k",
+      "group": "ticket-13",
+      "pair": 1,
+      "role": "instrumented",
+      "cap_s": 20,
+      "verdict": "FAIL"
+    },
+    {
+      "tag": "map-generic-p1-plain",
+      "argv": [
+        "timeout",
+        "20",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/bin/plain-mork-metta",
+        "--wam",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/map-generic.metta"
+      ],
+      "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "incomplete": false,
+      "wall_s": 2.769232,
+      "user_s": 2.597915,
+      "sys_s": 0.138624,
+      "cpu_s": 2.736539,
+      "rss_kib": 100288,
+      "stdout_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/map-generic-p1-plain.stdout",
+      "stderr_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/map-generic-p1-plain.stderr",
+      "stdout_sha256": "3f0d1cd20974b0bb72691d77740ceee77c3e899ebab9c43e4f310b9d8d2078b0",
+      "stdout_lines": [
+        "[true]"
+      ],
+      "prof": {
+        "snapshot_kind": "none",
+        "snapshot": null,
+        "eval_forms": [],
+        "hp_rounds": [],
+        "hp_branches": [],
+        "other_stderr": []
+      },
+      "fixture": "map-generic",
+      "group": "ticket-14",
+      "pair": 1,
+      "role": "plain",
+      "cap_s": 20,
+      "verdict": "PASS"
+    },
+    {
+      "tag": "map-generic-p1-instrumented",
+      "argv": [
+        "timeout",
+        "20",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/bin/inst-mork-metta",
+        "--wam",
+        "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/inputs/map-generic.metta"
+      ],
+      "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/checkouts/app-plain",
+      "exit_code": 1,
+      "timed_out": false,
+      "incomplete": true,
+      "wall_s": 0.85812,
+      "user_s": 0.769572,
+      "sys_s": 0.075338,
+      "cpu_s": 0.84491,
+      "rss_kib": 65768,
+      "stdout_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/map-generic-p1-instrumented.stdout",
+      "stderr_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/full-profile/probe-run-1/raw/map-generic-p1-instrumented.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_lines": [],
+      "prof": {
+        "snapshot_kind": "none",
+        "snapshot": null,
+        "eval_forms": [],
+        "hp_rounds": [],
+        "hp_branches": [],
+        "other_stderr": [
+          "Error: Compound(\"error\", [Compound(\"existence_error\", [Atom(\"procedure\"), Compound(\"/\", [Atom(\"apply_p_prof_\"), Integer(5)])]), Compound(\"/\", [Atom(\"apply_p_prof_\"), Integer(5)])])"
+        ]
+      },
+      "fixture": "map-generic",
+      "group": "ticket-14",
+      "pair": 1,
+      "role": "instrumented",
+      "cap_s": 20,
+      "verdict": "FAIL"
+    }
+  ],
+  "pair_comparisons": [
+    {
+      "fixture": "startup-probe",
+      "pair": 1,
+      "plain_exit": 0,
+      "inst_exit": 1,
+      "both_completed": false,
+      "stdout_equal": null,
+      "plain_wall_s": 0.377355,
+      "inst_wall_s": 0.427597,
+      "overhead_wall_s": 0.050242,
+      "overhead_pct": null
+    },
+    {
+      "fixture": "peano-ground-hit",
+      "pair": 1,
+      "plain_exit": 0,
+      "inst_exit": 1,
+      "both_completed": false,
+      "stdout_equal": null,
+      "plain_wall_s": 4.342015,
+      "inst_wall_s": 0.373886,
+      "overhead_wall_s": -3.968129,
+      "overhead_pct": null
+    },
+    {
+      "fixture": "peano-var-snapshot",
+      "pair": 1,
+      "plain_exit": 0,
+      "inst_exit": 1,
+      "both_completed": false,
+      "stdout_equal": null,
+      "plain_wall_s": 4.003966,
+      "inst_wall_s": 0.437386,
+      "overhead_wall_s": -3.56658,
+      "overhead_pct": null
+    },
+    {
+      "fixture": "permutations-k6-first",
+      "pair": 1,
+      "plain_exit": 0,
+      "inst_exit": 1,
+      "both_completed": false,
+      "stdout_equal": null,
+      "plain_wall_s": 0.430406,
+      "inst_wall_s": 0.381583,
+      "overhead_wall_s": -0.048823,
+      "overhead_pct": null
+    },
+    {
+      "fixture": "hyperpose-mixed-once",
+      "pair": 1,
+      "plain_exit": 124,
+      "inst_exit": 1,
+      "both_completed": false,
+      "stdout_equal": null,
+      "plain_wall_s": 20.036115,
+      "inst_wall_s": 0.388738,
+      "overhead_wall_s": -19.647377,
+      "overhead_pct": null
+    },
+    {
+      "fixture": "scale-write-100k",
+      "pair": 1,
+      "plain_exit": 0,
+      "inst_exit": 1,
+      "both_completed": false,
+      "stdout_equal": null,
+      "plain_wall_s": 4.813006,
+      "inst_wall_s": 0.394765,
+      "overhead_wall_s": -4.418241,
+      "overhead_pct": null
+    },
+    {
+      "fixture": "map-generic",
+      "pair": 1,
+      "plain_exit": 0,
+      "inst_exit": 1,
+      "both_completed": false,
+      "stdout_equal": null,
+      "plain_wall_s": 2.769232,
+      "inst_wall_s": 0.85812,
+      "overhead_wall_s": -1.911112,
+      "overhead_pct": null
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "timestamp_utc": "2026-12-16T21:12:11Z",
+  "base_bin": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/startup-16/bin/mork-metta-baseline",
+  "base_bin_sha256": "33303a61257cb094d5aeb1b8d9f9b8678095316cb3cba252003a05541065b44b",
+  "cand_bin": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/startup-16/bin/mork-metta-cand",
+  "cand_bin_sha256": "93b7bda7cf08c43e1163a765f63bd0a4372f9b2646ba97a53811758b3d772caa",
+  "cpu": "0",
+  "governor": "powersave",
+  "blocks": 12,
+  "warmup": 1,
+  "load_limit": 2.0,
+  "timeout_s": 120.0,
+  "inputs": {
+    "cold_empty": {
+      "path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/phase-instrumentation/inputs/empty.metta",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "first_const": {
+      "path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/phase-instrumentation/inputs/one_runnable_const.metta",
+      "sha256": "8daef89b38aa5412c2476d35cea52500be5094b552847c113afb46cef57557cb"
+    },
+    "collapse_basic": {
+      "path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/startup-16/inputs/collapse_basic.metta",
+      "sha256": "369aa5c54a483d89cd00c81d4d68da4082dabf6f9284a7ff0fd04a729bb38364"
+    },
+    "countdown_5000": {
+      "path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/startup-16/inputs/countdown_5000.metta",
+      "sha256": "07227b1a2432f0561a93dab03c0735ab47ceec955beb2a93e99630b4b9cf5787"
+    },
+    "inc_rule_20000": {
+      "path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/phase-instrumentation/long-probes/inputs/inc_rule_20000.metta",
+      "sha256": "d1be8b6b351e282d8e7e9a615ecc268c9ee6cd3145bd00ab5ff37e5fa8a02c84"
+    }
+  },
+  "uname": {
+    "system": "Linux",
+    "node": "hi-z-k",
+    "release": "7.2.15-1-omarchy",
+    "version": "#1 SMP PREEMPT_DYNAMIC Mon, 02 Nov 2026 10:32:17 +0000",
+    "machine": "x86_64",
+    "processor": ""
+  },
+  "argv": [
+    "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/startup-16/bench_startup.py",
+    "--out-dir",
+    "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/startup-16/runs/matched-3way-20261216",
+    "--blocks",
+    "12",
+    "--warmup",
+    "1",
+    "--load-limit",
+    "2.0",
+    "--wait-load-s",
+    "600"
+  ]
+}

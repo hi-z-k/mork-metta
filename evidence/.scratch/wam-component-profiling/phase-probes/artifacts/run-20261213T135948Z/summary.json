@@ -1,0 +1,537 @@
+{
+  "affinity_requested": "0",
+  "binary_verification": {
+    "current_wam": {
+      "exists": true,
+      "path": "/project/.scratch/wam-core/benchmark-63/bin/mork-metta",
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "size_bytes": 280430256
+    },
+    "historical_wam": {
+      "exists": true,
+      "path": "/project/.scratch/wam-timeout-fixes/implementation-pass/logs/history-a-binary",
+      "sha256": "4f05d0d7eb260c08445ace3401fd2b0ee99fdcd18a8c2d3d99f704ee98906b5f",
+      "size_bytes": 271988848
+    },
+    "vm": {
+      "exists": true,
+      "path": "/project/.scratch/wam-core/benchmark-63/bin/mork-metta",
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "size_bytes": 280430256
+    }
+  },
+  "conditions": {
+    "batch_n": "1 fresh process running one file containing N distinct queries in order (1 startup + N queries + 1 teardown).",
+    "cold_single": "N fresh processes, each runs one file containing one distinct query; block sum is N process costs (N startups + N queries + N teardowns)."
+  },
+  "created_at_utc": "2026-12-13T13:59:50Z",
+  "failures": [
+    {
+      "condition": "batch_n",
+      "iteration": 1,
+      "role": "current_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 1,
+      "role": "current_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 2,
+      "role": "current_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 3,
+      "role": "current_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 4,
+      "role": "current_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 5,
+      "role": "current_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 6,
+      "role": "current_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 7,
+      "role": "current_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 8,
+      "role": "current_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 9,
+      "role": "current_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 10,
+      "role": "current_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "batch_n",
+      "iteration": 1,
+      "role": "vm",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 1,
+      "role": "vm",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 2,
+      "role": "vm",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 3,
+      "role": "vm",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 4,
+      "role": "vm",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 5,
+      "role": "vm",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 6,
+      "role": "vm",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 7,
+      "role": "vm",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 8,
+      "role": "vm",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 9,
+      "role": "vm",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 10,
+      "role": "vm",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "batch_n",
+      "iteration": 1,
+      "role": "historical_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 1,
+      "role": "historical_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 2,
+      "role": "historical_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 3,
+      "role": "historical_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 4,
+      "role": "historical_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 5,
+      "role": "historical_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 6,
+      "role": "historical_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 7,
+      "role": "historical_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 8,
+      "role": "historical_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 9,
+      "role": "historical_wam",
+      "status": "nonzero_exit"
+    },
+    {
+      "condition": "cold_single",
+      "iteration": 1,
+      "query_i": 10,
+      "role": "historical_wam",
+      "status": "nonzero_exit"
+    }
+  ],
+  "image": "localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f",
+  "interpretation_guard": "Do NOT claim (cold_sum - batch) / (N-1) is a measured initialization phase. It is a descriptive algebraic residual under a linear model. Whole-process measurements include startup, parse/load, evaluation, output, and teardown; direct phase instrumentation is not comparable across the frozen binaries.",
+  "iterations_total": 2,
+  "loadavg_end": {
+    "load1": 0.458984375,
+    "load15": 0.94921875,
+    "load5": 0.583984375
+  },
+  "measured_iterations": 1,
+  "meminfo_end": {
+    "MemAvailable": "6839664 kB",
+    "MemTotal": "15844324 kB",
+    "SwapFree": "25321636 kB"
+  },
+  "memoization_guard": "Each query is a distinct expression with a distinct expected answer; no repeated identical query.",
+  "n_queries": 10,
+  "overall": {
+    "blocks_all_ok": 0,
+    "blocks_measured": 6,
+    "blocks_total": 12,
+    "samples_measured": 33,
+    "samples_ok": 0,
+    "samples_total": 66
+  },
+  "queries": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "roles": {
+    "current_wam": {
+      "batch_n": {
+        "block_summary": {
+          "cpu_total_s": null,
+          "n": 1,
+          "n_all_ok": 0,
+          "peak_rss_kb_max": null,
+          "wall_s": {
+            "max": 0.005642871023155749,
+            "mean": 0.005642871023155749,
+            "median": 0.005642871023155749,
+            "min": 0.005642871023155749,
+            "n": 1
+          }
+        },
+        "per_process_sample_summary": {
+          "cpu_system_s": null,
+          "cpu_total_s": null,
+          "cpu_user_s": null,
+          "n": 1,
+          "n_ok": 0,
+          "peak_rss_kb": null,
+          "statuses": {
+            "nonzero_exit": 1
+          },
+          "wall_s": {
+            "max": 0.005642871023155749,
+            "mean": 0.005642871023155749,
+            "median": 0.005642871023155749,
+            "min": 0.005642871023155749,
+            "n": 1
+          }
+        }
+      },
+      "cold_single": {
+        "block_summary": {
+          "cpu_total_s": {
+            "max": 0,
+            "mean": 0.0,
+            "median": 0,
+            "min": 0,
+            "n": 1
+          },
+          "n": 1,
+          "n_all_ok": 0,
+          "peak_rss_kb_max": null,
+          "wall_s": {
+            "max": 0.05783808496198617,
+            "mean": 0.05783808496198617,
+            "median": 0.05783808496198617,
+            "min": 0.05783808496198617,
+            "n": 1
+          }
+        },
+        "per_process_sample_summary": {
+          "cpu_system_s": null,
+          "cpu_total_s": null,
+          "cpu_user_s": null,
+          "n": 10,
+          "n_ok": 0,
+          "peak_rss_kb": null,
+          "statuses": {
+            "nonzero_exit": 10
+          },
+          "wall_s": {
+            "max": 0.005968708981527016,
+            "mean": 0.005783808496198617,
+            "median": 0.005760544998338446,
+            "min": 0.00562215899117291,
+            "n": 10
+          }
+        }
+      },
+      "descriptive_linear_residual": {
+        "n_pairs": 0,
+        "note": "no ok pairs"
+      },
+      "role": "current_wam"
+    },
+    "historical_wam": {
+      "batch_n": {
+        "block_summary": {
+          "cpu_total_s": null,
+          "n": 1,
+          "n_all_ok": 0,
+          "peak_rss_kb_max": null,
+          "wall_s": {
+            "max": 0.004940278013236821,
+            "mean": 0.004940278013236821,
+            "median": 0.004940278013236821,
+            "min": 0.004940278013236821,
+            "n": 1
+          }
+        },
+        "per_process_sample_summary": {
+          "cpu_system_s": null,
+          "cpu_total_s": null,
+          "cpu_user_s": null,
+          "n": 1,
+          "n_ok": 0,
+          "peak_rss_kb": null,
+          "statuses": {
+            "nonzero_exit": 1
+          },
+          "wall_s": {
+            "max": 0.004940278013236821,
+            "mean": 0.004940278013236821,
+            "median": 0.004940278013236821,
+            "min": 0.004940278013236821,
+            "n": 1
+          }
+        }
+      },
+      "cold_single": {
+        "block_summary": {
+          "cpu_total_s": {
+            "max": 0,
+            "mean": 0.0,
+            "median": 0,
+            "min": 0,
+            "n": 1
+          },
+          "n": 1,
+          "n_all_ok": 0,
+          "peak_rss_kb_max": null,
+          "wall_s": {
+            "max": 0.04899375399691053,
+            "mean": 0.04899375399691053,
+            "median": 0.04899375399691053,
+            "min": 0.04899375399691053,
+            "n": 1
+          }
+        },
+        "per_process_sample_summary": {
+          "cpu_system_s": null,
+          "cpu_total_s": null,
+          "cpu_user_s": null,
+          "n": 10,
+          "n_ok": 0,
+          "peak_rss_kb": null,
+          "statuses": {
+            "nonzero_exit": 10
+          },
+          "wall_s": {
+            "max": 0.005117895983858034,
+            "mean": 0.004899375399691053,
+            "median": 0.0048907245072769,
+            "min": 0.0046000129950698465,
+            "n": 10
+          }
+        }
+      },
+      "descriptive_linear_residual": {
+        "n_pairs": 0,
+        "note": "no ok pairs"
+      },
+      "role": "historical_wam"
+    },
+    "vm": {
+      "batch_n": {
+        "block_summary": {
+          "cpu_total_s": null,
+          "n": 1,
+          "n_all_ok": 0,
+          "peak_rss_kb_max": null,
+          "wall_s": {
+            "max": 0.005695986008504406,
+            "mean": 0.005695986008504406,
+            "median": 0.005695986008504406,
+            "min": 0.005695986008504406,
+            "n": 1
+          }
+        },
+        "per_process_sample_summary": {
+          "cpu_system_s": null,
+          "cpu_total_s": null,
+          "cpu_user_s": null,
+          "n": 1,
+          "n_ok": 0,
+          "peak_rss_kb": null,
+          "statuses": {
+            "nonzero_exit": 1
+          },
+          "wall_s": {
+            "max": 0.005695986008504406,
+            "mean": 0.005695986008504406,
+            "median": 0.005695986008504406,
+            "min": 0.005695986008504406,
+            "n": 1
+          }
+        }
+      },
+      "cold_single": {
+        "block_summary": {
+          "cpu_total_s": {
+            "max": 0,
+            "mean": 0.0,
+            "median": 0,
+            "min": 0,
+            "n": 1
+          },
+          "n": 1,
+          "n_all_ok": 0,
+          "peak_rss_kb_max": null,
+          "wall_s": {
+            "max": 0.057379917008802295,
+            "mean": 0.057379917008802295,
+            "median": 0.057379917008802295,
+            "min": 0.057379917008802295,
+            "n": 1
+          }
+        },
+        "per_process_sample_summary": {
+          "cpu_system_s": null,
+          "cpu_total_s": null,
+          "cpu_user_s": null,
+          "n": 10,
+          "n_ok": 0,
+          "peak_rss_kb": null,
+          "statuses": {
+            "nonzero_exit": 10
+          },
+          "wall_s": {
+            "max": 0.006177526985993609,
+            "mean": 0.005737991700880229,
+            "median": 0.0056979774963110685,
+            "min": 0.005595970986178145,
+            "n": 10
+          }
+        }
+      },
+      "descriptive_linear_residual": {
+        "n_pairs": 0,
+        "note": "no ok pairs"
+      },
+      "role": "vm"
+    }
+  },
+  "run_id": "20261213T135948Z",
+  "schema": 1,
+  "timeout_cap_s": 30.0,
+  "warmups": 1
+}

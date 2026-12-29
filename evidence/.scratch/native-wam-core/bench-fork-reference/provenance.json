@@ -1,0 +1,156 @@
+{
+  "schema": "wam.ground_fact_benchmark.provenance.v2",
+  "run_id": "20261217T185447Z",
+  "started_utc": "2026-12-17T18:54:47Z",
+  "ended_utc": "2026-12-17T18:59:17Z",
+  "pinned_git_rev": "eec065fe5f473517fd6dd8c9466b2ebdcd11fac1",
+  "host": {
+    "node": "hi-z-k",
+    "kernel": "7.2.15-1-omarchy",
+    "machine": "x86_64"
+  },
+  "cpu": {
+    "model": "11th Gen Intel(R) Core(TM) i5-1145G7 @ 2.60GHz",
+    "logical_cpus": 8,
+    "governors": {
+      "cpu0": "powersave"
+    },
+    "runner_sched_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "cgroup": {
+    "cpu_max": null,
+    "memory_max": null,
+    "cpuset_effective": "0-7",
+    "cgroup_self": "0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-t3code.slice/app-t3code-agents.slice/app-t3code-agents-7d7991a4d941.slice/t3code-codex-3d5bfe89.scope"
+  },
+  "loadavg_start": {
+    "load1": 3.224609375,
+    "load5": 4.6318359375,
+    "load15": 6.173828125
+  },
+  "loadavg_end": {
+    "load1": 1.85791015625,
+    "load5": 3.0556640625,
+    "load15": 5.125
+  },
+  "meminfo_start": {
+    "MemTotal": "15844324 kB",
+    "MemAvailable": "6347944 kB",
+    "SwapFree": "19720616 kB"
+  },
+  "meminfo_end": {
+    "MemTotal": "15844324 kB",
+    "MemAvailable": "5379312 kB",
+    "SwapFree": "20550756 kB"
+  },
+  "execution": {
+    "cwd": "/home/hi-z-k/Projects/mork-metta",
+    "taskset_cpu": "0",
+    "timeout_s": 120.0,
+    "max_load1": 2.0,
+    "load_wait_s": 900.0,
+    "warmups": 1,
+    "measured_blocks": 12,
+    "rotation_scheme": "balanced_all_6_permutations",
+    "herdr_heavy": {
+      "active": true,
+      "herdr_ancestor_pids": [
+        4017271
+      ],
+      "lock_path": "/run/user/1000/herdr-heavy.lock",
+      "lock_held": true
+    }
+  },
+  "binaries": {
+    "vm": {
+      "path": ".scratch/wam-component-profiling/phase-instrumentation/target-plain-host/release/mork-metta",
+      "sha256": "031ecfa3ad9fc5bdff6e74b839db2ffc6d8641bdb25820865fd9f6bb0d0f61b8",
+      "size_bytes": 275617424,
+      "mtime_utc": "2026-12-13T18:06:00Z",
+      "args_prefix": []
+    },
+    "stackfix_wam": {
+      "path": ".scratch/wam-core-clean-verify-20261217/bin/mork-metta-head-d0d6184",
+      "sha256": "6fffe1bb90e09cda7b5af84cb394fb86d028ec1760efeeaaeaa3c43c42f94dbf",
+      "size_bytes": 282222544,
+      "mtime_utc": "2026-12-17T12:12:28Z",
+      "args_prefix": [
+        "--wam"
+      ]
+    },
+    "direct_wam": {
+      "path": "target/release/mork-metta",
+      "sha256": "5909dd610f4c07c295a416b77858b375e035c75b40c914240b1d7e85dd91ed44",
+      "size_bytes": 177911704,
+      "mtime_utc": "2026-12-17T18:47:14Z",
+      "args_prefix": [
+        "--wam"
+      ]
+    }
+  },
+  "binaries_sha256_end": {
+    "vm": "031ecfa3ad9fc5bdff6e74b839db2ffc6d8641bdb25820865fd9f6bb0d0f61b8",
+    "stackfix_wam": "6fffe1bb90e09cda7b5af84cb394fb86d028ec1760efeeaaeaa3c43c42f94dbf",
+    "direct_wam": "5909dd610f4c07c295a416b77858b375e035c75b40c914240b1d7e85dd91ed44"
+  },
+  "binaries_unchanged_during_run": true,
+  "patches": {
+    "stackfix": {
+      "path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/ground-fact-install-17/patches/0001-stack-fix-eec065f.patch",
+      "exists": true,
+      "sha256": "ef0cf8fab90337c9111ee721e768ebb90d6cb84ad9bf4fb724f52dc64a431310"
+    },
+    "direct": {
+      "path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/ground-fact-install-17/patches/0002-direct-ground-fact-eec065f.patch",
+      "exists": true,
+      "sha256": "4164315228d2ef9773622155898550658ecf9064fdf21a50373338e1d2dd4aa5"
+    }
+  },
+  "inputs": {
+    "facts_only_20000": {
+      "path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/ground-fact-install-17/inputs/facts_only_20000.metta",
+      "sha256": "256a5c11c6fec7472a167f3cd99315cc5abb806f0ee4290fca01726b6384fa59",
+      "size_bytes": 208894,
+      "oracle_source": "independent_formula:empty_stdout"
+    },
+    "join_none_20000": {
+      "path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/phase-instrumentation/long-probes/inputs/join_none_20000.metta",
+      "sha256": "05c3314f0c4ce88780605cfc13df1324922d1d88cc00c0eabfc00177d033d7f7",
+      "size_bytes": 208974,
+      "oracle_source": "independent_formula+oracle_json:8b8b661d90774b66b7221299db1adf61224cced8727f3540d972d32530e84725"
+    },
+    "broad_match_20000": {
+      "path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/phase-instrumentation/long-probes/inputs/broad_match_20000.metta",
+      "sha256": "823c22cbc31059cc67522874c53c9fda3262b2e943ea6dc019aadc1c05a9e030",
+      "size_bytes": 248933,
+      "oracle_source": "independent_formula+oracle_json:8b8b661d90774b66b7221299db1adf61224cced8727f3540d972d32530e84725"
+    },
+    "inc_rule_20000": {
+      "path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/phase-instrumentation/long-probes/inputs/inc_rule_20000.metta",
+      "sha256": "d1be8b6b351e282d8e7e9a615ecc268c9ee6cd3145bd00ab5ff37e5fa8a02c84",
+      "size_bytes": 248916,
+      "oracle_source": "independent_formula+oracle_json:8b8b661d90774b66b7221299db1adf61224cced8727f3540d972d32530e84725"
+    },
+    "mixed_control_5000": {
+      "path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/ground-fact-install-17/inputs/mixed_control_5000.metta",
+      "sha256": "f81c6f72af15dc2f4f65ee3f3bdaa5b01f1da9544fa4c0ce2a011ab6430809e6",
+      "size_bytes": 75464,
+      "oracle_source": "independent_formula:mixed_control_5000"
+    }
+  },
+  "status": {
+    "completed": true,
+    "abort_reason": null,
+    "exit_code": 0,
+    "sample_count": 195
+  }
+}

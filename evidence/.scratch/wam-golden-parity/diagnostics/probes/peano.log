@@ -1,0 +1,13 @@
+herdr-heavy: another heavy job holds the lock - waiting...
+peano-100/vm: PASS 0.505 s
+peano-100/wam: PASS 1.857 s
+peano-125/vm: PASS 0.758 s
+peano-125/wam: PASS 3.362 s
+peano-150/vm: PASS 1.603 s
+peano-150/wam: PASS 5.566 s
+peano-200/vm: PASS 2.791 s
+peano-200/wam: TIMEOUT 10.010 s
+peano-50/wam: PASS 0.655 s
+peano-100/wam: PASS 1.979 s
+peano-125/wam: PASS 2.993 s
+peano-150/wam: PASS 4.714 s

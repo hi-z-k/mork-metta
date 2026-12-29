@@ -1,0 +1,24 @@
+{
+  "kind": "plain",
+  "backend": "wam",
+  "probe": "parse_error",
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    ".scratch/wam-component-profiling/phase-instrumentation/target-plain-host/release/mork-metta",
+    "--wam",
+    ".scratch/wam-component-profiling/phase-instrumentation/inputs/parse_error.metta"
+  ],
+  "exit_code": 1,
+  "stdout": "",
+  "stderr_raw": "Error: unexpected end of input inside S-expression\n",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "363d2b1d891be05bb64fd1c789ea510fdb80d4d0b1d9bee2fe5251d07b003e9f",
+  "wall_ns": 7215485,
+  "phase": null,
+  "stderr_other": [
+    "Error: unexpected end of input inside S-expression"
+  ],
+  "note": "parse/load error: malformed syntax"
+}

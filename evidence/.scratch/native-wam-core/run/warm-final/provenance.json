@@ -1,0 +1,19 @@
+{
+  "cpu": 0,
+  "blocks": 12,
+  "seed": 17,
+  "binaries": {
+    "vm": [
+      "/home/hi-z-k/Projects/mork-metta/.scratch/native-wam-core/run/bin/warm-vm",
+      "46c3e0db3ff5a279a9012eb58324a9ddd765a9e408cbe2842c89ab9012567e75"
+    ],
+    "base": [
+      "/home/hi-z-k/Projects/mork-metta/.scratch/native-wam-core/run/bin/warm-base",
+      "809687cd2f437d21666eaf46f70a2a6d822bd7cb5a1d7a57a3edf428d1500310"
+    ],
+    "candidate": [
+      "/home/hi-z-k/Projects/mork-metta/.scratch/native-wam-core/run/bin/warm-final",
+      "035ea94301c56b5bfc8f854c9ff6c1f3afec3448a72dba6b8280608169f1186f"
+    ]
+  }
+}

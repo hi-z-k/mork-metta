@@ -1,0 +1,38 @@
+
+running 5 tests
+
+thread 'file_results_and_effects_match_vm_oracle' (567787) panicked at tests/golden_harness.rs:343:5:
+assertion `left == right` failed
+  left: "a\nbad\ngood\n\n======================== PROFILE SUMMARY ========================\nFunction                       Calls      Total Time   Self Time    VMem Growth (Bytes)\n---------------------------------------------------------------------------------------\nMatch                          7          43.92µs      43.92µs      0                 \nLet                            3          27.012µs     27.012µs     0                 \nOpcode::AddAtom                2          12.433µs     12.433µs     0                 \nOpcode::Const                  7          9.333µs      9.333µs      0                 \nOpcode::Match                  7          50.492µs     6.572µs      0                 \nOpcode::Let                    3          29.5µs       2.488µs      0                 \nOpcode::Load                   4          2.009µs      2.009µs      0                 \n---------------------------------------------------------------------------------------\nAccumulated Profiling Overhead: 32.563µs\n=================================================================\n\n"
+ right: "a\nbad\ngood\n"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'file_empty_result_matches_vm_oracle' (567786) panicked at test file_results_and_effects_match_vm_oracle ... tests/golden_harness.rsFAILED:
+358:5:
+assertion `left == right` failed
+  left: "3\n\n======================== PROFILE SUMMARY ========================\nFunction                       Calls      Total Time   Self Time    VMem Growth (Bytes)\n---------------------------------------------------------------------------------------\nMatch                          1          1.158431ms   1.158431ms   0                 \nOpcode::Call                   1          22.288µs     20.536µs     0                 \nOpcode::Const                  4          11.018µs     11.018µs     0                 \nOpcode::Match                  1          1.161985ms   3.554µs      0                 \n+                              1          1.752µs      1.752µs      0                 \n---------------------------------------------------------------------------------------\nAccumulated Profiling Overhead: 25.177µs\n=================================================================\n\n"
+ right: "3\n"
+test file_empty_result_matches_vm_oracle ... FAILED
+
+thread 'quoted_cons_matches_vm_oracle' (567809) panicked at tests/golden_harness.rs:308:5:
+assertion `left == right` failed
+  left: "false\n\n======================== profile summary ========================\nfunction                       calls      total time   self time    vmem growth (bytes)\n---------------------------------------------------------------------------------------\nopcode::call                   1          31.711µs     24.964µs     0                 \nopcode::const                  3          8.335µs      8.335µs      0                 \n==                             1          6.747µs      6.747µs      0                 \n---------------------------------------------------------------------------------------\naccumulated profiling overhead: 13.47µs\n================================================================="
+ right: "false"
+test quoted_cons_matches_vm_oracle ... FAILED
+test stored_cons_patterns_match_vm_oracle ... ok
+golden[vm] total=103 PASS=0 FAIL=90 TIMEOUT=10 CRASH=3
+
+thread 'golden' (567808) panicked at tests/golden_harness.rs:285:5:
+golden[vm] ratchet: previously passing golden files now fail: ["and_or", "atomops", "booleansolver", "callquoteevalreduce", "callquoteevalreduce2", "case", "case2", "caseconstrain", "caseempty", "casenew", "chain", "collapse", "comments", "constanthead", "curry", "empty", "eval", "factorial", "fib", "fibsmart", "foldall", "foldallmatch", "foldallspacecount", "forall", "functionhead", "functionhead2", "functiontypes", "he_math", "holfunctions_intrinsicop", "identity", "if", "if2", "if3", "if4", "ifcasenondet", "ifsimple", "invertfunction", "invertpeanoplus", "iter", "let_superpose_if_case", "letext", "letlet", "letstar", "listhead", "logicprog", "logicprogset", "matchsingle", "math", "meta_types", "metta4_prog", "multicall", "multiset_operations", "myinterpreter", "nestedcons", "parse", "partialdef", "permutations", "plntest", "recursive_types", "recursive_types2", "repr", "smartdispatch", "spaces", "spaces2", "specializecyclic", "streamops", "string", "supercollapse", "superpose_nested", "superpose_primes", "test_alpha_unique_atom", "test_string_comments", "tests", "twostage", "xor"]
+test golden ... FAILED
+
+failures:
+
+failures:
+    file_empty_result_matches_vm_oracle
+    file_results_and_effects_match_vm_oracle
+    golden
+    quoted_cons_matches_vm_oracle
+
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.28s
+

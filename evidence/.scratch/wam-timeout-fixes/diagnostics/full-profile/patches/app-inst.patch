@@ -1,0 +1,666 @@
+diff --git i/Cargo.lock w/Cargo.lock
+index 790ed52..ed7044f 100644
+--- i/Cargo.lock
++++ w/Cargo.lock
+@@ -3632,7 +3632,6 @@ dependencies = [
+ [[package]]
+ name = "wam-core"
+ version = "0.10.0"
+-source = "git+https://github.com/hi-z-k/WAM-Core.git?rev=82d2901fbfd72a4cdb905237edfa822bfff82127#82d2901fbfd72a4cdb905237edfa822bfff82127"
+ dependencies = [
+  "arcu",
+  "base64 0.22.1",
+diff --git i/Cargo.toml w/Cargo.toml
+index 23111df..7cf5493 100644
+--- i/Cargo.toml
++++ w/Cargo.toml
+@@ -28,3 +28,6 @@
+     rustc-hash = "2.1.2"
+     memmap2 = "0.9.9"
+     lasso = { version = "0.7.3", features = ["multi-threaded"] }
++
++[patch."https://github.com/hi-z-k/WAM-Core.git"]
++    wam-core = { path = "../wam-core-inst" }
+diff --git i/src/space/core.rs w/src/space/core.rs
+index 38fc471..fd8fc74 100644
+--- i/src/space/core.rs
++++ w/src/space/core.rs
+@@ -380,8 +380,22 @@ impl Space for MorkSpace {
+         let _ = MORK_SPACE_ENCODE_BUF.with(|cell| {
+             let mut buf = cell.borrow_mut();
+             let mut inner = self.inner.write().unwrap();
++            #[cfg(feature = "wam")]
++            let t_enc = wam_core::prof::now_ns();
+             let len = Self::encode_atom_direct(atom, &*inner, &mut buf)?;
++            #[cfg(feature = "wam")]
++            wam_core::prof::add_ns(
++                wam_core::prof::Metric::MorkAddEncodeNs,
++                wam_core::prof::now_ns().saturating_sub(t_enc),
++            );
++            #[cfg(feature = "wam")]
++            let t_ins = wam_core::prof::now_ns();
+             inner.btm.insert(&buf[..len], Default::default());
++            #[cfg(feature = "wam")]
++            wam_core::prof::add_ns(
++                wam_core::prof::Metric::MorkAddBtmInsertNs,
++                wam_core::prof::now_ns().saturating_sub(t_ins),
++            );
+             Ok::<Arc<[u8]>, String>(buf[..len].to_vec().into())
+         })?;
+ 
+@@ -420,6 +434,8 @@ impl Space for MorkSpace {
+     fn match_atoms(&self, pattern: &Pattern) -> Vec<MatchResult> {
+         if let Some(atom) = pattern.as_ground_atom() {
+             // Phase 1: encode (read lock — concurrent with other readers).
++            #[cfg(feature = "wam")]
++            let t_enc = wam_core::prof::now_ns();
+             let encoded: Vec<u8> = MORK_SPACE_ENCODE_BUF.with(|cell| {
+                 let mut buf = cell.borrow_mut();
+                 let inner = self.inner.read().unwrap();
+@@ -428,12 +444,30 @@ impl Space for MorkSpace {
+                     Err(_) => vec![],
+                 }
+             });
++            #[cfg(feature = "wam")]
++            let enc_ns = wam_core::prof::now_ns().saturating_sub(t_enc);
+             if encoded.is_empty() {
++                #[cfg(feature = "wam")]
++                wam_core::prof::add_ns(wam_core::prof::Metric::MorkSpaceGmEncodeNs, enc_ns);
+                 return vec![];
+             }
+             // Phase 2: lookup (read lock, concurrent with other readers).
++            #[cfg(feature = "wam")]
++            let t_lkp = wam_core::prof::now_ns();
+             let inner = self.inner.read().unwrap();
+-            return if inner.btm.get_val_at(&encoded).is_some() {
++            let hit = inner.btm.get_val_at(&encoded).is_some();
++            #[cfg(feature = "wam")]
++            {
++                let lkp_ns = wam_core::prof::now_ns().saturating_sub(t_lkp);
++                if hit {
++                    wam_core::prof::add_ns(wam_core::prof::Metric::MorkSpaceGhEncodeNs, enc_ns);
++                    wam_core::prof::add_ns(wam_core::prof::Metric::MorkSpaceGhLookupNs, lkp_ns);
++                } else {
++                    wam_core::prof::add_ns(wam_core::prof::Metric::MorkSpaceGmEncodeNs, enc_ns);
++                    wam_core::prof::add_ns(wam_core::prof::Metric::MorkSpaceGmLookupNs, lkp_ns);
++                }
++            }
++            return if hit {
+                 vec![MatchResult {
+                     atom,
+                     bindings: vec![],
+@@ -444,6 +478,8 @@ impl Space for MorkSpace {
+         }
+ 
+         // Phase 1: encode prefix (read lock — concurrent with other readers).
++        #[cfg(feature = "wam")]
++        let t_penc = wam_core::prof::now_ns();
+         let prefix_bytes: Vec<u8> = MORK_SPACE_ENCODE_BUF.with(|cell| {
+             let mut buf = cell.borrow_mut();
+             let inner = self.inner.read().unwrap();
+@@ -459,23 +495,60 @@ impl Space for MorkSpace {
+                 Err(_) => vec![],
+             }
+         });
++        #[cfg(feature = "wam")]
++        wam_core::prof::add_ns(
++            wam_core::prof::Metric::MorkSpaceVarPrefixEncodeNs,
++            wam_core::prof::now_ns().saturating_sub(t_penc),
++        );
+ 
+         // Phase 2: traverse (read lock — concurrent with other readers).
+         // ponytail: collect candidates cheaply (pointer chase), then parallel-verify.
+         // Traversal is fast O(n) pointer ops; verification is the expensive part.
+         // Using two-pass: 1) collect paths sequentially, 2) verify in parallel.
++        #[cfg(feature = "wam")]
++        let t_trav = wam_core::prof::now_ns();
+         let inner = self.inner.read().unwrap();
+         let mut candidate_paths: Vec<Vec<u8>> = Vec::new();
+         let mut z = inner.btm.read_zipper_at_path(&prefix_bytes);
+         while z.to_next_val() {
+             candidate_paths.push(z.origin_path().to_vec());
+         }
++        #[cfg(feature = "wam")]
++        let prefix_cands = candidate_paths.len() as u64;
++        #[cfg(feature = "wam")]
++        {
++            wam_core::prof::add_ns(
++                wam_core::prof::Metric::MorkSpaceVarTraverseNs,
++                wam_core::prof::now_ns().saturating_sub(t_trav),
++            );
++            wam_core::prof::inc(
++                wam_core::prof::Metric::MorkSpaceVarPrefixCandidates,
++                prefix_cands,
++            );
++        }
+ 
++        #[cfg(feature = "wam")]
++        let mut did_fallback = 0u64;
+         if candidate_paths.is_empty() && !prefix_bytes.is_empty() {
++            #[cfg(feature = "wam")]
++            let t_fb = wam_core::prof::now_ns();
+             let mut z = inner.btm.read_zipper();
+             while z.to_next_val() {
+                 candidate_paths.push(z.origin_path().to_vec());
+             }
++            #[cfg(feature = "wam")]
++            {
++                did_fallback = 1;
++                wam_core::prof::inc(wam_core::prof::Metric::MorkSpaceVarFallbackScans, 1);
++                wam_core::prof::add_ns(
++                    wam_core::prof::Metric::MorkSpaceVarFallbackTraverseNs,
++                    wam_core::prof::now_ns().saturating_sub(t_fb),
++                );
++                wam_core::prof::inc(
++                    wam_core::prof::Metric::MorkSpaceVarFallbackCandidates,
++                    candidate_paths.len() as u64,
++                );
++            }
+         }
+         drop(inner); // release read lock before parallel verification
+ 
+@@ -484,14 +557,17 @@ impl Space for MorkSpace {
+         let n_workers = rayon::current_num_threads();
+         let pattern = pattern.clone();
+         let use_parallel = candidate_paths.len() >= n_workers * 4;
+-        if use_parallel {
+-            let verified: Vec<MatchResult> = candidate_paths
++        #[cfg(feature = "wam")]
++        let t_ver = wam_core::prof::now_ns();
++        let results: Vec<MatchResult> = if use_parallel {
++            #[cfg(feature = "wam")]
++            wam_core::prof::inc(wam_core::prof::Metric::MorkSpaceVarParallelCalls, 1);
++            candidate_paths
+                 .into_par_iter()
+                 .filter_map(|path| {
+                     decode_expr_bytes(&path).and_then(|stored| match_one(&pattern, &stored))
+                 })
+-                .collect();
+-            verified
++                .collect()
+         } else {
+             candidate_paths
+                 .into_iter()
+@@ -499,7 +575,18 @@ impl Space for MorkSpace {
+                     decode_expr_bytes(&path).and_then(|stored| match_one(&pattern, &stored))
+                 })
+                 .collect()
++        };
++        #[cfg(feature = "wam")]
++        {
++            let vrows = results.len() as u64;
++            wam_core::prof::add_ns(
++                wam_core::prof::Metric::MorkSpaceVarVerifyNs,
++                wam_core::prof::now_ns().saturating_sub(t_ver),
++            );
++            wam_core::prof::inc(wam_core::prof::Metric::MorkSpaceVarVerifiedRows, vrows);
++            wam_core::prof::record_conj_snapshot(prefix_cands, did_fallback, vrows);
+         }
++        results
+     }
+ 
+     fn get_atoms(&self) -> Vec<Atom> {
+diff --git i/src/wam/mod.rs w/src/wam/mod.rs
+index 4ba854a..411ab6c 100644
+--- i/src/wam/mod.rs
++++ w/src/wam/mod.rs
+@@ -55,6 +55,8 @@ impl Wam {
+     /// Creates an empty WAM-backed MeTTa machine.
+     #[must_use]
+     pub fn new() -> Self {
++        wam_core::prof::init();
++        let t0 = wam_core::prof::now_ns();
+         let mut machine = MachineBuilder::default().build();
+         machine.set_space_hooks(MorkHooks::default());
+         machine.set_host_call_hooks(PyHostHooks::default());
+@@ -66,6 +68,10 @@ impl Wam {
+             drop(answer);
+         }
+         machine.consult_module_string("user", include_str!("prelude.pl"));
++        wam_core::prof::add_ns(
++            wam_core::prof::Metric::StartupNewNs,
++            wam_core::prof::now_ns().saturating_sub(t0),
++        );
+         Self {
+             machine,
+             defs: HashMap::new(),
+@@ -94,7 +100,13 @@ impl Wam {
+     /// # Errors
+     /// Returns a `WamError` if parsing, lowering, or Prolog compilation fails.
+     pub fn load(&mut self, src: &str) -> Result<(), WamError> {
+-        self.load_from_dir(src, Path::new("."))
++        let t0 = wam_core::prof::now_ns();
++        let res = self.load_from_dir(src, Path::new("."));
++        wam_core::prof::add_ns(
++            wam_core::prof::Metric::LoadNs,
++            wam_core::prof::now_ns().saturating_sub(t0),
++        );
++        res
+     }
+ 
+     fn load_from_dir(&mut self, src: &str, current_dir: &Path) -> Result<(), WamError> {
+@@ -104,7 +116,12 @@ impl Wam {
+                 drop(answer);
+             }
+         }
++        let t_parse = wam_core::prof::now_ns();
+         let forms = parse_forms(src)?;
++        wam_core::prof::add_ns(
++            wam_core::prof::Metric::LoadFormsParseNs,
++            wam_core::prof::now_ns().saturating_sub(t_parse),
++        );
+         let mut import_targets = Vec::new();
+         for form in &forms {
+             let (TopForm::Runnable(e) | TopForm::Definition(e)) = form;
+@@ -306,8 +323,14 @@ impl Wam {
+                 eprintln!("{c:?}");
+             }
+         }
++        let t_comp = wam_core::prof::now_ns();
+         self.machine.add_clauses(clauses)?;
++        wam_core::prof::add_ns(
++            wam_core::prof::Metric::LoadClausesCompileNs,
++            wam_core::prof::now_ns().saturating_sub(t_comp),
++        );
+         if !asserts.is_empty() {
++            let t_ass = wam_core::prof::now_ns();
+             self.queries += 1;
+             let name = format!("$q{}", self.queries);
+             self.machine.add_clauses(vec![Term::Compound(
+@@ -317,6 +340,10 @@ impl Wam {
+             for item in self.machine.run_query(format!("'{name}'.")) {
+                 run_query_item_to_result(item)?;
+             }
++            wam_core::prof::add_ns(
++                wam_core::prof::Metric::LoadAssertsRunNs,
++                wam_core::prof::now_ns().saturating_sub(t_ass),
++            );
+         }
+         Ok(())
+     }
+@@ -326,6 +353,8 @@ impl Wam {
+     /// # Errors
+     /// Returns a `WamError` if lowering, compiling, or running the query fails.
+     pub fn eval(&mut self, e: &Expr) -> Result<Vec<Expr>, WamError> {
++        let t_eval = wam_core::prof::now_ns();
++        wam_core::prof::inc(wam_core::prof::Metric::EvalCalls, 1);
+         let mut import_targets = Vec::new();
+         collect_metta_imports(e, &mut import_targets);
+         self.preload_imports(&import_targets, Path::new("."))?;
+@@ -342,6 +371,7 @@ impl Wam {
+                 e.push(*n);
+             }
+         }
++        let t_lower = wam_core::prof::now_ns();
+         let mut lowerer = self.lowerer(&all);
+         let mut goals = Vec::new();
+         lowerer.body(e, &res, &mut goals)?;
+@@ -352,17 +382,32 @@ impl Wam {
+         );
+         let mut cl = lowerer.take_aux();
+         cl.push(clause);
++        let lower_ns = wam_core::prof::now_ns().saturating_sub(t_lower);
++        wam_core::prof::add_ns(wam_core::prof::Metric::EvalLowerNs, lower_ns);
++
++        let t_comp = wam_core::prof::now_ns();
+         self.machine.add_clauses(cl)?;
++        let compile_ns = wam_core::prof::now_ns().saturating_sub(t_comp);
++        wam_core::prof::add_ns(wam_core::prof::Metric::EvalCompileNs, compile_ns);
+ 
+         let query = format!("'{name}'(Res).");
+         let mut results = Vec::new();
++        let t_run = wam_core::prof::now_ns();
++        let mut first_yield_ns: Option<u64> = None;
++        let mut back_ns = 0u64;
+         for item in self.machine.run_query(&query) {
+             match item {
+                 Ok(LeafAnswer::LeafAnswer { bindings, .. }) => {
++                    if first_yield_ns.is_none() {
++                        first_yield_ns = Some(wam_core::prof::now_ns().saturating_sub(t_run));
++                    }
+                     let term = bindings
+                         .get("Res")
+                         .ok_or_else(|| WamError("Res unbound".into()))?;
+-                    results.push(back(term)?);
++                    let t_back = wam_core::prof::now_ns();
++                    let ex = back(term)?;
++                    back_ns += wam_core::prof::now_ns().saturating_sub(t_back);
++                    results.push(ex);
+                 }
+                 Ok(LeafAnswer::True) => return Err(WamError("Res unbound".into())),
+                 Ok(LeafAnswer::False) => {}
+@@ -375,6 +420,21 @@ impl Wam {
+                 Err(e) => return Err(WamError(format!("{e:?}"))),
+             }
+         }
++        let run_ns = wam_core::prof::now_ns().saturating_sub(t_run).saturating_sub(back_ns);
++        let total_ns = wam_core::prof::now_ns().saturating_sub(t_eval);
++        wam_core::prof::add_ns(wam_core::prof::Metric::EvalRunNs, run_ns);
++        wam_core::prof::add_ns(wam_core::prof::Metric::EvalBackNs, back_ns);
++        wam_core::prof::add_ns(wam_core::prof::Metric::EvalTotalNs, total_ns);
++        wam_core::prof::record_eval_form(
++            self.queries,
++            total_ns,
++            first_yield_ns,
++            lower_ns,
++            compile_ns,
++            run_ns,
++            back_ns,
++            results.len(),
++        );
+         Ok(results)
+     }
+ }
+@@ -641,6 +701,7 @@ pub fn run_source(src: &str) -> Result<Vec<String>, WamError> {
+             lines.push(format!("[{}]", items.join(", ")));
+         }
+     }
++    wam_core::prof::emit_final();
+     Ok(lines)
+ }
+ 
+diff --git i/src/wam/mork_space.rs w/src/wam/mork_space.rs
+index ce73f03..afdf76b 100644
+--- i/src/wam/mork_space.rs
++++ w/src/wam/mork_space.rs
+@@ -1,6 +1,6 @@
+ use std::collections::HashMap;
+ 
+-use wam_core::{SpaceHookError, SpaceHooks, Term};
++use wam_core::{SpaceHookError, SpaceHooks, Term, prof};
+ 
+ use crate::atom::{Atom, Numeric};
+ use crate::parser::{Expr, expr_to_atom};
+@@ -15,12 +15,19 @@ pub(super) struct MorkHooks {
+ 
+ impl SpaceHooks for MorkHooks {
+     fn add(&mut self, space: &str, term: &Term) -> Result<(), SpaceHookError> {
++        prof::inc(prof::Metric::MorkAddCalls, 1);
++        let t_expr = prof::now_ns();
+         let atom = expr_to_atom(&space_expr(term)?);
+-        self.spaces
++        prof::add_ns(prof::Metric::MorkAddSpaceExprNs, prof::now_ns().saturating_sub(t_expr));
++        let t_store = prof::now_ns();
++        let res = self
++            .spaces
+             .entry(space.to_owned())
+             .or_insert_with(MorkSpace::new)
+             .add_atom(&atom)
+-            .map_err(SpaceHookError::new)
++            .map_err(SpaceHookError::new);
++        prof::add_ns(prof::Metric::MorkAddStoreNs, prof::now_ns().saturating_sub(t_store));
++        res
+     }
+ 
+     fn remove(&mut self, space: &str, term: &Term) -> Result<(), SpaceHookError> {
+@@ -35,17 +42,39 @@ impl SpaceHooks for MorkHooks {
+         let Some(space) = self.spaces.get(space) else {
+             return Ok(Vec::new());
+         };
++        let t_expr = prof::now_ns();
+         let pattern = if matches!(term, Term::Var(_)) {
+             Pattern::Any
+         } else {
+             Pattern::from_expr(&space_expr(term)?)
+         };
+-        space
+-            .match_atoms(&pattern)
++        let expr_ns = prof::now_ns().saturating_sub(t_expr);
++        let is_ground = pattern.as_ground_atom().is_some();
++        let found = space.match_atoms(&pattern);
++        if is_ground {
++            if found.is_empty() {
++                prof::add_ns(prof::Metric::MorkMatchesGmSpaceExprNs, expr_ns);
++            } else {
++                prof::add_ns(prof::Metric::MorkMatchesGhSpaceExprNs, expr_ns);
++            }
++        } else {
++            prof::add_ns(prof::Metric::MorkMatchesVarSpaceExprNs, expr_ns);
++        }
++        let t_term = prof::now_ns();
++        let out: Result<Vec<Term>, SpaceHookError> = found
+             .into_iter()
+             .enumerate()
+             .map(|(index, found)| space_term(&found.atom, index))
+-            .collect()
++            .collect();
++        let term_ns = prof::now_ns().saturating_sub(t_term);
++        if is_ground {
++            if out.as_ref().is_ok_and(|v| !v.is_empty()) {
++                prof::add_ns(prof::Metric::MorkMatchesGhSpaceTermNs, term_ns);
++            }
++        } else {
++            prof::add_ns(prof::Metric::MorkMatchesVarSpaceTermNs, term_ns);
++        }
++        out
+     }
+ }
+ 
+diff --git i/src/wam/prelude.pl w/src/wam/prelude.pl
+index 42f2fc0..fb893a2 100644
+--- i/src/wam/prelude.pl
++++ w/src/wam/prelude.pl
+@@ -3,8 +3,9 @@
+ :- use_module(library(iso_ext)).
+ % MeTTa prelude: Prolog helpers loaded once by Wam::new.
+ 
+-num_val_(X, N) :- number(X), !, N = X.
+-num_val_(X, N) :-
++num_val_(X, N) :- '$prof_inc'(pl_num_val_calls, 1), num_val_inner_(X, N).
++num_val_inner_(X, N) :- number(X), !, N = X.
++num_val_inner_(X, N) :-
+     nonvar(X), X = '$dec'(A), atom(A),
+     atom_chars(A, Cs),
+     dec_float_chars_(Cs, Cs1),
+@@ -141,24 +142,57 @@ eval_p(E, E).
+ eval_args_(As, Vs) :- maplist(eval_p, As, Vs).
+ 
+ % apply_p(+[Head|EvaluatedArgs], -Out): call Head on already evaluated arguments.
+-apply_p([F|As], O) :- var(F), !, O = [F|As].
+-apply_p([['|->',Ps,B]|As], O) :- !,
++apply_p(Call, O) :-
++    '$prof_now_ns'(T0),
++    apply_p_prof_(Call, O, Head, Arity, Kind),
++    '$prof_apply'(Head, Arity, Kind, T0).
++
++apply_p_prof_([F|As], O, var, Arity, var) :-
++    var(F), !, length(As, Arity), O = [F|As].
++apply_p_prof_([['|->',Ps,B]|As], O, lambda, Arity, lambda) :- !,
++    length(As, Arity),
++    copy_term(['|->',Ps,B], ['|->',Ps1,B1]),
++    (   Ps1 = As -> eval_p(B1, O)
++    ;   length(Ps1, NP), Arity < NP -> O = [partial,['|->',Ps,B],As]
++    ;   O = [['|->',Ps,B]|As] ).
++apply_p_prof_([[partial,F,Bs]|As], O, Head, Arity, partial) :- !,
++    length(As, Arity),
++    ( F == ('+') -> Head = partial_add ; atom(F) -> Head = F ; Head = other ),
++    append(Bs, As, All), apply_p_inner_([F|All], O).
++apply_p_prof_([[H|Bs]|As], O, H, Arity, compound) :-
++    atom(H), H \== partial, H \== '|->', ( rt_value_(H) ; current_predicate(H/_) ), !,
++    length(As, Arity),
++    append(Bs, As, All), apply_p_inner_([H|All], O).
++apply_p_prof_([F|As], O, F, Arity, rt) :-
++    atom(F), rt_value_(F), !, length(As, Arity), rt_(F, As, O).
++apply_p_prof_([F|As], O, F, Arity, pred) :-
++    atom(F),
++    length(As, Arity), N1 is Arity + 1,
++    current_predicate(F/N1), !,
++    append(As, [O], Args), G =.. [F|Args], call(G).
++apply_p_prof_([F|As], [partial,F,As], F, Arity, under_sat) :-
++    atom(F), length(As, Arity), N1 is Arity + 1,
++    current_predicate(F/M), M > N1, !.
++apply_p_prof_(L, L, other, 0, fallback).
++
++apply_p_inner_([F|As], O) :- var(F), !, O = [F|As].
++apply_p_inner_([['|->',Ps,B]|As], O) :- !,
+     copy_term(['|->',Ps,B], ['|->',Ps1,B1]),
+     (   Ps1 = As -> eval_p(B1, O)
+     ;   length(Ps1, NP), length(As, NA), NA < NP -> O = [partial,['|->',Ps,B],As]
+     ;   O = [['|->',Ps,B]|As] ).
+-apply_p([[partial,F,Bs]|As], O) :- !, append(Bs, As, All), apply_p([F|All], O).
+-apply_p([[H|Bs]|As], O) :- atom(H), H \== partial, H \== '|->', ( rt_value_(H) ; current_predicate(H/_) ), !, append(Bs, As, All), apply_p([H|All], O).
+-apply_p([F|As], O) :- atom(F), rt_value_(F), !, rt_(F, As, O).
+-apply_p([F|As], O) :-
++apply_p_inner_([[partial,F,Bs]|As], O) :- !, append(Bs, As, All), apply_p_inner_([F|All], O).
++apply_p_inner_([[H|Bs]|As], O) :- atom(H), H \== partial, H \== '|->', ( rt_value_(H) ; current_predicate(H/_) ), !, append(Bs, As, All), apply_p_inner_([H|All], O).
++apply_p_inner_([F|As], O) :- atom(F), rt_value_(F), !, rt_(F, As, O).
++apply_p_inner_([F|As], O) :-
+     atom(F),
+     length(As, N), N1 is N + 1,
+     current_predicate(F/N1), !,
+     append(As, [O], Args), G =.. [F|Args], call(G).
+-apply_p([F|As], [partial,F,As]) :-
++apply_p_inner_([F|As], [partial,F,As]) :-
+     atom(F), length(As, N), N1 is N + 1,
+     current_predicate(F/M), M > N1, !.
+-apply_p(L, L).
++apply_p_inner_(L, L).
+ 
+ rt_special_(quote). rt_special_(if). rt_special_(let). rt_special_(chain).
+ rt_special_(superpose). rt_special_(collapse). rt_special_(empty). rt_special_('|->').
+@@ -200,13 +234,13 @@ rt_(let, [P,V,B], O) :- eval_p(V, X), metta_unify_(P, X), eval_p(B, O).
+ rt_(chain, [V,P,B], O) :- eval_p(V, X), metta_unify_(P, X), eval_p(B, O).
+ rt_(superpose, [L], O) :- eval_p(L, Vs), member(X, Vs), eval_p(X, O).
+ rt_(collapse, [E], O) :- findall(X, eval_p(E, X), O).
+-rt_('+', [A,B], O) :- num_val_(A, A1), num_val_(B, B1), O is A1 + B1.
+-rt_('-', [A,B], O) :- num_val_(A, A1), num_val_(B, B1), O is A1 - B1.
+-rt_('*', [A,B], O) :- num_val_(A, A1), num_val_(B, B1), O is A1 * B1.
+-rt_('/', [A,B], O) :- num_val_(A, A1), num_val_(B, B1), O is A1 / B1.
+-rt_('%', [A,B], O) :- num_val_(A, A1), num_val_(B, B1), O is A1 mod B1.
+-rt_(min, [A,B], O) :- num_val_(A, A1), num_val_(B, B1), O is min(A1, B1).
+-rt_(max, [A,B], O) :- num_val_(A, A1), num_val_(B, B1), O is max(A1, B1).
++rt_('+', [A,B], O) :- '$prof_inc'(pl_rt_arith_calls, 1), num_val_(A, A1), num_val_(B, B1), O is A1 + B1.
++rt_('-', [A,B], O) :- '$prof_inc'(pl_rt_arith_calls, 1), num_val_(A, A1), num_val_(B, B1), O is A1 - B1.
++rt_('*', [A,B], O) :- '$prof_inc'(pl_rt_arith_calls, 1), num_val_(A, A1), num_val_(B, B1), O is A1 * B1.
++rt_('/', [A,B], O) :- '$prof_inc'(pl_rt_arith_calls, 1), num_val_(A, A1), num_val_(B, B1), O is A1 / B1.
++rt_('%', [A,B], O) :- '$prof_inc'(pl_rt_arith_calls, 1), num_val_(A, A1), num_val_(B, B1), O is A1 mod B1.
++rt_(min, [A,B], O) :- '$prof_inc'(pl_rt_arith_calls, 1), num_val_(A, A1), num_val_(B, B1), O is min(A1, B1).
++rt_(max, [A,B], O) :- '$prof_inc'(pl_rt_arith_calls, 1), num_val_(A, A1), num_val_(B, B1), O is max(A1, B1).
+ rt_('<', [A,B], O) :- num_val_(A, A1), num_val_(B, B1), rt_bool_(A1 < B1, O).
+ rt_('>', [A,B], O) :- num_val_(A, A1), num_val_(B, B1), rt_bool_(A1 > B1, O).
+ rt_('<=', [A,B], O) :- num_val_(A, A1), num_val_(B, B1), rt_bool_(A1 =< B1, O).
+@@ -270,24 +304,57 @@ call_f_(F, X, O) :- apply_p([F, X], O).
+ :- dynamic('$nspaces'/1).
+ :- dynamic('$imported_prolog'/1).
+ 
+-space_resolve_(X, V) :- ( atom(X), '$bind'(X, V0) -> V = V0 ; V = X ).
++space_resolve_(X, V) :-
++    '$prof_inc'(pl_space_resolve_calls, 1),
++    '$prof_now_ns'(T0),
++    ( atom(X), '$bind'(X, V0) -> V = V0 ; V = X ),
++    '$prof_span'(pl_space_resolve_ns, T0).
+ space_reference_(S) :- atom(S), sub_atom(S, 0, 1, _, '&').
+ space_require_reference_(S) :- space_reference_(S), !.
+ space_require_reference_(S) :-
+     repr_cs_(S, Value), append("expected space reference, got ", Value, Chars),
+     atom_chars(Message, Chars), throw('$space_error'(Message)).
+-space_put_(S, A) :- space_require_reference_(S), '$sp_hadd'(S, A).
+-space_add_(S0, A, []) :- space_resolve_(S0, S), space_put_(S, A), rule_add_(S, A).
++space_put_(S, A) :-
++    '$prof_inc'(pl_space_put_calls, 1),
++    '$prof_now_ns'(T0),
++    space_require_reference_(S), '$sp_hadd'(S, A),
++    '$prof_span'(pl_space_put_ns, T0).
++space_add_(S0, A, []) :-
++    '$prof_inc'(pl_space_add_calls, 1),
++    '$prof_now_ns'(T0),
++    space_resolve_(S0, S), space_put_(S, A), rule_add_(S, A),
++    '$prof_span'(pl_space_add_ns, T0).
+ space_remove_(S0, A, []) :-
+     space_resolve_(S0, S), space_require_reference_(S),
+     '$sp_hadd'(S, '$host_remove'(A)), rule_remove_(S, A).
+ space_match_(S0, P) :-
+-    space_resolve_(S0, S), space_reference_(S), '$sp_hmatch'(S, P, Atoms), member(A, Atoms), metta_unify_(P, A).
++    '$prof_inc'(pl_space_match_calls, 1),
++    '$prof_now_ns'(T0),
++    space_resolve_(S0, S), space_reference_(S),
++    '$prof_span'(pl_space_match_resolve_ns, T0),
++    '$prof_now_ns'(T1),
++    '$sp_hmatch'(S, P, Atoms),
++    '$prof_span'(pl_space_match_hmatch_ns, T1),
++    member(A, Atoms), metta_unify_(P, A),
++    '$prof_inc'(pl_space_match_yields, 1).
+ % Compute all conjunction results before the template can change any space.
+ space_match_all_(S, Patterns) :-
+-    findall(Patterns, space_match_each_(S, Patterns), Matches), member(Patterns, Matches).
+-space_match_each_(_, []).
+-space_match_each_(S, [P|Ps]) :- space_match_(S, P), space_match_each_(S, Ps).
++    '$prof_inc'(pl_space_match_all_calls, 1),
++    findall(Patterns, space_match_each_(S, Patterns), Matches),
++    '$prof_set_conj_depth'(-1),
++    member(Patterns, Matches).
++space_match_each_(S, Ps) :-
++    '$prof_inc'(pl_space_match_each_calls, 1),
++    space_match_each_d_(S, Ps, 0).
++space_match_each_d_(_, [], D) :-
++    '$prof_conj_attempt'(D).
++space_match_each_d_(S, [P|Ps], D) :-
++    '$prof_conj_attempt'(D),
++    '$prof_set_conj_depth'(D),
++    space_match_(S, P),
++    '$prof_set_conj_depth'(-1),
++    D1 is D + 1,
++    space_match_each_d_(S, Ps, D1).
+ space_atoms_(S0, A) :-
+     space_resolve_(S0, S), space_require_reference_(S),
+     '$sp_hmatch'(S, _, Atoms), member(A, Atoms).
+@@ -363,8 +430,15 @@ is_member_p(X,L,R) :- member_p(X,L,R).
+ 
+ % Rules added or removed at run time: '$rule'(Name, ArgPatterns, Body).
+ :- dynamic('$rule'/3).
+-rule_add_('&self', ['=',[N|Ps],B]) :- atom(N), !, assertz('$rule'(N,Ps,B)).
+-rule_add_(_, _).
++rule_add_('&self', ['=',[N|Ps],B]) :-
++    atom(N), !,
++    '$prof_inc'(pl_rule_add_calls, 1),
++    '$prof_inc'(pl_rule_add_rule_hits, 1),
++    '$prof_now_ns'(T0),
++    assertz('$rule'(N,Ps,B)),
++    '$prof_span'(pl_rule_add_ns, T0).
++rule_add_(_, _) :-
++    '$prof_inc'(pl_rule_add_calls, 1).
+ rule_remove_('&self', ['=',[N|Ps],B]) :- atom(N), !, ( retract('$rule'(N,Ps,B)) -> true ; true ).
+ rule_remove_(_, _).
+ % dyn_apply_(+Name, +Args, -Out): try every stored rule; no match returns the expression itself.
+@@ -451,19 +525,31 @@ is_expr_p(_, 'False').
+ length_p(L,N) :- size_atom_p(L,N).
+ 
+ % hyperpose: rotate over branches with growing inference budgets.
+-hyperpose_(Ps, O) :- hp_(Ps, 100000, O).
+-hp_(Ps, B, O) :-
+-    hp_try_(Ps, B, Done, Left),
+-    (   member(Rs, Done), member(O, Rs)
+-    ;   Left \== [], B2 is B * 4, hp_(Left, B2, O)
++hyperpose_(Ps, O) :-
++    '$prof_inc'(hp_calls, 1),
++    hp_tag_(Ps, 1, Tagged),
++    hp_(Tagged, 100000, 1, O).
++hp_tag_([], _, []).
++hp_tag_([p(T,G)|Ps], I, [p(I,T,G)|Ts]) :- I1 is I + 1, hp_tag_(Ps, I1, Ts).
++hp_(Ps, B, Round, O) :-
++    hp_try_(Ps, B, Round, Done, Left),
++    length(Ps, Attempts), length(Done, DoneLen), length(Left, LeftLen),
++    '$prof_hp_round'(Round, B, Attempts, DoneLen, LeftLen),
++    (   member(Rs, Done), member(O, Rs),
++        '$prof_inc'(hp_results_delivered, 1)
++    ;   Left \== [], B2 is B * 4, R2 is Round + 1, hp_(Left, B2, R2, O)
+     ).
+-hp_try_([], _, [], []).
+-hp_try_([p(T,G)|Ps], B, Done, Left) :-
++hp_try_([], _, _, [], []).
++hp_try_([p(Id,T,G)|Ps], B, Round, Done, Left) :-
++    '$prof_now_ns'(TB0),
+     (   call_with_inference_limit(findall(T, G, Rs), B, R), R \== inference_limit_exceeded
+-    ->  Done = [Rs|D1], Left = L1
+-    ;   Done = D1, Left = [p(T,G)|L1]
++    ->  length(Rs, NRes),
++        '$prof_hp_branch'(Round, Id, B, ok, NRes, TB0),
++        Done = [Rs|D1], Left = L1
++    ;   '$prof_hp_branch'(Round, Id, B, limit, 0, TB0),
++        Done = D1, Left = [p(Id,T,G)|L1]
+     ),
+-    hp_try_(Ps, B, D1, L1).
++    hp_try_(Ps, B, Round, D1, L1).
+ 
+ % ---- Prolog predicate bridge for callPredicate, succeedsPredicate, assertzPredicate, retractPredicate. ----
+ call_predicate_p(P, 'True') :-

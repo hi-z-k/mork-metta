@@ -1,0 +1,278 @@
+diff -ruN '--exclude=.git' '--exclude=target' '--exclude=target-docker' /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification-corrected/work/candidate-src/src/wam/lower.rs /tmp/t19-corr-snap-ce0CMB/src/wam/lower.rs
+--- /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification-corrected/work/candidate-src/src/wam/lower.rs	2026-12-07 12:46:24.994548459 +0300
++++ /tmp/t19-corr-snap-ce0CMB/src/wam/lower.rs	2026-12-07 15:56:47.368762673 +0300
+@@ -2661,6 +2661,24 @@
+         let [space, atom_e] = rest else {
+             return Ok(false);
+         };
++        if h == "add-atom"
++            && matches!(space, Expr::Symbol(s) if s == "&self")
++            && is_provably_ordinary_space_data(atom_e)
++        {
++            let a = self.quoted(atom_e)?;
++            self.drain_deferred(goals);
++            goals.push(unify(out.clone(), Term::List(Vec::new())));
++            let bind_val = self.fresh();
++            goals.push(if_then_else(
++                Term::Compound("$bind".into(), vec![atom("&self"), bind_val]),
++                Term::Compound(
++                    "space_add_".into(),
++                    vec![atom("&self"), a.clone(), out.clone()],
++                ),
++                Term::Compound("$sp_hadd".into(), vec![atom("&self"), a]),
++            ));
++            return Ok(true);
++        }
+         let sv = self.fresh();
+         self.body(space, &sv, goals)?;
+         let a = self.quoted(atom_e)?;
+@@ -3842,6 +3860,249 @@
+         let overflow_err = crate::wam::run_source(overflow_src).unwrap_err();
+         assert!(overflow_err.0.contains("float_overflow"), "{overflow_err}");
+     }
++
++    #[test]
++    fn direct_data_write_lowers_only_proven_self_ordinary_data() {
++        let defs = HashMap::new();
++        for eligible in [
++            "(= (w $k $v) (add-atom &self (r $k $v)))",
++            "(= (w $t) (add-atom &self (num (M $t))))",
++            "(= (w) (add-atom &self foo))",
++            "(= (w) (add-atom &self 42))",
++            "(= (w) (add-atom &self \"hi\"))",
++            "(= (w) (add-atom &self ()))",
++            "(= (w $x) (add-atom &self (cons a $x)))",
++            "(= (w) (add-atom &self (1 2 3)))",
++            "(= (w) (add-atom &self (= a)))",
++        ] {
++            let (clause, aux) = lower_rule_and_aux(&defs, eligible);
++            assert!(
++                term_has_functor(&clause, "$sp_hadd"),
++                "expected direct $sp_hadd for {eligible}: {clause:?}"
++            );
++            assert!(
++                term_has_functor(&clause, "$bind"),
++                "expected $bind guard for {eligible}: {clause:?}"
++            );
++            assert!(
++                term_has_functor(&clause, "space_add_"),
++                "expected fallback space_add_ inside $bind guard for {eligible}: {clause:?}"
++            );
++            assert!(
++                term_has_functor(&clause, "->"),
++                "expected if-then-else conditional for {eligible}: {clause:?}"
++            );
++            assert!(aux.is_empty());
++        }
++
++        for fallback in [
++            "(= (w $k $v) (add-atom &other (r $k $v)))",
++            "(= (w $sp $k) (add-atom $sp (r $k 1)))",
++            "(= (w) (add-atom (new-space) (r 1 2)))",
++            "(= (w) (add-atom bogus (r 1 2)))",
++            "(= (w $a) (add-atom &self $a))",
++            "(= (w $h) (add-atom &self ($h a b)))",
++            "(= (w $x) (add-atom &self (= (f $x) $x)))",
++            "(= (w $x) (add-atom &self (cons = ((f $x) $x))))",
++            "(= (w $h $t) (add-atom &self (cons $h $t)))",
++            "(= (w $k $v) (remove-atom &self (r $k $v)))",
++        ] {
++            let (clause, aux) = lower_rule_and_aux(&defs, fallback);
++            assert!(
++                !term_has_functor(&clause, "$sp_hadd"),
++                "unexpected direct $sp_hadd for {fallback}: {clause:?}"
++            );
++            assert!(
++                !term_has_functor(&clause, "$bind"),
++                "unexpected $bind guard for {fallback}: {clause:?}"
++            );
++            assert!(
++                term_has_functor(&clause, "space_add_")
++                    || term_has_functor(&clause, "space_remove_"),
++                "expected space_add_/space_remove_ for {fallback}: {clause:?}"
++            );
++            assert!(aux.is_empty());
++        }
++    }
++
++    #[test]
++    fn direct_data_write_preserves_duplicates_invalid_spaces_rules_and_interleaving() {
++        let interleaved_and_dups = "\
++            (= (step-seq)\
++               (let* (($r1 (add-atom &self (item 1 a)))\
++                      ($r2 (add-atom &self (item 1 a)))\
++                      ($m1 (collapse (match &self (item $k $v) ($k $v))))\
++                      ($r3 (add-atom &self (item 2 b)))\
++                      ($rm (remove-atom &self (item 1 a)))\
++                      ($m2 (collapse (match &self (item $k $v) ($k $v))))\
++                      ($r4 (add-atom &self (item 1 a)))\
++                      ($m3 (collapse (match &self (item $k $v) ($k $v)))))\
++                     ($r1 $r2 $rm $m1 $m2 $m3)))\
++            !(step-seq)\
++            !(add-atom &self (quoted (+ 1 2)))\
++            !(collapse (match &self (quoted $x) $x))\
++            !(add-atom &self (vals 99999999999999999999999999 1.5 \"ok\"))\
++            !(collapse (match &self (vals $big $d $s) ($big $d $s)))";
++        let wam_out = crate::wam::run_source(interleaved_and_dups).unwrap();
++        assert_eq!(
++            wam_out,
++            vec![
++                "[(() () () ((1 a)) ((2 b)) ((1 a) (2 b)))]",
++                "[()]",
++                "[((+ 1 2))]",
++                "[()]",
++                "[((99999999999999999999999999 1.5 \"ok\"))]",
++            ]
++        );
++
++        // Bound spaces and invalid space references preserve bind! resolution and errors.
++        let bound_space_src = "\
++            !(bind! &kbe (new-space))\
++            !(add-atom &kbe (edge 1 2))\
++            !(collapse (match &kbe (edge $a $b) ($a $b)))\
++            !(collapse (match &self (edge $a $b) ($a $b)))";
++        assert_eq!(
++            crate::wam::run_source(bound_space_src).unwrap(),
++            vec!["[()]", "[()]", "[((1 2))]", "[()]"]
++        );
++
++        for invalid_src in [
++            "!(add-atom bogus (fact 1))",
++            "!(let $sp bogus (add-atom $sp (fact 1)))",
++            "!(progn (add-atom &self (ok 1)) (add-atom bogus (bad 2)))",
++        ] {
++            let err = crate::wam::run_source(invalid_src).unwrap_err();
++            assert_eq!(err.0, "expected space reference, got bogus", "{invalid_src}");
++        }
++        let bound_invalid = "\
++            !(bind! &bad 123)\
++            !(add-atom &bad (fact 1))";
++        let bound_err = crate::wam::run_source(bound_invalid).unwrap_err();
++        assert_eq!(bound_err.0, "expected space reference, got 123");
++
++        let eval_err =
++            crate::wam::run_source("!(add-atom (callPredicate unknown_space_goal) (fact 1))")
++                .unwrap_err();
++        assert!(eval_err.0.contains("existence_error"), "{eval_err}");
++
++        // Dynamic Rule atoms added via literal, variable atom, variable head, and cons stay active.
++        let rules_src = "\
++            !(let $_ (add-atom &self (= (dyn-lit $x) (+ $x 10))) (dyn-lit 5))\
++            !(let $_ (remove-atom &self (= (dyn-lit $x) (+ $x 10))) (dyn-lit 5))\
++            !(let $r (quote (= (dyn-lit $x) (* $x 2))) (let $_ (add-atom &self $r) (dyn-lit 6)))\
++            !(let $_ (remove-atom &self (= (dyn-lit $x) (* $x 2))) (let $eq = (let $_2 (add-atom &self ($eq (dyn-lit $x) (+ $x 3))) (dyn-lit 4))))\
++            !(let $_ (remove-atom &self (= (dyn-lit $x) (+ $x 3))) (let $_2 (add-atom &self (cons = ((dyn-lit $x) (+ $x 1)))) (dyn-lit 9)))";
++        assert_eq!(
++            crate::wam::run_source(rules_src).unwrap(),
++            vec!["[15]", "[(dyn-lit 5)]", "[12]", "[7]", "[10]"]
++        );
++    }
++
++    #[test]
++    fn direct_data_write_preserves_bind_self_and_output_constraints() {
++        let bind_self_new_space = "\
++            !(bind! &self (new-space))\
++            !(add-atom &self (fact 1))\
++            !(collapse (match &self (fact $x) $x))";
++        assert_eq!(
++            crate::wam::run_source(bind_self_new_space).unwrap(),
++            vec!["[()]", "[()]", "[(1)]"]
++        );
++
++        let bind_self_alias_other = "\
++            !(bind! &other (new-space))\
++            !(bind! &self &other)\
++            !(add-atom &self (fact 42))\
++            !(collapse (match &other (fact $x) $x))\
++            !(collapse (match &self (fact $x) $x))";
++        assert_eq!(
++            crate::wam::run_source(bind_self_alias_other).unwrap(),
++            vec!["[()]", "[()]", "[()]", "[()]", "[(42)]"]
++        );
++
++        let bind_self_invalid_num = "\
++            !(bind! &self 123)\
++            !(add-atom &self (fact 1))";
++        let err = crate::wam::run_source(bind_self_invalid_num).unwrap_err();
++        assert_eq!(err.0, "expected space reference, got 123");
++
++        let bind_self_mixed = "\
++            !(bind! &self (new-space))\
++            !(add-atom &self (item 1))\
++            !(add-atom &self (= (dyn $x) (+ $x 10)))\
++            !(add-atom &self (vals 99999999999999999999999999 1.5 \"ok\"))\
++            !(collapse (match &self $a $a))\
++            !(dyn 5)";
++        assert_eq!(
++            crate::wam::run_source(bind_self_mixed).unwrap(),
++            vec![
++                "[()]",
++                "[()]",
++                "[()]",
++                "[()]",
++                "[((item 1) (= (dyn $_) (+ $_ 10)) (vals 99999999999999999999999999 1.5 \"ok\"))]",
++                "[(dyn 5)]",
++            ]
++        );
++
++        let output_constraints_unbound = "\
++            (= (put-fact) (add-atom &self (side-effect 1)))\
++            (= (wrap-put) (Pair (add-atom &self (side-effect 2)) ok))\
++            !(succeedsPredicate (quote (put-fact 1)))\
++            !(succeedsPredicate (quote (wrap-put (Pair 1 ok))))\
++            !(collapse (match &self (side-effect $x) $x))\
++            !(succeedsPredicate (quote (put-fact ())))\
++            !(collapse (match &self (side-effect $x) $x))";
++        assert_eq!(
++            crate::wam::run_source(output_constraints_unbound).unwrap(),
++            vec!["[False]", "[False]", "[()]", "[True]", "[(1)]"]
++        );
++
++        let output_constraints_rebound = "\
++            (= (put-fact) (add-atom &self (side-effect 1)))\
++            !(bind! &self (new-space))\
++            !(succeedsPredicate (quote (put-fact 1)))\
++            !(collapse (match &self (side-effect $x) $x))\
++            !(succeedsPredicate (quote (put-fact ())))\
++            !(collapse (match &self (side-effect $x) $x))";
++        assert_eq!(
++            crate::wam::run_source(output_constraints_rebound).unwrap(),
++            vec!["[()]", "[False]", "[()]", "[True]", "[(1)]"]
++        );
++
++        let invalid_bind_constrained_fail = "\
++            (= (put-fact) (add-atom &self (side-effect 1)))\
++            !(bind! &self 123)\
++            !(succeedsPredicate (quote (put-fact 1)))";
++        assert_eq!(
++            crate::wam::run_source(invalid_bind_constrained_fail).unwrap(),
++            vec!["[()]", "[False]"]
++        );
++
++        let invalid_bind_constrained_ok = "\
++            (= (put-fact) (add-atom &self (side-effect 1)))\
++            !(bind! &self 123)\
++            !(succeedsPredicate (quote (put-fact 1)))\
++            !(succeedsPredicate (quote (put-fact ())))";
++        let err = crate::wam::run_source(invalid_bind_constrained_ok).unwrap_err();
++        assert_eq!(err.0, "expected space reference, got 123");
++    }
++}
++
++/// True when `e`, lowered as quoted space data, can never unify with a rule `(= (f ..) body)`.
++fn is_provably_ordinary_space_data(e: &Expr) -> bool {
++    match e {
++        Expr::Symbol(s) => !s.starts_with('$'),
++        Expr::Number(_) | Expr::Str(_) => true,
++        Expr::List(items) => match &items[..] {
++            // `pattern` lowers `(cons h t)` to `[H|T]`, which matches `['=' | _]` if `h` can be `=`.
++            [Expr::Symbol(c), h, _] if c == "cons" => {
++                !matches!(h, Expr::Symbol(s) if s == "=" || s.starts_with('$'))
++            }
++            [head, _, _] => !matches!(head, Expr::Symbol(s) if s == "=" || s.starts_with('$')),
++            _ => true,
++        },
++    }
+ }
+ 
+ fn match_translator_expr(pat: &Expr, arg: &Expr, bindings: &mut HashMap<String, Expr>) -> bool {

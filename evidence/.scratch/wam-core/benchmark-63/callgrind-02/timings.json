@@ -1,0 +1,170 @@
+[
+  {
+    "case": "repeated",
+    "pair": 0,
+    "backend": "vm",
+    "wall_s": 0.01070006997906603,
+    "exit": 0
+  },
+  {
+    "case": "repeated",
+    "pair": 0,
+    "backend": "wam",
+    "wall_s": 0.3638476130145136,
+    "exit": 0
+  },
+  {
+    "case": "repeated",
+    "pair": 1,
+    "backend": "wam",
+    "wall_s": 0.3737614369892981,
+    "exit": 0
+  },
+  {
+    "case": "repeated",
+    "pair": 1,
+    "backend": "vm",
+    "wall_s": 0.010011485021095723,
+    "exit": 0
+  },
+  {
+    "case": "repeated",
+    "pair": 2,
+    "backend": "vm",
+    "wall_s": 0.009482849010964856,
+    "exit": 0
+  },
+  {
+    "case": "repeated",
+    "pair": 2,
+    "backend": "wam",
+    "wall_s": 0.4094201130210422,
+    "exit": 0
+  },
+  {
+    "case": "repeated",
+    "pair": 3,
+    "backend": "wam",
+    "wall_s": 0.3761233910045121,
+    "exit": 0
+  },
+  {
+    "case": "repeated",
+    "pair": 3,
+    "backend": "vm",
+    "wall_s": 0.009060895012225956,
+    "exit": 0
+  },
+  {
+    "case": "repeated",
+    "pair": 4,
+    "backend": "vm",
+    "wall_s": 0.008124810992740095,
+    "exit": 0
+  },
+  {
+    "case": "repeated",
+    "pair": 4,
+    "backend": "wam",
+    "wall_s": 0.4199757220048923,
+    "exit": 0
+  },
+  {
+    "case": "repeated",
+    "pair": 5,
+    "backend": "wam",
+    "wall_s": 0.37642003802466206,
+    "exit": 0
+  },
+  {
+    "case": "repeated",
+    "pair": 5,
+    "backend": "vm",
+    "wall_s": 0.008697505021700636,
+    "exit": 0
+  },
+  {
+    "case": "long",
+    "pair": 0,
+    "backend": "vm",
+    "wall_s": 0.17577661300310865,
+    "exit": 0
+  },
+  {
+    "case": "long",
+    "pair": 0,
+    "backend": "wam",
+    "wall_s": 0.6837171239894815,
+    "exit": 0
+  },
+  {
+    "case": "long",
+    "pair": 1,
+    "backend": "wam",
+    "wall_s": 0.6434183800010942,
+    "exit": 0
+  },
+  {
+    "case": "long",
+    "pair": 1,
+    "backend": "vm",
+    "wall_s": 0.1738883609941695,
+    "exit": 0
+  },
+  {
+    "case": "long",
+    "pair": 2,
+    "backend": "vm",
+    "wall_s": 0.16691745101707056,
+    "exit": 0
+  },
+  {
+    "case": "long",
+    "pair": 2,
+    "backend": "wam",
+    "wall_s": 0.7020160690008197,
+    "exit": 0
+  },
+  {
+    "case": "long",
+    "pair": 3,
+    "backend": "wam",
+    "wall_s": 0.7429335560009349,
+    "exit": 0
+  },
+  {
+    "case": "long",
+    "pair": 3,
+    "backend": "vm",
+    "wall_s": 0.1830389000242576,
+    "exit": 0
+  },
+  {
+    "case": "long",
+    "pair": 4,
+    "backend": "vm",
+    "wall_s": 0.16625128398300149,
+    "exit": 0
+  },
+  {
+    "case": "long",
+    "pair": 4,
+    "backend": "wam",
+    "wall_s": 0.6245745799969882,
+    "exit": 0
+  },
+  {
+    "case": "long",
+    "pair": 5,
+    "backend": "wam",
+    "wall_s": 0.6197067319881171,
+    "exit": 0
+  },
+  {
+    "case": "long",
+    "pair": 5,
+    "backend": "vm",
+    "wall_s": 0.1666570950183086,
+    "exit": 0
+  }
+]

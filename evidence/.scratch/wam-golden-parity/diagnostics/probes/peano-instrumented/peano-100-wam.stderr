@@ -1,0 +1,2 @@
+[DEBUG-peano] matches_calls=5151 matches_in_ns=108514523 match_atoms_ns=148169402 matches_rows=10101 matches_out_ns=139190898 add_calls=101 add_conv_ns=3857534 add_store_ns=1015787
+[DEBUG-peano-core] ground_calls=5050 ground_early_empty=0 ground_hits=4950 ground_encode_ns=18967459 ground_lookup_ns=5602490 ground_total_ns=25559681

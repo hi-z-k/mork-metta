@@ -1,0 +1,19 @@
+--- /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification/golden/baseline-STATUS-wam.md	2026-12-07 12:32:57.432567266 +0300
++++ /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification/golden/candidate-STATUS-wam.md	2026-12-07 12:31:24.549125976 +0300
+@@ -1,6 +1,6 @@
+ # Golden status: wam
+ 
+-Total 103 | PASS 94 | FAIL 1 | TIMEOUT 8 | CRASH 0
++Total 103 | PASS 95 | FAIL 1 | TIMEOUT 7 | CRASH 0
+ 
+ and_or: PASS
+ atomops: PASS
+@@ -34,7 +34,7 @@
+ functionremovalspec: PASS
+ functiontypes: PASS
+ he_math: PASS
+-holbenchmark: TIMEOUT
++holbenchmark: PASS
+ holfunctions_intrinsicop: PASS
+ hyperpose_primes: TIMEOUT
+ identity: PASS

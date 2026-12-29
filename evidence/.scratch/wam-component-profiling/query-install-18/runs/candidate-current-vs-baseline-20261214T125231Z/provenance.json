@@ -1,0 +1,13 @@
+{
+  "utc": "2026-12-14T13:00:06Z",
+  "baseline_bin": ".scratch/wam-component-profiling/query-install-18/bin/baseline-mork-metta",
+  "baseline_sha256": "8a3efebe3a5eb1c7ff9d261d0a0ea57d8fc50c45c4f84168fb2420c24e5549d6",
+  "step2_bin": null,
+  "step2_sha256": null,
+  "candidate_bin": ".scratch/wam-component-profiling/query-install-18/runs/candidate-current-vs-baseline-20261214T125231Z/candidate-mork-metta",
+  "candidate_sha256": "3a30ab62302af7ab637bfe640290423f5f6ecca16f4e348bca2f8d0ddf2d0d2d",
+  "blocks": 10,
+  "warmups": 1,
+  "affinity": 0,
+  "governor": "powersave"
+}

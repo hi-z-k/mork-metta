@@ -1,0 +1,8 @@
+ M src/space/core.rs
+ M src/wam/lower.rs
+ M src/wam/mod.rs
+ M src/wam/mork_space.rs
+ M src/wam/prelude.pl
+ M tests/golden/STATUS-vm.md
+ M tests/golden/STATUS-wam.md
+ M tests/golden_harness.rs

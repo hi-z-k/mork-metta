@@ -1,0 +1,51 @@
+==7== Callgrind, a call-graph generating cache profiler
+==7== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==7== Using Valgrind-3.19.0 and LibVEX; rerun with -h for copyright info
+==7== Command: /history/history-a-binary --wam /bench/inputs/comp_c1_repeated_100q.metta
+==7== 
+==7== For interactive control, run 'callgrind_control -h'.
+vex amd64->IR: unhandled instruction bytes: 0x62 0xD2 0x7D 0x8 0x7A 0xC2 0x31 0xD2 0xC5 0xF1
+vex amd64->IR:   REX=0 REX.W=0 REX.R=0 REX.X=0 REX.B=0
+vex amd64->IR:   VEX=0 VEX.L=0 VEX.nVVVV=0x0 ESC=NONE
+vex amd64->IR:   PFX.66=0 PFX.F2=0 PFX.F3=0
+==7== valgrind: Unrecognised instruction at address 0x7634aa.
+==7==    at 0x7634AA: <indexmap::map::IndexMap<(scryer_prolog::atom_table::Atom, scryer_prolog::parser::ast::Fixity), scryer_prolog::parser::ast::OpDesc, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full (src/control/tag.rs:47)
+==7==    by 0x9B00CF: scryer_prolog::parser::ast::default_op_dir (src/map.rs:451)
+==7==    by 0x89D1CA: <scryer_prolog::machine::config::MachineBuilder>::build (machine_indices.rs:604)
+==7==    by 0x60E702: <mork_metta::wam::Wam>::new (mod.rs:46)
+==7==    by 0x614B82: mork_metta::wam::run_source (mod.rs:418)
+==7==    by 0x56127D: mork_metta::main (main.rs:26)
+==7==    by 0x560CD2: std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> (library/core/src/ops/function.rs:250)
+==7==    by 0x564038: std::rt::lang_start::<()>::{closure#0} (library/std/src/rt.rs:206)
+==7==    by 0xD64576: std::rt::lang_start_internal (function.rs:287)
+==7==    by 0x56217B: main (in /history/history-a-binary)
+==7== Your program just tried to execute an instruction that Valgrind
+==7== did not recognise.  There are two possible reasons for this.
+==7== 1. Your program has a bug and erroneously jumped to a non-code
+==7==    location.  If you are running Memcheck and you just saw a
+==7==    warning about a bad jump, it's probably your program's fault.
+==7== 2. The instruction is legitimate but Valgrind doesn't handle it,
+==7==    i.e. it's Valgrind's fault.  If you think this is the case or
+==7==    you are not sure, please let us know and we'll try to fix it.
+==7== Either way, Valgrind will now raise a SIGILL signal which will
+==7== probably kill your program.
+==7== 
+==7== Process terminating with default action of signal 4 (SIGILL): dumping core
+==7==  Illegal opcode at address 0x7634AA
+==7==    at 0x7634AA: <indexmap::map::IndexMap<(scryer_prolog::atom_table::Atom, scryer_prolog::parser::ast::Fixity), scryer_prolog::parser::ast::OpDesc, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full (src/control/tag.rs:47)
+==7==    by 0x9B00CF: scryer_prolog::parser::ast::default_op_dir (src/map.rs:451)
+==7==    by 0x89D1CA: <scryer_prolog::machine::config::MachineBuilder>::build (machine_indices.rs:604)
+==7==    by 0x60E702: <mork_metta::wam::Wam>::new (mod.rs:46)
+==7==    by 0x614B82: mork_metta::wam::run_source (mod.rs:418)
+==7==    by 0x56127D: mork_metta::main (main.rs:26)
+==7==    by 0x560CD2: std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> (library/core/src/ops/function.rs:250)
+==7==    by 0x564038: std::rt::lang_start::<()>::{closure#0} (library/std/src/rt.rs:206)
+==7==    by 0xD64576: std::rt::lang_start_internal (function.rs:287)
+==7==    by 0x56217B: main (in /history/history-a-binary)
+==7== 
+==7== Events    : Ir
+==7== Collected : 4544392
+==7== 
+==7== I   refs:      4,544,392
+timeout: the monitored command dumped core
+Illegal instruction

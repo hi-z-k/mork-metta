@@ -1,0 +1,8 @@
+holbenchmark-10s	p1	baseline	exit=124	wall=10.036s	cpu=9.996s	rss=312216KiB	TIMEOUT
+holbenchmark-10s	p1	candidate	exit=0	wall=7.809s	cpu=7.776s	rss=369064KiB	PASS
+holbenchmark-10s	p2	candidate	exit=0	wall=7.407s	cpu=7.372s	rss=369040KiB	PASS
+holbenchmark-10s	p2	baseline	exit=124	wall=10.032s	cpu=9.987s	rss=312240KiB	TIMEOUT
+holbenchmark-10s	p3	baseline	exit=124	wall=10.035s	cpu=9.991s	rss=312168KiB	TIMEOUT
+holbenchmark-10s	p3	candidate	exit=0	wall=7.716s	cpu=7.683s	rss=368924KiB	PASS
+holbenchmark-40s	p1	baseline	exit=0	wall=19.312s	cpu=19.236s	rss=447636KiB	PASS
+holbenchmark-40s	p1	candidate	exit=0	wall=9.649s	cpu=9.488s	rss=368724KiB	PASS

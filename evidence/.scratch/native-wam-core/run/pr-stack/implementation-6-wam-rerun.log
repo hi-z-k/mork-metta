@@ -1,0 +1,467 @@
+herdr-heavy: another heavy job holds the lock - waiting...
+warning: type `fid_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:10:40
+   |
+10 | pub type PL_engine_t = usize; pub type fid_t = usize; pub type term_t = usize; pub type atom_t = usize; pub type functor_t = usize;
+   |                                        ^^^^^ help: convert the identifier to upper camel case: `FidT`
+   |
+   = note: `#[warn(non_camel_case_types)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: type `term_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:10:64
+   |
+10 | pub type PL_engine_t = usize; pub type fid_t = usize; pub type term_t = usize; pub type atom_t = usize; pub type functor_t = usize;
+   |                                                                ^^^^^^ help: convert the identifier to upper camel case: `TermT`
+
+warning: type `atom_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:10:89
+   |
+10 | pub type PL_engine_t = usize; pub type fid_t = usize; pub type term_t = usize; pub type atom_t = usize; pub type functor_t = usize;
+   |                                                                                         ^^^^^^ help: convert the identifier to upper camel case: `AtomT`
+
+warning: type `functor_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:10:114
+   |
+10 | pub type PL_engine_t = usize; pub type fid_t = usize; pub type term_t = usize; pub type atom_t = usize; pub type functor_t = usize;
+   |                                                                                                                  ^^^^^^^^^ help: convert the identifier to upper camel case: `FunctorT`
+
+warning: type `predicate_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:12:37
+   |
+12 | pub type module_t = usize; pub type predicate_t = usize; pub type record_t = usize; pub type qid_t = usize;
+   |                                     ^^^^^^^^^^^ help: convert the identifier to upper camel case: `PredicateT`
+
+warning: type `record_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:12:67
+   |
+12 | pub type module_t = usize; pub type predicate_t = usize; pub type record_t = usize; pub type qid_t = usize;
+   |                                                                   ^^^^^^^^ help: convert the identifier to upper camel case: `RecordT`
+
+warning: type `qid_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:12:94
+   |
+12 | pub type module_t = usize; pub type predicate_t = usize; pub type record_t = usize; pub type qid_t = usize;
+   |                                                                                              ^^^^^ help: convert the identifier to upper camel case: `QidT`
+
+warning: unused import: `pyo3::types::PyStringMethods`
+   --> src/eval/python.rs:292:13
+    |
+292 |         use pyo3::types::PyStringMethods;
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unnecessary parentheses around function argument
+   --> src/space/core.rs:416:34
+    |
+416 |             Ok::<(bool), String>((removed))
+    |                                  ^       ^
+    |
+    = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default
+help: remove these parentheses
+    |
+416 -             Ok::<(bool), String>((removed))
+416 +             Ok::<(bool), String>(removed)
+    |
+
+warning: unnecessary parentheses around type
+   --> src/space/core.rs:416:18
+    |
+416 |             Ok::<(bool), String>((removed))
+    |                  ^    ^
+    |
+help: remove these parentheses
+    |
+416 -             Ok::<(bool), String>((removed))
+416 +             Ok::<bool, String>((removed))
+    |
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:29:7
+   |
+29 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, `wam`, and `wam-markup`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:46:7
+   |
+46 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, `wam`, and `wam-markup`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:52:7
+   |
+52 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, `wam`, and `wam-markup`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:58:7
+   |
+58 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, `wam`, and `wam-markup`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:66:7
+   |
+66 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, `wam`, and `wam-markup`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:399:13
+    |
+399 |         val.into_py(py).into_bound(py)
+    |             ^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:401:13
+    |
+401 |         val.into_py(py).into_bound(py)
+    |             ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:421:28
+    |
+421 |                     Ok(val.into_py(py).into_bound(py))
+    |                            ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:423:27
+    |
+423 |                     Ok(is.into_py(py).into_bound(py))
+    |                           ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:429:28
+    |
+429 |                     Ok(val.into_py(py).into_bound(py))
+    |                            ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:431:27
+    |
+431 |                     Ok(ds.into_py(py).into_bound(py))
+    |                           ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:495:28
+    |
+495 |                     Ok(val.into_py(py).into_bound(py))
+    |                            ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:497:27
+    |
+497 |                     Ok(is.into_py(py).into_bound(py))
+    |                           ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:503:28
+    |
+503 |                     Ok(val.into_py(py).into_bound(py))
+    |                            ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:505:27
+    |
+505 |                     Ok(ds.into_py(py).into_bound(py))
+    |                           ^^^^^^^
+
+warning: unused import: `pyo3::types::PyAnyMethods`
+   --> src/eval/python.rs:476:9
+    |
+476 |     use pyo3::types::PyAnyMethods;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: irrefutable `if let` pattern
+   --> src/builtins/collections.rs:566:24
+    |
+566 |                     if let FunctionKind::Native { func } = &function.kind {
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this pattern will always match, so the `if let` is useless
+    = help: consider replacing the `if let` with a `let`
+    = note: `#[warn(irrefutable_let_patterns)]` on by default
+
+warning: irrefutable `if let` pattern
+   --> src/builtins/collections.rs:696:24
+    |
+696 |                     if let FunctionKind::Native { func } = &function.kind {
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this pattern will always match, so the `if let` is useless
+    = help: consider replacing the `if let` with a `let`
+
+warning: variable does not need to be mutable
+   --> src/builtins/collections.rs:607:25
+    |
+607 |                     let mut old_arg_exprs: Vec<Expr> = old_args
+    |                         ----^^^^^^^^^^^^^
+    |                         |
+    |                         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/builtins/collections.rs:731:25
+    |
+731 |                     let mut old_arg_exprs: Vec<Expr> = old_args
+    |                         ----^^^^^^^^^^^^^
+    |                         |
+    |                         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/eval/machine/vm/run.rs:756:41
+    |
+756 | ...                   let mut sub_locals = state.locals.clone();
+    |                           ----^^^^^^^^^^
+    |                           |
+    |                           help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/eval/machine/vm/run.rs:1111:33
+     |
+1111 | ...                   let mut results = Vec::new();
+     |                           ----^^^^^^^
+     |                           |
+     |                           help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/eval/machine/vm/run.rs:1966:33
+     |
+1966 | ...                   let mut r = *r;
+     |                           ----^
+     |                           |
+     |                           help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/eval/machine/vm/run.rs:3733:13
+     |
+3733 |         let mut budget_ref = budget_for_calls;
+     |             ----^^^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+
+warning: function `lookup_user_clauses_via_space` is never used
+   --> src/eval/forms/query.rs:150:15
+    |
+150 | pub(crate) fn lookup_user_clauses_via_space(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `eval_import` is never used
+  --> src/eval/io.rs:38:15
+   |
+38 | pub(crate) fn eval_import(args: &[Expr], env: &Env, funcs: &FnTable) -> Result<NDet, String> {
+   |               ^^^^^^^^^^^
+
+warning: function `eval_import_rs` is never used
+   --> src/eval/io.rs:119:15
+    |
+119 | pub(crate) fn eval_import_rs(_args: &[Expr], _env: &Env, _funcs: &FnTable) -> Result<NDet, String> {
+    |               ^^^^^^^^^^^^^^
+
+warning: struct `VmDepthGuard` is never constructed
+   --> src/eval/machine/vm/run.rs:133:8
+    |
+133 | struct VmDepthGuard;
+    |        ^^^^^^^^^^^^
+
+warning: associated function `enter` is never used
+   --> src/eval/machine/vm/run.rs:135:8
+    |
+134 | impl VmDepthGuard {
+    | ----------------- associated function in this implementation
+135 |     fn enter() -> Self {
+    |        ^^^^^
+
+warning: field `mutex_name` is never read
+    --> src/eval/machine/vm/run.rs:2119:25
+     |
+2118 |                     struct WithMutexResume {
+     |                            --------------- field in this struct
+2119 |                         mutex_name: String,
+     |                         ^^^^^^^^^^
+
+warning: function `try_match_clause` is never used
+  --> src/eval/shared/pattern.rs:16:15
+   |
+16 | pub(crate) fn try_match_clause(
+   |               ^^^^^^^^^^^^^^^^
+
+warning: function `match_clauses` is never used
+   --> src/eval/shared/pattern.rs:158:15
+    |
+158 | pub(crate) fn match_clauses<'c>(
+    |               ^^^^^^^^^^^^^
+
+warning: function `pattern_to_query_sexpr` is never used
+   --> src/space/core.rs:503:4
+    |
+503 | fn pattern_to_query_sexpr(p: &Pattern) -> String {
+    |    ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: variant `Add` is never constructed
+    --> src/wam/mod.rs:1640:5
+     |
+1638 | enum FactInsert {
+     |      ---------- variant in this enum
+1639 |     Put,
+1640 |     Add,
+     |     ^^^
+     |
+     = note: `FactInsert` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: `mork-metta` (lib) generated 43 warnings (run `cargo fix --lib -p mork-metta` to apply 9 suggestions)
+warning: `mork-metta` (lib test) generated 44 warnings (43 duplicates)
+   Compiling mork-metta v0.1.0 (/tmp/mork-wam-06-golden.vROk8h)
+warning: field `0` is never read
+  --> tests/golden_harness.rs:13:10
+   |
+13 |     Fail(String),
+   |     ---- ^^^^^^
+   |     |
+   |     field in this variant
+   |
+   = note: `Outcome` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+   |
+13 -     Fail(String),
+13 +     Fail(()),
+   |
+
+warning: field `0` is never read
+  --> tests/golden_harness.rs:15:11
+   |
+15 |     Crash(String),
+   |     ----- ^^^^^^
+   |     |
+   |     field in this variant
+   |
+   = note: `Outcome` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+   |
+15 -     Crash(String),
+15 +     Crash(()),
+   |
+
+warning: `mork-metta` (test "golden_harness") generated 2 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.27s
+     Running unittests src/lib.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/mork_metta-6f49bc2844be5188)
+/home/hi-z-k/Projects/mork-metta/target/release/deps/mork_metta-6f49bc2844be5188: error while loading shared libraries: libpython3.12.so.1.0: cannot open shared object file: No such file or directory
+error: test failed, to rerun pass `--lib`
+
+Caused by:
+  process didn't exit successfully: `/home/hi-z-k/Projects/mork-metta/target/release/deps/mork_metta-6f49bc2844be5188` (exit status: 127)
+note: test exited abnormally; to see the full output pass --no-capture to the harness.
+     Running tests/golden_harness.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/golden_harness-d5331c76c3f11446)
+/home/hi-z-k/Projects/mork-metta/target/release/deps/golden_harness-d5331c76c3f11446: error while loading shared libraries: libpython3.12.so.1.0: cannot open shared object file: No such file or directory
+error: test failed, to rerun pass `--test golden_harness`
+
+Caused by:
+  process didn't exit successfully: `/home/hi-z-k/Projects/mork-metta/target/release/deps/golden_harness-d5331c76c3f11446` (exit status: 127)
+     Running tests/parser_roundtrip.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/parser_roundtrip-a5995784c155dc01)
+
+running 1 test
+test parser_roundtrip_examples ... FAILED
+
+failures:
+
+---- parser_roundtrip_examples stdout ----
+
+thread 'parser_roundtrip_examples' (612458) panicked at tests/parser_roundtrip.rs:63:5:
+round-trip failures:
+nilbc.metta: first parse failed: expected '(' at start of form, found 'N'
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    parser_roundtrip_examples
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `--test parser_roundtrip`
+     Running tests/python_method_parity.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/python_method_parity-61604aee84f3adeb)
+/home/hi-z-k/Projects/mork-metta/target/release/deps/python_method_parity-61604aee84f3adeb: error while loading shared libraries: libpython3.12.so.1.0: cannot open shared object file: No such file or directory
+error: test failed, to rerun pass `--test python_method_parity`
+
+Caused by:
+  process didn't exit successfully: `/home/hi-z-k/Projects/mork-metta/target/release/deps/python_method_parity-61604aee84f3adeb` (exit status: 127)
+note: test exited abnormally; to see the full output pass --no-capture to the harness.
+     Running tests/wam_bulk_load.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_bulk_load-acdfdb3363840b78)
+/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_bulk_load-acdfdb3363840b78: error while loading shared libraries: libpython3.12.so.1.0: cannot open shared object file: No such file or directory
+error: test failed, to rerun pass `--test wam_bulk_load`
+
+Caused by:
+  process didn't exit successfully: `/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_bulk_load-acdfdb3363840b78` (exit status: 127)
+note: test exited abnormally; to see the full output pass --no-capture to the harness.
+     Running tests/wam_ground_fact_install.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_ground_fact_install-37b8d5969049dec0)
+/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_ground_fact_install-37b8d5969049dec0: error while loading shared libraries: libpython3.12.so.1.0: cannot open shared object file: No such file or directory
+error: test failed, to rerun pass `--test wam_ground_fact_install`
+
+Caused by:
+  process didn't exit successfully: `/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_ground_fact_install-37b8d5969049dec0` (exit status: 127)
+note: test exited abnormally; to see the full output pass --no-capture to the harness.
+     Running tests/wam_install.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_install-d70d31cf6999065a)
+
+running 2 tests
+test installed_unit_fact_succeeds_for_its_value ... ok
+test installed_unit_fact_fails_for_other_value ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/wam_metta.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_metta-030c91c6071e46d0)
+/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_metta-030c91c6071e46d0: error while loading shared libraries: libpython3.12.so.1.0: cannot open shared object file: No such file or directory
+error: test failed, to rerun pass `--test wam_metta`
+
+Caused by:
+  process didn't exit successfully: `/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_metta-030c91c6071e46d0` (exit status: 127)
+note: test exited abnormally; to see the full output pass --no-capture to the harness.
+     Running tests/wam_smoke.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_smoke-1e7a49f309487bfd)
+
+running 2 tests
+test wam_consults_clauses_and_backtracks ... ok
+test wam_runs_arithmetic_query ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/wam_startup_correctness.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_startup_correctness-dd6aa9aa65e5ecd4)
+/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_startup_correctness-dd6aa9aa65e5ecd4: error while loading shared libraries: libpython3.12.so.1.0: cannot open shared object file: No such file or directory
+error: test failed, to rerun pass `--test wam_startup_correctness`
+
+Caused by:
+  process didn't exit successfully: `/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_startup_correctness-dd6aa9aa65e5ecd4` (exit status: 127)
+note: test exited abnormally; to see the full output pass --no-capture to the harness.
+error: 8 targets failed:
+    `--lib`
+    `--test golden_harness`
+    `--test parser_roundtrip`
+    `--test python_method_parity`
+    `--test wam_bulk_load`
+    `--test wam_ground_fact_install`
+    `--test wam_metta`
+    `--test wam_startup_correctness`

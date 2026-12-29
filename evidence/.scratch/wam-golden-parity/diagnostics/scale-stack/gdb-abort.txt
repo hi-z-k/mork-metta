@@ -1,0 +1,49 @@
+warning: Missing auto-load script at offset 0 in section .debug_gdb_scripts
+of file /home/hi-z-k/Projects/mork-metta/.scratch/wam-golden-parity/diagnostics/baseline-bin.
+Use `info auto-load python-scripts [REGEXP]' to list them.
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.archlinux.org>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/libthread_db.so.1".
+[New Thread 0x7fffbbbff6c0 (LWP 1590950) (id 2)]
+[New Thread 0x7fffbb9fe6c0 (LWP 1590951) (id 3)]
+[New Thread 0x7fffbb1ff6c0 (LWP 1590952) (id 4)]
+[New Thread 0x7fffba9ff6c0 (LWP 1590953) (id 5)]
+
+Thread 1 "baseline-bin" received signal SIGSEGV, Segmentation fault.
+0x0000555556155c7d in malloc_mutex_trylock_final (mutex=0x7ffff70147c8) at include/jemalloc/internal/mutex.h:157
+157		return MALLOC_MUTEX_TRYLOCK(mutex);
+#0  0x0000555556155c7d in malloc_mutex_trylock_final (mutex=0x7ffff70147c8) at include/jemalloc/internal/mutex.h:157
+#1  malloc_mutex_lock (tsdn=<optimized out>, mutex=0x7ffff70147c8) at include/jemalloc/internal/mutex.h:216
+#2  tcache_bin_flush_impl (tsd=<optimized out>, tcache=<optimized out>, cache_bin=<optimized out>, binind=<optimized out>, ptrs=0x7fffff7ff560, nflush=100, small=true) at src/tcache.c:376
+#3  tcache_bin_flush_bottom (tsd=0x7ffff7014808, tcache=<optimized out>, cache_bin=<optimized out>, binind=<optimized out>, rem=<optimized out>, small=true) at src/tcache.c:519
+#4  _rjem_je_tcache_bin_flush_small (tsd=tsd@entry=0x7ffff7e13818, tcache=<optimized out>, cache_bin=<optimized out>, binind=<optimized out>, rem=<optimized out>) at src/tcache.c:529
+#5  0x0000555556113db4 in tcache_dalloc_small (tsd=<optimized out>, tcache=<optimized out>, ptr=<optimized out>, binind=<optimized out>, slow_path=<optimized out>) at include/jemalloc/internal/tcache_inlines.h:157
+#6  arena_sdalloc (tsdn=<optimized out>, ptr=<optimized out>, size=<optimized out>, tcache=<optimized out>, caller_alloc_ctx=<optimized out>, slow_path=<optimized out>) at include/jemalloc/internal/arena_inlines_b.h:418
+#7  isdalloct (tsdn=<optimized out>, ptr=<optimized out>, size=<optimized out>, tcache=<optimized out>, alloc_ctx=<optimized out>, slow_path=<optimized out>) at include/jemalloc/internal/jemalloc_internal_inlines_c.h:133
+#8  isfree (tsd=<optimized out>, ptr=<optimized out>, usize=<optimized out>, tcache=<optimized out>, slow_path=<optimized out>) at src/jemalloc.c:2988
+#9  _rjem_je_sdallocx_default (ptr=0x7fff9a8d65f0, size=<optimized out>, flags=<optimized out>) at src/jemalloc.c:3928
+#10 0x0000555555b0707b in alloc::alloc::dealloc_nonnull (ptr=..., layout=...) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/alloc.rs:128
+#11 alloc::alloc::Global::deallocate_impl_runtime (ptr=..., layout=...) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/alloc.rs:229
+#12 alloc::alloc::Global::deallocate_impl (ptr=..., layout=..., self=<optimized out>) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/alloc.rs:344
+#13 alloc::alloc::{impl#1}::deallocate (ptr=..., layout=..., self=<optimized out>) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/alloc.rs:462
+#14 alloc::boxed::{impl#10}::drop<wam_core::parser::ast::Term, alloc::alloc::Global> (self=<optimized out>) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/boxed.rs:2000
+#15 core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#16 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#17 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#18 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#19 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#20 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#21 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#22 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#23 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#24 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#25 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#26 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#27 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#28 core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+#29 0x0000555555b07087 in core::ptr::drop_glue<alloc::boxed::Box<wam_core::parser::ast::Term, alloc::alloc::Global>> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823

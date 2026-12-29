@@ -1,0 +1,320 @@
+diff -ruN '--exclude=target' '--exclude=.git' .scratch/wam-component-profiling/phase-instrumentation/src-eec065f-plain/src/wam/mod.rs .scratch/wam-component-profiling/startup-16/src-eec065f-cand/src/wam/mod.rs
+--- .scratch/wam-component-profiling/phase-instrumentation/src-eec065f-plain/src/wam/mod.rs	2026-12-08 16:45:05.000000000 +0300
++++ .scratch/wam-component-profiling/startup-16/src-eec065f-cand/src/wam/mod.rs	2026-12-17 00:09:23.380448188 +0300
+@@ -35,6 +35,9 @@
+     }
+ }
+ 
++/// Minimal `$toplevel` module for embedded MeTTa execution, omitting REPL/format/files/os.
++const EMBEDDED_TOPLEVEL: &str = ":- module('$toplevel', []).\n";
++
+ /// A MeTTa program running on an embedded WAM-Core machine.
+ pub struct Wam {
+     machine: Machine,
+@@ -43,6 +46,7 @@
+     dynamic: Vec<(String, usize)>,
+     queries: usize,
+     clp: bool,
++    os: bool,
+     sigs: lower::Sigs,
+     imported_prolog_funcs: HashSet<String>,
+     dynamic_prolog_imports: bool,
+@@ -55,16 +59,15 @@
+     /// Creates an empty WAM-backed MeTTa machine.
+     #[must_use]
+     pub fn new() -> Self {
+-        let mut machine = MachineBuilder::default().build();
++        let mut machine = MachineBuilder::default()
++            .with_toplevel(EMBEDDED_TOPLEVEL)
++            .build();
+         machine.set_space_hooks(MorkHooks::default());
+         machine.set_host_call_hooks(PyHostHooks::default());
+-        // `append/3` and friends are used by lowered `collapse`.
++        // `append/3` and friends are used by lowered `collapse` and `prelude.pl`.
+         for answer in machine.run_query("use_module(library(lists)).") {
+             drop(answer);
+         }
+-        for answer in machine.run_query("use_module(library(os)).") {
+-            drop(answer);
+-        }
+         machine.consult_module_string("user", include_str!("prelude.pl"));
+         Self {
+             machine,
+@@ -72,6 +75,7 @@
+             dynamic: Vec::new(),
+             queries: 0,
+             clp: false,
++            os: false,
+             sigs: HashMap::new(),
+             imported_prolog_funcs: HashSet::new(),
+             dynamic_prolog_imports: false,
+@@ -81,6 +85,15 @@
+         }
+     }
+ 
++    fn ensure_os(&mut self) {
++        if !self.os {
++            self.os = true;
++            for answer in self.machine.run_query("use_module(library(os)).") {
++                drop(answer);
++            }
++        }
++    }
++
+     fn lowerer<'a>(&'a self, defs: &'a HashMap<String, Vec<usize>>) -> Lowerer<'a> {
+         Lowerer::new(defs)
+             .with_sigs(&self.sigs)
+@@ -111,9 +124,11 @@
+             collect_metta_imports(e, &mut import_targets);
+         }
+         self.preload_imports(&import_targets, current_dir)?;
++        let mut needs_os = false;
+         for form in &forms {
+             match form {
+                 TopForm::Runnable(e) => {
++                    needs_os |= expr_needs_os(e);
+                     collect_literal_op_names(
+                         e,
+                         "import_prolog_function",
+@@ -123,11 +138,15 @@
+                     collect_literal_op_names(e, "add-translator-rule!", &mut self.translator_rules);
+                 }
+                 TopForm::Definition(e) => {
++                    needs_os |= expr_needs_os(e);
+                     self.dynamic_prolog_imports |= has_nonliteral_import_prolog_function(e);
+                     collect_literal_op_names(e, "add-translator-rule!", &mut self.translator_rules);
+                 }
+             }
+         }
++        if needs_os {
++            self.ensure_os();
++        }
+         for form in &forms {
+             if let TopForm::Definition(Expr::List(p)) = form
+                 && let [Expr::Symbol(c), Expr::Symbol(name), Expr::List(t)] = &p[..]
+@@ -307,6 +326,15 @@
+         let mut import_targets = Vec::new();
+         collect_metta_imports(e, &mut import_targets);
+         self.preload_imports(&import_targets, Path::new("."))?;
++        if expr_needs_os(e) {
++            self.ensure_os();
++        }
++        if !self.clp && expr_needs_clp(e) {
++            self.clp = true;
++            for answer in self.machine.run_query("use_module(library(clpz)).") {
++                drop(answer);
++            }
++        }
+         collect_literal_op_names(e, "import_prolog_function", &mut self.imported_prolog_funcs);
+         self.dynamic_prolog_imports |= has_nonliteral_import_prolog_function(e);
+         collect_literal_op_names(e, "add-translator-rule!", &mut self.translator_rules);
+@@ -611,6 +639,35 @@
+     items.iter().any(has_nonliteral_import_prolog_function)
+ }
+ 
++/// True if `e` contains Prolog bridge or `os:` references that may invoke `library(os)`.
++fn expr_needs_os(e: &Expr) -> bool {
++    match e {
++        Expr::Symbol(s) => {
++            matches!(
++                s.as_str(),
++                "callPredicate"
++                    | "succeedsPredicate"
++                    | "assertzPredicate"
++                    | "retractPredicate"
++                    | "translatePredicate"
++                    | "import_prolog_function"
++            ) || s.starts_with("os:")
++        }
++        Expr::Str(s) => s.starts_with("os:"),
++        Expr::List(items) => items.iter().any(expr_needs_os),
++        Expr::Number(_) => false,
++    }
++}
++
++/// True if `e` contains `#+` (CLP(Z) operator).
++fn expr_needs_clp(e: &Expr) -> bool {
++    match e {
++        Expr::Symbol(s) => s.contains("#+"),
++        Expr::List(items) => items.iter().any(expr_needs_clp),
++        Expr::Str(_) | Expr::Number(_) => false,
++    }
++}
++
+ /// True for `(= ..)` forms. Other top-level forms (types, facts) are handled by later tickets.
+ fn is_equation(e: &Expr) -> bool {
+     matches!(e, Expr::List(p) if matches!(p.first(), Some(Expr::Symbol(s)) if s == "="))
+diff -ruN '--exclude=target' '--exclude=.git' .scratch/wam-component-profiling/phase-instrumentation/src-eec065f-plain/src/wam/mork_space.rs .scratch/wam-component-profiling/startup-16/src-eec065f-cand/src/wam/mork_space.rs
+--- .scratch/wam-component-profiling/phase-instrumentation/src-eec065f-plain/src/wam/mork_space.rs	2026-12-08 16:45:05.000000000 +0300
++++ .scratch/wam-component-profiling/startup-16/src-eec065f-cand/src/wam/mork_space.rs	2026-12-17 00:09:23.385448192 +0300
+@@ -53,7 +53,10 @@
+     match term {
+         Term::Var(name) => Ok(Expr::Symbol(format!("${name}"))),
+         Term::List(items) => {
+-            let items = items.iter().map(space_expr).collect::<Result<Vec<_>, _>>()?;
++            let items = items
++                .iter()
++                .map(space_expr)
++                .collect::<Result<Vec<_>, _>>()?;
+             Ok(Expr::List(items.into()))
+         }
+         // DEC and STR keep their special host-term representation via back().
+diff -ruN '--exclude=target' '--exclude=.git' .scratch/wam-component-profiling/phase-instrumentation/src-eec065f-plain/src/wam/prelude.pl .scratch/wam-component-profiling/startup-16/src-eec065f-cand/src/wam/prelude.pl
+--- .scratch/wam-component-profiling/phase-instrumentation/src-eec065f-plain/src/wam/prelude.pl	2026-12-08 16:45:05.000000000 +0300
++++ .scratch/wam-component-profiling/startup-16/src-eec065f-cand/src/wam/prelude.pl	2026-12-16 23:17:59.983345886 +0300
+@@ -1,5 +1,3 @@
+-:- use_module(library(charsio)).
+-:- use_module(library(between)).
+ :- use_module(library(iso_ext)).
+ % MeTTa prelude: Prolog helpers loaded once by Wam::new.
+ 
+diff -ruN '--exclude=target' '--exclude=.git' .scratch/wam-component-profiling/phase-instrumentation/src-eec065f-plain/tests/wam_startup_correctness.rs .scratch/wam-component-profiling/startup-16/src-eec065f-cand/tests/wam_startup_correctness.rs
+--- .scratch/wam-component-profiling/phase-instrumentation/src-eec065f-plain/tests/wam_startup_correctness.rs	1970-01-01 03:00:00.000000000 +0300
++++ .scratch/wam-component-profiling/startup-16/src-eec065f-cand/tests/wam_startup_correctness.rs	2026-12-17 00:09:23.396448201 +0300
+@@ -0,0 +1,146 @@
++#![cfg(feature = "wam")]
++
++use mork_metta::parser::{TopForm, parse_forms};
++use mork_metta::wam::{Wam, run_source};
++
++fn eval_one(wam: &mut Wam, src: &str) -> Vec<String> {
++    let forms = parse_forms(src).unwrap();
++    let TopForm::Runnable(expr) = &forms[0] else {
++        panic!("expected runnable form in {src}");
++    };
++    wam.eval(expr)
++        .unwrap()
++        .iter()
++        .map(mork_metta::wam::show)
++        .collect()
++}
++
++#[test]
++fn empty_source_and_constant_first_second_queries() {
++    assert_eq!(run_source("").unwrap(), Vec::<String>::new());
++
++    let mut wam = Wam::new();
++    wam.load("").unwrap();
++    assert_eq!(eval_one(&mut wam, "!(quote 42)"), vec!["42"]);
++    assert_eq!(eval_one(&mut wam, "!(+ 1 2)"), vec!["3"]);
++
++    assert_eq!(
++        run_source("!(quote 42)\n!(+ 1 2)\n!(quote hello)").unwrap(),
++        vec!["[42]", "[3]", "[hello]"]
++    );
++}
++
++#[test]
++fn collapse_and_hyperpose_work_without_default_toplevel() {
++    let src = "\
++        (item a)\n\
++        (item b)\n\
++        !(collapse (superpose (1 2 3)))\n\
++        !(collapse (match &self (item $x) $x))\n\
++        !(collapse (hyperpose ((+ 1 2) (+ 3 4))))";
++    let lines = run_source(src).unwrap();
++    assert_eq!(lines[0], "[(1 2 3)]");
++    assert!(
++        lines[1].contains('a') && lines[1].contains('b'),
++        "{}",
++        lines[1]
++    );
++    assert!(
++        lines[2].contains('3') && lines[2].contains('7'),
++        "{}",
++        lines[2]
++    );
++}
++
++#[test]
++fn imports_and_lazy_os_work() {
++    let zar_src = include_str!("../examples/prolog_lib_zar.metta");
++    assert_eq!(
++        run_source(zar_src).unwrap(),
++        vec!["[True]", "[True, True]", "[true]"]
++    );
++
++    // Direct eval of callPredicate/succeedsPredicate with os:argv and imported argv works on a fresh Wam.
++    let mut wam = Wam::new();
++    assert_eq!(
++        eval_one(&mut wam, "!(succeedsPredicate (: os (argv $_)))"),
++        vec!["True"]
++    );
++    assert_eq!(
++        eval_one(&mut wam, "!(succeedsPredicate (argv $_))"),
++        vec!["True"]
++    );
++
++    // Explicit Prolog library imports still work on demand when requested.
++    assert_eq!(
++        eval_one(
++            &mut wam,
++            "!(progn (callPredicate (use_module (library between))) (succeedsPredicate (between 1 3 2)))"
++        ),
++        vec!["True"]
++    );
++}
++
++#[test]
++fn clp_works_with_embedded_toplevel() {
++    let src = "\
++        (= (add3 $x) (#+ $x 3))\n\
++        !(add3 4)\n\
++        !(let 5 (#+ $x 3) $x)";
++    assert_eq!(run_source(src).unwrap(), vec!["[7]", "[2]"]);
++
++    let mut wam = Wam::new();
++    assert_eq!(eval_one(&mut wam, "!(#+ 10 20)"), vec!["30"]);
++}
++
++#[test]
++fn bad_sources_fail_cleanly_without_panic() {
++    assert!(run_source("!(+ 1").is_err());
++    assert!(run_source("!(add-atom bogus (x 1))").is_err());
++    assert!(run_source("!(import! &self \"lib/does_not_exist_xyz.metta\")").is_err());
++    assert!(run_source("!(callPredicate 123)").is_err());
++
++    let mut wam = Wam::new();
++    assert!(wam.load("(= (ok) 7)").is_ok());
++    assert!(wam.load("!(").is_err());
++    assert_eq!(eval_one(&mut wam, "!(ok)"), vec!["7"]);
++}
++
++#[test]
++fn two_machines_are_isolated() {
++    let mut m1 = Wam::new();
++    let mut m2 = Wam::new();
++
++    m1.load("(only-a 1)\n(= (fn-a) 11)\n!(bind! &state_x (new-state 100))")
++        .unwrap();
++    let forms_bind = parse_forms("!(bind! &state_x (new-state 100))").unwrap();
++    if let TopForm::Runnable(e) = &forms_bind[0] {
++        m1.eval(e).unwrap();
++    }
++
++    assert_eq!(
++        eval_one(&mut m1, "!(collapse (match &self (only-a $x) $x))"),
++        vec!["(1)"]
++    );
++    assert_eq!(eval_one(&mut m1, "!(fn-a)"), vec!["11"]);
++
++    // m2 must not see m1's space atoms, definitions, or bound state.
++    assert_eq!(
++        eval_one(&mut m2, "!(collapse (match &self (only-a $x) $x))"),
++        vec!["()"]
++    );
++    assert_eq!(eval_one(&mut m2, "!(fn-a)"), vec!["(fn-a)"]);
++    assert_eq!(
++        eval_one(&mut m2, "!(collapse (get-state &state_x))"),
++        vec!["()"]
++    );
++
++    // Mutating m2 must not leak back to m1.
++    m2.load("(only-b 2)\n(= (fn-a) 22)").unwrap();
++    assert_eq!(eval_one(&mut m1, "!(fn-a)"), vec!["11"]);
++    assert_eq!(
++        eval_one(&mut m1, "!(collapse (match &self (only-b $x) $x))"),
++        vec!["()"]
++    );
++    assert_eq!(eval_one(&mut m2, "!(fn-a)"), vec!["22"]);
++}

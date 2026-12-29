@@ -1,0 +1,6 @@
+facts_only_20000: stackfix=0.9839s direct=0.2412s vm=0.0413s | sf/direct=4.078x [4.021, 4.138] | vm/direct=0.171x [0.168, 0.181]
+join_none_20000: stackfix=1.9800s direct=1.2406s vm=0.1440s | sf/direct=1.596x [1.553, 1.618] | vm/direct=0.116x [0.113, 0.118]
+broad_match_20000: stackfix=1.0958s direct=0.2921s vm=0.0804s | sf/direct=3.752x [3.688, 3.823] | vm/direct=0.275x [0.269, 0.286]
+inc_rule_20000: stackfix=0.9631s direct=0.2966s vm=0.2133s | sf/direct=3.247x [3.162, 3.298] | vm/direct=0.719x [0.699, 0.735]
+mixed_control_5000: stackfix=0.5280s direct=0.2275s vm=0.0217s | sf/direct=2.321x [2.269, 2.395] | vm/direct=SKIP(non-equiv)
+Wrote artifacts to .scratch/wam-core-clean-verify-20261217/bench-d0d6184

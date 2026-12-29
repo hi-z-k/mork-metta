@@ -1,0 +1,103 @@
+{
+  "pinned_app_commit": "cc8207d99963e7df27ca7601e67c9ee8a59efa97",
+  "pinned_core_commit": "82d2901fbfd72a4cdb905237edfa822bfff82127",
+  "work_dir": "/tmp/t21-bench-work",
+  "patch_sha256": {
+    "a_only-app-vs-cc8207d.patch": "643ec53f7c05b3ae3e2c407ec24d79f953c54d07291b085ce2eb34a25257cbf9",
+    "a_only-core-vs-82d2901.patch": "39a4493ff69baaf2a0ad4fe46ffa8355f01a782233a12821a9da45380517f6c3",
+    "a_plus_b-app-vs-cc8207d.patch": "e9b880bfb380d7edf508147652e23ca48cef8356b6adb9bc6d74850b6d125971",
+    "a_plus_b-core-vs-82d2901.patch": "20680a4cf0814f5a273334ab42358e77d61406bdc5bce260e5b973c2302bc4f1",
+    "b_only-app-vs-cc8207d.patch": "c346c687cd0e88f11d560efaa4c9f8a122ef75fd4aaf589a4368da0d515c6a40",
+    "b_only-core-vs-82d2901.patch": "02ea778d002a690df65dab68c50ec12109f5667f4fea32abbd23e3630b6b1c11",
+    "baseline-app-vs-cc8207d.patch": "f843ad45df14e820ac28abb307662252b0763a9f2783e904c6742c2b300b661e",
+    "baseline-core-vs-82d2901.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "saved_ticket21_patch_sha256": {
+    "peano-core-combined-a-plus-b.patch": "d93ebcc8de788b056f399fe3c78b8c765281854c353c560e9948801fed76f7b6",
+    "peano-core-stage-a-only.patch": "ade6ec6c5e43988c80edba1dd16cb984298967a13e2f2df745c83813e2af5b78",
+    "peano-integration-baseline-vs-cc8207d.patch": "91da1e646ec6a51aeaba5a59d0a37206fb4715b7eabc453ea2e7d9b02d7d3ecb",
+    "peano-integration-stage-a.patch": "79341ac9e9184ae3a831bedcb9d5d86ca870434dd83dc47578f203fe1bc89d47",
+    "stage-b-writer-peano-core.patch": "977611063533d5087b0354757c234cb1a708b3328e8099cea7d91246ed808567"
+  },
+  "configs": {
+    "baseline": {
+      "app_tree_digest": "01aeb8572999163e03bfc0cb4f9e3e3b91227236e5b6eac1eca55d371ef95d3b",
+      "core_tree_digest": "870de654e5f3fff806d7f71b7a00e12167ee67f0e891d3133bfd9049fe9eb947",
+      "app_file_count": 357,
+      "core_file_count": 450,
+      "app_changed_vs_cc8207d": {
+        "Cargo.lock": "9aa379848b95315cf782c1b8a5300c39bf90d8650945d8d12a7bcf45a1c79e59",
+        "Cargo.toml": "ccb9118dbf33d446a5121fe27948353355a65b63f2ae9d094231364f7accda35"
+      },
+      "core_changed_vs_82d2901": {}
+    },
+    "a_only": {
+      "app_tree_digest": "481e3808d0fa0ccce4d1e3447b060aa9ac02bae780747ff77d68253450d736bb",
+      "core_tree_digest": "3f3ac61bd190c4bf9b9d6160124de4b761a2fa9ca84a4410de686a5ec3d58493",
+      "app_file_count": 357,
+      "core_file_count": 450,
+      "app_changed_vs_cc8207d": {
+        "Cargo.lock": "9aa379848b95315cf782c1b8a5300c39bf90d8650945d8d12a7bcf45a1c79e59",
+        "Cargo.toml": "ccb9118dbf33d446a5121fe27948353355a65b63f2ae9d094231364f7accda35",
+        "src/space/core.rs": "835f83852eb3867ca316b0a7728747c43c29cee44c9fc13aeb92ccb283655e0e",
+        "src/wam/lower.rs": "abb5bff72f1fdb51d1634b2f922ad14ca78700a30b9afd96bea24ad80bef100e",
+        "src/wam/mod.rs": "7a4af80a9e22b55ab528841dfc35da40663cd1247186024ffe3fc532986a272e",
+        "src/wam/mork_space.rs": "c8709f778d48ba5b6c54d66a171284508533904b53242f15831754196f6b2753",
+        "src/wam/prelude.pl": "c4fb0a31627cd119bfc63218d4c293d30ae85155e2874f8a379fc9d4c9fefff0"
+      },
+      "core_changed_vs_82d2901": {
+        "Cargo.lock": "35ed1919034c224f5543524b3641d701d851f75504c8c716242bb38986eccb25",
+        "build/instructions_template.rs": "f7fa585aabe7a7ace8b818040388d94f598b890a0853701ebff73c86cce2a7f2",
+        "src/instructions.rs": "823137057fe4331d6735b7e353e14f3e7ada8dd04afa96f9c3465ad7c4cb4ab6",
+        "src/machine/dispatch.rs": "fb6939e3bb0520c175d1a6a134e833b15dc09c484c9a62073a2aef1937d98d51",
+        "src/machine/metta_install.rs": "d81d9f2917c245c47e449e867b0dfb9a39c8615a1767b2b71ce2cab1799ef0fa",
+        "src/machine/mod.rs": "349f95085f513081786e33a9b673b14280de53fa703af5bb024af258033338ea",
+        "src/machine/space_hooks.rs": "48ef808731b07a037a33f143050ae0a1767418e1bb37387dfb72430d3a5a5135",
+        "src/machine/system_calls.rs": "c4f700f4abbabf268ed763e701d9eb88086daf2c4d451fa8c50035d8ada99b75",
+        "tests/space_hooks.rs": "9002b1a8d96f62b17bc4b45f04b37dc25397744a52da2068e64a2ce90e2a2118"
+      }
+    },
+    "b_only": {
+      "app_tree_digest": "01aeb8572999163e03bfc0cb4f9e3e3b91227236e5b6eac1eca55d371ef95d3b",
+      "core_tree_digest": "b4f75a186bb4f3349600331c64a9e748af04b34501ee128a0bf641bc3ae2bf34",
+      "app_file_count": 357,
+      "core_file_count": 450,
+      "app_changed_vs_cc8207d": {
+        "Cargo.lock": "9aa379848b95315cf782c1b8a5300c39bf90d8650945d8d12a7bcf45a1c79e59",
+        "Cargo.toml": "ccb9118dbf33d446a5121fe27948353355a65b63f2ae9d094231364f7accda35"
+      },
+      "core_changed_vs_82d2901": {
+        "src/machine/system_calls.rs": "f55c5082c66c7e6809d34dfd482c318989e17266629ab2986f37df275f64a5cf",
+        "src/read.rs": "955e9a4f4a69e447ad7f35a7065827f29dacfe7b2fbfd641f0d447f5fe2a38a1",
+        "tests/space_hooks.rs": "12b6fffb1dba361a5f371ba46a303d40220013d7698cf68622da53b798e00844"
+      }
+    },
+    "a_plus_b": {
+      "app_tree_digest": "481e3808d0fa0ccce4d1e3447b060aa9ac02bae780747ff77d68253450d736bb",
+      "core_tree_digest": "f2fbd620cd3b0a3adcbcd934e13b5a8d521d586135cbfe15092f3a23b1239869",
+      "app_file_count": 357,
+      "core_file_count": 450,
+      "app_changed_vs_cc8207d": {
+        "Cargo.lock": "9aa379848b95315cf782c1b8a5300c39bf90d8650945d8d12a7bcf45a1c79e59",
+        "Cargo.toml": "ccb9118dbf33d446a5121fe27948353355a65b63f2ae9d094231364f7accda35",
+        "src/space/core.rs": "835f83852eb3867ca316b0a7728747c43c29cee44c9fc13aeb92ccb283655e0e",
+        "src/wam/lower.rs": "abb5bff72f1fdb51d1634b2f922ad14ca78700a30b9afd96bea24ad80bef100e",
+        "src/wam/mod.rs": "7a4af80a9e22b55ab528841dfc35da40663cd1247186024ffe3fc532986a272e",
+        "src/wam/mork_space.rs": "c8709f778d48ba5b6c54d66a171284508533904b53242f15831754196f6b2753",
+        "src/wam/prelude.pl": "c4fb0a31627cd119bfc63218d4c293d30ae85155e2874f8a379fc9d4c9fefff0"
+      },
+      "core_changed_vs_82d2901": {
+        "Cargo.lock": "35ed1919034c224f5543524b3641d701d851f75504c8c716242bb38986eccb25",
+        "build/instructions_template.rs": "f7fa585aabe7a7ace8b818040388d94f598b890a0853701ebff73c86cce2a7f2",
+        "src/instructions.rs": "823137057fe4331d6735b7e353e14f3e7ada8dd04afa96f9c3465ad7c4cb4ab6",
+        "src/machine/dispatch.rs": "fb6939e3bb0520c175d1a6a134e833b15dc09c484c9a62073a2aef1937d98d51",
+        "src/machine/metta_install.rs": "d81d9f2917c245c47e449e867b0dfb9a39c8615a1767b2b71ce2cab1799ef0fa",
+        "src/machine/mod.rs": "349f95085f513081786e33a9b673b14280de53fa703af5bb024af258033338ea",
+        "src/machine/space_hooks.rs": "48ef808731b07a037a33f143050ae0a1767418e1bb37387dfb72430d3a5a5135",
+        "src/machine/system_calls.rs": "ce8c640580903f68a72a9f9c8e2308fd218e0009c6b5eb9759ab802cc96cb754",
+        "src/read.rs": "955e9a4f4a69e447ad7f35a7065827f29dacfe7b2fbfd641f0d447f5fe2a38a1",
+        "tests/space_hooks.rs": "8e190ec76c7209390cf8974bd8665f560d6f018681a899940f4a2ce7b567d6fd"
+      }
+    }
+  }
+}

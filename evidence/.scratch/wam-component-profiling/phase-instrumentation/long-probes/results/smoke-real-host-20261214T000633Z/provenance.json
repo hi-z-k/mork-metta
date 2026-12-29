@@ -1,0 +1,46 @@
+{
+  "backends": [
+    "vm",
+    "wam"
+  ],
+  "cases": [
+    "inc_rule_20000",
+    "join_none_20000",
+    "broad_match_20000"
+  ],
+  "execution_mode": "host",
+  "generated_utc": "2026-12-14T00:08:07Z",
+  "git_rev_pinned": "eec065fe5f473517fd6dd8c9466b2ebdcd11fac1",
+  "hostname": "hi-z-k",
+  "image_ref": null,
+  "image_ref_recorded": "localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f",
+  "instrumented_bin": {
+    "exists": true,
+    "path": ".scratch/wam-component-profiling/phase-instrumentation/target-instrumented-host/release/mork-metta",
+    "sha256": "6a878c9cc0d80c9376eddce0547431a2c43a7a9cf3e4789a7000a1d115c7e013",
+    "size": 275883280
+  },
+  "iterations": 1,
+  "manifest_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/phase-instrumentation/long-probes/manifest.json",
+  "manifest_schema": "wam.phase_long_probes.manifest.v1",
+  "manifest_sha256": "21a7585e72158deb7284daa54c2ad259de80ebd600aac409560a93ef96b1ebab",
+  "oracle_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/phase-instrumentation/long-probes/oracle.json",
+  "oracle_schema": "wam.phase_long_probes.oracle.v1",
+  "oracle_sha256": "8b8b661d90774b66b7221299db1adf61224cced8727f3540d972d32530e84725",
+  "phase_collector_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/phase-instrumentation/scripts/run_phase_matrix.py",
+  "phase_collector_sha256": "024e86a59d71396aa2a68e35857c5b592f7f1bc8de9876c6c3cfc5c84f6f4ab5",
+  "plain_bin": {
+    "exists": true,
+    "path": ".scratch/wam-component-profiling/phase-instrumentation/target-plain-host/release/mork-metta",
+    "sha256": "031ecfa3ad9fc5bdff6e74b839db2ffc6d8641bdb25820865fd9f6bb0d0f61b8",
+    "size": 275617424
+  },
+  "python": "3.14.8 (main, Oct  2 2026, 10:23:31) [GCC 16.2.1 20260810]",
+  "schema": "wam.long_probe_phase_provenance.v1",
+  "script": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/phase-instrumentation/long-probes/run_long_probe_phase.py",
+  "script_sha256": "b260d795e1d615d5d6a84182be134656ff3cb415d4668d58223029284b7bd06c",
+  "taskset_cpu": "0",
+  "timeout_cap_s": 120.0,
+  "uname": "Linux hi-z-k 7.2.15-1-omarchy #1 SMP PREEMPT_DYNAMIC Mon, 02 Nov 2026 10:32:17 +0000 x86_64",
+  "warmups": 0
+}

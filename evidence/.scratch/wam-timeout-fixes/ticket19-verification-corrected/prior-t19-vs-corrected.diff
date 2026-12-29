@@ -1,0 +1,147 @@
+diff -ruN '--exclude=.git' '--exclude=target' '--exclude=target-docker' /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification/work/candidate-src/src/wam/lower.rs /tmp/t19-corr-snap-ce0CMB/src/wam/lower.rs
+--- /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification/work/candidate-src/src/wam/lower.rs	2026-12-07 15:11:00.549096772 +0300
++++ /tmp/t19-corr-snap-ce0CMB/src/wam/lower.rs	2026-12-07 15:56:47.368762673 +0300
+@@ -2668,7 +2668,15 @@
+             let a = self.quoted(atom_e)?;
+             self.drain_deferred(goals);
+             goals.push(unify(out.clone(), Term::List(Vec::new())));
+-            goals.push(Term::Compound("$sp_hadd".into(), vec![atom("&self"), a]));
++            let bind_val = self.fresh();
++            goals.push(if_then_else(
++                Term::Compound("$bind".into(), vec![atom("&self"), bind_val]),
++                Term::Compound(
++                    "space_add_".into(),
++                    vec![atom("&self"), a.clone(), out.clone()],
++                ),
++                Term::Compound("$sp_hadd".into(), vec![atom("&self"), a]),
++            ));
+             return Ok(true);
+         }
+         let sv = self.fresh();
+@@ -3873,8 +3881,16 @@
+                 "expected direct $sp_hadd for {eligible}: {clause:?}"
+             );
+             assert!(
+-                !term_has_functor(&clause, "space_add_"),
+-                "unexpected space_add_ for {eligible}: {clause:?}"
++                term_has_functor(&clause, "$bind"),
++                "expected $bind guard for {eligible}: {clause:?}"
++            );
++            assert!(
++                term_has_functor(&clause, "space_add_"),
++                "expected fallback space_add_ inside $bind guard for {eligible}: {clause:?}"
++            );
++            assert!(
++                term_has_functor(&clause, "->"),
++                "expected if-then-else conditional for {eligible}: {clause:?}"
+             );
+             assert!(aux.is_empty());
+         }
+@@ -3897,6 +3913,10 @@
+                 "unexpected direct $sp_hadd for {fallback}: {clause:?}"
+             );
+             assert!(
++                !term_has_functor(&clause, "$bind"),
++                "unexpected $bind guard for {fallback}: {clause:?}"
++            );
++            assert!(
+                 term_has_functor(&clause, "space_add_")
+                     || term_has_functor(&clause, "space_remove_"),
+                 "expected space_add_/space_remove_ for {fallback}: {clause:?}"
+@@ -3977,6 +3997,96 @@
+             vec!["[15]", "[(dyn-lit 5)]", "[12]", "[7]", "[10]"]
+         );
+     }
++
++    #[test]
++    fn direct_data_write_preserves_bind_self_and_output_constraints() {
++        let bind_self_new_space = "\
++            !(bind! &self (new-space))\
++            !(add-atom &self (fact 1))\
++            !(collapse (match &self (fact $x) $x))";
++        assert_eq!(
++            crate::wam::run_source(bind_self_new_space).unwrap(),
++            vec!["[()]", "[()]", "[(1)]"]
++        );
++
++        let bind_self_alias_other = "\
++            !(bind! &other (new-space))\
++            !(bind! &self &other)\
++            !(add-atom &self (fact 42))\
++            !(collapse (match &other (fact $x) $x))\
++            !(collapse (match &self (fact $x) $x))";
++        assert_eq!(
++            crate::wam::run_source(bind_self_alias_other).unwrap(),
++            vec!["[()]", "[()]", "[()]", "[()]", "[(42)]"]
++        );
++
++        let bind_self_invalid_num = "\
++            !(bind! &self 123)\
++            !(add-atom &self (fact 1))";
++        let err = crate::wam::run_source(bind_self_invalid_num).unwrap_err();
++        assert_eq!(err.0, "expected space reference, got 123");
++
++        let bind_self_mixed = "\
++            !(bind! &self (new-space))\
++            !(add-atom &self (item 1))\
++            !(add-atom &self (= (dyn $x) (+ $x 10)))\
++            !(add-atom &self (vals 99999999999999999999999999 1.5 \"ok\"))\
++            !(collapse (match &self $a $a))\
++            !(dyn 5)";
++        assert_eq!(
++            crate::wam::run_source(bind_self_mixed).unwrap(),
++            vec![
++                "[()]",
++                "[()]",
++                "[()]",
++                "[()]",
++                "[((item 1) (= (dyn $_) (+ $_ 10)) (vals 99999999999999999999999999 1.5 \"ok\"))]",
++                "[(dyn 5)]",
++            ]
++        );
++
++        let output_constraints_unbound = "\
++            (= (put-fact) (add-atom &self (side-effect 1)))\
++            (= (wrap-put) (Pair (add-atom &self (side-effect 2)) ok))\
++            !(succeedsPredicate (quote (put-fact 1)))\
++            !(succeedsPredicate (quote (wrap-put (Pair 1 ok))))\
++            !(collapse (match &self (side-effect $x) $x))\
++            !(succeedsPredicate (quote (put-fact ())))\
++            !(collapse (match &self (side-effect $x) $x))";
++        assert_eq!(
++            crate::wam::run_source(output_constraints_unbound).unwrap(),
++            vec!["[False]", "[False]", "[()]", "[True]", "[(1)]"]
++        );
++
++        let output_constraints_rebound = "\
++            (= (put-fact) (add-atom &self (side-effect 1)))\
++            !(bind! &self (new-space))\
++            !(succeedsPredicate (quote (put-fact 1)))\
++            !(collapse (match &self (side-effect $x) $x))\
++            !(succeedsPredicate (quote (put-fact ())))\
++            !(collapse (match &self (side-effect $x) $x))";
++        assert_eq!(
++            crate::wam::run_source(output_constraints_rebound).unwrap(),
++            vec!["[()]", "[False]", "[()]", "[True]", "[(1)]"]
++        );
++
++        let invalid_bind_constrained_fail = "\
++            (= (put-fact) (add-atom &self (side-effect 1)))\
++            !(bind! &self 123)\
++            !(succeedsPredicate (quote (put-fact 1)))";
++        assert_eq!(
++            crate::wam::run_source(invalid_bind_constrained_fail).unwrap(),
++            vec!["[()]", "[False]"]
++        );
++
++        let invalid_bind_constrained_ok = "\
++            (= (put-fact) (add-atom &self (side-effect 1)))\
++            !(bind! &self 123)\
++            !(succeedsPredicate (quote (put-fact 1)))\
++            !(succeedsPredicate (quote (put-fact ())))";
++        let err = crate::wam::run_source(invalid_bind_constrained_ok).unwrap_err();
++        assert_eq!(err.0, "expected space reference, got 123");
++    }
+ }
+ 
+ /// True when `e`, lowered as quoted space data, can never unify with a rule `(= (f ..) body)`.

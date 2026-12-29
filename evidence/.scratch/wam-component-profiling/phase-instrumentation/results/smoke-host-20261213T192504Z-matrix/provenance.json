@@ -1,0 +1,97 @@
+{
+  "cgroup": {
+    "cgroup_self": "0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-t3code.slice/app-t3code-agents.slice/app-t3code-agents-7d7991a4d941.slice/t3code-opencode-fd596efb.scope",
+    "cpu_max": null,
+    "cpuset_effective": "0-7",
+    "memory_max": null
+  },
+  "cpu": {
+    "governor_cpu0": "powersave",
+    "logical_cpus": 8,
+    "model": "11th Gen Intel(R) Core(TM) i5-1145G7 @ 2.60GHz"
+  },
+  "ended": "2026-12-13T19:33:23Z",
+  "git_rev": "eec065fe5f473517fd6dd8c9466b2ebdcd11fac1",
+  "goldens": {
+    "vm::def_only_10": {
+      "exit_code": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    "vm::empty": {
+      "exit_code": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    "vm::one_runnable_const": {
+      "exit_code": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2",
+      "timed_out": false
+    },
+    "vm::ten_distinct_runnables": {
+      "exit_code": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "bf794518e35d7f1ce3a50b3058c4191bb9401e568fc645d77e10b0f404cf1f22",
+      "timed_out": false
+    },
+    "wam::def_only_10": {
+      "exit_code": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    "wam::empty": {
+      "exit_code": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    "wam::one_runnable_const": {
+      "exit_code": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "b130d086e945005dccde9902a4f20b8c7c70a680a2d019523a5102dd7d031dfa",
+      "timed_out": false
+    },
+    "wam::ten_distinct_runnables": {
+      "exit_code": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "0fbfb7eddba933ec642cf1735ea20fecfbaaaede4eef074ba3ffa0f270c2d5fb",
+      "timed_out": false
+    }
+  },
+  "image": "localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f",
+  "instrumented_bin": ".scratch/wam-component-profiling/phase-instrumentation/target-instrumented-host/release/mork-metta",
+  "instrumented_bin_sha256": "f5e90a12749e9d389147aad8b21c771748d963d2ce074cf38997a9f7f6b8ce49",
+  "iterations": 5,
+  "loadavg_end": {
+    "load1": 1.7314453125,
+    "load15": 3.06396484375,
+    "load5": 2.42578125
+  },
+  "loadavg_start": {
+    "load1": 1.537109375,
+    "load15": 3.08203125,
+    "load5": 2.4384765625
+  },
+  "meminfo_end": {
+    "MemAvailable": "5010032 kB",
+    "MemTotal": "15844324 kB",
+    "SwapFree": "23035032 kB"
+  },
+  "meminfo_start": {
+    "MemAvailable": "4911716 kB",
+    "MemTotal": "15844324 kB",
+    "SwapFree": "23035852 kB"
+  },
+  "plain_bin": ".scratch/wam-component-profiling/phase-instrumentation/target-plain-host/release/mork-metta",
+  "plain_bin_sha256": "031ecfa3ad9fc5bdff6e74b839db2ffc6d8641bdb25820865fd9f6bb0d0f61b8",
+  "run_id": "20261213T193302Z",
+  "smoke": false,
+  "started": "2026-12-13T19:33:02Z",
+  "taskset_cpu": "0",
+  "timeout_cap_s": 30.0,
+  "warmups": 1
+}

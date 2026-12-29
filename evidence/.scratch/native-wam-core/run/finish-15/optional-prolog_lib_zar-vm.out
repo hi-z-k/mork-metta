@@ -1,0 +1,26 @@
+true
+true
+
+======================== PROFILE SUMMARY ========================
+Function                       Calls      Total Time   Self Time    VMem Growth (Bytes)
+---------------------------------------------------------------------------------------
+callPredicate                  1          50.931189ms  50.931189ms  0                 
+Opcode::ImportFile             1          902.746µs    902.746µs    0                 
+Test                           1          106.616µs    106.616µs    0                 
+import_prolog_function         2          100.723µs    100.723µs    0                 
+Opcode::Call                   5          217.411µs    99.367µs     0                 
+Opcode::Const                  9          35.423µs     35.423µs     0                 
+import_prolog_functions_from_file_pred 4          34.17µs      20.537µs     0                 
+cmdline_arg_count              1          17.321µs     17.321µs     0                 
+Let                            2          16.026µs     16.026µs     0                 
+consult_file                   5          50.947197ms  16.008µs     0                 
+Opcode::Load                   3          3.108µs      3.108µs      0                 
+Opcode::SuperposeUnpack        1          2.485µs      2.485µs      0                 
+Opcode::Test                   1          107.967µs    1.351µs      0                 
+Opcode::Let                    1          3.227µs      834ns        0                 
+Predicate                      1          0ns          0ns          0                 
+SuperposeUnpack                1          0ns          0ns          0                 
+---------------------------------------------------------------------------------------
+Accumulated Profiling Overhead: 64.175µs
+=================================================================
+

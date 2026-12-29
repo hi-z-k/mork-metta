@@ -1,0 +1,876 @@
+diff --git c/src/wam/lower.rs w/src/wam/lower.rs
+index d7a842e..fff8476 100644
+--- c/src/wam/lower.rs
++++ w/src/wam/lower.rs
+@@ -35,6 +35,61 @@ pub(super) fn canonical_decimal(d: &dashu::Decimal) -> String {
+     }
+ }
+ 
++/// Statically proven callable target for specializing higher-order calls.
++#[derive(Clone, Debug, PartialEq, Eq, Hash)]
++pub(super) enum CallableTarget {
++    /// Builtin binary arithmetic operator `op` expecting 2 arguments: `(op $a $b)`.
++    BinaryOp(String),
++    /// Unary partial application `(op c)` expecting 1 argument: `(op c $x)`.
++    PartialBinaryOp(String, i64),
++}
++
++impl CallableTarget {
++    fn expected_arity(&self) -> usize {
++        match self {
++            Self::BinaryOp(_) => 2,
++            Self::PartialBinaryOp(_, _) => 1,
++        }
++    }
++
++    fn to_expr(&self, args: &[Expr]) -> Expr {
++        match self {
++            Self::BinaryOp(op) => {
++                debug_assert_eq!(args.len(), 2);
++                Expr::List(vec![Expr::Symbol(op.clone()), args[0].clone(), args[1].clone()].into())
++            }
++            Self::PartialBinaryOp(op, c) => {
++                debug_assert_eq!(args.len(), 1);
++                Expr::List(
++                    vec![
++                        Expr::Symbol(op.clone()),
++                        Expr::Number(Numeric::Int((*c).into())),
++                        args[0].clone(),
++                    ]
++                    .into(),
++                )
++            }
++        }
++    }
++}
++
++/// Cache key identifying one specialized `(function, arity, slot, target)` variant.
++#[derive(Clone, Debug, PartialEq, Eq, Hash)]
++pub(super) struct CallableSpecKey {
++    pub(super) fn_name: String,
++    pub(super) arity: usize,
++    pub(super) slot: usize,
++    pub(super) target: CallableTarget,
++}
++
++/// Shared state tracking emitted and blocked callable specializations across lowering passes.
++#[derive(Default)]
++pub(super) struct CallableSpecState {
++    pub(super) emitted: HashMap<CallableSpecKey, Option<String>>,
++    pub(super) blocked: HashSet<(String, usize)>,
++    pub(super) next_id: usize,
++}
++
+ /// Lowers expressions given the set of user-defined function names.
+ pub struct Lowerer<'d> {
+     defs: &'d HashMap<String, Vec<usize>>,
+@@ -67,6 +122,14 @@ pub struct Lowerer<'d> {
+     translator_eqs: Option<&'d [Expr]>,
+     /// Active recursive translator expansion depth.
+     expand_depth: usize,
++    /// Static equations available for callable target specialization.
++    static_eqs: Option<&'d [Expr]>,
++    /// Dynamic `(name, arity)` definitions that must not be specialized.
++    dynamic: Option<&'d [(String, usize)]>,
++    /// Shared specialization cache for emitting specialized predicates once.
++    callable_specs: Option<&'d mut CallableSpecState>,
++    /// Formal parameters bound to statically proven callable targets inside a specialized rule.
++    callable_vars: HashMap<String, CallableTarget>,
+ }
+ 
+ const MAX_TRANSLATOR_EXPAND_DEPTH: usize = 64;
+@@ -251,9 +314,27 @@ impl<'d> Lowerer<'d> {
+             translator_rules: None,
+             translator_eqs: None,
+             expand_depth: 0,
++            static_eqs: None,
++            dynamic: None,
++            callable_specs: None,
++            callable_vars: HashMap::new(),
+         }
+     }
+ 
++    /// Enables specialization of higher-order calls with statically proven callable targets.
++    #[must_use]
++    pub(super) fn with_callable_specs(
++        mut self,
++        static_eqs: &'d [Expr],
++        dynamic: &'d [(String, usize)],
++        specs: &'d mut CallableSpecState,
++    ) -> Self {
++        self.static_eqs = Some(static_eqs);
++        self.dynamic = Some(dynamic);
++        self.callable_specs = Some(specs);
++        self
++    }
++
+     /// Makes calls respect `(: f (-> ..))` signatures.
+     #[must_use]
+     pub fn with_sigs(mut self, sigs: &'d Sigs) -> Self {
+@@ -390,6 +471,31 @@ impl<'d> Lowerer<'d> {
+                 self.expand_depth -= 1;
+                 return res;
+             }
++            if let Some((slot, spec_name)) = self.try_specialize_callable_call(h, rest)? {
++                let quoted_pos = self.sigs.and_then(|s| s.get(h.as_str())).cloned();
++                let mut args = Vec::with_capacity(rest.len());
++                for (i, a) in rest.iter().enumerate() {
++                    if i == slot {
++                        continue;
++                    }
++                    if quoted_pos
++                        .as_ref()
++                        .is_some_and(|q| q.get(i).copied().unwrap_or(false))
++                    {
++                        let v = self.fresh();
++                        let t = self.quoted(a)?;
++                        self.drain_deferred(goals);
++                        goals.push(unify(v.clone(), t));
++                        args.push(v);
++                    } else {
++                        let (v, _) = self.operand(a, goals)?;
++                        args.push(v);
++                    }
++                }
++                args.push(out.clone());
++                goals.push(Term::Compound(spec_name, args));
++                return Ok(());
++            }
+             let args_start = goals.len();
+             let mut args = Vec::with_capacity(rest.len() + 1);
+             let quoted_pos = self.sigs.and_then(|s| s.get(h.as_str())).cloned();
+@@ -494,6 +600,14 @@ impl<'d> Lowerer<'d> {
+         if let Expr::List(items) = e
+             && !items.is_empty()
+         {
++            if items.len() > 1
++                && !matches!(items.first(), Some(Expr::Symbol(v)) if self.atom_vars.contains(v))
++                && let Some(target) = self.static_callable_target(&items[0])
++                && items.len() - 1 == target.expected_arity()
++            {
++                let direct = target.to_expr(&items[1..]);
++                return self.body(&direct, out, goals);
++            }
+             let mut args = Vec::with_capacity(items.len());
+             for a in items.iter() {
+                 let (v, _) = self.operand(a, goals)?;
+@@ -549,6 +663,15 @@ impl<'d> Lowerer<'d> {
+     }
+ 
+     fn rule_impl(&mut self, def: &Expr, num: bool) -> Result<Option<(String, Term)>, String> {
++        self.rule_with_spec(def, num, None)
++    }
++
++    fn rule_with_spec(
++        &mut self,
++        def: &Expr,
++        num: bool,
++        spec: Option<(&str, usize, &str, &CallableTarget)>,
++    ) -> Result<Option<(String, Term)>, String> {
+         let Expr::List(parts) = def else {
+             return Err("definition must be a list".into());
+         };
+@@ -573,7 +696,11 @@ impl<'d> Lowerer<'d> {
+         if num && pats.is_empty() {
+             return Ok(None);
+         }
+-        self.cur = (!pats.is_empty()).then(|| (name.clone(), pats.len()));
++        self.cur = if spec.is_none() && !pats.is_empty() {
++            Some((name.clone(), pats.len()))
++        } else {
++            None
++        };
+         if num {
+             for p in pats {
+                 if let Expr::Symbol(s) = p
+@@ -583,13 +710,20 @@ impl<'d> Lowerer<'d> {
+                 }
+             }
+         }
++        if let Some((_, _, var_name, target)) = spec {
++            self.callable_vars
++                .insert(var_name.to_string(), target.clone());
++        }
++        let drop_slot = spec.map(|(_, slot, _, _)| slot);
+         self.atom_vars = self
+             .sigs
+             .and_then(|s| s.get(name.as_str()))
+             .map(|q| {
+                 pats.iter()
+                     .zip(q)
+-                    .filter_map(|(p, &quoted)| match p {
++                    .enumerate()
++                    .filter(|(i, _)| Some(*i) != drop_slot)
++                    .filter_map(|(_, (p, &quoted))| match p {
+                         Expr::Symbol(v) if quoted && v.starts_with('$') => Some(v.clone()),
+                         _ => None,
+                     })
+@@ -598,14 +732,22 @@ impl<'d> Lowerer<'d> {
+             .unwrap_or_default();
+         let mut args = pats
+             .iter()
+-            .map(|p| self.pattern(p))
++            .enumerate()
++            .filter(|(i, _)| Some(*i) != drop_slot)
++            .map(|(_, p)| self.pattern(p))
+             .collect::<Result<Vec<_>, _>>()?;
+         let out = Term::Var("Out".into());
+         args.push(out.clone());
+         let mut goals = Vec::new();
+         self.drain_deferred(&mut goals);
+         self.body(body, &out, &mut goals)?;
+-        let head_name = if num { num_name(name) } else { name.clone() };
++        let head_name = if let Some((spec_name, _, _, _)) = spec {
++            spec_name.to_string()
++        } else if num {
++            num_name(name)
++        } else {
++            name.clone()
++        };
+         let clause = Term::Compound(
+             ":-".into(),
+             vec![Term::Compound(head_name.clone(), args), conjunction(goals)],
+@@ -613,6 +755,397 @@ impl<'d> Lowerer<'d> {
+         Ok(Some((head_name, clause)))
+     }
+ 
++    fn is_specializable_binary_op(&self, op: &str) -> bool {
++        matches!(op, "+" | "-" | "*" | "min" | "max")
++            && !self.defs.contains_key(op)
++            && !self.imported.is_some_and(|s| s.contains(op))
++            && !self.translator_rules.is_some_and(|s| s.contains(op))
++            && !self.dynamic.is_some_and(|d| d.iter().any(|(n, _)| n == op))
++    }
++
++    fn static_callable_target(&self, e: &Expr) -> Option<CallableTarget> {
++        match e {
++            Expr::Symbol(s) if s.starts_with('$') => self.callable_vars.get(s).cloned(),
++            Expr::Symbol(s) if self.is_specializable_binary_op(s) => {
++                Some(CallableTarget::BinaryOp(s.clone()))
++            }
++            Expr::List(items) => {
++                if let [Expr::Symbol(op), Expr::Number(Numeric::Int(c))] = &items[..]
++                    && self.is_specializable_binary_op(op)
++                    && let Ok(val) = i64::try_from(c)
++                {
++                    Some(CallableTarget::PartialBinaryOp(op.clone(), val))
++                } else {
++                    None
++                }
++            }
++            _ => None,
++        }
++    }
++
++    fn try_specialize_callable_call(
++        &mut self,
++        h: &str,
++        rest: &[Expr],
++    ) -> Result<Option<(usize, String)>, String> {
++        let arity = rest.len();
++        if arity == 0
++            || !self
++                .defs
++                .get(h)
++                .is_some_and(|arities| arities.contains(&arity))
++            || self.imported.is_some_and(|set| set.contains(h))
++            || self
++                .dynamic
++                .is_some_and(|d| d.iter().any(|(n, a)| n == h && *a == arity))
++        {
++            return Ok(None);
++        }
++        let Some(static_eqs) = self.static_eqs else {
++            return Ok(None);
++        };
++        if self.callable_specs.is_none() {
++            return Ok(None);
++        }
++        let quoted_pos = self.sigs.and_then(|s| s.get(h));
++        for (slot, arg) in rest.iter().enumerate() {
++            if quoted_pos.is_some_and(|q| q.get(slot).copied().unwrap_or(false)) {
++                continue;
++            }
++            let Some(target) = self.static_callable_target(arg) else {
++                continue;
++            };
++            if let Some(spec_name) =
++                self.ensure_callable_spec(h, arity, slot, &target, static_eqs)?
++            {
++                return Ok(Some((slot, spec_name)));
++            }
++        }
++        Ok(None)
++    }
++
++    fn ensure_callable_spec(
++        &mut self,
++        fn_name: &str,
++        arity: usize,
++        slot: usize,
++        target: &CallableTarget,
++        static_eqs: &'d [Expr],
++    ) -> Result<Option<String>, String> {
++        let key = CallableSpecKey {
++            fn_name: fn_name.to_string(),
++            arity,
++            slot,
++            target: target.clone(),
++        };
++        {
++            let specs = self
++                .callable_specs
++                .as_ref()
++                .expect("checked callable_specs.is_some()");
++            if specs.blocked.contains(&(fn_name.to_string(), arity)) {
++                return Ok(None);
++            }
++            if let Some(cached) = specs.emitted.get(&key) {
++                return Ok(cached.clone());
++            }
++        }
++
++        let mut matching_eqs: Vec<(&Expr, &str, &Expr)> = Vec::new();
++        for eq in static_eqs {
++            let Expr::List(parts) = eq else { continue };
++            let [Expr::Symbol(eq_sym), Expr::List(head), body] = &parts[..] else {
++                continue;
++            };
++            if eq_sym != "=" {
++                continue;
++            }
++            let Some((Expr::Symbol(name), pats)) = head.split_first() else {
++                continue;
++            };
++            if name != fn_name || pats.len() != arity {
++                continue;
++            }
++            let Some(Expr::Symbol(var_name)) = pats.get(slot) else {
++                self.callable_specs
++                    .as_deref_mut()
++                    .expect("specs")
++                    .emitted
++                    .insert(key, None);
++                return Ok(None);
++            };
++            if !var_name.starts_with('$')
++                || pats
++                    .iter()
++                    .enumerate()
++                    .any(|(i, p)| i != slot && expr_contains_symbol(p, var_name))
++                || !self.is_safe_callable_var_usage(
++                    body,
++                    var_name,
++                    fn_name,
++                    arity,
++                    slot,
++                    target.expected_arity(),
++                )
++            {
++                self.callable_specs
++                    .as_deref_mut()
++                    .expect("specs")
++                    .emitted
++                    .insert(key, None);
++                return Ok(None);
++            }
++            matching_eqs.push((eq, var_name.as_str(), body));
++        }
++
++        if matching_eqs.is_empty() {
++            self.callable_specs
++                .as_deref_mut()
++                .expect("specs")
++                .emitted
++                .insert(key, None);
++            return Ok(None);
++        }
++
++        let spec_name = {
++            let specs = self.callable_specs.as_deref_mut().expect("specs");
++            let id = specs.next_id;
++            specs.next_id += 1;
++            let name = format!("{fn_name}$call_{id}");
++            specs.emitted.insert(key, Some(name.clone()));
++            name
++        };
++
++        let mut spec_clauses = Vec::with_capacity(matching_eqs.len());
++        let mut nested_aux = Vec::new();
++        {
++            let defs = self.defs;
++            let sigs = self.sigs;
++            let imported = self.imported;
++            let allow_dynamic_imports = self.allow_dynamic_imports;
++            let translator_rules = self.translator_rules;
++            let translator_eqs = self.translator_eqs;
++            let dynamic = self.dynamic;
++            let specs = self.callable_specs.as_deref_mut().expect("specs");
++
++            for (eq, var_name, _) in matching_eqs {
++                let mut sub = Lowerer::new(defs).with_dynamic_imports(allow_dynamic_imports);
++                if let Some(s) = sigs {
++                    sub = sub.with_sigs(s);
++                }
++                if let Some(imp) = imported {
++                    sub = sub.with_imported(imp);
++                }
++                if let (Some(tr), Some(te)) = (translator_rules, translator_eqs) {
++                    sub = sub.with_translator_rules(tr, te);
++                }
++                if let Some(dyn_list) = dynamic {
++                    sub = sub.with_callable_specs(static_eqs, dyn_list, specs);
++                }
++                let (_, clause) = sub
++                    .rule_with_spec(eq, false, Some((&spec_name, slot, var_name, target)))?
++                    .expect("non-num specialized rule always lowers");
++                nested_aux.append(&mut sub.take_aux());
++                spec_clauses.push(clause);
++            }
++        }
++        self.aux.append(&mut nested_aux);
++        self.aux.append(&mut spec_clauses);
++        Ok(Some(spec_name))
++    }
++
++    fn is_safe_callable_var_usage(
++        &self,
++        e: &Expr,
++        var: &str,
++        fn_name: &str,
++        fn_arity: usize,
++        slot: usize,
++        target_arity: usize,
++    ) -> bool {
++        match e {
++            Expr::Symbol(s) => s != var,
++            Expr::Number(_) | Expr::Str(_) => true,
++            Expr::List(items) => {
++                let Some((head, rest)) = items.split_first() else {
++                    return true;
++                };
++                if let Expr::Symbol(h) = head {
++                    if h == var {
++                        return rest.len() == target_arity
++                            && rest.iter().all(|a| {
++                                self.is_safe_callable_var_usage(
++                                    a,
++                                    var,
++                                    fn_name,
++                                    fn_arity,
++                                    slot,
++                                    target_arity,
++                                )
++                            });
++                    }
++                    if h == fn_name
++                        && rest.len() == fn_arity
++                        && matches!(rest.get(slot), Some(Expr::Symbol(s)) if s == var)
++                    {
++                        return rest.iter().enumerate().all(|(i, a)| {
++                            i == slot
++                                || self.is_safe_callable_var_usage(
++                                    a,
++                                    var,
++                                    fn_name,
++                                    fn_arity,
++                                    slot,
++                                    target_arity,
++                                )
++                        });
++                    }
++                    if self.translator_rules.is_some_and(|r| r.contains(h)) {
++                        return !expr_contains_symbol(e, var);
++                    }
++                    match (h.as_str(), rest) {
++                        ("quote" | "|->" | "Predicate" | "call" | "reduce", _)
++                        | (
++                            "translatePredicate"
++                            | "add-translator-rule!"
++                            | "get-type"
++                            | "get-metatype",
++                            _,
++                        )
++                        | ("py-call" | "py-eval", _) => {
++                            return !expr_contains_symbol(e, var);
++                        }
++                        ("let" | "chain", [a0, a1, body]) => {
++                            let pat = if h == "let" { a0 } else { a1 };
++                            let val = if h == "let" { a1 } else { a0 };
++                            return !expr_contains_symbol(pat, var)
++                                && self.is_safe_callable_var_usage(
++                                    val,
++                                    var,
++                                    fn_name,
++                                    fn_arity,
++                                    slot,
++                                    target_arity,
++                                )
++                                && self.is_safe_callable_var_usage(
++                                    body,
++                                    var,
++                                    fn_name,
++                                    fn_arity,
++                                    slot,
++                                    target_arity,
++                                );
++                        }
++                        ("let*", [Expr::List(bindings), body]) => {
++                            for b in bindings.iter() {
++                                let Expr::List(pair) = b else { return false };
++                                let [pat, val] = &pair[..] else { return false };
++                                if expr_contains_symbol(pat, var)
++                                    || !self.is_safe_callable_var_usage(
++                                        val,
++                                        var,
++                                        fn_name,
++                                        fn_arity,
++                                        slot,
++                                        target_arity,
++                                    )
++                                {
++                                    return false;
++                                }
++                            }
++                            return self.is_safe_callable_var_usage(
++                                body,
++                                var,
++                                fn_name,
++                                fn_arity,
++                                slot,
++                                target_arity,
++                            );
++                        }
++                        ("case", [scrut, Expr::List(arms)]) => {
++                            if !self.is_safe_callable_var_usage(
++                                scrut,
++                                var,
++                                fn_name,
++                                fn_arity,
++                                slot,
++                                target_arity,
++                            ) {
++                                return false;
++                            }
++                            for arm in arms.iter() {
++                                let Expr::List(pair) = arm else { return false };
++                                let [pat, res] = &pair[..] else { return false };
++                                if expr_contains_symbol(pat, var)
++                                    || !self.is_safe_callable_var_usage(
++                                        res,
++                                        var,
++                                        fn_name,
++                                        fn_arity,
++                                        slot,
++                                        target_arity,
++                                    )
++                                {
++                                    return false;
++                                }
++                            }
++                            return true;
++                        }
++                        ("add-atom" | "remove-atom", [sp, atom_e]) => {
++                            return !expr_contains_symbol(atom_e, var)
++                                && self.is_safe_callable_var_usage(
++                                    sp,
++                                    var,
++                                    fn_name,
++                                    fn_arity,
++                                    slot,
++                                    target_arity,
++                                );
++                        }
++                        ("match", [sp, pat, tmpl]) => {
++                            return !expr_contains_symbol(pat, var)
++                                && self.is_safe_callable_var_usage(
++                                    sp,
++                                    var,
++                                    fn_name,
++                                    fn_arity,
++                                    slot,
++                                    target_arity,
++                                )
++                                && self.is_safe_callable_var_usage(
++                                    tmpl,
++                                    var,
++                                    fn_name,
++                                    fn_arity,
++                                    slot,
++                                    target_arity,
++                                );
++                        }
++                        _ => {}
++                    }
++                    let quoted_pos = self.sigs.and_then(|s| s.get(h.as_str()));
++                    if quoted_pos.is_some_and(|q| {
++                        rest.iter().enumerate().any(|(i, a)| {
++                            q.get(i).copied().unwrap_or(false) && expr_contains_symbol(a, var)
++                        })
++                    }) {
++                        return false;
++                    }
++                }
++                items.iter().all(|item| {
++                    self.is_safe_callable_var_usage(
++                        item,
++                        var,
++                        fn_name,
++                        fn_arity,
++                        slot,
++                        target_arity,
++                    )
++                })
++            }
++        }
++    }
++
+     /// `(call e)` and `(reduce e)` evaluate `e` and return its value.
+     fn b_same(
+         &mut self,
+@@ -2127,6 +2660,14 @@ impl<'d> Lowerer<'d> {
+     }
+ }
+ 
++fn expr_contains_symbol(e: &Expr, sym: &str) -> bool {
++    match e {
++        Expr::Symbol(s) => s == sym,
++        Expr::Number(_) | Expr::Str(_) => false,
++        Expr::List(items) => items.iter().any(|item| expr_contains_symbol(item, sym)),
++    }
++}
++
+ fn unify(a: Term, b: Term) -> Term {
+     Term::Compound("=".into(), vec![a, b])
+ }
+@@ -2944,6 +3485,132 @@ mod tests {
+             "{bad_dyn}"
+         );
+     }
++
++    fn lower_query_with_eqs(
++        defs_src: &str,
++        query_src: &str,
++    ) -> (Vec<Term>, Vec<Term>, CallableSpecState) {
++        let def_forms = parse_forms(defs_src).unwrap();
++        let eqs: Vec<Expr> = def_forms
++            .iter()
++            .filter_map(|f| match f {
++                TopForm::Definition(e) => Some(e.clone()),
++                _ => None,
++            })
++            .collect();
++        let mut defs: HashMap<String, Vec<usize>> = HashMap::new();
++        for eq in &eqs {
++            if let Expr::List(parts) = eq
++                && let [Expr::Symbol(s), Expr::List(head), _] = &parts[..]
++                && s == "="
++                && let Some(Expr::Symbol(name)) = head.first()
++            {
++                let entry = defs.entry(name.clone()).or_default();
++                let arity = head.len() - 1;
++                if !entry.contains(&arity) {
++                    entry.push(arity);
++                }
++            }
++        }
++        let q_forms = parse_forms(query_src).unwrap();
++        let TopForm::Runnable(q_expr) = &q_forms[0] else {
++            panic!("expected runnable");
++        };
++        let mut specs = CallableSpecState::default();
++        let dyn_list = Vec::new();
++        let mut lowerer = Lowerer::new(&defs).with_callable_specs(&eqs, &dyn_list, &mut specs);
++        let mut goals = Vec::new();
++        let out = Term::Var("Res".into());
++        lowerer.body(q_expr, &out, &mut goals).unwrap();
++        let aux = lowerer.take_aux();
++        (goals, aux, specs)
++    }
++
++    #[test]
++    fn specializes_holbenchmark_callable_targets_and_preserves_results() {
++        let defs_src = "\
++            (= (map-flat $f ()) ())
++            (= (map-flat $f (cons $x $xs)) (cons ($f $x) (map-flat $f $xs)))
++            (= (fold-nested $f $init ()) $init)
++            (= (fold-nested $f $init (cons $x $xs))
++               (if (is-expr $x)
++                   (fold-nested $f (fold-nested $f $init $x) $xs)
++                   (fold-nested $f ($f $init $x) $xs)))";
++
++        let (map_goals, map_aux, _) =
++            lower_query_with_eqs(defs_src, "!(map-flat (+ 1) (cons 1 (cons 2 ())))");
++        assert!(
++            map_goals
++                .iter()
++                .any(|g| term_has_functor(g, "map-flat$call_0")),
++            "{map_goals:?}"
++        );
++        assert!(
++            !map_aux.iter().any(|c| term_has_functor(c, "apply_p")),
++            "{map_aux:?}"
++        );
++
++        let (fold_goals, fold_aux, _) = lower_query_with_eqs(
++            defs_src,
++            "!(fold-nested + 0 (cons (cons 1 (cons 2 ())) (cons 3 ())))",
++        );
++        assert!(
++            fold_goals
++                .iter()
++                .any(|g| term_has_functor(g, "fold-nested$call_0")),
++            "{fold_goals:?}"
++        );
++        assert!(
++            !fold_aux.iter().any(|c| term_has_functor(c, "apply_p")),
++            "{fold_aux:?}"
++        );
++
++        let runtime_src = format!(
++            "{defs_src}\n\
++            !(map-flat (+ 1) (cons 10 (cons 20 ())))\n\
++            !(fold-nested + 0 (cons (cons 1 (cons 2 ())) (cons 3 ())))\n\
++            !((+ 1) 41)"
++        );
++        assert_eq!(
++            crate::wam::run_source(&runtime_src).unwrap(),
++            vec!["[(11 21)]", "[6]", "[42]"]
++        );
++    }
++
++    #[test]
++    fn keeps_generic_dispatch_when_target_or_arity_uncertain() {
++        let uncertain_arity = "\
++            (= (mix $f $x) (if (== $x 0) ($f 1) ($f 1 2)))";
++        let (goals1, aux1, _) = lower_query_with_eqs(uncertain_arity, "!(mix (+ 1) 0)");
++        assert!(goals1.iter().any(|g| term_has_functor(g, "mix")));
++        assert!(aux1.is_empty());
++
++        let escaping = "\
++            (= (esc $f $x) (cons $f (cons ($f $x) ())))";
++        let (goals2, aux2, _) = lower_query_with_eqs(escaping, "!(esc (+ 1) 5)");
++        assert!(goals2.iter().any(|g| term_has_functor(g, "esc")));
++        assert!(aux2.is_empty());
++
++        let shadowed = "\
++            (= (shad $f $x) (let $f (+ 1) ($f $x)))";
++        let (goals3, aux3, _) = lower_query_with_eqs(shadowed, "!(shad (+ 1) 5)");
++        assert!(goals3.iter().any(|g| term_has_functor(g, "shad")));
++        assert!(aux3.is_empty());
++
++        let runtime_src = "\
++            (= (app $f $x) ($f $x))
++            (= (choose $b) (if $b (+ 1) (+ 10)))
++            (= (shad $f $x) (let $f (+ 1) ($f $x)))
++            (= (esc $f $x) (cons $f (cons ($f $x) ())))
++            !(app (choose True) 5)
++            !(app (choose False) 5)
++            !(shad (+ 1) 5)
++            !(esc (+ 1) 5)";
++        assert_eq!(
++            crate::wam::run_source(runtime_src).unwrap(),
++            vec!["[6]", "[15]", "[6]", "[((+ 1) 6)]"]
++        );
++    }
+ }
+ 
+ fn match_translator_expr(pat: &Expr, arg: &Expr, bindings: &mut HashMap<String, Expr>) -> bool {
+diff --git c/src/wam/mod.rs w/src/wam/mod.rs
+index 4ba854a..55d89a9 100644
+--- c/src/wam/mod.rs
++++ w/src/wam/mod.rs
+@@ -12,7 +12,8 @@ use wam_core::{LeafAnswer, Machine, MachineBuilder, Term};
+ use crate::atom::Numeric;
+ use crate::parser::{Expr, TopForm, parse_forms};
+ use lower::{
+-    DEC, Lowerer, MettaImportTarget, STR, canonical_decimal, conjunction, parse_metta_import_target,
++    CallableSpecState, DEC, Lowerer, MettaImportTarget, STR, canonical_decimal, conjunction,
++    parse_metta_import_target,
+ };
+ use mork_space::MorkHooks;
+ use python::{GND, HOST_ERROR, PyHostHooks};
+@@ -48,6 +49,8 @@ pub struct Wam {
+     dynamic_prolog_imports: bool,
+     translator_rules: HashSet<String>,
+     translator_eqs: Vec<Expr>,
++    static_eqs: Vec<Expr>,
++    callable_specs: CallableSpecState,
+     imported_paths: HashSet<PathBuf>,
+ }
+ 
+@@ -77,6 +80,8 @@ impl Wam {
+             dynamic_prolog_imports: false,
+             translator_rules: HashSet::new(),
+             translator_eqs: Vec::new(),
++            static_eqs: Vec::new(),
++            callable_specs: CallableSpecState::default(),
+             imported_paths: HashSet::new(),
+         }
+     }
+@@ -161,10 +166,23 @@ impl Wam {
+             if !self.dynamic.contains(k) {
+                 self.dynamic.push(k.clone());
+             }
++            self.callable_specs.blocked.insert(k.clone());
+         }
+         let is_dynamic = |e: &Expr| equation_key(e).is_some_and(|k| dynamic.contains(&k));
+         let (dyn_defs, defs): (Vec<Expr>, Vec<Expr>) =
+             defs.into_iter().partition(|e| is_dynamic(e));
++        for def in &defs {
++            if let Some((name, n)) = equation_key(def)
++                && self
++                    .callable_specs
++                    .emitted
++                    .keys()
++                    .any(|k| k.fn_name == name && k.arity == n)
++            {
++                self.callable_specs.blocked.insert((name, n));
++            }
++        }
++        self.static_eqs.extend(defs.iter().cloned());
+ 
+         for def in &dyn_defs {
+             if let Some((name, n)) = equation_key(def) {
+@@ -253,10 +271,20 @@ impl Wam {
+         let mut rules = Vec::with_capacity(defs.len());
+         let mut aux: Vec<Term> = Vec::new();
+         for def in &defs {
+-            let mut lowerer = self.lowerer(&self.defs);
++            let mut lowerer = Lowerer::new(&self.defs)
++                .with_sigs(&self.sigs)
++                .with_imported(&self.imported_prolog_funcs)
++                .with_dynamic_imports(self.dynamic_prolog_imports)
++                .with_translator_rules(&self.translator_rules, &self.translator_eqs)
++                .with_callable_specs(&self.static_eqs, &self.dynamic, &mut self.callable_specs);
+             rules.push(lowerer.rule(def)?);
+             aux.append(&mut lowerer.take_aux());
+-            let mut num = self.lowerer(&self.defs);
++            let mut num = Lowerer::new(&self.defs)
++                .with_sigs(&self.sigs)
++                .with_imported(&self.imported_prolog_funcs)
++                .with_dynamic_imports(self.dynamic_prolog_imports)
++                .with_translator_rules(&self.translator_rules, &self.translator_eqs)
++                .with_callable_specs(&self.static_eqs, &self.dynamic, &mut self.callable_specs);
+             if let Some(r) = num.rule_num(def)? {
+                 rules.push(r);
+                 aux.append(&mut num.take_aux());
+@@ -342,7 +370,17 @@ impl Wam {
+                 e.push(*n);
+             }
+         }
+-        let mut lowerer = self.lowerer(&all);
++        let mut eval_dyn = Vec::new();
++        collect_dynamic(e, &mut eval_dyn);
++        for k in eval_dyn {
++            self.callable_specs.blocked.insert(k);
++        }
++        let mut lowerer = Lowerer::new(&all)
++            .with_sigs(&self.sigs)
++            .with_imported(&self.imported_prolog_funcs)
++            .with_dynamic_imports(self.dynamic_prolog_imports)
++            .with_translator_rules(&self.translator_rules, &self.translator_eqs)
++            .with_callable_specs(&self.static_eqs, &self.dynamic, &mut self.callable_specs);
+         let mut goals = Vec::new();
+         lowerer.body(e, &res, &mut goals)?;
+ 

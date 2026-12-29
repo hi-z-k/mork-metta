@@ -1,0 +1,6 @@
+herdr-heavy: another heavy job holds the lock - waiting...
+count=0 hits=0 [load ms, repeat ms, peak RSS KiB] base=[0.32322150000000005, 0.1853839, 15424.0] candidate=[0.3275755, 0.04437565, 15424.0] ratio=0.239 95% CI [0.201, 0.269]
+count=1000 hits=0 [load ms, repeat ms, peak RSS KiB] base=[2.0698805, 54.74401185, 15808.0] candidate=[2.0036685, 15.71619675, 15808.0] ratio=0.287 95% CI [0.278, 0.292]
+count=20000 hits=0 [load ms, repeat ms, peak RSS KiB] base=[40.988870500000004, 1089.5297679999999, 29722.0] candidate=[41.537504, 312.960252, 29308.0] ratio=0.287 95% CI [0.278, 0.308]
+count=20000 hits=1 [load ms, repeat ms, peak RSS KiB] base=[41.37441, 1082.41252925, 29826.0] candidate=[40.2793315, 312.09173899999996, 30586.0] ratio=0.288 95% CI [0.267, 0.297]
+count=20000 hits=1000 [load ms, repeat ms, peak RSS KiB] base=[43.768820500000004, 1104.363959, 29378.0] candidate=[45.282022999999995, 323.34748725, 27138.0] ratio=0.293 95% CI [0.270, 0.302]

@@ -1,0 +1,723 @@
+diff -ruN '--exclude=target' '--exclude=.git' .scratch/wam-component-profiling/phase-instrumentation/src-eec065f-plain/src/wam/mod.rs .scratch/wam-component-profiling/startup-16/src-eec065f-cand/src/wam/mod.rs
+--- .scratch/wam-component-profiling/phase-instrumentation/src-eec065f-plain/src/wam/mod.rs	2026-12-08 16:45:05.000000000 +0300
++++ .scratch/wam-component-profiling/startup-16/src-eec065f-cand/src/wam/mod.rs	2026-12-17 00:29:52.772314042 +0300
+@@ -35,6 +35,9 @@
+     }
+ }
+ 
++/// Minimal `$toplevel` module for embedded MeTTa execution, omitting REPL/format/files/os.
++const EMBEDDED_TOPLEVEL: &str = ":- module('$toplevel', []).\n";
++
+ /// A MeTTa program running on an embedded WAM-Core machine.
+ pub struct Wam {
+     machine: Machine,
+@@ -43,6 +46,7 @@
+     dynamic: Vec<(String, usize)>,
+     queries: usize,
+     clp: bool,
++    os: bool,
+     sigs: lower::Sigs,
+     imported_prolog_funcs: HashSet<String>,
+     dynamic_prolog_imports: bool,
+@@ -55,16 +59,19 @@
+     /// Creates an empty WAM-backed MeTTa machine.
+     #[must_use]
+     pub fn new() -> Self {
+-        let mut machine = MachineBuilder::default().build();
++        let mut machine = MachineBuilder::default()
++            .with_toplevel(EMBEDDED_TOPLEVEL)
++            .build();
+         machine.set_space_hooks(MorkHooks::default());
+         machine.set_host_call_hooks(PyHostHooks::default());
+-        // `append/3` and friends are used by lowered `collapse`.
+-        for answer in machine.run_query("use_module(library(lists)).") {
+-            drop(answer);
+-        }
+-        for answer in machine.run_query("use_module(library(os)).") {
+-            drop(answer);
+-        }
++        // `append/3` and friends are used by lowered `collapse` and `prelude.pl`.
++        let mut lists_loaded = false;
++        ensure_prolog_module(
++            &mut machine,
++            &mut lists_loaded,
++            "use_module(library(lists)).",
++        )
++        .expect("failed to load library(lists)");
+         machine.consult_module_string("user", include_str!("prelude.pl"));
+         Self {
+             machine,
+@@ -72,6 +79,7 @@
+             dynamic: Vec::new(),
+             queries: 0,
+             clp: false,
++            os: false,
+             sigs: HashMap::new(),
+             imported_prolog_funcs: HashSet::new(),
+             dynamic_prolog_imports: false,
+@@ -81,6 +89,18 @@
+         }
+     }
+ 
++    fn ensure_os(&mut self) -> Result<(), WamError> {
++        ensure_prolog_module(&mut self.machine, &mut self.os, "use_module(library(os)).")
++    }
++
++    fn ensure_clp(&mut self) -> Result<(), WamError> {
++        ensure_prolog_module(
++            &mut self.machine,
++            &mut self.clp,
++            "use_module(library(clpz)).",
++        )
++    }
++
+     fn lowerer<'a>(&'a self, defs: &'a HashMap<String, Vec<usize>>) -> Lowerer<'a> {
+         Lowerer::new(defs)
+             .with_sigs(&self.sigs)
+@@ -98,12 +118,6 @@
+     }
+ 
+     fn load_from_dir(&mut self, src: &str, current_dir: &Path) -> Result<(), WamError> {
+-        if src.contains("#+") && !self.clp {
+-            self.clp = true;
+-            for answer in self.machine.run_query("use_module(library(clpz)).") {
+-                drop(answer);
+-            }
+-        }
+         let forms = parse_forms(src)?;
+         let mut import_targets = Vec::new();
+         for form in &forms {
+@@ -111,9 +125,14 @@
+             collect_metta_imports(e, &mut import_targets);
+         }
+         self.preload_imports(&import_targets, current_dir)?;
++        if src.contains("#+") {
++            self.ensure_clp()?;
++        }
++        let mut needs_os = false;
+         for form in &forms {
+             match form {
+                 TopForm::Runnable(e) => {
++                    needs_os |= expr_needs_os(e);
+                     collect_literal_op_names(
+                         e,
+                         "import_prolog_function",
+@@ -123,11 +142,15 @@
+                     collect_literal_op_names(e, "add-translator-rule!", &mut self.translator_rules);
+                 }
+                 TopForm::Definition(e) => {
++                    needs_os |= expr_needs_os(e);
+                     self.dynamic_prolog_imports |= has_nonliteral_import_prolog_function(e);
+                     collect_literal_op_names(e, "add-translator-rule!", &mut self.translator_rules);
+                 }
+             }
+         }
++        if needs_os {
++            self.ensure_os()?;
++        }
+         for form in &forms {
+             if let TopForm::Definition(Expr::List(p)) = form
+                 && let [Expr::Symbol(c), Expr::Symbol(name), Expr::List(t)] = &p[..]
+@@ -307,6 +330,12 @@
+         let mut import_targets = Vec::new();
+         collect_metta_imports(e, &mut import_targets);
+         self.preload_imports(&import_targets, Path::new("."))?;
++        if expr_needs_os(e) {
++            self.ensure_os()?;
++        }
++        if expr_needs_clp(e) {
++            self.ensure_clp()?;
++        }
+         collect_literal_op_names(e, "import_prolog_function", &mut self.imported_prolog_funcs);
+         self.dynamic_prolog_imports |= has_nonliteral_import_prolog_function(e);
+         collect_literal_op_names(e, "add-translator-rule!", &mut self.translator_rules);
+@@ -398,6 +427,38 @@
+     }
+ }
+ 
++/// Runs a deterministic Prolog module import query once, setting `loaded` only after success.
++fn ensure_prolog_module(
++    machine: &mut Machine,
++    loaded: &mut bool,
++    module_query: &str,
++) -> Result<(), WamError> {
++    if *loaded {
++        return Ok(());
++    }
++    let mut succeeded = false;
++    for item in machine.run_query(module_query) {
++        match item {
++            Ok(LeafAnswer::True) | Ok(LeafAnswer::LeafAnswer { .. }) => {
++                succeeded = true;
++            }
++            Ok(LeafAnswer::False) => {
++                return Err(WamError(format!("Prolog query failed: {module_query}")));
++            }
++            other => {
++                run_query_item_to_result(other)?;
++            }
++        }
++    }
++    if !succeeded {
++        return Err(WamError(format!(
++            "Prolog query produced no solution: {module_query}"
++        )));
++    }
++    *loaded = true;
++    Ok(())
++}
++
+ /// Converts a single `run_query` result into a `WamError` when appropriate.
+ /// Silent successes (`True`, `False`, `LeafAnswer`) return `Ok(())`.
+ /// `$space_error` and `$host_error` exceptions are unwrapped identically to `Wam::eval`.
+@@ -611,6 +672,50 @@
+     items.iter().any(has_nonliteral_import_prolog_function)
+ }
+ 
++/// True if `e` references Prolog bridge forms, `library(os)` predicates, or dynamic
++/// evaluation/parsing/host-call forms that may invoke `library(os)` at run time.
++fn expr_needs_os(e: &Expr) -> bool {
++    match e {
++        Expr::Symbol(s) => {
++            matches!(
++                s.as_str(),
++                "callPredicate"
++                    | "succeedsPredicate"
++                    | "assertzPredicate"
++                    | "retractPredicate"
++                    | "translatePredicate"
++                    | "import_prolog_function"
++                    | "eval"
++                    | "parse"
++                    | "call"
++                    | "reduce"
++                    | "py-call"
++                    | "py-eval"
++                    | "os"
++                    | "argv"
++                    | "raw_argv"
++                    | "getenv"
++                    | "setenv"
++                    | "unsetenv"
++                    | "shell"
++                    | "pid"
++            ) || s.starts_with("os:")
++        }
++        Expr::Str(s) => s.starts_with("os:"),
++        Expr::List(items) => items.iter().any(expr_needs_os),
++        Expr::Number(_) => false,
++    }
++}
++
++/// True if `e` contains `#+` (CLP(Z) operator).
++fn expr_needs_clp(e: &Expr) -> bool {
++    match e {
++        Expr::Symbol(s) => s.contains("#+"),
++        Expr::List(items) => items.iter().any(expr_needs_clp),
++        Expr::Str(_) | Expr::Number(_) => false,
++    }
++}
++
+ /// True for `(= ..)` forms. Other top-level forms (types, facts) are handled by later tickets.
+ fn is_equation(e: &Expr) -> bool {
+     matches!(e, Expr::List(p) if matches!(p.first(), Some(Expr::Symbol(s)) if s == "="))
+@@ -816,6 +921,54 @@
+         let _ = std::fs::remove_dir_all(&dir);
+         assert_eq!(cycle_res.unwrap(), vec!["[True]", "[True]", "[11]"]);
+     }
++
++    #[test]
++    fn ensure_prolog_module_sets_loaded_only_after_success_and_retries_after_failure() {
++        let mut wam = Wam::new();
++        assert!(!wam.os);
++
++        let fail_err = ensure_prolog_module(&mut wam.machine, &mut wam.os, "fail.").unwrap_err();
++        assert!(fail_err.0.contains("failed"), "{fail_err}");
++        assert!(!wam.os);
++
++        let throw_err =
++            ensure_prolog_module(&mut wam.machine, &mut wam.os, "throw(os_import_boom).")
++                .unwrap_err();
++        assert!(throw_err.0.contains("os_import_boom"), "{throw_err}");
++        assert!(!wam.os);
++
++        let missing_err = ensure_prolog_module(
++            &mut wam.machine,
++            &mut wam.os,
++            "use_module(library(no_such_module_startup16)).",
++        )
++        .unwrap_err();
++        assert!(!missing_err.0.is_empty());
++        assert!(!wam.os);
++
++        // Retrying after prior failures succeeds and marks `os` loaded only after import.
++        wam.ensure_os().unwrap();
++        assert!(wam.os);
++        wam.ensure_os().unwrap();
++        assert!(wam.os);
++    }
++
++    #[test]
++    fn expr_needs_os_detects_dynamic_parse_eval_and_direct_os_forms() {
++        let check = |src: &str| {
++            let forms = parse_forms(src).unwrap();
++            let (TopForm::Runnable(e) | TopForm::Definition(e)) = &forms[0];
++            expr_needs_os(e)
++        };
++        assert!(check("!(eval (parse \"(succeedsPredicate (argv ()))\"))"));
++        assert!(check("!(let $f (parse \"pid\") ($f))"));
++        assert!(check("!(call (parse \"(pid)\"))"));
++        assert!(check("!(succeedsPredicate (: os (argv ())))"));
++        assert!(check("!(let $f pid ($f))"));
++        assert!(check("!(getenv \"PATH\" $v)"));
++        assert!(!check("!(+ 1 2)"));
++        assert!(!check("!(collapse (superpose (1 2 3)))"));
++    }
+ }
+ 
+ /// Finds calls `(f .. sym ..)` where `sym` fills an `Atom`-typed slot of `f`, and builds the
+diff -ruN '--exclude=target' '--exclude=.git' .scratch/wam-component-profiling/phase-instrumentation/src-eec065f-plain/src/wam/mork_space.rs .scratch/wam-component-profiling/startup-16/src-eec065f-cand/src/wam/mork_space.rs
+--- .scratch/wam-component-profiling/phase-instrumentation/src-eec065f-plain/src/wam/mork_space.rs	2026-12-08 16:45:05.000000000 +0300
++++ .scratch/wam-component-profiling/startup-16/src-eec065f-cand/src/wam/mork_space.rs	2026-12-17 00:09:23.385448192 +0300
+@@ -53,7 +53,10 @@
+     match term {
+         Term::Var(name) => Ok(Expr::Symbol(format!("${name}"))),
+         Term::List(items) => {
+-            let items = items.iter().map(space_expr).collect::<Result<Vec<_>, _>>()?;
++            let items = items
++                .iter()
++                .map(space_expr)
++                .collect::<Result<Vec<_>, _>>()?;
+             Ok(Expr::List(items.into()))
+         }
+         // DEC and STR keep their special host-term representation via back().
+diff -ruN '--exclude=target' '--exclude=.git' .scratch/wam-component-profiling/phase-instrumentation/src-eec065f-plain/src/wam/prelude.pl .scratch/wam-component-profiling/startup-16/src-eec065f-cand/src/wam/prelude.pl
+--- .scratch/wam-component-profiling/phase-instrumentation/src-eec065f-plain/src/wam/prelude.pl	2026-12-08 16:45:05.000000000 +0300
++++ .scratch/wam-component-profiling/startup-16/src-eec065f-cand/src/wam/prelude.pl	2026-12-16 23:17:59.983345886 +0300
+@@ -1,5 +1,3 @@
+-:- use_module(library(charsio)).
+-:- use_module(library(between)).
+ :- use_module(library(iso_ext)).
+ % MeTTa prelude: Prolog helpers loaded once by Wam::new.
+ 
+diff -ruN '--exclude=target' '--exclude=.git' .scratch/wam-component-profiling/phase-instrumentation/src-eec065f-plain/tests/wam_startup_correctness.rs .scratch/wam-component-profiling/startup-16/src-eec065f-cand/tests/wam_startup_correctness.rs
+--- .scratch/wam-component-profiling/phase-instrumentation/src-eec065f-plain/tests/wam_startup_correctness.rs	1970-01-01 03:00:00.000000000 +0300
++++ .scratch/wam-component-profiling/startup-16/src-eec065f-cand/tests/wam_startup_correctness.rs	2026-12-17 00:29:49.367302661 +0300
+@@ -0,0 +1,417 @@
++#![cfg(feature = "wam")]
++
++use mork_metta::parser::{TopForm, parse_forms};
++use mork_metta::wam::{Wam, run_source};
++
++fn eval_one(wam: &mut Wam, src: &str) -> Vec<String> {
++    let forms = parse_forms(src).unwrap();
++    let TopForm::Runnable(expr) = &forms[0] else {
++        panic!("expected runnable form in {src}");
++    };
++    wam.eval(expr)
++        .unwrap()
++        .iter()
++        .map(mork_metta::wam::show)
++        .collect()
++}
++
++#[test]
++fn empty_source_and_constant_first_second_queries() {
++    assert_eq!(run_source("").unwrap(), Vec::<String>::new());
++
++    let mut wam = Wam::new();
++    wam.load("").unwrap();
++    assert_eq!(eval_one(&mut wam, "!(quote 42)"), vec!["42"]);
++    assert_eq!(eval_one(&mut wam, "!(+ 1 2)"), vec!["3"]);
++
++    assert_eq!(
++        run_source("!(quote 42)\n!(+ 1 2)\n!(quote hello)").unwrap(),
++        vec!["[42]", "[3]", "[hello]"]
++    );
++}
++
++#[test]
++fn collapse_and_hyperpose_work_without_default_toplevel() {
++    let src = "\
++        (item a)\n\
++        (item b)\n\
++        !(collapse (superpose (1 2 3)))\n\
++        !(collapse (match &self (item $x) $x))\n\
++        !(collapse (hyperpose ((+ 1 2) (+ 3 4))))";
++    let lines = run_source(src).unwrap();
++    assert_eq!(lines[0], "[(1 2 3)]");
++    assert!(
++        lines[1].contains('a') && lines[1].contains('b'),
++        "{}",
++        lines[1]
++    );
++    assert!(
++        lines[2].contains('3') && lines[2].contains('7'),
++        "{}",
++        lines[2]
++    );
++}
++
++#[test]
++fn imports_and_lazy_os_work() {
++    let zar_src = include_str!("../examples/prolog_lib_zar.metta");
++    assert_eq!(
++        run_source(zar_src).unwrap(),
++        vec!["[True]", "[True, True]", "[true]"]
++    );
++
++    // Direct eval of callPredicate/succeedsPredicate with os:argv and imported argv works on a fresh Wam.
++    let mut wam = Wam::new();
++    assert_eq!(
++        eval_one(&mut wam, "!(succeedsPredicate (: os (argv $_)))"),
++        vec!["True"]
++    );
++    assert_eq!(
++        eval_one(&mut wam, "!(succeedsPredicate (argv $_))"),
++        vec!["True"]
++    );
++
++    // Explicit Prolog library imports still work on demand when requested.
++    assert_eq!(
++        eval_one(
++            &mut wam,
++            "!(progn (callPredicate (use_module (library between))) (succeedsPredicate (between 1 3 2)))"
++        ),
++        vec!["True"]
++    );
++}
++
++#[test]
++fn clp_works_with_embedded_toplevel() {
++    let src = "\
++        (= (add3 $x) (#+ $x 3))\n\
++        !(add3 4)\n\
++        !(let 5 (#+ $x 3) $x)";
++    assert_eq!(run_source(src).unwrap(), vec!["[7]", "[2]"]);
++
++    let mut wam = Wam::new();
++    assert_eq!(eval_one(&mut wam, "!(#+ 10 20)"), vec!["30"]);
++}
++
++#[test]
++fn bad_sources_fail_cleanly_without_panic() {
++    assert!(run_source("!(+ 1").is_err());
++    assert!(run_source("!(add-atom bogus (x 1))").is_err());
++    assert!(run_source("!(import! &self \"lib/does_not_exist_xyz.metta\")").is_err());
++    assert!(run_source("!(callPredicate 123)").is_err());
++
++    let mut wam = Wam::new();
++    assert!(wam.load("(= (ok) 7)").is_ok());
++    assert!(wam.load("!(").is_err());
++    assert_eq!(eval_one(&mut wam, "!(ok)"), vec!["7"]);
++}
++
++#[test]
++fn two_machines_are_isolated() {
++    let mut m1 = Wam::new();
++    let mut m2 = Wam::new();
++
++    m1.load("(only-a 1)\n(= (fn-a) 11)\n!(bind! &state_x (new-state 100))")
++        .unwrap();
++    let forms_bind = parse_forms("!(bind! &state_x (new-state 100))").unwrap();
++    if let TopForm::Runnable(e) = &forms_bind[0] {
++        m1.eval(e).unwrap();
++    }
++
++    assert_eq!(
++        eval_one(&mut m1, "!(collapse (match &self (only-a $x) $x))"),
++        vec!["(1)"]
++    );
++    assert_eq!(eval_one(&mut m1, "!(fn-a)"), vec!["11"]);
++
++    // m2 must not see m1's space atoms, definitions, or bound state.
++    assert_eq!(
++        eval_one(&mut m2, "!(collapse (match &self (only-a $x) $x))"),
++        vec!["()"]
++    );
++    assert_eq!(eval_one(&mut m2, "!(fn-a)"), vec!["(fn-a)"]);
++    assert_eq!(
++        eval_one(&mut m2, "!(collapse (get-state &state_x))"),
++        vec!["()"]
++    );
++
++    // Mutating m2 must not leak back to m1.
++    m2.load("(only-b 2)\n(= (fn-a) 22)").unwrap();
++    assert_eq!(eval_one(&mut m1, "!(fn-a)"), vec!["11"]);
++    assert_eq!(
++        eval_one(&mut m1, "!(collapse (match &self (only-b $x) $x))"),
++        vec!["()"]
++    );
++    assert_eq!(eval_one(&mut m2, "!(fn-a)"), vec!["22"]);
++}
++
++#[test]
++fn dynamic_parse_eval_os_and_clp_work_across_load_eval_and_imports() {
++    assert_eq!(
++        run_source("!(eval (parse \"(succeedsPredicate (argv ()))\"))").unwrap(),
++        vec!["[True]"]
++    );
++    assert_eq!(
++        run_source("!(eval (parse \"(succeedsPredicate (: os (argv ())))\"))").unwrap(),
++        vec!["[True]"]
++    );
++    assert_eq!(
++        run_source("!(> (eval (parse \"(pid)\")) 0)").unwrap(),
++        vec!["[True]"]
++    );
++    assert_eq!(
++        run_source("!(let $f (parse \"pid\") (let $p (eval ($f)) (> $p 0)))").unwrap(),
++        vec!["[True]"]
++    );
++    assert_eq!(
++        run_source(
++            "!(eval (cons-atom (car-atom (parse \"(succeedsPredicate)\")) ((parse \"(argv ())\"))))"
++        )
++        .unwrap(),
++        vec!["[True]"]
++    );
++    assert_eq!(
++        run_source(
++            "!(eval (parse \"(import_prolog_function pid)\"))\n!(> (eval (parse \"(pid)\")) 0)"
++        )
++        .unwrap(),
++        vec!["[True]", "[True]"]
++    );
++
++    // Pure load followed by dynamic OS call in direct `Wam::eval`.
++    let mut wam = Wam::new();
++    wam.load("(= (id-fn $x) $x)").unwrap();
++    assert_eq!(
++        eval_one(
++            &mut wam,
++            "!(id-fn (eval (parse \"(succeedsPredicate (argv ()))\")))"
++        ),
++        vec!["True"]
++    );
++
++    // Dynamic `#+` via `parse`/`eval` stays unevaluated just like baseline WAM.
++    let mut clp_wam = Wam::new();
++    assert_eq!(
++        eval_one(&mut clp_wam, "!(eval (parse \"(#+ 10 20)\"))"),
++        vec!["(#+ 10 20)"]
++    );
++
++    // Imported file containing dynamic `parse`/`eval` wrapper works on caller queries.
++    let uniq = std::process::id();
++    let dir = std::env::temp_dir().join(format!("mork_startup16_dyn_import_{uniq}"));
++    std::fs::create_dir_all(&dir).unwrap();
++    let helper = dir.join("dyn_helper.metta");
++    std::fs::write(&helper, "(= (dyn $s) (eval (parse $s)))\n").unwrap();
++    let src = format!(
++        "!(import! &self \"{}\")\n!(dyn \"(succeedsPredicate (: os (argv ())))\")\n",
++        helper.display()
++    );
++    let res = run_source(&src);
++    let _ = std::fs::remove_dir_all(&dir);
++    assert_eq!(res.unwrap(), vec!["[True]", "[True]"]);
++}
++
++#[test]
++fn dynamic_os_and_import_errors_preserve_semantics() {
++    let err_argv = run_source("!(eval (parse \"(succeedsPredicate (argv $_))\"))").unwrap_err();
++    assert!(
++        err_argv.0.contains("type_error") && !err_argv.0.contains("existence_error"),
++        "{err_argv}"
++    );
++
++    let err_colon =
++        run_source("!(eval (parse \"(succeedsPredicate (: os (argv $_)))\"))").unwrap_err();
++    assert!(
++        err_colon.0.contains("type_error") && !err_colon.0.contains("existence_error"),
++        "{err_colon}"
++    );
++
++    let err_call = run_source("!(eval (parse \"(callPredicate 123)\"))").unwrap_err();
++    assert!(err_call.0.contains("type_error"), "{err_call}");
++
++    let err_import = run_source(
++        "!(import! &self \"lib/does_not_exist_xyz.metta\")\n!(eval (parse \"(succeedsPredicate (argv ()))\"))",
++    )
++    .unwrap_err();
++    assert!(
++        err_import.0.contains("import!: cannot find"),
++        "{err_import}"
++    );
++}
++
++#[test]
++fn baseline_vs_candidate_binary_parity() {
++    use std::path::Path;
++    use std::process::Command;
++
++    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
++    let baseline_bin = manifest_dir
++        .parent()
++        .expect("startup-16 parent dir")
++        .join("bin/mork-metta-baseline");
++    assert!(
++        baseline_bin.exists(),
++        "expected baseline binary at {}",
++        baseline_bin.display()
++    );
++    let candidate_bin = Path::new(env!("CARGO_BIN_EXE_mork-metta"));
++
++    let uniq = std::process::id();
++    let dir = std::env::temp_dir().join(format!("mork_startup16_parity_{uniq}"));
++    std::fs::create_dir_all(&dir).unwrap();
++    let imported = dir.join("dyn_mod.metta");
++    std::fs::write(&imported, "(= (run-dyn $s) (eval (parse $s)))\n").unwrap();
++
++    let cases: &[(&str, String, Option<&str>)] = &[
++        ("empty", String::new(), None),
++        (
++            "const_and_arith",
++            "!(quote 42)\n!(+ 1 2)\n!(quote hello)\n".into(),
++            None,
++        ),
++        (
++            "collapse_and_superpose",
++            "(item a)\n!(collapse (superpose (1 2 3)))\n!(collapse (match &self (item $x) $x))\n"
++                .into(),
++            None,
++        ),
++        (
++            "lib_zar",
++            include_str!("../examples/prolog_lib_zar.metta").into(),
++            None,
++        ),
++        (
++            "dyn_parse_eval_argv",
++            "!(eval (parse \"(succeedsPredicate (argv ()))\"))\n".into(),
++            None,
++        ),
++        (
++            "dyn_parse_eval_colon_os",
++            "!(eval (parse \"(succeedsPredicate (: os (argv ())))\"))\n".into(),
++            None,
++        ),
++        (
++            "dyn_parse_eval_pid_gt",
++            "!(> (eval (parse \"(pid)\")) 0)\n".into(),
++            None,
++        ),
++        (
++            "dyn_let_parse_pid_gt",
++            "!(let $f (parse \"pid\") (let $p (eval ($f)) (> $p 0)))\n".into(),
++            None,
++        ),
++        (
++            "dyn_eval_cons_parse",
++            "!(eval (cons-atom (car-atom (parse \"(succeedsPredicate)\")) ((parse \"(argv ())\"))))\n"
++                .into(),
++            None,
++        ),
++        (
++            "dyn_import_parse_eval",
++            format!(
++                "!(import! &self \"{}\")\n!(run-dyn \"(succeedsPredicate (argv ()))\")\n",
++                imported.display()
++            ),
++            None,
++        ),
++        (
++            "clp_basic",
++            "(= (add3 $x) (#+ $x 3))\n!(add3 4)\n!(let 5 (#+ $x 3) $x)\n".into(),
++            None,
++        ),
++        (
++            "dyn_parse_eval_clp_noop",
++            "!(eval (parse \"(#+ 10 20)\"))\n".into(),
++            None,
++        ),
++        (
++            "redef_pid_same_warning_and_result",
++            "(= (pid) 999)\n!(pid)\n".into(),
++            None,
++        ),
++        (
++            "explicit_between_import",
++            "!(progn (callPredicate (use_module (library between))) (succeedsPredicate (between 1 3 2)))\n"
++                .into(),
++            None,
++        ),
++        ("err_parse", "!(+ 1\n".into(), Some("unexpected end of input")),
++        (
++            "err_space",
++            "!(add-atom bogus (x 1))\n".into(),
++            Some("expected space reference"),
++        ),
++        (
++            "err_missing_import",
++            "!(import! &self \"lib/does_not_exist_xyz.metta\")\n!(eval (parse \"(succeedsPredicate (argv ()))\"))\n"
++                .into(),
++            Some("import!: cannot find"),
++        ),
++        (
++            "err_dyn_call_type",
++            "!(eval (parse \"(callPredicate 123)\"))\n".into(),
++            Some("type_error"),
++        ),
++        (
++            "err_dyn_argv_type",
++            "!(eval (parse \"(succeedsPredicate (argv $_))\"))\n".into(),
++            Some("type_error"),
++        ),
++        (
++            "err_dyn_colon_os_argv_type",
++            "!(eval (parse \"(succeedsPredicate (: os (argv $_)))\"))\n".into(),
++            Some("type_error"),
++        ),
++    ];
++
++    for (name, src, expected_err_substr) in cases {
++        let case_path = dir.join(format!("{name}.metta"));
++        std::fs::write(&case_path, src).unwrap();
++
++        let base_out = Command::new(&baseline_bin)
++            .current_dir(manifest_dir)
++            .arg("--wam")
++            .arg(&case_path)
++            .output()
++            .unwrap();
++        let cand_out = Command::new(candidate_bin)
++            .current_dir(manifest_dir)
++            .arg("--wam")
++            .arg(&case_path)
++            .output()
++            .unwrap();
++
++        assert_eq!(
++            base_out.status.success(),
++            cand_out.status.success(),
++            "exit status mismatch on {name}: base={:?} cand={:?}\nbase_err={}\ncand_err={}",
++            base_out.status,
++            cand_out.status,
++            String::from_utf8_lossy(&base_out.stderr),
++            String::from_utf8_lossy(&cand_out.stderr),
++        );
++        assert_eq!(
++            String::from_utf8_lossy(&base_out.stdout),
++            String::from_utf8_lossy(&cand_out.stdout),
++            "stdout mismatch on {name}"
++        );
++        if let Some(substr) = expected_err_substr {
++            assert!(!cand_out.status.success(), "expected failure on {name}");
++            let base_err = String::from_utf8_lossy(&base_out.stderr);
++            let cand_err = String::from_utf8_lossy(&cand_out.stderr);
++            assert!(
++                base_err.contains(substr) && cand_err.contains(substr),
++                "error mismatch on {name} (expected {substr:?}):\nbase={base_err}\ncand={cand_err}"
++            );
++        } else {
++            assert!(cand_out.status.success(), "expected success on {name}");
++            assert!(
++                cand_out.stderr.is_empty(),
++                "unexpected stderr on {name}: {}",
++                String::from_utf8_lossy(&cand_out.stderr)
++            );
++        }
++    }
++
++    let _ = std::fs::remove_dir_all(&dir);
++}

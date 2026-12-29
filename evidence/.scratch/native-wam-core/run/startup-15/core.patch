@@ -1,0 +1,81 @@
+diff --git i/src/arena/opt_in_buf_reader.rs w/src/arena/opt_in_buf_reader.rs
+index 3f2eadb2..afe4dfa8 100644
+--- i/src/arena/opt_in_buf_reader.rs
++++ w/src/arena/opt_in_buf_reader.rs
+@@ -361,6 +361,21 @@ fn peek_char(&mut self) -> io::Result<Option<char>> {
+     }
+ }
+ 
++// Two leading ASCII bytes that are not CRLF cannot merge under UAX #29,
++// so the first byte is a complete one-byte UTF-8 grapheme.
++#[inline]
++fn first_grapheme(bytes: &[u8]) -> Option<&str> {
++    if let [first, second, ..] = bytes
++        && first.is_ascii()
++        && second.is_ascii()
++        && !(*first == b'\r' && *second == b'\n')
++    {
++        return str::from_utf8(&bytes[..1]).ok();
++    }
++
++    bytes.graphemes().next()
++}
++
+ impl<T: AsRef<[u8]>> GraphemeRead for Cursor<T> {
+     fn read_grapheme(&mut self) -> io::Result<Option<CompactString>> {
+         match self.peek_grapheme(0)?.map(CompactString::new) {
+@@ -378,7 +393,7 @@ fn peek_grapheme(&mut self, at: usize) -> io::Result<Option<&str>> {
+             .get_ref()
+             .as_ref()
+             .get(pos + at..)
+-            .and_then(|slice| slice.as_bytes().graphemes().next()))
++            .and_then(first_grapheme))
+     }
+ 
+     fn read_char(&mut self) -> io::Result<Option<char>> {
+@@ -659,4 +674,45 @@ fn russian_lorem_ipsum() {
+ 
+         assert!(lorem_ipsum_reader.read_grapheme().unwrap().is_none());
+     }
++
++    #[test]
++    fn cursor_peek_grapheme_matches_bstr() {
++        for first in 0u8..=0x7F {
++            for second in 0u8..=0x7F {
++                let pair = [first, second];
++                let mut cursor = Cursor::new(pair);
++
++                for at in 0..=pair.len() + 1 {
++                    let expected = pair.get(at..).and_then(|slice| slice.graphemes().next());
++                    assert_eq!(
++                        cursor.peek_grapheme(at).unwrap(),
++                        expected,
++                        "mismatch for ASCII pair {pair:?} at offset {at}"
++                    );
++                }
++            }
++        }
++
++        let mut mixed = Vec::new();
++        mixed.extend_from_slice(b"ab\r\nc\rx\n\r");
++        mixed.extend_from_slice("e\u{0301}λ🇺🇸👩\u{200D}🔬".as_bytes());
++        mixed.extend_from_slice(&[b'y', 0xFF, 0x80, 0xE2, 0x82, b'z', b'\r', b'\n', 0xC0, 0xAF]);
++
++        let representative_positions = [0, 1, 2, 3, 4, 9, 10, 12, 16, mixed.len() - 4, mixed.len()];
++        for &pos in &representative_positions {
++            let mut cursor = Cursor::new(mixed.as_slice());
++            cursor.set_position(pos as u64);
++
++            for at in 0..=(mixed.len().saturating_sub(pos) + 1) {
++                let expected = mixed
++                    .get(pos + at..)
++                    .and_then(|slice| slice.graphemes().next());
++                assert_eq!(
++                    cursor.peek_grapheme(at).unwrap(),
++                    expected,
++                    "mismatch for mixed bytes at pos={pos}, at={at}"
++                );
++            }
++        }
++    }
+ }

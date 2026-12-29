@@ -1,0 +1,5 @@
+true
+true
+true
+((dyn (dyn $a)) (implies false false) (implies false true) (implies true false) (implies true true) (xor false false) (xor false true) (xor true false) (xor true true) (and false false) (and false true) (and true false) (and true true) (or false false) (or false true) (or true false) (or true true) (= (implies false false) true) (= (implies false true) true) (= (implies true false) false) (= (implies true true) true) (= (xor false false) false) (= (xor false true) true) (= (xor true false) true) (= (xor true true) false) (= (and false false) false) (= (and false true) false) (= (and true false) false) (= (and true true) true) (= (or false false) false) (= (or false true) true) (= (or true false) true) (= (or true true) true) (= (not false) true) (= (not true) false) (= (dyn (= (dyn $a) (+ $a 10))) (+ (= (dyn $a) (+ $a 10)) 10)) (item 1) (not false) (not true))
+15

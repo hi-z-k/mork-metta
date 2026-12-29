@@ -1,0 +1,13 @@
+sample	fixture	run	exit	wall_ns
+baseline	peano_K150	1	0	5415549445
+prototype	peano_K150	1	0	5655184240
+baseline	permutations_K6	1	0	2014295907
+prototype	permutations_K6	1	0	2007709226
+baseline	scale-100000-load	1	0	3960980520
+prototype	scale-100000-load	1	0	4135792452
+baseline	peano_K150	2	0	5066152467
+prototype	peano_K150	2	0	4934615998
+baseline	permutations_K6	2	0	1922715387
+prototype	permutations_K6	2	0	1869344321
+baseline	scale-100000-load	2	0	4045482207
+prototype	scale-100000-load	2	0	3565320099

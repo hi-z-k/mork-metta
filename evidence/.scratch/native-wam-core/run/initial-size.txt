@@ -1,0 +1,4 @@
+.scratch/native-wam-core/run/bin/base 176495584
+.scratch/native-wam-core/run/bin/base.stripped 8670632
+.scratch/native-wam-core/run/bin/candidate 167621648
+.scratch/native-wam-core/run/bin/candidate.stripped 7709800

@@ -1,0 +1,8 @@
+d17acad28fe42d64e1517652914e6b6238b16a5cc31643d17d0aadf0c462f0ea  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/active/src/wam/lower.rs
+d17acad28fe42d64e1517652914e6b6238b16a5cc31643d17d0aadf0c462f0ea  /tmp/t19-corr-snap-ce0CMB/src/wam/lower.rs
+d17acad28fe42d64e1517652914e6b6238b16a5cc31643d17d0aadf0c462f0ea  /tmp/t19-corr-golden-lMudPY/src/wam/lower.rs
+2616a8d29824d9be726b2ce3b7a676fa0af373edb54c7bd3f9de0e895dba06f4  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification-corrected/work/candidate-src/src/wam/lower.rs
+594d4c3121c83feeea7626a4f6043ada6f3d6f798c6918955606c494509d31b1  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification/bin/baseline-mork-metta
+594d4c3121c83feeea7626a4f6043ada6f3d6f798c6918955606c494509d31b1  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/bin/baseline-mork-metta
+9bbed2ce68ff31b27938637b8e37e31309bf62540d607929d046a6b1b6989046  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/ticket18-vs-ticket19-corrected.diff
+37fd6bd3909f8e5bfec9c1975b5f6befeb438c09f3a6ee910c3b072355ff335d  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/prior-t19-vs-corrected.diff

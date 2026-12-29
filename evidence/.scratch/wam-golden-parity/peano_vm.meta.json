@@ -1,0 +1,8 @@
+{
+  "case": "peano",
+  "backend": "vm",
+  "exit_status": 0,
+  "elapsed_sec": 8.2108,
+  "max_rss_kb": 55248,
+  "verdict": "PASS"
+}

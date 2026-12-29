@@ -1,0 +1,923 @@
+herdr-heavy: another heavy job holds the lock - waiting...
+   Compiling wam-core v0.10.0 (https://github.com/hi-z-k/WAM-Core.git?rev=1100c0624459f949e3433b52fd0d8b26f40dd869#1100c062)
+   Compiling mork-metta v0.1.0 (/tmp/mork-finish-15.nSNUPy)
+warning: type `fid_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:11:10
+   |
+11 | pub type fid_t = usize;
+   |          ^^^^^ help: convert the identifier to upper camel case: `FidT`
+   |
+   = note: `#[warn(non_camel_case_types)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: type `term_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:12:10
+   |
+12 | pub type term_t = usize;
+   |          ^^^^^^ help: convert the identifier to upper camel case: `TermT`
+
+warning: type `atom_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:13:10
+   |
+13 | pub type atom_t = usize;
+   |          ^^^^^^ help: convert the identifier to upper camel case: `AtomT`
+
+warning: type `functor_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:14:10
+   |
+14 | pub type functor_t = usize;
+   |          ^^^^^^^^^ help: convert the identifier to upper camel case: `FunctorT`
+
+warning: type `predicate_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:17:10
+   |
+17 | pub type predicate_t = usize;
+   |          ^^^^^^^^^^^ help: convert the identifier to upper camel case: `PredicateT`
+
+warning: type `record_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:18:10
+   |
+18 | pub type record_t = usize;
+   |          ^^^^^^^^ help: convert the identifier to upper camel case: `RecordT`
+
+warning: type `qid_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:19:10
+   |
+19 | pub type qid_t = usize;
+   |          ^^^^^ help: convert the identifier to upper camel case: `QidT`
+
+warning: unused import: `pyo3::types::PyStringMethods`
+   --> src/eval/python.rs:292:13
+    |
+292 |         use pyo3::types::PyStringMethods;
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unnecessary parentheses around function argument
+   --> src/space/core.rs:416:34
+    |
+416 |             Ok::<(bool), String>((removed))
+    |                                  ^       ^
+    |
+    = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default
+help: remove these parentheses
+    |
+416 -             Ok::<(bool), String>((removed))
+416 +             Ok::<(bool), String>(removed)
+    |
+
+warning: unnecessary parentheses around type
+   --> src/space/core.rs:416:18
+    |
+416 |             Ok::<(bool), String>((removed))
+    |                  ^    ^
+    |
+help: remove these parentheses
+    |
+416 -             Ok::<(bool), String>((removed))
+416 +             Ok::<bool, String>((removed))
+    |
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:29:7
+   |
+29 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, `wam`, and `wam-markup`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:46:7
+   |
+46 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, `wam`, and `wam-markup`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:52:7
+   |
+52 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, `wam`, and `wam-markup`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:58:7
+   |
+58 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, `wam`, and `wam-markup`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:66:7
+   |
+66 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, `wam`, and `wam-markup`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:399:13
+    |
+399 |         val.into_py(py).into_bound(py)
+    |             ^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:401:13
+    |
+401 |         val.into_py(py).into_bound(py)
+    |             ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:421:28
+    |
+421 |                     Ok(val.into_py(py).into_bound(py))
+    |                            ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:423:27
+    |
+423 |                     Ok(is.into_py(py).into_bound(py))
+    |                           ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:429:28
+    |
+429 |                     Ok(val.into_py(py).into_bound(py))
+    |                            ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:431:27
+    |
+431 |                     Ok(ds.into_py(py).into_bound(py))
+    |                           ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:495:28
+    |
+495 |                     Ok(val.into_py(py).into_bound(py))
+    |                            ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:497:27
+    |
+497 |                     Ok(is.into_py(py).into_bound(py))
+    |                           ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:503:28
+    |
+503 |                     Ok(val.into_py(py).into_bound(py))
+    |                            ^^^^^^^
+
+warning: use of deprecated method `pyo3::IntoPy::into_py`: `IntoPy` is going to be replaced by `IntoPyObject`. See the migration guide (https://pyo3.rs/v0.23.0/migration) for more information.
+   --> src/eval/python.rs:505:27
+    |
+505 |                     Ok(ds.into_py(py).into_bound(py))
+    |                           ^^^^^^^
+
+warning: unused import: `pyo3::types::PyAnyMethods`
+   --> src/eval/python.rs:476:9
+    |
+476 |     use pyo3::types::PyAnyMethods;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: irrefutable `if let` pattern
+   --> src/builtins/collections.rs:566:24
+    |
+566 |                     if let FunctionKind::Native { func } = &function.kind {
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this pattern will always match, so the `if let` is useless
+    = help: consider replacing the `if let` with a `let`
+    = note: `#[warn(irrefutable_let_patterns)]` on by default
+
+warning: irrefutable `if let` pattern
+   --> src/builtins/collections.rs:696:24
+    |
+696 |                     if let FunctionKind::Native { func } = &function.kind {
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this pattern will always match, so the `if let` is useless
+    = help: consider replacing the `if let` with a `let`
+
+warning: variable does not need to be mutable
+   --> src/builtins/collections.rs:607:25
+    |
+607 |                     let mut old_arg_exprs: Vec<Expr> = old_args
+    |                         ----^^^^^^^^^^^^^
+    |                         |
+    |                         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/builtins/collections.rs:731:25
+    |
+731 |                     let mut old_arg_exprs: Vec<Expr> = old_args
+    |                         ----^^^^^^^^^^^^^
+    |                         |
+    |                         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/eval/machine/vm/run.rs:792:41
+    |
+792 | ...                   let mut sub_locals = state.locals.clone();
+    |                           ----^^^^^^^^^^
+    |                           |
+    |                           help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/eval/machine/vm/run.rs:1147:33
+     |
+1147 | ...                   let mut results = Vec::new();
+     |                           ----^^^^^^^
+     |                           |
+     |                           help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/eval/machine/vm/run.rs:2002:33
+     |
+2002 | ...                   let mut r = *r;
+     |                           ----^
+     |                           |
+     |                           help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/eval/machine/vm/run.rs:3837:13
+     |
+3837 |         let mut budget_ref = budget_for_calls;
+     |             ----^^^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+
+warning[E0133]: call to unsafe function `libloading::Library::new` is unsafe and requires unsafe block
+   --> src/plugin.rs:113:15
+    |
+113 |     let lib = libloading::Library::new(so_path)
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+   --> src/plugin.rs:112:1
+    |
+112 | unsafe fn load_and_register_plugin(so_path: &Path, table: &FnTable) -> Result<(), String> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+    = note: `#[warn(unsafe_op_in_unsafe_fn)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning[E0133]: call to unsafe function `libloading::Library::get` is unsafe and requires unsafe block
+   --> src/plugin.rs:117:90
+    |
+117 |       let info_fn: libloading::Symbol<unsafe extern "C" fn() -> *const std::ffi::c_char> = lib
+    |  __________________________________________________________________________________________^
+118 | |         .get(b"metta_plugin_info")
+    | |__________________________________^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `libloading::Library::get` is unsafe and requires unsafe block
+   --> src/plugin.rs:126:9
+    |
+126 |       > = lib
+    |  _________^
+127 | |         .get(b"metta_plugin_call")
+    | |__________________________________^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `libloading::Library::get` is unsafe and requires unsafe block
+   --> src/plugin.rs:130:84
+    |
+130 |       let free_fn: libloading::Symbol<unsafe extern "C" fn(*mut std::ffi::c_char)> = lib
+    |  ____________________________________________________________________________________^
+131 | |         .get(b"metta_plugin_free_string")
+    | |_________________________________________^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function is unsafe and requires unsafe block
+   --> src/plugin.rs:143:19
+    |
+143 |         let ptr = info_fn();
+    |                   ^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `std::ffi::CStr::from_ptr` is unsafe and requires unsafe block
+   --> src/plugin.rs:147:9
+    |
+147 |         CStr::from_ptr(ptr)
+    |         ^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning: unused variable: `start_overhead`
+  --> src/profile.rs:77:17
+   |
+77 |             let start_overhead = PROFILE_OVERHEAD.with(|o| *o.borrow());
+   |                 ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_start_overhead`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `lookup_user_clauses_via_space` is never used
+   --> src/eval/forms/query.rs:150:15
+    |
+150 | pub(crate) fn lookup_user_clauses_via_space(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `eval_import` is never used
+  --> src/eval/io.rs:36:15
+   |
+36 | pub(crate) fn eval_import(args: &[Expr], env: &Env, funcs: &FnTable) -> Result<NDet, String> {
+   |               ^^^^^^^^^^^
+
+warning: function `eval_import_rs` is never used
+  --> src/eval/io.rs:82:15
+   |
+82 | pub(crate) fn eval_import_rs(args: &[Expr], env: &Env, funcs: &FnTable) -> Result<NDet, String> {
+   |               ^^^^^^^^^^^^^^
+
+warning: struct `VmDepthGuard` is never constructed
+   --> src/eval/machine/vm/run.rs:169:8
+    |
+169 | struct VmDepthGuard;
+    |        ^^^^^^^^^^^^
+
+warning: associated function `enter` is never used
+   --> src/eval/machine/vm/run.rs:171:8
+    |
+170 | impl VmDepthGuard {
+    | ----------------- associated function in this implementation
+171 |     fn enter() -> Self {
+    |        ^^^^^
+
+warning: field `mutex_name` is never read
+    --> src/eval/machine/vm/run.rs:2155:25
+     |
+2154 |                     struct WithMutexResume {
+     |                            --------------- field in this struct
+2155 |                         mutex_name: String,
+     |                         ^^^^^^^^^^
+
+warning: function `try_match_clause` is never used
+  --> src/eval/shared/pattern.rs:16:15
+   |
+16 | pub(crate) fn try_match_clause(
+   |               ^^^^^^^^^^^^^^^^
+
+warning: function `match_clauses` is never used
+   --> src/eval/shared/pattern.rs:158:15
+    |
+158 | pub(crate) fn match_clauses<'c>(
+    |               ^^^^^^^^^^^^^
+
+warning: field `name` is never read
+  --> src/profile.rs:40:13
+   |
+39 |     pub struct ActiveFrame {
+   |                ----------- field in this struct
+40 |         pub name: &'static str,
+   |             ^^^^
+
+warning: function `pattern_to_query_sexpr` is never used
+   --> src/space/core.rs:503:4
+    |
+503 | fn pattern_to_query_sexpr(p: &Pattern) -> String {
+    |    ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: variant `Add` is never constructed
+    --> src/wam/mod.rs:1640:5
+     |
+1638 | enum FactInsert {
+     |      ---------- variant in this enum
+1639 |     Put,
+1640 |     Add,
+     |     ^^^
+     |
+     = note: `FactInsert` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+For more information about this error, try `rustc --explain E0133`.
+warning: `mork-metta` (lib test) generated 52 warnings (51 duplicates)
+warning: `mork-metta` (lib) generated 51 warnings (run `cargo fix --lib -p mork-metta` to apply 11 suggestions)
+warning: function `run_err` is never used
+  --> tests/let_tests.rs:26:4
+   |
+26 | fn run_err(rt: &mut Runtime, code: &str) -> String {
+   |    ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `mork-metta` (test "let_tests") generated 1 warning
+warning: function `run_err` is never used
+  --> tests/boolean_tests.rs:25:4
+   |
+25 | fn run_err(rt: &mut Runtime, code: &str) -> String {
+   |    ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `mork-metta` (test "boolean_tests") generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 4m 15s
+     Running unittests src/lib.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/mork_metta-2de2b1f2c42f23d0)
+
+running 73 tests
+test wam::lower::tests::batched_join_ignores_cyclic_inner_pattern_after_outer_miss ... ok
+test wam::lower::tests::add_translator_rule_expands_registered_calls ... ok
+test wam::lower::tests::comparison_on_temp_proves_source_numeric ... ok
+test wam::lower::tests::dynamic_import_prolog_function ... ok
+test wam::lower::tests::fuses_zero_rem_test ... ok
+test wam::lower::tests::guarded_rule_calls_num_copy_after_proof ... ok
+test wam::lower::tests::import_prolog_function_runtime_predicate ... ok
+test wam::lower::tests::keeps_zero_rem_test_when_operand_unknown ... ok
+test wam::lower::tests::lowers_addition_to_is ... ok
+test wam::lower::tests::lowers_call_rule ... ok
+test wam::lower::tests::lowers_identity_rule ... ok
+test wam::lower::tests::lowers_if_to_if_then_else ... ok
+test wam::lower::tests::multi_match_effectful_or_unknown_direct_collapse_retains_snapshot ... ok
+test wam::lower::tests::multi_match_ordinary_remains_snapshot_backed ... ok
+test wam::lower::tests::multi_match_pure_direct_collapse_and_once_stream ... ok
+test wam::lower::tests::num_copy_has_no_guards_and_recurses_to_itself ... ok
+test wam::lower::tests::num_copy_none_for_arity_zero ... ok
+test wam::lower::tests::prolog_assert_retract_lifecycle ... ok
+test wam::lower::tests::prolog_assert_retract_missing ... ok
+test wam::lower::tests::prolog_assert_retract_multi_clause ... ok
+test wam::lower::tests::self_call_with_unknown_arg_stays_on_f ... ok
+test wam::lower::tests::call_and_succeeds_predicate_parity_with_bindings_and_all_solutions ... ok
+test wam::lower::tests::translate_predicate_generic_member_and_arithmetic ... ok
+test wam::mork_space::tests::ground_match_preserves_exact_hits_and_misses ... ok
+test wam::mork_space::tests::space_expr_compound_preserves_distinct_variables ... ok
+test wam::mork_space::tests::space_expr_compound_preserves_repeated_variable ... ok
+test wam::mork_space::tests::space_expr_decimal_via_back ... ok
+test wam::mork_space::tests::space_expr_string_via_back ... ok
+test wam::python::import_resolution_tests::python_import_search_order_and_fallbacks ... ok
+test wam::query::tests::alternating_constants_and_repeated_variables_preserve_semantics ... ok
+test wam::query::tests::cache_reuse_and_eviction_reclaim_code_bounds ... ok
+test wam::query::tests::consecutive_identical_queries_reuse_code_and_reload_invalidates_it ... ok
+test wam::query::tests::default_wam_disables_shape_cache_until_opted_in ... ok
+DIAG cache=false: base_bytes=1928448 id_rule=(0, QueryMetrics { direct_calls: 200, cache_hits: 0, compiles: 0, evictions: 0, reclaimed_regions: 0, invalidations: 3 }) dist_rule=(0, QueryMetrics { direct_calls: 400, cache_hits: 0, compiles: 0, evictions: 0, reclaimed_regions: 0, invalidations: 3 }) dist_arith=(0, QueryMetrics { direct_calls: 400, cache_hits: 0, compiles: 200, evictions: 0, reclaimed_regions: 200, invalidations: 3 }) unrel_rules=(0, QueryMetrics { direct_calls: 600, cache_hits: 0, compiles: 200, evictions: 0, reclaimed_regions: 200, invalidations: 3 }) final_retained_insns=0 final_retained_bytes=0 final_metrics=QueryMetrics { direct_calls: 600, cache_hits: 0, compiles: 600, evictions: 0, reclaimed_regions: 600, invalidations: 3 }
+DIAG cache=true: base_bytes=1928448 id_rule=(0, QueryMetrics { direct_calls: 200, cache_hits: 0, compiles: 0, evictions: 0, reclaimed_regions: 0, invalidations: 2 }) dist_rule=(0, QueryMetrics { direct_calls: 400, cache_hits: 0, compiles: 0, evictions: 0, reclaimed_regions: 0, invalidations: 2 }) dist_arith=(22, QueryMetrics { direct_calls: 400, cache_hits: 198, compiles: 2, evictions: 0, reclaimed_regions: 1, invalidations: 2 }) unrel_rules=(22, QueryMetrics { direct_calls: 600, cache_hits: 198, compiles: 2, evictions: 0, reclaimed_regions: 1, invalidations: 2 }) final_retained_insns=12380 final_retained_bytes=792320 final_metrics=QueryMetrics { direct_calls: 600, cache_hits: 198, compiles: 402, evictions: 63, reclaimed_regions: 268, invalidations: 2 }
+test wam::query::tests::diagnostic_counts_step2_vs_step3 ... ok
+test wam::query::tests::direct_invocation_runs_1_100_and_20k_inc_in_order ... ok
+test wam::query::tests::dynamic_code_sync_runs_when_query_errors_after_assertz ... ok
+test wam::query::tests::eval_rolls_back_lifted_aux_when_query_compilation_fails ... ok
+% Warning: overwriting f/2 because the clauses are discontiguous
+% Warning: overwriting f$num/2 because the clauses are discontiguous
+% Warning: overwriting f/2 because the clauses are discontiguous
+% Warning: overwriting f$num/2 because the clauses are discontiguous
+test wam::query::tests::rule_change_and_space_mutation_between_identical_calls ... ok
+test wam::query::tests::rule_load_reclaims_identical_query_code_before_installing_rules ... ok
+test wam::query::tests::transient_region_reclaims_when_run_predicate_errors ... ok
+test wam::query::tests::uncacheable_forms_skip_reuse_and_reclaim_transient_code ... ok
+test wam::query::tests::zero_one_many_cut_error_and_next_query ... ok
+test wam::space_bootstrap::tests::compile_bounded_chunk_clauses_bounds_all_conjunctions_including_multilevel ... ok
+test wam::space_bootstrap::tests::eligibility_accepts_ground_and_rejects_counterexamples ... ok
+test wam::space_bootstrap::tests::execute_plan_backtracking_across_512_boundary_matches_unchunked_including_underscore ... ok
+test wam::space_bootstrap::tests::execute_plan_mid_fallback_exception_and_failure_stop_later_direct_batches ... ok
+test wam::space_bootstrap::tests::execute_plan_partial_write_error_leaves_prefix_without_retry_and_skips_later_steps ... ok
+test wam::space_bootstrap::tests::plan_install_steps_flushes_and_packs_contiguous_runs ... ok
+test wam::space_bootstrap::tests::plan_install_steps_packs_contiguous_fallback_units_into_single_query_step ... ok
+test wam::space_bootstrap::tests::single_query_20k_space_put_bounded_helpers_succeeds ... ok
+test wam::space_join::tests::declines_unsupported_outer_candidates ... ok
+test wam::space_join::tests::declines_unsupported_patterns_even_when_no_outer_rows_exist ... ok
+test wam::space_join::tests::ground_probes_do_not_match_variable_stored_keys ... ok
+test wam::space_join::tests::keeps_outer_match_order_and_omits_misses ... ok
+test wam::tests::batch_isolates_oversized_group_in_own_chunk ... ok
+test wam::tests::batch_never_splits_group_across_chunk_boundary ... ok
+test wam::tests::batch_skips_empty_groups_and_preserves_order ... ok
+test wam::tests::choicepoint_exhaustion_after_success_continues_later_chunks ... ok
+test wam::tests::dynamic_call_and_reduce_disable_direct_bootstrap ... ok
+test wam::tests::ensure_prolog_module_allows_trailing_false_after_success_and_preserves_errors ... ok
+test wam::tests::ensure_prolog_module_sets_loaded_only_after_success_and_retries_after_failure ... ok
+test wam::tests::expr_needs_os_detects_dynamic_parse_eval_and_direct_os_forms ... ok
+test wam::tests::failing_bootstrap_goal_at_boundary_stops_later_chunks ... ok
+test wam::tests::run_query_item_to_result_err ... ok
+test wam::tests::run_query_item_to_result_ignores_successes ... ok
+test wam::tests::run_query_item_to_result_other_exception ... ok
+test wam::tests::run_query_item_to_result_space_error_compound_message ... ok
+test wam::tests::run_query_item_to_result_space_error_extracts_message ... ok
+test wam::tests::scope_term_vars_isolates_groups_and_keeps_underscore ... ok
+test wam::lower::tests::wam_py_bridge_and_examples ... ok
+test wam::tests::wam_import_python_file ... ok
+test wam::tests::wam_skips_python_import_in_false_branch ... ok
+test wam::tests::wam_import_lib_and_direct_paths ... ok
+
+test result: ok. 73 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.88s
+
+     Running unittests src/main.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/mork_metta-6e9e2538dfae1586)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/boolean_tests.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/boolean_tests-0b0f9662dc2d215b)
+
+running 43 tests
+test and_extra_args ... ok
+test and_false_false ... ok
+test and_non_bool_first_arg ... ok
+test and_false_true ... ok
+test and_not ... ok
+test and_non_bool_second_arg ... ok
+test and_true_false ... ok
+test and_true_true ... ok
+test and_with_equality ... ok
+test both_non_bool ... ok
+test complex_boolean_expression ... ok
+test deeply_nested_boolean ... ok
+test if_with_and_condition ... ok
+test if_with_not_condition ... ok
+test implies_false_false ... ok
+test if_with_or_condition ... ok
+test implies_false_true ... ok
+test implies_in_condition ... ok
+test implies_non_bool_args ... ok
+test implies_true_false ... ok
+test implies_true_true ... ok
+test lowercase_booleans ... ok
+test mixed_case_booleans ... ok
+test nested_and ... ok
+test not_and ... ok
+test not_equal ... ok
+test not_extra_args ... ok
+test not_false ... ok
+test not_true ... ok
+test not_non_bool_args ... ok
+test or_extra_args ... ok
+test or_false_false ... ok
+test or_false_true ... ok
+test or_non_bool_args ... ok
+test or_true_false ... ok
+test or_of_and ... ok
+test or_true_true ... ok
+test or_with_equality ... ok
+test xor_false_false ... ok
+test xor_false_true ... ok
+test xor_non_bool_args ... ok
+test xor_true_false ... ok
+test xor_true_true ... ok
+
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/decons_atom_tests.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/decons_atom_tests-e22616be24d4a696)
+
+running 44 tests
+test contract_empty_list_is_error ... ok
+test contract_nested_list ... ok
+test contract_single_element ... ok
+test contract_number_is_error ... ok
+test contract_splits_list_into_head_and_tail ... ok
+test contract_string_is_error ... ok
+test contract_symbol_is_error ... ok
+test contract_two_elements ... ok
+test edge_decons_inside_decons_nested_result ... ok
+test edge_decons_of_decons_result ... ok
+test pattern_chained_decons_ignore_remainder ... ok
+test pattern_chained_decons_three_fields ... ok
+test pattern_decons_replace_head ... ok
+test pattern_cscore_five_field_extraction ... ok
+test pattern_decons_then_cons_preserves_identity ... ok
+test pattern_decons_with_accumulator ... ok
+test pattern_extract_from_deme ... ok
+test pattern_extract_from_expression ... ok
+test pattern_guard_decons_short_circuit ... ok
+test pattern_let_destructure_head_and_tail ... ok
+test pattern_hamming_distance_full ... ok
+test pattern_let_destructure_single ... ok
+test pattern_let_tail_is_always_expression ... ok
+test pattern_let_use_head_only ... ok
+test pattern_let_use_tail_only ... ok
+test pattern_letstar_bind_and_use ... ok
+test pattern_letstar_unboxed_pair ... ok
+test pattern_nested_decons_compare_heads ... ok
+test pattern_lexicographic_compare_decons_both_lists ... ok
+test pattern_nested_two_lists ... ok
+test pattern_nil_guard_empty_skips_decons ... ok
+test pattern_nil_guard_nonempty ... ok
+test pattern_operator_and_operands_one_arg ... ok
+test pattern_operator_and_operands_three_args ... ok
+test pattern_recursive_collect ... ok
+test pattern_recursive_length ... ok
+test pattern_recursive_member ... ok
+test pattern_recursive_sum ... ok
+test pattern_row_extract_rest ... ok
+test pattern_row_extraction ... ok
+test pattern_tree_walk_decons_leaves ... ok
+test pattern_tree_walk_collect_atoms ... ok
+test pattern_type_guard_expr_allows_decons ... ok
+test pattern_type_guard_symbol_skips_decons ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/golden_harness.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/golden_harness-ff43ef0050f085a5)
+
+running 5 tests
+test file_empty_result_matches_vm_oracle ... ok
+test file_results_and_effects_match_vm_oracle ... ok
+test quoted_cons_matches_vm_oracle ... ok
+test stored_cons_patterns_match_vm_oracle ... ok
+golden[wam] total=103 PASS=94 FAIL=1 TIMEOUT=8 CRASH=0
+test golden ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 29.47s
+
+     Running tests/let_tests.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/let_tests-66d4cb22bf5ef956)
+
+running 32 tests
+test let_anonymous_underscore_silent_fail ... ok
+test let_bind_quoted_expr ... ok
+test let_bind_var_to_number ... ok
+test let_bind_var_to_expression ... ok
+test let_bind_var_to_symbol_list ... ok
+test let_body_uses_bound_var ... ok
+test let_body_uses_bound_var_twice ... ok
+test let_consatom_destructure_silent_fail ... ok
+test let_constructor_pattern_matches_second_field ... ok
+test let_constructor_pattern_swaps_fields_in_body ... ok
+test let_decons_then_rebuild ... ok
+test let_destructure_constructor ... ok
+test let_destructure_constructor_second ... ok
+test let_destructure_decons_head ... ok
+test let_destructure_decons_single_tail_is_empty ... ok
+test let_destructure_decons_tail ... ok
+test let_destructure_three_values ... ok
+test let_destructure_two_values ... ok
+test let_empty_body_returns_none ... ok
+test let_empty_pat_with_empty_value ... ok
+test let_empty_pat_with_nonempty_value ... ok
+test let_in_recursive_function ... ok
+test let_length_mismatch_long_list_silent_fail ... ok
+test let_length_mismatch_short_list_silent_fail ... ok
+test let_nested_inner_binding_as_value ... ok
+test let_nested_sequential ... ok
+test let_shadowing_silent_fail ... ok
+test let_triple_nested ... ok
+test let_with_car_atom ... ok
+test let_underscore_discards_value ... ok
+test let_with_if_big ... ok
+test let_with_if_empty_check ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/parser_roundtrip.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/parser_roundtrip-136b611ab8530f20)
+
+running 1 test
+test parser_roundtrip_examples ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/python_method_parity.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/python_method_parity-3d0355b4ea04e8db)
+
+running 5 tests
+test method_missing_receiver_errors ... ok
+test method_nonexistent_errors ... ok
+test method_upper_receiver ... ok
+test method_replace_with_args ... ok
+test normal_function_call_unchanged ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/wam_bulk_load.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_bulk_load-e5f433fb7201f310)
+
+running 6 tests
+test bootstrap_dynamic_definitions_span_chunks_and_stay_mutable ... ok
+test bulk_20k_facts_loads_and_matches_exact_entries ... ok
+% Warning: overwriting space_add_/3 because the clauses are discontiguous
+test chunk_boundary_with_deferred_goals_and_mixed_facts ... ok
+test choicepoint_exhaustion_after_success_continues_later_chunks ... ok
+% Warning: overwriting space_add_/3 because the clauses are discontiguous
+test failing_bootstrap_goal_at_boundary_stops_later_chunks ... ok
+test oversized_single_fact_group_and_empty_bootstrap ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+
+     Running tests/wam_ground_fact_install.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_ground_fact_install-ae12ccdc6e477c8a)
+
+running 8 tests
+% Warning: overwriting space_put_/2 because the clauses are discontiguous
+% Warning: overwriting space_put_/2 because the clauses are discontiguous
+% Warning: overwriting space_put_/2 because the clauses are discontiguous
+% Warning: overwriting space_put_/2 because the clauses are discontiguous
+% Warning: overwriting space_put_/2 because the clauses are discontiguous
+% Warning: overwriting space_put_/2 because the clauses are discontiguous
+% Warning: overwriting space_put_/2 because the clauses are discontiguous
+% Warning: overwriting space_put_/2 because the clauses are discontiguous
+% Warning: overwriting space_put_/2 because the clauses are discontiguous
+% Warning: overwriting space_put_/2 because the clauses are discontiguous
+% Warning: overwriting space_put_/2 because the clauses are discontiguous
+% Warning: overwriting number_codes/2 because the clauses are discontiguous
+% Warning: overwriting number_codes/2 because the clauses are discontiguous
+% Warning: overwriting number_codes/2 because the clauses are discontiguous
+% Warning: overwriting space_add_/3 because the clauses are discontiguous
+% Warning: overwriting space_put_/2 because the clauses are discontiguous
+test batch_counts_0_1_511_512_513_10k_20k_and_duplicates_match_prior_path ... ok
+% Warning: overwriting space_put_/2 because the clauses are discontiguous
+test bootstrap_predicate_overrides_match_prior_and_unmodified_baseline ... ok
+test helper_and_query_name_collisions_preserve_user_rules_and_match_baseline ... ok
+test lowering_equivalence_against_real_prior_path_across_edge_cases ... ok
+test mixed_definitions_specializations_wants_eqs_dyn_and_imports_match_prior_path ... ok
+test nested_choices_across_batches_and_rule_compile_error_leave_no_leaks ... ok
+test long_probe_20k_join_none_and_broad_match_match_prior_path_and_oracle ... ok
+test oversized_single_group_splits_safely_and_matches_prior_path ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.89s
+
+     Running tests/wam_install.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_install-c72e0412001ef50b)
+
+running 2 tests
+test installed_unit_fact_fails_for_other_value ... ok
+test installed_unit_fact_succeeds_for_its_value ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/wam_metta.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_metta-e8f9d6ab4648307a)
+
+running 44 tests
+test and_or ... ok
+test case_default ... ok
+test collapse_basic ... ok
+test cons_builds_list_cell ... ok
+test empty_fails ... ok
+test batched_nested_match_agrees_with_sequential_answers ... ok
+test factorial_5 ... ok
+test fib_10 ... ok
+test file_import_keeps_effects_from_all_query_answers ... ok
+test id_returns_argument ... ok
+test imported_query_error_preserves_prior_effect_and_stops_later_runnables ... ok
+test if_false_branch ... ok
+test imported_runnable_can_replace_a_root_rule ... ok
+test let_basic ... ok
+test let_star ... ok
+test load_assertions_preserve_distinct_out_of_i64_integers_and_later_fact ... ok
+test literal_imports_install_and_restore_facts_when_run ... ok
+test load_other_assertion_loops_preserve_distinct_out_of_i64_integers ... ok
+test match_returns_literal_cons_from_a_fact ... ok
+test mixed_control_5000_matches_vm_answers ... ok
+test modulo_operator_evaluates ... ok
+is 1.5, should 1.5. ✅ 
+is 1.5, should 1.5. ✅ 
+is (a 1.5), should (a 1.5). ✅ 
+test mork_decimal_preserves_exact_dashu_expr_and_repr ... ok
+test mork_decimal_space_parity_matches_vm ... ok
+test mork_match_keeps_vm_binding_order ... ok
+test mork_recursive_num_copy_handles_matched_decimal_and_int ... ok
+test mork_decimal_float_unification_and_equality_parity_matches_vm ... ok
+test mork_space_query_behavior_matches_vm ... ok
+test non_equation_forms_skipped ... ok
+test not_true ... ok
+test once_first ... ok
+test pick_a_returns_one ... ok
+test pick_b_returns_two ... ok
+test quote_data ... ok
+test quoted_cons_is_not_a_list ... ok
+test second_extracts_second_element ... ok
+test second_no_match_is_empty ... ok
+test string_roundtrip ... ok
+test stored_cons_is_distinct_from_list_pattern ... ok
+test superpose_two ... ok
+test tuple_data_returned ... ok
+test top_level_file_import_runs_nested_queries_on_the_callers_machine ... ok
+test tuple_with_call ... ok
+test wrap_calls_nested_definition ... ok
+test unevaluated_arguments_preserve_cons_syntax ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.39s
+
+     Running tests/wam_perf_probe.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_perf_probe-67198faeaece6bda)
+
+running 7 tests
+test probe ... ignored
+test probe_fd ... ignored
+test probe_fd_alloc ... ignored
+test probe_fd_load ... ignored
+test probe_fd_num ... ignored
+test probe_fd_wrap ... ignored
+test probe_wam_dump ... ignored
+
+test result: ok. 0 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wam_smoke.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_smoke-d088fbc6afb1613b)
+
+running 2 tests
+test wam_runs_arithmetic_query ... ok
+test wam_consults_clauses_and_backtracks ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/wam_startup_correctness.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_startup_correctness-9d52704d9a8e5d33)
+
+running 8 tests
+test bad_sources_fail_cleanly_without_panic ... ok
+test collapse_and_hyperpose_work_without_default_toplevel ... ok
+test dynamic_os_and_import_errors_preserve_semantics ... ok
+test clp_works_with_embedded_toplevel ... ok
+test empty_source_and_constant_first_second_queries ... ok
+test imports_and_lazy_os_work ... ok
+test two_machines_are_isolated ... ok
+test dynamic_parse_eval_os_and_clp_work_across_load_eval_and_imports ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.39s
+
+   Doc-tests mork_metta
+warning: type `fid_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:11:10
+   |
+11 | pub type fid_t = usize;
+   |          ^^^^^ help: convert the identifier to upper camel case: `FidT`
+   |
+   = note: `#[warn(non_camel_case_types)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: type `term_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:12:10
+   |
+12 | pub type term_t = usize;
+   |          ^^^^^^ help: convert the identifier to upper camel case: `TermT`
+
+warning: type `atom_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:13:10
+   |
+13 | pub type atom_t = usize;
+   |          ^^^^^^ help: convert the identifier to upper camel case: `AtomT`
+
+warning: type `functor_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:14:10
+   |
+14 | pub type functor_t = usize;
+   |          ^^^^^^^^^ help: convert the identifier to upper camel case: `FunctorT`
+
+warning: type `predicate_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:17:10
+   |
+17 | pub type predicate_t = usize;
+   |          ^^^^^^^^^^^ help: convert the identifier to upper camel case: `PredicateT`
+
+warning: type `record_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:18:10
+   |
+18 | pub type record_t = usize;
+   |          ^^^^^^^^ help: convert the identifier to upper camel case: `RecordT`
+
+warning: type `qid_t` should have an upper camel case name
+  --> src/eval/prolog/ffi.rs:19:10
+   |
+19 | pub type qid_t = usize;
+   |          ^^^^^ help: convert the identifier to upper camel case: `QidT`
+
+warning: unnecessary parentheses around function argument
+   --> src/space/core.rs:416:34
+    |
+416 |             Ok::<(bool), String>((removed))
+    |                                  ^       ^
+    |
+    = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default
+help: remove these parentheses
+    |
+416 -             Ok::<(bool), String>((removed))
+416 +             Ok::<(bool), String>(removed)
+    |
+
+warning: unnecessary parentheses around type
+   --> src/space/core.rs:416:18
+    |
+416 |             Ok::<(bool), String>((removed))
+    |                  ^    ^
+    |
+help: remove these parentheses
+    |
+416 -             Ok::<(bool), String>((removed))
+416 +             Ok::<bool, String>((removed))
+    |
+
+warning: 9 warnings emitted
+
+
+running 3 tests
+test src/plugin.rs - plugin (line 12) ... ignored
+test src/plugin.rs - plugin::CStr (line 12) ... ignored
+test src/plugin.rs - plugin::CString (line 12) ... ignored
+
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+all doctests ran in 0.25s; merged doctests compilation took 0.25s

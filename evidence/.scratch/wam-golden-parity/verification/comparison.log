@@ -1,0 +1,31 @@
+vm probes
+true
+(true true true)
+a
+exit=0
+vm errors
+Error: Prolog exception: error(existence_error(procedure,not_a_predicate/0),context(system:call/1,_444)) (in '/data/prolog/errors.metta' near line 1)
+exit=1
+wam probes
+[True]
+[(True True True)]
+[False]
+[a]
+exit=0
+wam errors
+Error: Compound("error", [Compound("type_error", [Atom("predicate_goal"), Atom("not_a_predicate")]), Compound("/", [Atom("callPredicate"), Integer(1)])])
+exit=1
+vm python
+true
+is 3.141592653589793, should 3.141592653589793. ✅ 
+exit=0
+vm torch
+is (((74 80 86 92) (173 188 203 218)) (2 4)), should (((74 80 86 92) (173 188 203 218)) (2 4)). ✅ 
+true
+exit=0
+wam python
+[false]
+exit=0
+wam torch
+[false]
+exit=0

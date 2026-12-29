@@ -1,0 +1,899 @@
+--------------------------------------------------------------------------------
+Profile data file '/hist/comp_c1_startup_empty.historical.callgrind' (creator: callgrind-3.19.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 154916733
+Trigger: Program termination
+Profiled target:  /hist/mork-metta-historical-compatible --wam /bench/comp_c1_startup_empty.metta (PID 8, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       98
+Include dirs:     
+User annotated:   
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir                   
+--------------------------------------------------------------------------------
+851,388,986 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                    file:function
+--------------------------------------------------------------------------------
+
+851,388,986 (100.0%)  *  ???:0x000000000001aba0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+846,460,246 (99.42%)  >   ???:(below main) (1x) [/hist/mork-metta-historical-compatible]
+  4,882,892 ( 0.57%)  >   ./elf/./elf/rtld.c:_dl_start (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+     45,833 ( 0.01%)  >   ./elf/./elf/dl-init.c:_dl_init (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+
+846,460,246 (99.42%)  < ???:0x000000000001aba0 (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+846,460,246 (99.42%)  *  ???:(below main) [/hist/mork-metta-historical-compatible]
+846,460,235 (99.42%)  >   ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34 (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+846,460,235 (99.42%)  < ???:(below main) (1x) [/hist/mork-metta-historical-compatible]
+846,460,235 (99.42%)  *  ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+846,405,055 (99.41%)  >   ./csu/../sysdeps/nptl/libc_start_call_main.h:(below main) (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+     53,966 ( 0.01%)  >   /build/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:jemalloc_constructor (1x) [/hist/mork-metta-historical-compatible]
+      1,024 ( 0.00%)  >   ./elf/../sysdeps/x86_64/dl-trampoline.h:_dl_runtime_resolve_xsave (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         74 ( 0.00%)  >   ./stdlib/./stdlib/cxa_atexit.c:__cxa_atexit (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         12 ( 0.00%)  >   ???:0x00000000004670e0 (1x) [/hist/mork-metta-historical-compatible]
+          6 ( 0.00%)  >   ???:0x0000000000de144c (1x) [???]
+          4 ( 0.00%)  >   ./elf/./elf/dl-audit.c:_dl_audit_preinit (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+          4 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/args/unix.rs:std::sys::args::unix::imp::ARGV_INIT_ARRAY::init_wrapper (1x) [/hist/mork-metta-historical-compatible]
+
+846,405,055 (99.41%)  < ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34 (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+846,405,055 (99.41%)  *  ./csu/../sysdeps/nptl/libc_start_call_main.h:(below main) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+846,401,861 (99.41%)  >   ???:main (1x) [/hist/mork-metta-historical-compatible]
+      3,141 ( 0.00%)  >   ./stdlib/./stdlib/exit.c:exit (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         28 ( 0.00%)  >   ./setjmp/../sysdeps/x86_64/bsd-_setjmp.S:_setjmp (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+846,401,861 (99.41%)  < ./csu/../sysdeps/nptl/libc_start_call_main.h:(below main) (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+846,401,861 (99.41%)  *  ???:main [/hist/mork-metta-historical-compatible]
+846,401,849 (99.41%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/rt.rs:std::rt::lang_start_internal (1x) [/hist/mork-metta-historical-compatible]
+
+846,401,849 (99.41%)  < ???:main (1x) [/hist/mork-metta-historical-compatible]
+846,401,849 (99.41%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/rt.rs:std::rt::lang_start_internal [/hist/mork-metta-historical-compatible]
+
+846,236,024 (99.39%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:std::rt::lang_start_internal
+846,236,023 (99.39%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/rt.rs:std::rt::lang_start::<()>::{closure#0} (1x) [/hist/mork-metta-historical-compatible]
+
+846,236,023 (99.39%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:std::rt::lang_start_internal (1x)
+846,236,023 (99.39%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/rt.rs:std::rt::lang_start::<()>::{closure#0} [/hist/mork-metta-historical-compatible]
+846,236,017 (99.39%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/backtrace.rs:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> (1x) [/hist/mork-metta-historical-compatible]
+
+846,236,017 (99.39%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/rt.rs:std::rt::lang_start::<()>::{closure#0} (1x) [/hist/mork-metta-historical-compatible]
+846,236,017 (99.39%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/backtrace.rs:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> [/hist/mork-metta-historical-compatible]
+
+846,236,014 (99.39%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>
+846,236,013 (99.39%)  >   /work/src/main.rs:mork_metta::main (1x) [/hist/mork-metta-historical-compatible]
+
+846,236,013 (99.39%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> (1x)
+846,236,013 (99.39%)  *  /work/src/main.rs:mork_metta::main [/hist/mork-metta-historical-compatible]
+846,220,570 (99.39%)  >   /work/src/wam/mod.rs:mork_metta::wam::run_source (1x) [/hist/mork-metta-historical-compatible]
+      9,290 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/env.rs:std::env::args (1x) [/hist/mork-metta-historical-compatible]
+
+846,220,570 (99.39%)  < /work/src/main.rs:mork_metta::main (1x) [/hist/mork-metta-historical-compatible]
+846,220,570 (99.39%)  *  /work/src/wam/mod.rs:mork_metta::wam::run_source [/hist/mork-metta-historical-compatible]
+845,057,698 (99.26%)  >   /work/src/wam/mod.rs:<mork_metta::wam::Wam>::new (1x) [/hist/mork-metta-historical-compatible]
+  1,161,230 ( 0.14%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<mork_metta::wam::Wam> (1x) [/hist/mork-metta-historical-compatible]
+      1,411 ( 0.00%)  >   /work/src/wam/mod.rs:<mork_metta::wam::Wam>::load (1x) [/hist/mork-metta-historical-compatible]
+        161 ( 0.00%)  >   /work/src/parser.rs:mork_metta::parser::parse_forms (1x) [/hist/mork-metta-historical-compatible]
+
+845,057,698 (99.26%)  < /work/src/wam/mod.rs:mork_metta::wam::run_source (1x) [/hist/mork-metta-historical-compatible]
+845,057,698 (99.26%)  *  /work/src/wam/mod.rs:<mork_metta::wam::Wam>::new [/hist/mork-metta-historical-compatible]
+742,228,355 (87.18%)  >   /work/vendor/scryer-prolog/src/machine/config.rs:<scryer_prolog::machine::config::MachineBuilder>::build (1x) [/hist/mork-metta-historical-compatible]
+102,762,473 (12.07%)  >   /work/vendor/scryer-prolog/src/machine/lib_machine/mod.rs:<scryer_prolog::machine::Machine>::consult_module_string::<&str> (1x) [/hist/mork-metta-historical-compatible]
+     47,771 ( 0.01%)  >   /work/vendor/scryer-prolog/src/machine/lib_machine/mod.rs:<scryer_prolog::machine::lib_machine::QueryState as core::iter::traits::iterator::Iterator>::next (2x) [/hist/mork-metta-historical-compatible]
+     17,998 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/lib_machine/mod.rs:<scryer_prolog::machine::Machine>::run_query::<&str> (1x) [/hist/mork-metta-historical-compatible]
+        829 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (3x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+742,228,355 (87.18%)  < /work/src/wam/mod.rs:<mork_metta::wam::Wam>::new (1x) [/hist/mork-metta-historical-compatible]
+742,228,355 (87.18%)  *  /work/vendor/scryer-prolog/src/machine/config.rs:<scryer_prolog::machine::config::MachineBuilder>::build [/hist/mork-metta-historical-compatible]
+400,265,284 (47.01%)  >   /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::load_top_level (1x) [/hist/mork-metta-historical-compatible]
+113,556,569 (13.34%)  >   /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::load_special_forms (1x) [/hist/mork-metta-historical-compatible]
+    130,874 ( 0.02%)  >   /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::configure_modules (1x) [/hist/mork-metta-historical-compatible]
+     64,124 ( 0.01%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:scryer_prolog::machine::loader::load_module (2x) [/hist/mork-metta-historical-compatible]
+     64,001 ( 0.01%)  >   /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::machine_state::MachineState>::new (1x) [/hist/mork-metta-historical-compatible]
+     37,455 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::add_impls_to_indices (1x) [/hist/mork-metta-historical-compatible]
+      9,234 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/mod.rs:scryer_prolog::machine::import_builtin_impls (1x) [/hist/mork-metta-historical-compatible]
+      1,046 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (4x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        954 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/args.rs:<scryer_prolog::machine::args::MachineArgs>::new (1x) [/hist/mork-metta-historical-compatible]
+        332 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/path.rs:<std::path::PathBuf>::pop (2x) [/hist/mork-metta-historical-compatible]
+        178 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/config.rs:<scryer_prolog::machine::config::OutputStreamConfig>::into_stream (2x) [/hist/mork-metta-historical-compatible]
+
+616,539,608 (72.42%)  < /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::run_module_predicate (4x) [/hist/mork-metta-historical-compatible]
+     47,693 ( 0.01%)  < /work/vendor/scryer-prolog/src/machine/lib_machine/mod.rs:<scryer_prolog::machine::lib_machine::QueryState as core::iter::traits::iterator::Iterator>::next (1x) [/hist/mork-metta-historical-compatible]
+616,587,301 (72.42%)  *  /work/vendor/scryer-prolog/src/machine/dispatch.rs:<scryer_prolog::machine::Machine>::dispatch_loop [/hist/mork-metta-historical-compatible]
+ 44,806,215 ( 5.26%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::flush_term_queue (466x) [/hist/mork-metta-historical-compatible]
+ 23,760,950 ( 2.79%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::clause_to_evacuable (770x) [/hist/mork-metta-historical-compatible]
+ 11,082,862 ( 1.30%)  >   /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::machine_state::MachineState>::try_functor (25,529x) [/hist/mork-metta-historical-compatible]
+  9,722,804 ( 1.14%)  >   /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::machine_state::MachineState>::try_arg (19,826x) [/hist/mork-metta-historical-compatible]
+  5,379,369 ( 0.63%)  >   /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::machine_state::MachineState>::compare_term_test (13,071x) [/hist/mork-metta-historical-compatible]
+  5,110,406 ( 0.60%)  >   /work/vendor/scryer-prolog/src/machine/dispatch.rs:<scryer_prolog::machine::machine_state::MachineState>::keysort (874x) [/hist/mork-metta-historical-compatible]
+  4,675,159 ( 0.55%)  >   /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::machine_state::MachineState>::read_s (100,557x) [/hist/mork-metta-historical-compatible]
+  3,600,795 ( 0.42%)  >   /work/vendor/scryer-prolog/src/machine/system_calls.rs:<scryer_prolog::machine::Machine>::predicate_defined (14,545x) [/hist/mork-metta-historical-compatible]
+  3,208,573 ( 0.38%)  >   /work/vendor/scryer-prolog/src/machine/system_calls.rs:<scryer_prolog::machine::machine_state::MachineState>::skip_max_list (5,391x) [/hist/mork-metta-historical-compatible]
+  2,808,301 ( 0.33%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::declare_module (17x) [/hist/mork-metta-historical-compatible]
+  2,698,605 ( 0.32%)  >   /work/vendor/scryer-prolog/src/machine/unify.rs:<scryer_prolog::machine::unify::DefaultUnifier as scryer_prolog::machine::unify::Unifier>::unify_fixnum (25,701x) [/hist/mork-metta-historical-compatible]
+  2,618,264 ( 0.31%)  >   /work/vendor/scryer-prolog/src/machine/dispatch.rs:<scryer_prolog::machine::machine_state::MachineState>::is (10,057x) [/hist/mork-metta-historical-compatible]
+  1,757,051 ( 0.21%)  >   /work/vendor/scryer-prolog/src/machine/arithmetic_ops.rs:<scryer_prolog::machine::machine_state::MachineState>::get_number (31,886x) [/hist/mork-metta-historical-compatible]
+  1,709,146 ( 0.20%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::meta_predicate_property (5,858x) [/hist/mork-metta-historical-compatible]
+  1,694,339 ( 0.20%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::conclude_load (18x) [/hist/mork-metta-historical-compatible]
+  1,207,560 ( 0.14%)  >   /work/vendor/scryer-prolog/src/machine/machine_state.rs:<scryer_prolog::machine::machine_state::Nsto as scryer_prolog::machine::machine_state::OccursCheckImpl>::bind (12,765x) [/hist/mork-metta-historical-compatible]
+    995,467 ( 0.12%)  >   /work/vendor/scryer-prolog/src/machine/machine_state.rs:<scryer_prolog::machine::machine_state::Nsto as scryer_prolog::machine::machine_state::OccursCheckImpl>::unify (3,961x) [/hist/mork-metta-historical-compatible]
+    890,256 ( 0.10%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::load_compiled_library (67x) [/hist/mork-metta-historical-compatible]
+    887,367 ( 0.10%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::add_term_expansion_clause (5x) [/hist/mork-metta-historical-compatible]
+    853,719 ( 0.10%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::add_goal_expansion_clause (7x) [/hist/mork-metta-historical-compatible]
+    330,980 ( 0.04%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::is_consistent_with_term_queue (1,125x) [/hist/mork-metta-historical-compatible]
+    323,796 ( 0.04%)  >   /work/vendor/scryer-prolog/src/machine/arithmetic_ops.rs:scryer_prolog::machine::arithmetic_ops::add (7,359x) [/hist/mork-metta-historical-compatible]
+    223,860 ( 0.03%)  >   /work/vendor/scryer-prolog/src/machine/machine_state.rs:<scryer_prolog::machine::machine_state::MachineState>::increment_call_count (11,193x) [/hist/mork-metta-historical-compatible]
+    202,496 ( 0.02%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::pop_load_state_payload (18x) [/hist/mork-metta-historical-compatible]
+    116,271 ( 0.01%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::use_module (15x) [/hist/mork-metta-historical-compatible]
+    113,605 ( 0.01%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tikv-jemallocator-0.6.1/src/lib.rs:__rustc::__rust_dealloc (3,320x) [/hist/mork-metta-historical-compatible]
+     89,404 ( 0.01%)  >   /work/vendor/scryer-prolog/src/arithmetic.rs:<scryer_prolog::forms::Number as core::cmp::Ord>::cmp (3,193x) [/hist/mork-metta-historical-compatible]
+     63,634 ( 0.01%)  >   /work/vendor/scryer-prolog/src/machine/heap.rs:<scryer_prolog::machine::heap::Heap>::allocate_pstr (265x) [/hist/mork-metta-historical-compatible]
+     25,740 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::machine_state::MachineState>::ground_test (21x) [/hist/mork-metta-historical-compatible]
+     23,331 ( 0.00%)  >   /work/vendor/scryer-prolog/src/arithmetic.rs:<scryer_prolog::forms::Number as core::convert::TryFrom<(scryer_prolog::types::HeapCellValue, &scryer_prolog::offset_table::OffsetTableImpl<ordered_float::OrderedFloat<f64>>)>>::try_from (1,503x) [/hist/mork-metta-historical-compatible]
+     15,576 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/machine_state.rs:<scryer_prolog::machine::machine_state::MachineState>::read_predicate_key (264x) [/hist/mork-metta-historical-compatible]
+      9,517 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::push_load_context (18x) [/hist/mork-metta-historical-compatible]
+      9,234 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/heap.rs:<scryer_prolog::machine::heap::Heap>::push_cell (486x) [/hist/mork-metta-historical-compatible]
+      7,279 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::add_in_situ_filename_module (18x) [/hist/mork-metta-historical-compatible]
+      6,061 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::dynamic_property (35x) [/hist/mork-metta-historical-compatible]
+      5,751 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::push_load_state_payload (20x) [/hist/mork-metta-historical-compatible]
+      4,564 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/unify.rs:<scryer_prolog::machine::unify::DefaultUnifier as scryer_prolog::machine::unify::Unifier>::unify_internal (12x) [/hist/mork-metta-historical-compatible]
+      2,931 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::add_non_counted_backtracking (6x) [/hist/mork-metta-historical-compatible]
+      1,302 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/heap.rs:<scryer_prolog::machine::heap::PStrSegmentIter as core::iter::traits::iterator::Iterator>::next (42x) [/hist/mork-metta-historical-compatible]
+        720 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/arithmetic_ops.rs:scryer_prolog::machine::arithmetic_ops::idiv (12x) [/hist/mork-metta-historical-compatible]
+        672 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/arithmetic_ops.rs:scryer_prolog::machine::arithmetic_ops::modulus (12x) [/hist/mork-metta-historical-compatible]
+
+400,254,717 (47.01%)  < /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::load_top_level (1x) [/hist/mork-metta-historical-compatible]
+113,539,205 (13.34%)  < /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::load_special_forms (2x) [/hist/mork-metta-historical-compatible]
+102,746,518 (12.07%)  < /work/vendor/scryer-prolog/src/machine/lib_machine/mod.rs:<scryer_prolog::machine::Machine>::consult_module_string::<&str> (1x) [/hist/mork-metta-historical-compatible]
+616,540,440 (72.42%)  *  /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::run_module_predicate [/hist/mork-metta-historical-compatible]
+616,539,608 (72.42%)  >   /work/vendor/scryer-prolog/src/machine/dispatch.rs:<scryer_prolog::machine::Machine>::dispatch_loop (4x) [/hist/mork-metta-historical-compatible]
+        188 ( 0.00%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<scryer_prolog::atom_table::Atom, scryer_prolog::forms::Module, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get::<scryer_prolog::atom_table::Atom> (4x) [/hist/mork-metta-historical-compatible]
+
+400,265,284 (47.01%)  < /work/vendor/scryer-prolog/src/machine/config.rs:<scryer_prolog::machine::config::MachineBuilder>::build (1x) [/hist/mork-metta-historical-compatible]
+400,265,284 (47.01%)  *  /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::load_top_level [/hist/mork-metta-historical-compatible]
+400,254,717 (47.01%)  >   /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::run_module_predicate (1x) [/hist/mork-metta-historical-compatible]
+      8,366 ( 0.00%)  >   /work/vendor/scryer-prolog/src/atom_table.rs:<scryer_prolog::atom_table::AtomTable>::build_with (1x) [/hist/mork-metta-historical-compatible]
+        704 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:scryer_prolog::machine::loader::load_module (1x) [/hist/mork-metta-historical-compatible]
+        672 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/mod.rs:scryer_prolog::machine::current_dir (1x) [/hist/mork-metta-historical-compatible]
+         47 ( 0.00%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<scryer_prolog::atom_table::Atom, scryer_prolog::forms::Module, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get::<scryer_prolog::atom_table::Atom> (1x) [/hist/mork-metta-historical-compatible]
+
+228,029,182 (26.78%)  *  /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::config::MachineBuilder>::build
+228,029,040 (26.78%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::load (3x) [/hist/mork-metta-historical-compatible]
+
+228,029,040 (26.78%)  < /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::config::MachineBuilder>::build (3x)
+228,029,040 (26.78%)  *  /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::load [/hist/mork-metta-historical-compatible]
+ 85,577,046 (10.05%)  >   /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::compile_and_submit (306x) [/hist/mork-metta-historical-compatible]
+  2,063,919 ( 0.24%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::loader::BootstrappingLoadState as scryer_prolog::machine::loader::LoadState>::evacuate (3x) [/hist/mork-metta-historical-compatible]
+     98,951 ( 0.01%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/mod.rs:<scryer_prolog::parser::ast::Term as scryer_prolog::forms::ClauseInfo>::is_consistent (867x) [/hist/mork-metta-historical-compatible]
+     34,702 ( 0.00%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<scryer_prolog::atom_table::Atom, scryer_prolog::forms::Module, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get::<scryer_prolog::atom_table::Atom> (758x) [/hist/mork-metta-historical-compatible]
+        537 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/load_state.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::add_indexing_specs (1x) [/hist/mork-metta-historical-compatible]
+        192 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (3x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+108,805,791 (12.78%)  < /work/vendor/scryer-prolog/src/machine/term_stream.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::load (867x)
+ 85,987,800 (10.10%)  < /work/vendor/scryer-prolog/src/read.rs:<scryer_prolog::machine::machine_state::MachineState>::read (874x) [/hist/mork-metta-historical-compatible]
+ 12,034,139 ( 1.41%)  < /work/vendor/scryer-prolog/src/machine/term_stream.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::load'2 (181x)
+206,827,730 (24.29%)  *  /work/vendor/scryer-prolog/src/parser/parser.rs:<scryer_prolog::parser::parser::Parser<scryer_prolog::arena::stream_layout::Stream>>::read_term [/hist/mork-metta-historical-compatible]
+170,722,490 (20.05%)  >   /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::next_token (79,078x) [/hist/mork-metta-historical-compatible]
+ 13,329,426 ( 1.57%)  >   /work/vendor/scryer-prolog/src/parser/parser.rs:<scryer_prolog::parser::parser::Parser<scryer_prolog::arena::stream_insts::BorrowedByteStream>>::shift (63,946x) [/hist/mork-metta-historical-compatible]
+  5,111,594 ( 0.60%)  >   /work/vendor/scryer-prolog/src/parser/parser.rs:<scryer_prolog::parser::parser::Parser<scryer_prolog::arena::stream_insts::BorrowedByteStream>>::reduce_op (37,535x) [/hist/mork-metta-historical-compatible]
+  4,871,954 ( 0.57%)  >   /work/vendor/scryer-prolog/src/parser/parser.rs:scryer_prolog::parser::parser::get_op_desc (17,010x) [/hist/mork-metta-historical-compatible]
+    192,255 ( 0.02%)  >   /work/vendor/scryer-prolog/src/parser/parser.rs:scryer_prolog::parser::parser::as_partial_string (659x) [/hist/mork-metta-historical-compatible]
+    185,568 ( 0.02%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::parser::ast::Term> (7,342x) [/hist/mork-metta-historical-compatible]
+      1,677 ( 0.00%)  >   /work/vendor/scryer-prolog/src/parser/ast.rs:scryer_prolog::parser::ast::unfold_by_str_once (34x) [/hist/mork-metta-historical-compatible]
+
+170,722,490 (20.05%)  < /work/vendor/scryer-prolog/src/parser/parser.rs:<scryer_prolog::parser::parser::Parser<scryer_prolog::arena::stream_layout::Stream>>::read_term (79,078x) [/hist/mork-metta-historical-compatible]
+170,722,490 (20.05%)  *  /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::next_token [/hist/mork-metta-historical-compatible]
+ 79,076,855 ( 9.29%)  >   /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::scan_for_layout (79,078x) [/hist/mork-metta-historical-compatible]
+ 50,679,763 ( 5.95%)  >   /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::name_token (16,583x) [/hist/mork-metta-historical-compatible]
+ 15,770,878 ( 1.85%)  >   /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::skip_grapheme (97,318x) [/hist/mork-metta-historical-compatible]
+    461,254 ( 0.05%)  >   /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::char_code_list_token (66x) [/hist/mork-metta-historical-compatible]
+    257,532 ( 0.03%)  >   /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::skip_underscore_in_number (1,530x) [/hist/mork-metta-historical-compatible]
+    103,953 ( 0.01%)  >   /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_insts::BorrowedByteStream>>::parse_integer_by_radix (1,204x) [/hist/mork-metta-historical-compatible]
+    101,964 ( 0.01%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/compact_str-0.10.0/src/repr/mod.rs:<compact_str::CompactString as core::cmp::PartialEq<&str>>::eq (3,516x) [/hist/mork-metta-historical-compatible]
+     53,732 ( 0.01%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/compact_str-0.10.0/src/lib.rs:<compact_str::CompactString>::new::<&str> (1,919x) [/hist/mork-metta-historical-compatible]
+     39,938 ( 0.00%)  >   /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::hexadecimal_constant (27x) [/hist/mork-metta-historical-compatible]
+
+139,803,036 (16.42%)  *  /work/vendor/scryer-prolog/src/machine/system_calls.rs:<scryer_prolog::machine::Machine>::dispatch_loop
+114,748,501 (13.48%)  >   /work/vendor/scryer-prolog/src/machine/machine_state.rs:<scryer_prolog::machine::machine_state::MachineState>::read_term::<<scryer_prolog::machine::machine_state::MachineState>::read_term_eof_handler> (874x) [/hist/mork-metta-historical-compatible]
+ 15,823,367 ( 1.86%)  >   /work/vendor/scryer-prolog/src/read.rs:scryer_prolog::read::devour_whitespace::<scryer_prolog::arena::stream_layout::Stream> (889x) [/hist/mork-metta-historical-compatible]
+  2,151,526 ( 0.25%)  >   /work/vendor/scryer-prolog/src/machine/system_calls.rs:<scryer_prolog::machine::machine_state::MachineState>::variable_set::<core::hash::BuildHasherDefault<fxhash::FxHasher>> (1,074x) [/hist/mork-metta-historical-compatible]
+  1,125,516 ( 0.13%)  >   /work/vendor/scryer-prolog/src/machine/machine_indices.rs:<scryer_prolog::machine::machine_indices::IndexStore>::get_predicate_code_index (10,048x) [/hist/mork-metta-historical-compatible]
+    940,140 ( 0.11%)  >   /work/vendor/scryer-prolog/src/machine/system_calls.rs:<scryer_prolog::machine::Machine>::quantification_to_module_name (24,919x) [/hist/mork-metta-historical-compatible]
+    816,203 ( 0.10%)  >   /work/vendor/scryer-prolog/src/machine/system_calls.rs:<scryer_prolog::machine::Machine>::fast_call::<<scryer_prolog::machine::Machine>::dispatch_loop::{closure#0}>::{closure#0} (13,633x) [/hist/mork-metta-historical-compatible]
+    624,933 ( 0.07%)  >   /work/vendor/scryer-prolog/src/machine/system_calls.rs:<scryer_prolog::machine::machine_state::MachineState>::strip_module (10,134x) [/hist/mork-metta-historical-compatible]
+    513,548 ( 0.06%)  >   /work/vendor/scryer-prolog/src/machine/system_calls.rs:<scryer_prolog::machine::machine_state::MachineState>::name_and_arity_from_heap (10,044x) [/hist/mork-metta-historical-compatible]
+    395,357 ( 0.05%)  >   /work/vendor/scryer-prolog/src/machine/dispatch.rs:<scryer_prolog::machine::Machine>::dispatch_loop::{closure#1} (13,633x) [/hist/mork-metta-historical-compatible]
+    331,875 ( 0.04%)  >   /work/vendor/scryer-prolog/src/machine/streams.rs:<scryer_prolog::machine::machine_state::MachineState>::get_stream_or_alias (2,655x) [/hist/mork-metta-historical-compatible]
+    254,598 ( 0.03%)  >   /work/vendor/scryer-prolog/src/machine/heap.rs:<scryer_prolog::machine::heap::Heap>::functor_writer::{closure#0} (874x) [/hist/mork-metta-historical-compatible]
+    148,636 ( 0.02%)  >   /work/vendor/scryer-prolog/src/atom_table.rs:<scryer_prolog::atom_table::AtomTable>::build_with (32x) [/hist/mork-metta-historical-compatible]
+    126,823 ( 0.01%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<<scryer_prolog::machine::heap::Heap>::functor_writer::{closure#0}> (874x) [/hist/mork-metta-historical-compatible]
+     71,653 ( 0.01%)  >   /work/vendor/scryer-prolog/src/machine/heap.rs:scryer_prolog::machine::heap::sized_iter_to_heap_list::<scryer_prolog::types::HeapCellValue, indexmap::set::iter::IntoIter<scryer_prolog::types::HeapCellValue>> (376x) [/hist/mork-metta-historical-compatible]
+     62,229 ( 0.01%)  >   /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::Machine>::get_or_insert_qualified_code_index (264x) [/hist/mork-metta-historical-compatible]
+     57,132 ( 0.01%)  >   /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::machine_state::MachineState>::setup_call_n_init_goal_info (1,242x) [/hist/mork-metta-historical-compatible]
+     32,004 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::parser::parser::Parser<scryer_prolog::arena::stream_layout::Stream>> (889x) [/hist/mork-metta-historical-compatible]
+     30,590 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/heap.rs:<scryer_prolog::machine::heap::Heap>::functor_writer (874x) [/hist/mork-metta-historical-compatible]
+     14,147 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::machine_state::MachineState>::set_ball (2x) [/hist/mork-metta-historical-compatible]
+     13,965 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/system_calls.rs:<scryer_prolog::machine::machine_state::MachineState>::value_to_str_like (18x) [/hist/mork-metta-historical-compatible]
+     13,786 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/heap.rs:<scryer_prolog::machine::heap::Heap>::copy_slice_to_end::<core::ops::range::RangeInclusive<usize>> (245x) [/hist/mork-metta-historical-compatible]
+      9,408 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/mod.rs:scryer_prolog::machine::current_dir (14x) [/hist/mork-metta-historical-compatible]
+      5,856 ( 0.00%)  >   /work/vendor/scryer-prolog/src/atom_table.rs:<scryer_prolog::atom_table::Atom>::as_char (12x) [/hist/mork-metta-historical-compatible]
+      4,655 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/heap.rs:<scryer_prolog::machine::heap::Heap>::push_cell (245x) [/hist/mork-metta-historical-compatible]
+      3,320 ( 0.00%)  >   ???:__rustc::__rust_no_alloc_shim_is_unstable_v2 (3,320x) [/hist/mork-metta-historical-compatible]
+      2,957 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/heap.rs:<scryer_prolog::machine::heap::Heap>::allocate_cstr (12x) [/hist/mork-metta-historical-compatible]
+      1,945 ( 0.00%)  >   /work/vendor/scryer-prolog/src/atom_table.rs:<scryer_prolog::atom_table::Atom>::as_str (52x) [/hist/mork-metta-historical-compatible]
+      1,742 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::machine_state::MachineState>::bind (20x) [/hist/mork-metta-historical-compatible]
+      1,294 ( 0.00%)  >   /work/vendor/scryer-prolog/src/arena/stream_layout.rs:<scryer_prolog::arena::stream_layout::Stream>::close (18x) [/hist/mork-metta-historical-compatible]
+        920 ( 0.00%)  >   /work/vendor/scryer-prolog/src/types.rs:<scryer_prolog::types::HeapCellValue>::is_string_terminator::<scryer_prolog::machine::heap::Heap> (40x) [/hist/mork-metta-historical-compatible]
+        694 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/machine_state.rs:<scryer_prolog::machine::machine_state::Ball>::copy_and_align_to (2x) [/hist/mork-metta-historical-compatible]
+        551 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/heap.rs:<scryer_prolog::machine::heap::HeapWriter>::write_with::<(), <scryer_prolog::machine::Machine>::compile_inline_or_expanded_goal::{closure#6}> (19x) [/hist/mork-metta-historical-compatible]
+        314 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/machine_indices.rs:<scryer_prolog::machine::machine_indices::IndexStore>::remove_stream (18x) [/hist/mork-metta-historical-compatible]
+        312 ( 0.00%)  >   /work/vendor/scryer-prolog/src/atom_table.rs:<scryer_prolog::atom_table::AtomString as core::ops::deref::Deref>::deref (24x) [/hist/mork-metta-historical-compatible]
+        204 ( 0.00%)  >   /work/vendor/scryer-prolog/src/arithmetic.rs:<scryer_prolog::forms::Number as core::convert::TryFrom<(scryer_prolog::types::HeapCellValue, &scryer_prolog::offset_table::OffsetTableImpl<ordered_float::OrderedFloat<f64>>)>>::try_from (12x) [/hist/mork-metta-historical-compatible]
+         32 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:<<scryer_prolog::machine::machine_state::MachineState>::new::{closure#0} as core::ops::function::FnOnce<(&mut scryer_prolog::machine::Machine,)>>::call_once (16x) [/hist/mork-metta-historical-compatible]
+
+116,813,127 (13.72%)  *  /work/vendor/scryer-prolog/src/machine/term_stream.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::load
+108,805,791 (12.78%)  >   /work/vendor/scryer-prolog/src/parser/parser.rs:<scryer_prolog::parser::parser::Parser<scryer_prolog::arena::stream_layout::Stream>>::read_term (867x) [/hist/mork-metta-historical-compatible]
+  7,999,524 ( 0.94%)  >   /work/vendor/scryer-prolog/src/read.rs:scryer_prolog::read::devour_whitespace::<scryer_prolog::arena::stream_layout::Stream> (870x) [/hist/mork-metta-historical-compatible]
+
+114,748,501 (13.48%)  < /work/vendor/scryer-prolog/src/machine/system_calls.rs:<scryer_prolog::machine::Machine>::dispatch_loop (874x)
+114,748,501 (13.48%)  *  /work/vendor/scryer-prolog/src/machine/machine_state.rs:<scryer_prolog::machine::machine_state::MachineState>::read_term::<<scryer_prolog::machine::machine_state::MachineState>::read_term_eof_handler> [/hist/mork-metta-historical-compatible]
+ 94,006,909 (11.04%)  >   /work/vendor/scryer-prolog/src/read.rs:<scryer_prolog::machine::machine_state::MachineState>::read (874x) [/hist/mork-metta-historical-compatible]
+ 20,643,966 ( 2.42%)  >   /work/vendor/scryer-prolog/src/machine/machine_state.rs:<scryer_prolog::machine::machine_state::MachineState>::read_term_body (871x) [/hist/mork-metta-historical-compatible]
+     52,440 ( 0.01%)  >   /work/vendor/scryer-prolog/src/machine/streams.rs:<scryer_prolog::machine::machine_state::MachineState>::check_stream_properties (874x) [/hist/mork-metta-historical-compatible]
+      2,355 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/machine_state.rs:<scryer_prolog::machine::machine_state::MachineState>::write_read_term_options (3x) [/hist/mork-metta-historical-compatible]
+
+113,556,569 (13.34%)  < /work/vendor/scryer-prolog/src/machine/config.rs:<scryer_prolog::machine::config::MachineBuilder>::build (1x) [/hist/mork-metta-historical-compatible]
+113,556,569 (13.34%)  *  /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::load_special_forms [/hist/mork-metta-historical-compatible]
+113,539,205 (13.34%)  >   /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::run_module_predicate (2x) [/hist/mork-metta-historical-compatible]
+     14,290 ( 0.00%)  >   /work/vendor/scryer-prolog/src/atom_table.rs:<scryer_prolog::atom_table::AtomTable>::build_with (2x) [/hist/mork-metta-historical-compatible]
+      1,344 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/mod.rs:scryer_prolog::machine::current_dir (2x) [/hist/mork-metta-historical-compatible]
+         47 ( 0.00%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<scryer_prolog::atom_table::Atom, scryer_prolog::forms::Module, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get::<scryer_prolog::atom_table::Atom> (1x) [/hist/mork-metta-historical-compatible]
+
+ 79,076,855 ( 9.29%)  < /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::next_token (79,078x) [/hist/mork-metta-historical-compatible]
+ 27,667,796 ( 3.25%)  < /work/vendor/scryer-prolog/src/read.rs:scryer_prolog::read::devour_whitespace::<scryer_prolog::arena::stream_layout::Stream> (1,943x) [/hist/mork-metta-historical-compatible]
+106,744,651 (12.54%)  *  /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::scan_for_layout [/hist/mork-metta-historical-compatible]
+ 53,534,448 ( 6.29%)  >   /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::skip_grapheme (131,781x) [/hist/mork-metta-historical-compatible]
+
+102,762,473 (12.07%)  < /work/src/wam/mod.rs:<mork_metta::wam::Wam>::new (1x) [/hist/mork-metta-historical-compatible]
+102,762,473 (12.07%)  *  /work/vendor/scryer-prolog/src/machine/lib_machine/mod.rs:<scryer_prolog::machine::Machine>::consult_module_string::<&str> [/hist/mork-metta-historical-compatible]
+102,746,518 (12.07%)  >   /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::run_module_predicate (1x) [/hist/mork-metta-historical-compatible]
+         81 ( 0.00%)  >   /work/vendor/scryer-prolog/src/atom_table.rs:<scryer_prolog::atom_table::AtomTable>::build_with (1x) [/hist/mork-metta-historical-compatible]
+
+ 94,006,909 (11.04%)  < /work/vendor/scryer-prolog/src/machine/machine_state.rs:<scryer_prolog::machine::machine_state::MachineState>::read_term::<<scryer_prolog::machine::machine_state::MachineState>::read_term_eof_handler> (874x) [/hist/mork-metta-historical-compatible]
+ 94,006,909 (11.04%)  *  /work/vendor/scryer-prolog/src/read.rs:<scryer_prolog::machine::machine_state::MachineState>::read [/hist/mork-metta-historical-compatible]
+ 85,987,800 (10.10%)  >   /work/vendor/scryer-prolog/src/parser/parser.rs:<scryer_prolog::parser::parser::Parser<scryer_prolog::arena::stream_layout::Stream>>::read_term (874x) [/hist/mork-metta-historical-compatible]
+  6,524,142 ( 0.77%)  >   /work/vendor/scryer-prolog/src/read.rs:<scryer_prolog::read::TermWriter>::write_term_to_heap (871x) [/hist/mork-metta-historical-compatible]
+  1,284,607 ( 0.15%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::parser::ast::Term> (871x) [/hist/mork-metta-historical-compatible]
+    143,804 ( 0.02%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::parser::parser::Parser<scryer_prolog::arena::stream_insts::BorrowedByteStream>> (874x) [/hist/mork-metta-historical-compatible]
+        141 ( 0.00%)  >   /work/vendor/scryer-prolog/src/read.rs:scryer_prolog::read::error_after_read_term::<scryer_prolog::arena::stream_layout::Stream> (3x) [/hist/mork-metta-historical-compatible]
+
+ 85,577,046 (10.05%)  < /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::load (306x) [/hist/mork-metta-historical-compatible]
+  6,074,834 ( 0.71%)  < /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::load'2 (78x) [/hist/mork-metta-historical-compatible]
+  2,211,808 ( 0.26%)  < /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::loader::BootstrappingLoadState as scryer_prolog::machine::loader::LoadState>::evacuate (5x) [/hist/mork-metta-historical-compatible]
+ 93,863,688 (11.02%)  *  /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::compile_and_submit [/hist/mork-metta-historical-compatible]
+ 93,677,167 (11.00%)  >   /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::compile (389x) [/hist/mork-metta-historical-compatible]
+     43,267 ( 0.01%)  >   /work/vendor/scryer-prolog/src/machine/machine_indices.rs:<scryer_prolog::machine::machine_indices::IndexStore>::get_local_predicate_skeleton (389x) [/hist/mork-metta-historical-compatible]
+     28,471 ( 0.00%)  >   /work/vendor/scryer-prolog/src/forms.rs:<scryer_prolog::parser::ast::Term as scryer_prolog::forms::ClauseInfo>::arity (389x) [/hist/mork-metta-historical-compatible]
+
+ 93,677,167 (11.00%)  < /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::compile_and_submit (389x) [/hist/mork-metta-historical-compatible]
+ 93,677,167 (11.00%)  *  /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::compile [/hist/mork-metta-historical-compatible]
+ 69,927,414 ( 8.21%)  >   /work/vendor/scryer-prolog/src/machine/preprocessor.rs:<scryer_prolog::machine::preprocessor::Preprocessor>::try_term_to_tl::<scryer_prolog::machine::loader::BootstrappingLoadState> (773x) [/hist/mork-metta-historical-compatible]
+ 22,399,740 ( 2.63%)  >   /work/vendor/scryer-prolog/src/codegen.rs:<scryer_prolog::codegen::CodeGenerator>::compile_predicate (389x) [/hist/mork-metta-historical-compatible]
+    258,972 ( 0.03%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::debray_allocator::DebrayAllocator> (389x) [/hist/mork-metta-historical-compatible]
+     95,758 ( 0.01%)  >   /work/vendor/scryer-prolog/src/machine/load_state.rs:scryer_prolog::machine::load_state::set_code_index::<scryer_prolog::machine::loader::BootstrappingLoadState> (389x) [/hist/mork-metta-historical-compatible]
+     43,743 ( 0.01%)  >   /work/vendor/scryer-prolog/src/machine/machine_indices.rs:<scryer_prolog::machine::machine_indices::IndexStore>::get_indexing_specs (389x) [/hist/mork-metta-historical-compatible]
+      7,056 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/compile.rs:scryer_prolog::machine::compile::print_overwrite_warning (389x) [/hist/mork-metta-historical-compatible]
+
+ 43,470,557 ( 5.11%)  < /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:<scryer_prolog::arena::stream_insts::StaticStringStream as scryer_prolog::arena::opt_in_buf_reader::GraphemeRead>::peek_grapheme (395,135x)
+ 43,346,223 ( 5.09%)  < /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:<core::io::cursor::Cursor<&str> as scryer_prolog::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme (314,526x)
+  1,993,425 ( 0.23%)  < /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:<scryer_prolog::arena::stream_insts::ByteStream as scryer_prolog::arena::opt_in_buf_reader::GraphemeRead>::peek_grapheme (21,593x)
+  1,512,265 ( 0.18%)  < /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:<core::io::cursor::Cursor<alloc::vec::Vec<u8>> as scryer_prolog::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme (13,146x)
+    206,761 ( 0.02%)  < /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:<scryer_prolog::atom_table::Atom>::as_char (1,176x)
+ 90,529,231 (10.63%)  *  /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:bstr::unicode::grapheme::decode_grapheme [/hist/mork-metta-historical-compatible]
+
+ 53,534,448 ( 6.29%)  < /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::scan_for_layout (131,781x) [/hist/mork-metta-historical-compatible]
+ 15,770,878 ( 1.85%)  < /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::next_token (97,318x) [/hist/mork-metta-historical-compatible]
+ 13,065,741 ( 1.53%)  < /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::name_token (85,397x) [/hist/mork-metta-historical-compatible]
+  2,106,715 ( 0.25%)  < /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::get_non_quote_grapheme (12,865x) [/hist/mork-metta-historical-compatible]
+     20,196 ( 0.00%)  < /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::char_code_list_token (132x) [/hist/mork-metta-historical-compatible]
+     15,147 ( 0.00%)  < /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::hexadecimal_constant (99x) [/hist/mork-metta-historical-compatible]
+      4,284 ( 0.00%)  < /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::get_control_escape_sequence (28x) [/hist/mork-metta-historical-compatible]
+      2,907 ( 0.00%)  < /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::get_single_quoted_grapheme (19x) [/hist/mork-metta-historical-compatible]
+        918 ( 0.00%)  < /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::get_hexadecimal_escape_sequence (6x) [/hist/mork-metta-historical-compatible]
+ 84,521,234 ( 9.93%)  *  /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::skip_grapheme [/hist/mork-metta-historical-compatible]
+
+ 69,927,414 ( 8.21%)  < /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::compile (773x) [/hist/mork-metta-historical-compatible]
+ 69,927,414 ( 8.21%)  *  /work/vendor/scryer-prolog/src/machine/preprocessor.rs:<scryer_prolog::machine::preprocessor::Preprocessor>::try_term_to_tl::<scryer_prolog::machine::loader::BootstrappingLoadState> [/hist/mork-metta-historical-compatible]
+ 69,458,782 ( 8.16%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::classify_rule::<scryer_prolog::machine::loader::BootstrappingLoadState> (671x) [/hist/mork-metta-historical-compatible]
+    292,570 ( 0.03%)  >   /work/vendor/scryer-prolog/src/machine/preprocessor.rs:<scryer_prolog::machine::preprocessor::Preprocessor>::setup_fact (102x) [/hist/mork-metta-historical-compatible]
+     36,905 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::new (671x) [/hist/mork-metta-historical-compatible]
+        225 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::parser::ast::Term> (9x) [/hist/mork-metta-historical-compatible]
+
+ 69,458,782 ( 8.16%)  < /work/vendor/scryer-prolog/src/machine/preprocessor.rs:<scryer_prolog::machine::preprocessor::Preprocessor>::try_term_to_tl::<scryer_prolog::machine::loader::BootstrappingLoadState> (671x) [/hist/mork-metta-historical-compatible]
+ 69,458,782 ( 8.16%)  *  /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::classify_rule::<scryer_prolog::machine::loader::BootstrappingLoadState> [/hist/mork-metta-historical-compatible]
+ 21,095,083 ( 2.48%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::BranchMap>::separate_and_classify_variables (671x) [/hist/mork-metta-historical-compatible]
+ 17,500,403 ( 2.06%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::merge_branches (671x) [/hist/mork-metta-historical-compatible]
+ 10,635,113 ( 1.25%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::classify_body_variables::<scryer_prolog::machine::loader::BootstrappingLoadState>::{closure#1} (2,085x) [/hist/mork-metta-historical-compatible]
+  9,733,496 ( 1.14%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::classify_head_variables (671x) [/hist/mork-metta-historical-compatible]
+  4,436,271 ( 0.52%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::machine::disjuncts::VariableClassifier> (671x) [/hist/mork-metta-historical-compatible]
+  1,012,590 ( 0.12%)  >   /work/vendor/scryer-prolog/src/forms.rs:<scryer_prolog::forms::BranchNumber>::split (364x) [/hist/mork-metta-historical-compatible]
+    897,673 ( 0.11%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::probe_in_situ_var (862x) [/hist/mork-metta-historical-compatible]
+    330,584 ( 0.04%)  >   /work/vendor/scryer-prolog/src/forms.rs:<scryer_prolog::forms::BranchNumber>::incr_by_delta (364x) [/hist/mork-metta-historical-compatible]
+    281,996 ( 0.03%)  >   /work/vendor/scryer-prolog/src/forms.rs:<scryer_prolog::forms::BranchNumber>::halve_delta (246x) [/hist/mork-metta-historical-compatible]
+    210,441 ( 0.02%)  >   /work/vendor/scryer-prolog/src/parser/ast.rs:scryer_prolog::parser::ast::unfold_by_str (770x) [/hist/mork-metta-historical-compatible]
+    174,400 ( 0.02%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:scryer_prolog::machine::disjuncts::flatten_into_disjunct (610x) [/hist/mork-metta-historical-compatible]
+    169,899 ( 0.02%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::probe_body_term (144x) [/hist/mork-metta-historical-compatible]
+    141,180 ( 0.02%)  >   /work/vendor/scryer-prolog/src/forms.rs:<scryer_prolog::forms::ChunkedTermVec>::push_chunk_term (953x) [/hist/mork-metta-historical-compatible]
+     56,119 ( 0.01%)  >   /work/vendor/scryer-prolog/src/forms.rs:<scryer_prolog::forms::ChunkedTermVec>::reserve_branch (246x) [/hist/mork-metta-historical-compatible]
+     46,177 ( 0.01%)  >   /work/vendor/scryer-prolog/src/machine/preprocessor.rs:scryer_prolog::machine::preprocessor::qualified_clause_to_query_term::<scryer_prolog::machine::loader::BootstrappingLoadState> (64x) [/hist/mork-metta-historical-compatible]
+     40,186 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/preprocessor.rs:scryer_prolog::machine::preprocessor::clause_to_query_term::<scryer_prolog::machine::loader::BootstrappingLoadState> (107x) [/hist/mork-metta-historical-compatible]
+     31,182 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VarData>::emit_initial_get_level (671x) [/hist/mork-metta-historical-compatible]
+      6,600 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::parser::ast::Term> (264x) [/hist/mork-metta-historical-compatible]
+      4,096 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<alloc::vec::Vec<scryer_prolog::parser::ast::Term>> (64x) [/hist/mork-metta-historical-compatible]
+      3,029 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::machine::disjuncts::TraversalState> (233x) [/hist/mork-metta-historical-compatible]
+      1,000 ( 0.00%)  >   /build/release/build/scryer-prolog-435bcef611d8e70d/out/instructions.rs:<scryer_prolog::instructions::ClauseType>::is_inlined (64x) [/hist/mork-metta-historical-compatible]
+
+ 67,792,439 ( 7.96%)  *  /work/vendor/scryer-prolog/src/arena/stream_layout.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::skip_grapheme
+ 63,161,377 ( 7.42%)  >   /work/vendor/scryer-prolog/src/arena/stream_insts.rs:<scryer_prolog::arena::stream_insts::StaticStringStream as scryer_prolog::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme (314,526x) [/hist/mork-metta-historical-compatible]
+  2,337,547 ( 0.27%)  >   /work/vendor/scryer-prolog/src/arena/stream_insts.rs:<scryer_prolog::arena::stream_insts::ByteStream as scryer_prolog::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme (13,119x) [/hist/mork-metta-historical-compatible]
+
+ 63,161,377 ( 7.42%)  < /work/vendor/scryer-prolog/src/arena/stream_layout.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::skip_grapheme (314,526x)
+ 63,161,377 ( 7.42%)  *  /work/vendor/scryer-prolog/src/arena/stream_insts.rs:<scryer_prolog::arena::stream_insts::StaticStringStream as scryer_prolog::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme [/hist/mork-metta-historical-compatible]
+ 62,846,851 ( 7.38%)  >   /work/vendor/scryer-prolog/src/arena/opt_in_buf_reader.rs:<core::io::cursor::Cursor<&str> as scryer_prolog::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme (314,526x) [/hist/mork-metta-historical-compatible]
+
+ 62,846,851 ( 7.38%)  < /work/vendor/scryer-prolog/src/arena/stream_insts.rs:<scryer_prolog::arena::stream_insts::StaticStringStream as scryer_prolog::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme (314,526x) [/hist/mork-metta-historical-compatible]
+ 62,846,851 ( 7.38%)  *  /work/vendor/scryer-prolog/src/arena/opt_in_buf_reader.rs:<core::io::cursor::Cursor<&str> as scryer_prolog::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme [/hist/mork-metta-historical-compatible]
+
+ 61,577,642 ( 7.23%)  *  /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/automaton.rs:bstr::unicode::grapheme::decode_grapheme
+ 60,260,912 ( 7.08%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/search.rs:regex_automata::dfa::search::find_fwd::<&regex_automata::dfa::sparse::DFA<&[u8]>> (131,673x) [/hist/mork-metta-historical-compatible]
+
+ 60,260,912 ( 7.08%)  < /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/automaton.rs:bstr::unicode::grapheme::decode_grapheme (131,673x)
+ 60,260,912 ( 7.08%)  *  /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/search.rs:regex_automata::dfa::search::find_fwd::<&regex_automata::dfa::sparse::DFA<&[u8]>> [/hist/mork-metta-historical-compatible]
+
+ 57,965,713 ( 6.81%)  *  /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::dispatch_loop
+ 18,977,451 ( 2.23%)  >   /work/vendor/scryer-prolog/src/machine/stack.rs:<scryer_prolog::machine::stack::Stack>::allocate_or_frame (194,110x) [/hist/mork-metta-historical-compatible]
+ 16,235,797 ( 1.91%)  >   /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::next_clause_applicable (184,316x) [/hist/mork-metta-historical-compatible]
+  5,113,790 ( 0.60%)  >   /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::unwind_trail (179,637x) [/hist/mork-metta-historical-compatible]
+  1,212,913 ( 0.14%)  >   /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::next_inner_applicable_clause (9,912x) [/hist/mork-metta-historical-compatible]
+     85,698 ( 0.01%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<(scryer_prolog::atom_table::Atom, usize), scryer_prolog::machine::machine_indices::CodeIndex, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get::<(scryer_prolog::atom_table::Atom, usize)> (1,242x) [/hist/mork-metta-historical-compatible]
+
+ 35,492,015 ( 4.17%)  < /work/vendor/scryer-prolog/src/arena/stream_layout.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::scan_for_layout (146,722x)
+  9,241,896 ( 1.09%)  < /work/vendor/scryer-prolog/src/arena/stream_layout.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::next_token (128,867x)
+  8,138,154 ( 0.96%)  < /work/vendor/scryer-prolog/src/arena/stream_layout.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::name_token (91,373x)
+    934,079 ( 0.11%)  < /work/vendor/scryer-prolog/src/arena/stream_layout.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::get_single_quoted_grapheme (13,280x)
+    876,968 ( 0.10%)  < /work/vendor/scryer-prolog/src/arena/stream_layout.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::get_non_quote_grapheme (12,133x)
+    125,330 ( 0.01%)  < /work/vendor/scryer-prolog/src/arena/stream_layout.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::skip_underscore_in_number (1,503x)
+    108,911 ( 0.01%)  < /work/vendor/scryer-prolog/src/arena/stream_layout.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::char_code_list_token (1,101x)
+     10,211 ( 0.00%)  < /work/vendor/scryer-prolog/src/arena/stream_layout.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::hexadecimal_constant (126x)
+      1,464 ( 0.00%)  < /work/vendor/scryer-prolog/src/arena/stream_layout.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::get_control_escape_sequence (24x)
+        366 ( 0.00%)  < /work/vendor/scryer-prolog/src/arena/stream_layout.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::get_hexadecimal_escape_sequence (6x)
+ 54,929,394 ( 6.45%)  *  /work/vendor/scryer-prolog/src/arena/stream_insts.rs:<scryer_prolog::arena::stream_insts::StaticStringStream as scryer_prolog::arena::opt_in_buf_reader::GraphemeRead>::peek_grapheme [/hist/mork-metta-historical-compatible]
+
+ 50,679,763 ( 5.95%)  < /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::next_token (16,583x) [/hist/mork-metta-historical-compatible]
+ 50,679,763 ( 5.95%)  *  /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::name_token [/hist/mork-metta-historical-compatible]
+ 13,065,741 ( 1.53%)  >   /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::skip_grapheme (85,397x) [/hist/mork-metta-historical-compatible]
+  9,134,189 ( 1.07%)  >   /work/vendor/scryer-prolog/src/atom_table.rs:<scryer_prolog::atom_table::AtomTable>::build_with (16,492x) [/hist/mork-metta-historical-compatible]
+  6,270,853 ( 0.74%)  >   /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::get_single_quoted_grapheme (13,412x) [/hist/mork-metta-historical-compatible]
+     41,710 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::parser::ast::ParserError> (970x) [/hist/mork-metta-historical-compatible]
+      1,744 ( 0.00%)  >   /work/vendor/scryer-prolog/src/atom_table.rs:<scryer_prolog::atom_table::AtomCell>::from_codepoint (91x) [/hist/mork-metta-historical-compatible]
+
+ 48,422,223 ( 5.69%)  *  /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/automaton.rs:regex_automata::dfa::search::find_fwd::<&regex_automata::dfa::sparse::DFA<&[u8]>>
+ 38,253,855 ( 4.49%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/sparse.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::next_state_unchecked (393,942x) [/hist/mork-metta-historical-compatible]
+  4,740,228 ( 0.56%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/automaton.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::start_state_forward (131,673x) [/hist/mork-metta-historical-compatible]
+  1,580,076 ( 0.19%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/sparse.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::match_pattern (131,673x) [/hist/mork-metta-historical-compatible]
+     36,010 ( 0.00%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/sparse.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::next_eoi_state (545x) [/hist/mork-metta-historical-compatible]
+
+ 47,026,746 ( 5.52%)  *  /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:<scryer_prolog::arena::stream_insts::StaticStringStream as scryer_prolog::arena::opt_in_buf_reader::GraphemeRead>::peek_grapheme
+ 43,470,557 ( 5.11%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:bstr::unicode::grapheme::decode_grapheme (395,135x) [/hist/mork-metta-historical-compatible]
+
+ 44,738,198 ( 5.25%)  < /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::flush_term_queue (369x) [/hist/mork-metta-historical-compatible]
+  1,686,789 ( 0.20%)  < /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::conclude_load (18x) [/hist/mork-metta-historical-compatible]
+ 46,424,987 ( 5.45%)  *  /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::compile_and_submit [/hist/mork-metta-historical-compatible]
+ 46,054,066 ( 5.41%)  >   /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::compile (387x) [/hist/mork-metta-historical-compatible]
+    188,410 ( 0.02%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/path.rs:<std::path::Path>::is_file (774x) [/hist/mork-metta-historical-compatible]
+     44,113 ( 0.01%)  >   /work/vendor/scryer-prolog/src/machine/machine_indices.rs:<scryer_prolog::machine::machine_indices::IndexStore>::get_local_predicate_skeleton (387x) [/hist/mork-metta-historical-compatible]
+     29,719 ( 0.00%)  >   /work/vendor/scryer-prolog/src/forms.rs:<scryer_prolog::parser::ast::Term as scryer_prolog::forms::ClauseInfo>::arity (387x) [/hist/mork-metta-historical-compatible]
+
+ 46,054,066 ( 5.41%)  < /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::compile_and_submit (387x) [/hist/mork-metta-historical-compatible]
+    259,290 ( 0.03%)  < /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::incremental_compile_clause (2x) [/hist/mork-metta-historical-compatible]
+ 46,313,356 ( 5.44%)  *  /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::compile [/hist/mork-metta-historical-compatible]
+ 26,833,026 ( 3.15%)  >   /work/vendor/scryer-prolog/src/machine/preprocessor.rs:<scryer_prolog::machine::preprocessor::Preprocessor>::try_term_to_tl::<scryer_prolog::machine::loader::LiveLoadAndMachineState> (723x) [/hist/mork-metta-historical-compatible]
+ 15,925,560 ( 1.87%)  >   /work/vendor/scryer-prolog/src/codegen.rs:<scryer_prolog::codegen::CodeGenerator>::compile_predicate (389x) [/hist/mork-metta-historical-compatible]
+    213,447 ( 0.03%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::debray_allocator::DebrayAllocator> (389x) [/hist/mork-metta-historical-compatible]
+    149,550 ( 0.02%)  >   /work/vendor/scryer-prolog/src/machine/load_state.rs:scryer_prolog::machine::load_state::set_code_index::<scryer_prolog::machine::loader::LiveLoadAndMachineState> (389x) [/hist/mork-metta-historical-compatible]
+     37,265 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/machine_indices.rs:<scryer_prolog::machine::machine_indices::IndexStore>::get_indexing_specs (389x) [/hist/mork-metta-historical-compatible]
+      9,586 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/compile.rs:scryer_prolog::machine::compile::print_overwrite_warning (389x) [/hist/mork-metta-historical-compatible]
+      1,273 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/load_state.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::add_local_extensible_predicate (2x) [/hist/mork-metta-historical-compatible]
+        684 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/load_state.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::add_extensible_predicate (2x) [/hist/mork-metta-historical-compatible]
+        490 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/path.rs:<std::path::Path>::is_file (2x) [/hist/mork-metta-historical-compatible]
+        234 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/machine_indices.rs:<scryer_prolog::machine::machine_indices::IndexStore>::get_local_predicate_skeleton_mut (2x) [/hist/mork-metta-historical-compatible]
+
+ 44,918,853 ( 5.28%)  *  /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:<core::io::cursor::Cursor<&str> as scryer_prolog::arena::opt_in_buf_reader::GraphemeRead>::read_grapheme
+ 43,346,223 ( 5.09%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bstr-1.14.0/src/unicode/grapheme.rs:bstr::unicode::grapheme::decode_grapheme (314,526x) [/hist/mork-metta-historical-compatible]
+
+ 44,806,215 ( 5.26%)  < /work/vendor/scryer-prolog/src/machine/dispatch.rs:<scryer_prolog::machine::Machine>::dispatch_loop (466x) [/hist/mork-metta-historical-compatible]
+ 44,806,215 ( 5.26%)  *  /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::flush_term_queue [/hist/mork-metta-historical-compatible]
+ 44,738,198 ( 5.25%)  >   /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::compile_and_submit (369x) [/hist/mork-metta-historical-compatible]
+     14,912 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState> as core::ops::drop::Drop>::drop (466x) [/hist/mork-metta-historical-compatible]
+      5,126 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::restore_load_state_payload (466x) [/hist/mork-metta-historical-compatible]
+
+ 31,213,557 ( 3.67%)  < /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::machine_state::Nsto as scryer_prolog::machine::machine_state::OccursCheckImpl>::unify (119,399x)
+  5,847,834 ( 0.69%)  < /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::Machine>::dispatch_loop (42,788x)
+  3,886,393 ( 0.46%)  < /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::machine_state::MachineState>::try_functor_unify_components (22,318x) [/hist/mork-metta-historical-compatible]
+  1,070,975 ( 0.13%)  < /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::machine_state::MachineState>::finalize_skip_max_list (5,391x)
+    192,745 ( 0.02%)  < /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::Machine>::meta_predicate_property (369x)
+    188,835 ( 0.02%)  < /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::Machine>::next_clause_applicable (2,691x)
+      4,564 ( 0.00%)  < /work/vendor/scryer-prolog/src/machine/dispatch.rs:<scryer_prolog::machine::Machine>::dispatch_loop (12x) [/hist/mork-metta-historical-compatible]
+        630 ( 0.00%)  < /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::machine_state::MachineState>::read_term::<<scryer_prolog::machine::machine_state::MachineState>::read_term_eof_handler> (3x)
+ 42,405,533 ( 4.98%)  *  /work/vendor/scryer-prolog/src/machine/unify.rs:<scryer_prolog::machine::unify::DefaultUnifier as scryer_prolog::machine::unify::Unifier>::unify_internal [/hist/mork-metta-historical-compatible]
+  7,521,435 ( 0.88%)  >   /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::machine_state::MachineState>::bind (85,990x) [/hist/mork-metta-historical-compatible]
+  3,823,670 ( 0.45%)  >   /work/vendor/scryer-prolog/src/machine/unify.rs:<scryer_prolog::machine::unify::DefaultUnifier as scryer_prolog::machine::unify::Unifier>::unify_atom (42,432x) [/hist/mork-metta-historical-compatible]
+    133,522 ( 0.02%)  >   /work/vendor/scryer-prolog/src/machine/unify.rs:<scryer_prolog::machine::unify::DefaultUnifier as scryer_prolog::machine::unify::Unifier>::unify_partial_string (890x) [/hist/mork-metta-historical-compatible]
+
+ 22,399,740 ( 2.63%)  < /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::compile (389x) [/hist/mork-metta-historical-compatible]
+ 15,925,560 ( 1.87%)  < /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::compile (389x) [/hist/mork-metta-historical-compatible]
+    294,288 ( 0.03%)  < /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::incremental_compile_clause (10x) [/hist/mork-metta-historical-compatible]
+ 38,619,588 ( 4.54%)  *  /work/vendor/scryer-prolog/src/codegen.rs:<scryer_prolog::codegen::CodeGenerator>::compile_predicate [/hist/mork-metta-historical-compatible]
+ 27,510,306 ( 3.23%)  >   /work/vendor/scryer-prolog/src/codegen.rs:<scryer_prolog::codegen::CodeGenerator>::compile_rule (1,245x) [/hist/mork-metta-historical-compatible]
+  1,681,777 ( 0.20%)  >   /work/vendor/scryer-prolog/src/indexing.rs:<scryer_prolog::indexing::CodeOffsets<scryer_prolog::instructions::StaticIndexedChoiceInstruction>>::compute_indices (164x) [/hist/mork-metta-historical-compatible]
+    649,575 ( 0.08%)  >   /work/vendor/scryer-prolog/src/codegen.rs:<scryer_prolog::codegen::CodeGenerator>::compile_fact (261x) [/hist/mork-metta-historical-compatible]
+     54,186 ( 0.01%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::indexing::CodeOffsets<scryer_prolog::instructions::StaticIndexedChoiceInstruction>> (914x) [/hist/mork-metta-historical-compatible]
+      4,756 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (164x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+ 38,253,855 ( 4.49%)  < /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/automaton.rs:regex_automata::dfa::search::find_fwd::<&regex_automata::dfa::sparse::DFA<&[u8]>> (393,942x)
+ 38,253,855 ( 4.49%)  *  /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/sparse.rs:<regex_automata::dfa::sparse::DFA<&[u8]> as regex_automata::dfa::automaton::Automaton>::next_state_unchecked [/hist/mork-metta-historical-compatible]
+  2,102,512 ( 0.25%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/sparse.rs:<regex_automata::dfa::sparse::State>::next_at (262,814x) [/hist/mork-metta-historical-compatible]
+
+ 38,203,621 ( 4.49%)  *  /work/vendor/scryer-prolog/src/arena/stream_layout.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::scan_for_layout
+ 35,492,015 ( 4.17%)  >   /work/vendor/scryer-prolog/src/arena/stream_insts.rs:<scryer_prolog::arena::stream_insts::StaticStringStream as scryer_prolog::arena::opt_in_buf_reader::GraphemeRead>::peek_grapheme (146,722x) [/hist/mork-metta-historical-compatible]
+  1,348,381 ( 0.16%)  >   /work/vendor/scryer-prolog/src/arena/stream_insts.rs:<scryer_prolog::arena::stream_insts::ByteStream as scryer_prolog::arena::opt_in_buf_reader::GraphemeRead>::peek_grapheme (7,056x) [/hist/mork-metta-historical-compatible]
+
+ 10,822,781 ( 1.27%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global> (53,897x) [/hist/mork-metta-historical-compatible]
+  7,237,730 ( 0.85%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<scryer_prolog::ffi::Value>>::grow_one (51,457x) [/hist/mork-metta-historical-compatible]
+  3,346,529 ( 0.39%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<scryer_prolog::instructions::Instruction>>::grow_one (10,711x) [/hist/mork-metta-historical-compatible]
+  3,050,237 ( 0.36%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<scryer_prolog::types::TrailEntry>>::grow_one (6,718x) [/hist/mork-metta-historical-compatible]
+  2,882,415 ( 0.34%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<scryer_prolog::parser::ast::Term>>::grow_one (20,547x) [/hist/mork-metta-historical-compatible]
+  1,935,306 ( 0.23%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<scryer_prolog::ffi::FunctionDefinition>>::grow_one (7,285x) [/hist/mork-metta-historical-compatible]
+  1,485,005 ( 0.17%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<scryer_prolog::forms::ClauseSpan>>::grow_one (6,319x) [/hist/mork-metta-historical-compatible]
+  1,290,781 ( 0.15%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<scryer_prolog::variable_records::VariableRecord>>::grow_one (2,467x) [/hist/mork-metta-historical-compatible]
+  1,033,152 ( 0.12%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<scryer_prolog::machine::loader::RetractionRecord>>::grow_one (196x) [/hist/mork-metta-historical-compatible]
+    843,199 ( 0.10%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::entry::Entry<scryer_prolog::parser::ast::VarPtr, alloc::vec::Vec<scryer_prolog::machine::disjuncts::BranchInfo>>>::or_default (2,774x)
+    647,557 ( 0.08%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<scryer_prolog::forms::QueryTerm>>::grow_one (2,772x) [/hist/mork-metta-historical-compatible]
+    445,643 ( 0.05%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<(scryer_prolog::forms::GenContext, usize), (), core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full (5,938x)
+    387,298 ( 0.05%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<usize, indexmap::set::IndexSet<(scryer_prolog::forms::GenContext, usize), core::hash::BuildHasherDefault<fxhash::FxHasher>>>>::insert_full (1,673x)
+    216,635 ( 0.03%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<scryer_prolog::atom_table::Atom>>::grow_one (466x) [/hist/mork-metta-historical-compatible]
+    201,590 ( 0.02%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<scryer_prolog::types::Ref, bool>>::insert_full (947x)
+    201,373 ( 0.02%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<scryer_prolog::machine::machine_indices::VarKey, scryer_prolog::types::HeapCellValue, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full (937x)
+    176,264 ( 0.02%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<usize, usize, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full (790x)
+    172,245 ( 0.02%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<scryer_prolog::forms::Number>>::grow_one (903x) [/hist/mork-metta-historical-compatible]
+    143,032 ( 0.02%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<(usize, usize)>>::grow_one (1,223x) [/hist/mork-metta-historical-compatible]
+    142,111 ( 0.02%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<scryer_prolog::atom_table::AtomHashByStr, ()> as core::clone::Clone>::clone (734x)
+    138,919 ( 0.02%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::inner::Core<(scryer_prolog::atom_table::Atom, usize), scryer_prolog::machine::machine_indices::CodeIndex>>::insert_unique (174x)
+    120,255 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::inner::Core<usize, ()>>::insert_full (1,092x)
+    100,585 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<scryer_prolog::forms::BranchNumber, ()>>::insert_full (1,263x)
+     93,292 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<scryer_prolog::forms::PredicateClause>>::grow_one (837x) [/hist/mork-metta-historical-compatible]
+     89,052 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::inner::Core<scryer_prolog::types::HeapCellValue, ()>>::insert_full (728x)
+     84,234 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<(scryer_prolog::types::HeapCellValue, scryer_prolog::types::HeapCellValue)>>::grow_one (184x) [/hist/mork-metta-historical-compatible]
+     47,888 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<(scryer_prolog::atom_table::Atom, usize), alloc::vec::Vec<scryer_prolog::forms::MetaSpec>, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full (106x)
+     46,864 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<scryer_prolog::instructions::IndexedChoiceInstructionTable>>::grow_one (375x) [/hist/mork-metta-historical-compatible]
+     40,581 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::inner::Core<usize, alloc::vec::Vec<scryer_prolog::forms::OptArgIndexKey>>>::insert_unique (223x)
+     38,737 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<usize>>::grow_one (386x) [/hist/mork-metta-historical-compatible]
+     31,187 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::entry::Entry<usize, bitvec::vec::BitVec>>::or_insert_with::<<scryer_prolog::debray_allocator::BranchOccurrences>::add_branch_occurrence::{closure#0}> (232x)
+     30,322 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<(usize, usize), (), core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full (218x)
+     25,947 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<scryer_prolog::instructions::IndexingLine>>::grow_one (166x) [/hist/mork-metta-historical-compatible]
+     25,379 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<&str, &str>>::insert_full (6x)
+     22,530 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<scryer_prolog::debray_allocator::BranchOccurrences>>::grow_one (281x) [/hist/mork-metta-historical-compatible]
+     18,944 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<(scryer_prolog::atom_table::Atom, scryer_prolog::parser::ast::Fixity), scryer_prolog::parser::ast::OpDesc, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full (49x)
+     13,042 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<(scryer_prolog::atom_table::Atom, usize), scryer_prolog::machine::machine_indices::CodeIndex, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full (5x)
+      9,781 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<scryer_prolog::atom_table::AtomHashByStr, ()>>::insert_full (9x)
+      5,904 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<(scryer_prolog::atom_table::Atom, usize), (), core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full (15x)
+      2,830 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<scryer_prolog::atom_table::Atom, scryer_prolog::forms::Module, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full (4x)
+      1,545 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<(scryer_prolog::machine::loader::CompilationTarget, (scryer_prolog::atom_table::Atom, usize)), scryer_prolog::forms::LocalPredicateSkeleton, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full (9x)
+      1,476 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<(scryer_prolog::types::HeapCellValue, scryer_prolog::types::HeapCellValue), (), core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full (3x)
+      1,328 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<(scryer_prolog::atom_table::Atom, usize), scryer_prolog::forms::PredicateSkeleton, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full (6x)
+        554 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<scryer_prolog::machine::LoadContext>>::grow_one (2x) [/hist/mork-metta-historical-compatible]
+        219 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<(scryer_prolog::atom_table::Atom, usize), alloc::rc::Rc<alloc::vec::Vec<scryer_prolog::forms::IndexingSpec>>, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full (3x)
+         73 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<scryer_prolog::forms::IndexingSpec>>::grow_one (1x) [/hist/mork-metta-historical-compatible]
+         73 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<indexmap::map::IndexMap<scryer_prolog::atom_table::Atom, scryer_prolog::arena::stream_layout::Stream, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full (1x)
+         71 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<alloc::sync::Weak<arcu::epoch_counters::EpochCounter>>>::grow_one (1x) [/hist/mork-metta-historical-compatible]
+         65 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::string::String>::try_reserve_exact (1x)
+ 37,652,560 ( 4.42%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVecInner>::finish_grow [/hist/mork-metta-historical-compatible]
+
+ 33,648,745 ( 3.95%)  *  /work/vendor/scryer-prolog/src/macros.rs:<scryer_prolog::machine::Machine>::dispatch_loop
+ 24,176,512 ( 2.84%)  >   /work/vendor/scryer-prolog/src/machine/machine_state.rs:<scryer_prolog::machine::machine_state::Nsto as scryer_prolog::machine::machine_state::OccursCheckImpl>::unify (91,245x) [/hist/mork-metta-historical-compatible]
+  3,524,446 ( 0.41%)  >   /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::machine_state::MachineState>::bind (38,653x) [/hist/mork-metta-historical-compatible]
+      3,185 ( 0.00%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/lib.rs:<scryer_prolog::atom_table::AtomCell>::build_with (245x) [/hist/mork-metta-historical-compatible]
+        228 ( 0.00%)  >   /work/vendor/scryer-prolog/src/atom_table.rs:<scryer_prolog::atom_table::AtomCell>::from_codepoint (12x) [/hist/mork-metta-historical-compatible]
+
+ 33,070,401 ( 3.88%)  *  /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::Machine>::dispatch_loop
+ 17,278,115 ( 2.03%)  >   /work/vendor/scryer-prolog/src/machine/stack.rs:<scryer_prolog::machine::stack::Stack>::allocate_and_frame (155,478x) [/hist/mork-metta-historical-compatible]
+  5,847,834 ( 0.69%)  >   /work/vendor/scryer-prolog/src/machine/unify.rs:<scryer_prolog::machine::unify::DefaultUnifier as scryer_prolog::machine::unify::Unifier>::unify_internal (42,788x) [/hist/mork-metta-historical-compatible]
+  3,070,479 ( 0.36%)  >   /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::machine_state::MachineState>::compare_term_test (5,656x) [/hist/mork-metta-historical-compatible]
+  1,322,400 ( 0.16%)  >   /work/vendor/scryer-prolog/src/machine/unify.rs:<scryer_prolog::machine::unify::CompositeUnifierForOccursCheck<scryer_prolog::machine::unify::DefaultUnifier> as scryer_prolog::machine::unify::Unifier>::unify_internal (201x) [/hist/mork-metta-historical-compatible]
+    409,835 ( 0.05%)  >   /work/vendor/scryer-prolog/src/machine/unify.rs:<scryer_prolog::machine::unify::DefaultUnifier as scryer_prolog::machine::unify::Unifier>::unify_atom (3,726x) [/hist/mork-metta-historical-compatible]
+      2,016 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/unify.rs:<scryer_prolog::machine::unify::DefaultUnifier as scryer_prolog::machine::unify::Unifier>::unify_fixnum (24x) [/hist/mork-metta-historical-compatible]
+
+ 24,176,512 ( 2.84%)  < /work/vendor/scryer-prolog/src/macros.rs:<scryer_prolog::machine::Machine>::dispatch_loop (91,245x)
+  5,634,331 ( 0.66%)  < /work/vendor/scryer-prolog/src/macros.rs:<scryer_prolog::machine::machine_state::MachineState>::try_arg (19,826x)
+    995,467 ( 0.12%)  < /work/vendor/scryer-prolog/src/machine/dispatch.rs:<scryer_prolog::machine::Machine>::dispatch_loop (3,961x) [/hist/mork-metta-historical-compatible]
+    589,931 ( 0.07%)  < /work/vendor/scryer-prolog/src/macros.rs:<scryer_prolog::machine::machine_state::MachineState>::write_read_term_options (2,622x)
+    352,546 ( 0.04%)  < /work/vendor/scryer-prolog/src/macros.rs:<scryer_prolog::machine::machine_state::MachineState>::keysort (874x)
+    181,164 ( 0.02%)  < /work/vendor/scryer-prolog/src/macros.rs:<scryer_prolog::machine::machine_state::MachineState>::read_term_body (871x)
+ 31,929,951 ( 3.75%)  *  /work/vendor/scryer-prolog/src/machine/machine_state.rs:<scryer_prolog::machine::machine_state::Nsto as scryer_prolog::machine::machine_state::OccursCheckImpl>::unify [/hist/mork-metta-historical-compatible]
+
+ 31,367,190 ( 3.68%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::raw_vec::RawVecInner>::finish_grow
+ 24,217,071 ( 2.84%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tikv-jemallocator-0.6.1/src/lib.rs:__rustc::__rust_realloc (42,950x) [/hist/mork-metta-historical-compatible]
+  5,946,600 ( 0.70%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tikv-jemallocator-0.6.1/src/lib.rs:__rustc::__rust_alloc (142,184x) [/hist/mork-metta-historical-compatible]
+    142,184 ( 0.02%)  >   ???:__rustc::__rust_no_alloc_shim_is_unstable_v2 (142,184x) [/hist/mork-metta-historical-compatible]
+
+ 31,332,956 ( 3.68%)  *  /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::machine_state::Nsto as scryer_prolog::machine::machine_state::OccursCheckImpl>::unify
+ 31,213,557 ( 3.67%)  >   /work/vendor/scryer-prolog/src/machine/unify.rs:<scryer_prolog::machine::unify::DefaultUnifier as scryer_prolog::machine::unify::Unifier>::unify_internal (119,399x) [/hist/mork-metta-historical-compatible]
+
+ 15,823,367 ( 1.86%)  < /work/vendor/scryer-prolog/src/machine/system_calls.rs:<scryer_prolog::machine::Machine>::dispatch_loop (889x)
+  7,999,524 ( 0.94%)  < /work/vendor/scryer-prolog/src/machine/term_stream.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::load (870x)
+  3,880,194 ( 0.46%)  < /work/vendor/scryer-prolog/src/machine/term_stream.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::load'2 (184x)
+ 27,703,085 ( 3.25%)  *  /work/vendor/scryer-prolog/src/read.rs:scryer_prolog::read::devour_whitespace::<scryer_prolog::arena::stream_layout::Stream> [/hist/mork-metta-historical-compatible]
+ 27,667,796 ( 3.25%)  >   /work/vendor/scryer-prolog/src/parser/lexer.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::scan_for_layout (1,943x) [/hist/mork-metta-historical-compatible]
+
+ 27,510,306 ( 3.23%)  < /work/vendor/scryer-prolog/src/codegen.rs:<scryer_prolog::codegen::CodeGenerator>::compile_predicate (1,245x) [/hist/mork-metta-historical-compatible]
+ 27,510,306 ( 3.23%)  *  /work/vendor/scryer-prolog/src/codegen.rs:<scryer_prolog::codegen::CodeGenerator>::compile_rule [/hist/mork-metta-historical-compatible]
+ 18,848,941 ( 2.21%)  >   /work/vendor/scryer-prolog/src/codegen.rs:<scryer_prolog::codegen::CodeGenerator>::compile_seq (1,245x) [/hist/mork-metta-historical-compatible]
+  4,994,096 ( 0.59%)  >   /work/vendor/scryer-prolog/src/codegen.rs:<scryer_prolog::codegen::CodeGenerator>::compile_target::<scryer_prolog::targets::FactInstruction, scryer_prolog::iterators::FactIterator> (1,245x) [/hist/mork-metta-historical-compatible]
+  1,623,424 ( 0.19%)  >   /work/vendor/scryer-prolog/src/debray_allocator.rs:<scryer_prolog::debray_allocator::DebrayAllocator as scryer_prolog::allocator::Allocator>::reset_at_head (1,245x) [/hist/mork-metta-historical-compatible]
+
+ 26,833,026 ( 3.15%)  < /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::compile (723x) [/hist/mork-metta-historical-compatible]
+    348,590 ( 0.04%)  < /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::incremental_compile_clause (10x) [/hist/mork-metta-historical-compatible]
+ 27,181,616 ( 3.19%)  *  /work/vendor/scryer-prolog/src/machine/preprocessor.rs:<scryer_prolog::machine::preprocessor::Preprocessor>::try_term_to_tl::<scryer_prolog::machine::loader::LiveLoadAndMachineState> [/hist/mork-metta-historical-compatible]
+ 26,428,915 ( 3.10%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::classify_rule::<scryer_prolog::machine::loader::LiveLoadAndMachineState> (574x) [/hist/mork-metta-historical-compatible]
+    594,813 ( 0.07%)  >   /work/vendor/scryer-prolog/src/machine/preprocessor.rs:<scryer_prolog::machine::preprocessor::Preprocessor>::setup_fact (159x) [/hist/mork-metta-historical-compatible]
+     31,570 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::new (574x) [/hist/mork-metta-historical-compatible]
+        375 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::parser::ast::Term> (15x) [/hist/mork-metta-historical-compatible]
+
+ 26,428,915 ( 3.10%)  < /work/vendor/scryer-prolog/src/machine/preprocessor.rs:<scryer_prolog::machine::preprocessor::Preprocessor>::try_term_to_tl::<scryer_prolog::machine::loader::LiveLoadAndMachineState> (574x) [/hist/mork-metta-historical-compatible]
+ 26,428,915 ( 3.10%)  *  /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::classify_rule::<scryer_prolog::machine::loader::LiveLoadAndMachineState> [/hist/mork-metta-historical-compatible]
+  7,558,243 ( 0.89%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::classify_body_variables::<scryer_prolog::machine::loader::LiveLoadAndMachineState>::{closure#1} (1,972x) [/hist/mork-metta-historical-compatible]
+  6,221,293 ( 0.73%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::merge_branches (574x) [/hist/mork-metta-historical-compatible]
+  3,218,234 ( 0.38%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::BranchMap>::separate_and_classify_variables (574x) [/hist/mork-metta-historical-compatible]
+  2,429,383 ( 0.29%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::classify_head_variables (574x) [/hist/mork-metta-historical-compatible]
+  1,481,016 ( 0.17%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::machine::disjuncts::VariableClassifier> (574x) [/hist/mork-metta-historical-compatible]
+    796,325 ( 0.09%)  >   /work/vendor/scryer-prolog/src/forms.rs:<scryer_prolog::forms::BranchNumber>::split (286x) [/hist/mork-metta-historical-compatible]
+    776,341 ( 0.09%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::probe_in_situ_var (766x) [/hist/mork-metta-historical-compatible]
+    273,680 ( 0.03%)  >   /work/vendor/scryer-prolog/src/forms.rs:<scryer_prolog::forms::BranchNumber>::halve_delta (238x) [/hist/mork-metta-historical-compatible]
+    260,604 ( 0.03%)  >   /work/vendor/scryer-prolog/src/forms.rs:<scryer_prolog::forms::BranchNumber>::incr_by_delta (286x) [/hist/mork-metta-historical-compatible]
+    242,465 ( 0.03%)  >   /work/vendor/scryer-prolog/src/parser/ast.rs:scryer_prolog::parser::ast::unfold_by_str (874x) [/hist/mork-metta-historical-compatible]
+    161,788 ( 0.02%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:scryer_prolog::machine::disjuncts::flatten_into_disjunct (524x) [/hist/mork-metta-historical-compatible]
+    154,760 ( 0.02%)  >   /work/vendor/scryer-prolog/src/forms.rs:<scryer_prolog::forms::ChunkedTermVec>::push_chunk_term (826x) [/hist/mork-metta-historical-compatible]
+    141,327 ( 0.02%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::probe_body_term (77x) [/hist/mork-metta-historical-compatible]
+    120,499 ( 0.01%)  >   /work/vendor/scryer-prolog/src/machine/preprocessor.rs:scryer_prolog::machine::preprocessor::qualified_clause_to_query_term::<scryer_prolog::machine::loader::LiveLoadAndMachineState> (31x) [/hist/mork-metta-historical-compatible]
+     60,020 ( 0.01%)  >   /work/vendor/scryer-prolog/src/machine/preprocessor.rs:scryer_prolog::machine::preprocessor::clause_to_query_term::<scryer_prolog::machine::loader::LiveLoadAndMachineState> (140x) [/hist/mork-metta-historical-compatible]
+     51,699 ( 0.01%)  >   /work/vendor/scryer-prolog/src/forms.rs:<scryer_prolog::forms::ChunkedTermVec>::reserve_branch (238x) [/hist/mork-metta-historical-compatible]
+     37,059 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VarData>::emit_initial_get_level (574x) [/hist/mork-metta-historical-compatible]
+      7,450 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::parser::ast::Term> (298x) [/hist/mork-metta-historical-compatible]
+      2,873 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::machine::disjuncts::TraversalState> (221x) [/hist/mork-metta-historical-compatible]
+      1,984 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<alloc::vec::Vec<scryer_prolog::parser::ast::Term>> (31x) [/hist/mork-metta-historical-compatible]
+        402 ( 0.00%)  >   /build/release/build/scryer-prolog-435bcef611d8e70d/out/instructions.rs:<scryer_prolog::instructions::ClauseType>::is_inlined (31x) [/hist/mork-metta-historical-compatible]
+
+ 24,217,071 ( 2.84%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::raw_vec::RawVecInner>::finish_grow (42,950x)
+    533,881 ( 0.06%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::heap::InnerHeap>::grow (2x)
+      8,060 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:std::env::current_dir (19x)
+      6,772 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<compact_str::repr::heap::HeapBuffer>::realloc (16x)
+      4,050 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::Machine>::declare_module (11x)
+ 24,769,834 ( 2.91%)  *  /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tikv-jemallocator-0.6.1/src/lib.rs:__rustc::__rust_realloc [/hist/mork-metta-historical-compatible]
+ 24,425,850 ( 2.87%)  >   /build/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_realloc (42,998x) [/hist/mork-metta-historical-compatible]
+
+ 21,095,083 ( 2.48%)  < /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::classify_rule::<scryer_prolog::machine::loader::BootstrappingLoadState> (671x) [/hist/mork-metta-historical-compatible]
+  3,218,234 ( 0.38%)  < /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::classify_rule::<scryer_prolog::machine::loader::LiveLoadAndMachineState> (574x) [/hist/mork-metta-historical-compatible]
+    326,057 ( 0.04%)  < /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::classify_fact (261x) [/hist/mork-metta-historical-compatible]
+ 24,639,374 ( 2.89%)  *  /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::BranchMap>::separate_and_classify_variables [/hist/mork-metta-historical-compatible]
+    181,569 ( 0.02%)  >   ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (6,261x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+ 23,150,925 ( 2.72%)  < /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::read_and_enqueue_term (770x) [/hist/mork-metta-historical-compatible]
+    495,939 ( 0.06%)  < /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::add_term_expansion_clause (5x) [/hist/mork-metta-historical-compatible]
+    418,167 ( 0.05%)  < /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::declare_module (17x) [/hist/mork-metta-historical-compatible]
+    292,864 ( 0.03%)  < /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::add_goal_expansion_clause (7x) [/hist/mork-metta-historical-compatible]
+    134,147 ( 0.02%)  < /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::load_compiled_library (53x) [/hist/mork-metta-historical-compatible]
+     11,732 ( 0.00%)  < /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::use_module (14x) [/hist/mork-metta-historical-compatible]
+ 24,503,774 ( 2.88%)  *  /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::machine_state::MachineState>::read_term_from_heap [/hist/mork-metta-historical-compatible]
+ 13,423,574 ( 1.58%)  >   /work/vendor/scryer-prolog/src/heap_iter.rs:<scryer_prolog::heap_iter::PostOrderIterator<scryer_prolog::heap_iter::StackfulPreOrderHeapIter<scryer_prolog::heap_iter::NonListElider>> as core::iter::traits::iterator::Iterator>::next (17,349x) [/hist/mork-metta-historical-compatible]
+    448,605 ( 0.05%)  >   /work/vendor/scryer-prolog/src/parser/parser.rs:scryer_prolog::parser::parser::as_partial_string (939x) [/hist/mork-metta-historical-compatible]
+        950 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::parser::ast::Term> (38x) [/hist/mork-metta-historical-compatible]
+
+ 24,425,850 ( 2.87%)  < /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tikv-jemallocator-0.6.1/src/lib.rs:__rustc::__rust_realloc (42,998x) [/hist/mork-metta-historical-compatible]
+ 24,425,850 ( 2.87%)  *  /build/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_realloc [/hist/mork-metta-historical-compatible]
+ 23,264,904 ( 2.73%)  >   /build/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:do_rallocx (42,998x) [/hist/mork-metta-historical-compatible]
+
+ 11,990,776 ( 1.41%)  < /work/vendor/scryer-prolog/src/heap_iter.rs:<scryer_prolog::heap_iter::PostOrderIterator<scryer_prolog::heap_iter::StackfulPreOrderHeapIter<scryer_prolog::heap_iter::NonListElider>> as core::iter::traits::iterator::Iterator>::next (17,349x) [/hist/mork-metta-historical-compatible]
+ 11,019,371 ( 1.29%)  < /work/vendor/scryer-prolog/src/heap_iter.rs:<scryer_prolog::machine::machine_state::MachineState>::read_term_body (15,668x)
+  1,125,060 ( 0.13%)  < /work/vendor/scryer-prolog/src/heap_iter.rs:scryer_prolog::machine::unify::bind_with_occurs_check::<scryer_prolog::machine::unify::DefaultUnifier> (1,692x)
+ 24,135,207 ( 2.83%)  *  /work/vendor/scryer-prolog/src/heap_iter.rs:<scryer_prolog::heap_iter::StackfulPreOrderHeapIter<scryer_prolog::heap_iter::NonListElider>>::follow [/hist/mork-metta-historical-compatible]
+  2,340,057 ( 0.27%)  >   /work/vendor/scryer-prolog/src/heap_iter.rs:<scryer_prolog::heap_iter::StackfulPreOrderHeapIter<scryer_prolog::heap_iter::NonListElider>>::forward_if_referent_marked (48,080x) [/hist/mork-metta-historical-compatible]
+  1,029,969 ( 0.12%)  >   /work/vendor/scryer-prolog/src/heap_iter.rs:<scryer_prolog::heap_iter::StackfulPreOrderHeapIter<scryer_prolog::heap_iter::ListElider>>::push_if_unmarked (14,791x) [/hist/mork-metta-historical-compatible]
+
+ 23,760,950 ( 2.79%)  < /work/vendor/scryer-prolog/src/machine/dispatch.rs:<scryer_prolog::machine::Machine>::dispatch_loop (770x) [/hist/mork-metta-historical-compatible]
+ 23,760,950 ( 2.79%)  *  /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::clause_to_evacuable [/hist/mork-metta-historical-compatible]
+ 23,702,430 ( 2.78%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::read_and_enqueue_term (770x) [/hist/mork-metta-historical-compatible]
+      8,470 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::restore_load_state_payload (770x) [/hist/mork-metta-historical-compatible]
+
+ 17,500,403 ( 2.06%)  < /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::classify_rule::<scryer_prolog::machine::loader::BootstrappingLoadState> (671x) [/hist/mork-metta-historical-compatible]
+  6,221,293 ( 0.73%)  < /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::classify_rule::<scryer_prolog::machine::loader::LiveLoadAndMachineState> (574x) [/hist/mork-metta-historical-compatible]
+ 23,721,696 ( 2.79%)  *  /work/vendor/scryer-prolog/src/machine/disjuncts.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::merge_branches [/hist/mork-metta-historical-compatible]
+  7,596,473 ( 0.89%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-ratio-0.4.3/src/helper_macros.rs:<dashu_ratio::rbig::RBig as core::ops::arith::Sub<&dashu_ratio::rbig::RBig>>::sub (11,831x) [/hist/mork-metta-historical-compatible]
+  6,507,050 ( 0.76%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dashu-ratio-0.4.3/src/helper_macros.rs:<dashu_ratio::rbig::RBig as core::ops::arith::Mul<dashu_int::ibig::IBig>>::mul (11,831x) [/hist/mork-metta-historical-compatible]
+
+ 23,702,430 ( 2.78%)  < /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::clause_to_evacuable (770x) [/hist/mork-metta-historical-compatible]
+ 23,702,430 ( 2.78%)  *  /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::read_and_enqueue_term [/hist/mork-metta-historical-compatible]
+ 23,150,925 ( 2.72%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::machine_state::MachineState>::read_term_from_heap (770x) [/hist/mork-metta-historical-compatible]
+     86,088 ( 0.01%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/mod.rs:<scryer_prolog::parser::ast::Term as scryer_prolog::forms::ClauseInfo>::is_consistent (770x) [/hist/mork-metta-historical-compatible]
+     58,505 ( 0.01%)  >   /work/vendor/scryer-prolog/src/forms.rs:<scryer_prolog::parser::ast::Term as scryer_prolog::forms::ClauseInfo>::arity (721x) [/hist/mork-metta-historical-compatible]
+     26,602 ( 0.00%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<scryer_prolog::atom_table::Atom, scryer_prolog::forms::Module, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get::<scryer_prolog::atom_table::Atom> (566x) [/hist/mork-metta-historical-compatible]
+     24,640 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState> as core::ops::drop::Drop>::drop (770x) [/hist/mork-metta-historical-compatible]
+     18,821 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::load_decl (49x) [/hist/mork-metta-historical-compatible]
+      8,470 ( 0.00%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/modular-bitfield-0.13.1/src/private/proc.rs:<scryer_prolog::arena::alloc::TypedArenaPtr<scryer_prolog::machine::term_stream::LoadStatePayload<scryer_prolog::machine::term_stream::LiveTermStream>>>::get_tag (770x) [/hist/mork-metta-historical-compatible]
+
+ 23,264,904 ( 2.73%)  < /build/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_realloc (42,998x) [/hist/mork-metta-historical-compatible]
+ 23,264,904 ( 2.73%)  *  /build/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:do_rallocx [/hist/mork-metta-historical-compatible]
+
+ 22,855,207 ( 2.68%)  *  /work/vendor/scryer-prolog/src/machine/load_state.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::load
+ 22,619,342 ( 2.66%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::load'2 (3x) [/hist/mork-metta-historical-compatible]
+    106,343 ( 0.01%)  >   /work/vendor/scryer-prolog/src/machine/load_state.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::import_builtins_in_module (2x) [/hist/mork-metta-historical-compatible]
+     98,861 ( 0.01%)  >   /work/vendor/scryer-prolog/src/machine/load_state.rs:scryer_prolog::machine::load_state::add_op_decl (40x) [/hist/mork-metta-historical-compatible]
+     23,002 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/load_state.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::import_module (3x) [/hist/mork-metta-historical-compatible]
+      1,697 ( 0.00%)  >   /work/vendor/scryer-prolog/src/forms.rs:<scryer_prolog::forms::Module>::new (1x) [/hist/mork-metta-historical-compatible]
+      1,153 ( 0.00%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<scryer_prolog::atom_table::Atom, scryer_prolog::forms::Module, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::swap_remove::<scryer_prolog::atom_table::Atom> (6x) [/hist/mork-metta-historical-compatible]
+        920 ( 0.00%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<scryer_prolog::atom_table::Atom, scryer_prolog::forms::Module, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get_mut::<scryer_prolog::atom_table::Atom> (21x) [/hist/mork-metta-historical-compatible]
+        448 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (7x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        212 ( 0.00%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<scryer_prolog::atom_table::Atom, scryer_prolog::forms::Module, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get::<scryer_prolog::atom_table::Atom> (5x) [/hist/mork-metta-historical-compatible]
+         66 ( 0.00%)  >   /work/vendor/scryer-prolog/src/atom_table.rs:<scryer_prolog::atom_table::Atom>::as_str (3x) [/hist/mork-metta-historical-compatible]
+
+ 22,619,342 ( 2.66%)  < /work/vendor/scryer-prolog/src/machine/load_state.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::load (3x)
+ 22,619,342 ( 2.66%)  *  /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::load'2 [/hist/mork-metta-historical-compatible]
+  6,074,834 ( 0.71%)  >   /work/vendor/scryer-prolog/src/machine/compile.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::compile_and_submit (78x) [/hist/mork-metta-historical-compatible]
+    193,044 ( 0.02%)  >   /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::loader::BootstrappingLoadState as scryer_prolog::machine::loader::LoadState>::evacuate (3x) [/hist/mork-metta-historical-compatible]
+     26,818 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/mod.rs:<scryer_prolog::parser::ast::Term as scryer_prolog::forms::ClauseInfo>::is_consistent (181x) [/hist/mork-metta-historical-compatible]
+      8,558 ( 0.00%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<scryer_prolog::atom_table::Atom, scryer_prolog::forms::Module, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::get::<scryer_prolog::atom_table::Atom> (178x) [/hist/mork-metta-historical-compatible]
+        192 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (3x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+ 22,582,355 ( 2.65%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/slice/index.rs:<scryer_prolog::machine::Machine>::dispatch_loop
+
+ 20,643,966 ( 2.42%)  < /work/vendor/scryer-prolog/src/machine/machine_state.rs:<scryer_prolog::machine::machine_state::MachineState>::read_term::<<scryer_prolog::machine::machine_state::MachineState>::read_term_eof_handler> (871x) [/hist/mork-metta-historical-compatible]
+ 20,643,966 ( 2.42%)  *  /work/vendor/scryer-prolog/src/machine/machine_state.rs:<scryer_prolog::machine::machine_state::MachineState>::read_term_body [/hist/mork-metta-historical-compatible]
+  3,302,131 ( 0.39%)  >   /work/vendor/scryer-prolog/src/machine/machine_state.rs:<scryer_prolog::machine::machine_state::MachineState>::write_read_term_options (871x) [/hist/mork-metta-historical-compatible]
+    671,764 ( 0.08%)  >   /work/vendor/scryer-prolog/src/machine/heap.rs:<scryer_prolog::machine::heap::HeapWriter>::write_with::<usize, scryer_prolog::machine::machine_state::push_var_eq_functors<core::iter::adapters::filter::Filter<indexmap::map::iter::Iter<scryer_prolog::machine::machine_indices::VarKey, scryer_prolog::types::HeapCellValue>, <scryer_prolog::machine::machine_state::MachineState>::read_term_body::{closure#0}>>::{closure#0}> (623x) [/hist/mork-metta-historical-compatible]
+    582,260 ( 0.07%)  >   /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/map.rs:<indexmap::map::IndexMap<scryer_prolog::types::Ref, bool>>::get_index_of::<scryer_prolog::types::Ref> (2,289x) [/hist/mork-metta-historical-compatible]
+
+  7,521,435 ( 0.88%)  < /work/vendor/scryer-prolog/src/machine/unify.rs:<scryer_prolog::machine::unify::DefaultUnifier as scryer_prolog::machine::unify::Unifier>::unify_internal (85,990x) [/hist/mork-metta-historical-compatible]
+  4,684,547 ( 0.55%)  < /work/vendor/scryer-prolog/src/machine/unify.rs:<scryer_prolog::machine::unify::DefaultUnifier as scryer_prolog::machine::unify::Unifier>::unify_fixnum (60,392x) [/hist/mork-metta-historical-compatible]
+  3,524,446 ( 0.41%)  < /work/vendor/scryer-prolog/src/macros.rs:<scryer_prolog::machine::Machine>::dispatch_loop (38,653x)
+  3,070,645 ( 0.36%)  < /work/vendor/scryer-prolog/src/machine/unify.rs:<scryer_prolog::machine::unify::DefaultUnifier as scryer_prolog::machine::unify::Unifier>::unify_atom (37,421x) [/hist/mork-metta-historical-compatible]
+  1,439,146 ( 0.17%)  < /work/vendor/scryer-prolog/src/machine/machine_state.rs:<scryer_prolog::machine::machine_state::Nsto as scryer_prolog::machine::machine_state::OccursCheckImpl>::bind (15,976x) [/hist/mork-metta-historical-compatible]
+     22,340 ( 0.00%)  < /work/vendor/scryer-prolog/src/machine/unify.rs:scryer_prolog::machine::unify::bind_with_occurs_check::<scryer_prolog::machine::unify::DefaultUnifier> (249x) [/hist/mork-metta-historical-compatible]
+     21,222 ( 0.00%)  < /work/vendor/scryer-prolog/src/machine/unify.rs:<scryer_prolog::machine::unify::DefaultUnifier as scryer_prolog::machine::unify::Unifier>::unify_partial_string (279x) [/hist/mork-metta-historical-compatible]
+      1,742 ( 0.00%)  < /work/vendor/scryer-prolog/src/machine/system_calls.rs:<scryer_prolog::machine::Machine>::dispatch_loop (20x)
+      1,577 ( 0.00%)  < /work/vendor/scryer-prolog/src/machine/loader.rs:<scryer_prolog::machine::Machine>::push_load_state_payload (20x) [/hist/mork-metta-historical-compatible]
+ 20,287,100 ( 2.38%)  *  /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::machine_state::MachineState>::bind [/hist/mork-metta-historical-compatible]
+  7,765,476 ( 0.91%)  >   /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::machine_state::MachineState>::trail (239,000x) [/hist/mork-metta-historical-compatible]
+
+ 18,977,451 ( 2.23%)  < /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::dispatch_loop (194,110x)
+ 18,977,451 ( 2.23%)  *  /work/vendor/scryer-prolog/src/machine/stack.rs:<scryer_prolog::machine::stack::Stack>::allocate_or_frame [/hist/mork-metta-historical-compatible]
+
+ 18,931,154 ( 2.22%)  *  /work/vendor/scryer-prolog/src/machine/indexing_scan.rs:<scryer_prolog::machine::Machine>::dispatch_loop
+  8,921,826 ( 1.05%)  >   /work/vendor/scryer-prolog/src/indexing_iter.rs:<scryer_prolog::indexing_iter::IndexingLineIter>::next::<<scryer_prolog::machine::machine_state::MachineState>::switch_on_term::{closure#0}> (91,144x) [/hist/mork-metta-historical-compatible]
+  3,396,865 ( 0.40%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::indexing_iter::IndexingLineIter> (70,392x) [/hist/mork-metta-historical-compatible]
+  2,688,511 ( 0.32%)  >   /work/vendor/scryer-prolog/src/machine/indexing_scan.rs:scryer_prolog::machine::indexing_scan::switch_on_term_ptr::<(scryer_prolog::atom_table::Atom, usize), <scryer_prolog::machine::machine_state::MachineState>::switch_on_term::{closure#3}, <scryer_prolog::machine::machine_state::MachineState>::switch_on_term::{closure#4}> (26,181x) [/hist/mork-metta-historical-compatible]
+  2,088,270 ( 0.25%)  >   /work/vendor/scryer-prolog/src/machine/indexing_scan.rs:scryer_prolog::machine::indexing_scan::switch_on_term_ptr::<scryer_prolog::types::HeapCellValue, <scryer_prolog::machine::machine_state::MachineState>::switch_on_term::{closure#1}, <scryer_prolog::machine::machine_state::MachineState>::switch_on_term::{closure#2}> (17,740x) [/hist/mork-metta-historical-compatible]
+      2,003 ( 0.00%)  >   /work/vendor/scryer-prolog/src/indexing.rs:<scryer_prolog::indexing::CodeOffsets<scryer_prolog::instructions::StaticIndexedChoiceInstruction>>::compute_indices (1x) [/hist/mork-metta-historical-compatible]
+      1,514 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/indexing_scan.rs:scryer_prolog::machine::indexing_scan::indices_of_arg::<scryer_prolog::instructions::StaticIndexedChoiceInstruction, core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::iter::Iter<scryer_prolog::instructions::StaticIndexedChoiceInstructionOffset>>> (1x) [/hist/mork-metta-historical-compatible]
+         31 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/collections/vec_deque/mod.rs:<alloc::collections::vec_deque::VecDeque<scryer_prolog::instructions::Appended>>::iter (1x) [/hist/mork-metta-historical-compatible]
+         29 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         16 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::instructions::IndexedChoiceInstructionTable> (1x) [/hist/mork-metta-historical-compatible]
+         10 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/indexing_scan.rs:scryer_prolog::machine::indexing_scan::incr_internal_term_ptr::<(scryer_prolog::atom_table::Atom, usize)> (1x) [/hist/mork-metta-historical-compatible]
+         10 ( 0.00%)  >   /work/vendor/scryer-prolog/src/machine/indexing_scan.rs:scryer_prolog::machine::indexing_scan::incr_internal_term_ptr::<scryer_prolog::types::HeapCellValue> (1x) [/hist/mork-metta-historical-compatible]
+
+ 18,848,941 ( 2.21%)  < /work/vendor/scryer-prolog/src/codegen.rs:<scryer_prolog::codegen::CodeGenerator>::compile_rule (1,245x) [/hist/mork-metta-historical-compatible]
+ 18,848,941 ( 2.21%)  *  /work/vendor/scryer-prolog/src/codegen.rs:<scryer_prolog::codegen::CodeGenerator>::compile_seq [/hist/mork-metta-historical-compatible]
+  3,587,684 ( 0.42%)  >   /work/vendor/scryer-prolog/src/debray_allocator.rs:<scryer_prolog::debray_allocator::DebrayAllocator as scryer_prolog::allocator::Allocator>::mark_var::<scryer_prolog::targets::QueryInstruction> (10,342x) [/hist/mork-metta-historical-compatible]
+  2,215,029 ( 0.26%)  >   /work/vendor/scryer-prolog/src/iterators.rs:<scryer_prolog::iterators::QueryIterator as core::iter::traits::iterator::Iterator>::next (20,480x) [/hist/mork-metta-historical-compatible]
+  1,685,262 ( 0.20%)  >   /work/vendor/scryer-prolog/src/codegen.rs:<scryer_prolog::codegen::CodeGenerator>::subterm_to_instr::<scryer_prolog::targets::QueryInstruction> (4,413x) [/hist/mork-metta-historical-compatible]
+  1,005,682 ( 0.12%)  >   /work/vendor/scryer-prolog/src/codegen.rs:<scryer_prolog::debray_allocator::DebrayAllocator>::add_call (4,230x) [/hist/mork-metta-historical-compatible]
+    612,917 ( 0.07%)  >   /work/vendor/scryer-prolog/src/iterators.rs:<scryer_prolog::iterators::QueryIterator>::new (3,820x) [/hist/mork-metta-historical-compatible]
+    574,790 ( 0.07%)  >   /work/vendor/scryer-prolog/src/iterators.rs:<scryer_prolog::iterators::ClauseIterator as core::iter::traits::iterator::Iterator>::next (7,027x) [/hist/mork-metta-historical-compatible]
+    334,547 ( 0.04%)  >   /work/vendor/scryer-prolog/src/debray_allocator.rs:<scryer_prolog::debray_allocator::DebrayAllocator>::add_branch (1,134x) [/hist/mork-metta-historical-compatible]
+    316,007 ( 0.04%)  >   /work/vendor/scryer-prolog/src/arithmetic.rs:<scryer_prolog::arithmetic::ArithmeticEvaluator>::compile_is (169x) [/hist/mork-metta-historical-compatible]
+     94,731 ( 0.01%)  >   /work/vendor/scryer-prolog/src/iterators.rs:<scryer_prolog::iterators::ClauseIterator>::new (1,245x) [/hist/mork-metta-historical-compatible]
+     89,990 ( 0.01%)  >   /work/vendor/scryer-prolog/src/codegen.rs:<scryer_prolog::codegen::BranchCodeStack>::add_new_branch (1,134x) [/hist/mork-metta-historical-compatible]
+     79,627 ( 0.01%)  >   /work/vendor/scryer-prolog/src/debray_allocator.rs:<scryer_prolog::debray_allocator::DebrayAllocator as scryer_prolog::allocator::Allocator>::mark_cut_var (691x) [/hist/mork-metta-historical-compatible]
+     76,418 ( 0.01%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<alloc::vec::drain::Drain<scryer_prolog::debray_allocator::BranchOccurrences>> (340x) [/hist/mork-metta-historical-compatible]
+     67,048 ( 0.01%)  >   /build/release/build/scryer-prolog-435bcef611d8e70d/out/instructions.rs:<scryer_prolog::instructions::ClauseType>::to_instr (3,820x) [/hist/mork-metta-historical-compatible]
+     50,739 ( 0.01%)  >   /work/vendor/scryer-prolog/src/debray_allocator.rs:<scryer_prolog::debray_allocator::DebrayAllocator>::free_var (593x) [/hist/mork-metta-historical-compatible]
+     21,064 ( 0.00%)  >   /work/vendor/scryer-prolog/src/arithmetic.rs:<scryer_prolog::arithmetic::ArithInstructionIterator>::new (169x) [/hist/mork-metta-historical-compatible]
+     14,404 ( 0.00%)  >   /work/vendor/scryer-prolog/src/debray_allocator.rs:<scryer_prolog::debray_allocator::DebrayAllocator>::mark_inlined_var (410x) [/hist/mork-metta-historical-compatible]
+     14,100 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<core::iter::adapters::rev::Rev<alloc::vec::drain::Drain<alloc::vec::Vec<alloc::collections::vec_deque::VecDeque<scryer_prolog::instructions::Instruction>>>>> (470x) [/hist/mork-metta-historical-compatible]
+
+  2,881,065 ( 0.34%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::rc::Rc<alloc::string::String>>::drop_slow (55,951x)
+  2,407,881 ( 0.28%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::indexing_iter::IndexingLineIter> (70,392x)
+  1,747,297 ( 0.21%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::machine::disjuncts::ChunkInfo> (19,378x)
+  1,719,009 ( 0.20%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::rc::Rc<core::cell::RefCell<scryer_prolog::parser::ast::Var>>>::drop_slow (29,152x)
+    834,011 ( 0.10%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::merge_branches (23,729x)
+    831,119 ( 0.10%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::machine_state::MachineState>::compare_term_test (24,335x)
+    683,653 ( 0.08%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::variable_records::VariableRecord> (17,678x)
+    558,020 ( 0.07%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<indexmap::Bucket<scryer_prolog::parser::ast::VarPtr, alloc::vec::Vec<scryer_prolog::machine::disjuncts::BranchInfo>>> (11,969x)
+    543,599 ( 0.06%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::Machine>::next_clause_applicable (15,841x)
+    480,580 ( 0.06%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::sync::Arc<scryer_prolog::forms::BranchNumberInner>>::drop_slow (13,615x)
+    448,802 ( 0.05%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::probe_body_term (12,996x)
+    429,725 ( 0.05%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::machine::disjuncts::BranchInfo> (12,007x)
+    335,710 ( 0.04%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::classify_head_variables (9,771x)
+    277,951 ( 0.03%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::collections::vec_deque::VecDeque<scryer_prolog::instructions::Instruction> as alloc::collections::vec_deque::spec_extend::SpecExtend<scryer_prolog::instructions::Instruction, alloc::collections::vec_deque::into_iter::IntoIter<scryer_prolog::instructions::Instruction>>>::spec_extend (6,173x)
+    276,852 ( 0.03%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::parser::ast::Term>'2 (7,501x) [/hist/mork-metta-historical-compatible]
+    249,640 ( 0.03%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::sync::Arc<indexmap::set::IndexSet<scryer_prolog::atom_table::AtomHashByStr>>>::drop_slow (2,206x)
+    212,891 ( 0.03%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::codegen::CodeGenerator>::compile_seq (6,038x)
+    201,697 ( 0.02%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::machine::disjuncts::VariableClassifier> (5,182x)
+    163,760 ( 0.02%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::codegen::CodeGenerator>::compile_predicate (3,082x)
+    157,735 ( 0.02%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::parser::ast::Term> (4,393x) [/hist/mork-metta-historical-compatible]
+    147,994 ( 0.02%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<[scryer_prolog::forms::QueryTerm]> (4,123x)
+    143,109 ( 0.02%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::heap::ReservedHeapSection>::functor_writer::{closure#0} (4,195x)
+    143,004 ( 0.02%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::debray_allocator::DebrayAllocator> (3,384x)
+    132,217 ( 0.02%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::Vec<scryer_prolog::instructions::Instruction> as alloc::vec::spec_extend::SpecExtend<scryer_prolog::instructions::Instruction, alloc::vec::into_iter::IntoIter<scryer_prolog::instructions::Instruction>>>::spec_extend (1,857x)
+    113,605 ( 0.01%)  < /work/vendor/scryer-prolog/src/machine/dispatch.rs:<scryer_prolog::machine::Machine>::dispatch_loop (3,320x) [/hist/mork-metta-historical-compatible]
+    101,518 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::parser::parser::Parser<scryer_prolog::arena::stream_layout::Stream>>::read_term (2,360x)
+    101,017 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::parser::parser::Parser<scryer_prolog::arena::stream_insts::BorrowedByteStream>> (2,613x)
+     98,468 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::indexing::CodeOffsets<scryer_prolog::instructions::StaticIndexedChoiceInstruction>>::on_demand_second_level_index (2,882x)
+     98,266 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::forms::PredicateClause> (2,466x)
+     95,553 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::machine_state::MachineState>::read_term_body (2,740x)
+     91,920 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::forms::ChunkedTerms> (2,584x) [/hist/mork-metta-historical-compatible]
+     91,398 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::machine_state::MachineState>::read_term_from_heap (2,598x)
+     80,478 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::disjuncts::BranchMap>::separate_and_classify_variables (2,282x)
+     78,839 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::classify_rule::<scryer_prolog::machine::loader::BootstrappingLoadState> (1,817x)
+     75,135 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::forms::ChunkedTerms>'2 (2,078x) [/hist/mork-metta-historical-compatible]
+     71,875 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::heap::HeapWriter>::write_with::<usize, scryer_prolog::machine::machine_state::push_var_eq_functors<core::iter::adapters::filter_map::FilterMap<core::slice::iter::Iter<(scryer_prolog::machine::machine_indices::VarKey, scryer_prolog::types::HeapCellValue, usize)>, <scryer_prolog::machine::machine_state::MachineState>::write_read_term_options::{closure#2}>>::{closure#0}> (2,107x)
+     68,527 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::into_iter::IntoIter<scryer_prolog::parser::ast::Term> as core::ops::drop::Drop>::drop (1,908x)
+     64,273 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::disjuncts::VariableClassifier>::classify_rule::<scryer_prolog::machine::loader::LiveLoadAndMachineState> (1,706x)
+     64,117 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::read::TermWriter>::write_term_to_heap (1,743x)
+     54,255 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::codegen::CodeGenerator>::compile_target::<scryer_prolog::targets::FactInstruction, scryer_prolog::iterators::FactIterator> (1,478x)
+     53,847 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<indexmap::Bucket<scryer_prolog::atom_table::Atom, scryer_prolog::forms::Module>> (804x)
+     50,029 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<scryer_prolog::parser::ast::VarPtr, alloc::vec::Vec<scryer_prolog::machine::disjuncts::BranchInfo>>::{closure#0}> (1,428x)
+     50,011 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::debray_allocator::BranchOccurrences> (1,258x)
+     46,501 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::sync::Arc<scryer_prolog::variable_records::BranchDesignator>>::drop_slow (1,331x)
+     39,690 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::indexing::CodeOffsets<scryer_prolog::instructions::StaticIndexedChoiceInstruction>> (1,089x)
+     38,726 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::parser::ast::Term> (546x)
+     36,516 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::machine_state::MachineState>::variable_set::<core::hash::BuildHasherDefault<fxhash::FxHasher>> (1,074x)
+     35,972 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::parser::ast::Term>'2 (1,058x)
+     35,053 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<<scryer_prolog::machine::heap::Heap>::functor_writer::{closure#0}> (874x)
+     33,142 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::codegen::CodeGenerator>::compile_rule (529x)
+     32,980 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::parser::ast::ParserError> (970x)
+     31,149 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::instructions::IndexingLine> (378x) [/hist/mork-metta-historical-compatible]
+     29,953 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:scryer_prolog::machine::heap::sized_iter_to_heap_list::<scryer_prolog::types::HeapCellValue, core::iter::adapters::map::Map<alloc::vec::into_iter::IntoIter<(scryer_prolog::types::HeapCellValue, scryer_prolog::types::HeapCellValue)>, <scryer_prolog::machine::machine_state::MachineState>::keysort::{closure#2}>> (874x)
+     29,716 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::machine_state::MachineState>::keysort (874x)
+     29,296 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::Vec<alloc::collections::vec_deque::VecDeque<scryer_prolog::forms::ChunkedTerms>> as core::ops::drop::Drop>::drop (823x)
+     27,740 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::instructions::Instruction> (164x)
+     27,712 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:scryer_prolog::machine::preprocessor::setup_module_export_list (600x)
+     27,555 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::compile (776x)
+     27,170 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::compile (778x)
+     26,850 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::Machine>::dispatch_loop (690x)
+     25,194 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::arena::alloc::TypedArenaPtr<scryer_prolog::machine::term_stream::LoadStatePayload<scryer_prolog::machine::term_stream::LiveTermStream>>>::drop_payload (48x)
+     24,990 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<core::iter::adapters::flatten::FlatMap<alloc::vec::into_iter::IntoIter<alloc::sync::Weak<arcu::epoch_counters::EpochCounter>>, core::option::Option<(u8, alloc::sync::Weak<arcu::epoch_counters::EpochCounter>)>, <arcu::epoch_counters::global_counters as arcu::epoch_counters::EpochCounterPool>::wait_for_epochs::{closure#0}>> (735x)
+     23,684 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::preprocessor::Preprocessor>::try_term_to_tl::<scryer_prolog::machine::loader::BootstrappingLoadState> (671x)
+     22,744 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::instructions::SecondLevelTable<scryer_prolog::instructions::StaticIndexedChoiceInstruction>> (662x)
+     22,713 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::preprocessor::Preprocessor>::try_term_to_tl::<scryer_prolog::machine::loader::LiveLoadAndMachineState> (574x)
+     22,281 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::machine_state::MachineState>::write_read_term_options (623x)
+     21,661 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::into_iter::IntoIter<indexmap::Bucket<scryer_prolog::machine::machine_indices::VarKey, scryer_prolog::types::HeapCellValue>> as core::ops::drop::Drop>::drop (623x)
+     19,770 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::load (553x)
+     18,156 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<usize, indexmap::set::IndexSet<(scryer_prolog::forms::GenContext, usize), core::hash::BuildHasherDefault<fxhash::FxHasher>>>::{closure#0}> (534x)
+     17,857 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::Vec<scryer_prolog::parser::ast::Term> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<scryer_prolog::parser::ast::Term, core::iter::adapters::chain::Chain<core::iter::sources::once::Once<scryer_prolog::parser::ast::Term>, alloc::vec::into_iter::IntoIter<scryer_prolog::parser::ast::Term>>>>::from_iter (454x)
+     15,572 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<scryer_prolog::types::Ref, bool>::{closure#0}> (458x)
+     15,436 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::into_iter::IntoIter<scryer_prolog::forms::BranchNumber> as core::ops::drop::Drop>::drop (454x)
+     15,193 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:scryer_prolog::machine::heap::sized_iter_to_heap_list::<scryer_prolog::types::HeapCellValue, indexmap::set::iter::IntoIter<scryer_prolog::types::HeapCellValue>> (374x)
+     12,723 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::Vec<alloc::collections::vec_deque::VecDeque<scryer_prolog::forms::ChunkedTerms>> as core::ops::drop::Drop>::drop'2 (311x)
+     12,076 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<usize, usize>::{closure#0}> (348x)
+     12,036 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::forms::ChunkedTerms> (354x)
+     11,492 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::arithmetic::ArithmeticEvaluator>::compile_is (338x)
+     11,152 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::debray_allocator::DebrayAllocator>::add_branch (328x)
+     10,812 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<scryer_prolog::machine::machine_indices::VarKey, scryer_prolog::types::HeapCellValue>::{closure#0}> (318x)
+     10,132 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:scryer_prolog::parser::parser::as_partial_string (298x)
+      9,967 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::machine::machine_indices::IndexStore> (118x)
+      9,748 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::Vec<scryer_prolog::instructions::Instruction>>::extend_trusted::<alloc::collections::vec_deque::into_iter::IntoIter<scryer_prolog::instructions::Instruction>> (241x)
+      8,942 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTableInner>::drop_inner_table::<usize, allocator_api2::stable::alloc::global::Global> (263x)
+      7,922 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<compact_str::repr::Repr as core::ops::drop::Drop>::drop::outlined_drop (233x)
+      7,752 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:scryer_prolog::machine::unify::bind_with_occurs_check::<scryer_prolog::machine::unify::DefaultUnifier> (228x)
+      7,448 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::instructions::IndexedChoiceInstructionTable> (29x) [/hist/mork-metta-historical-compatible]
+      6,300 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::machine::Machine> (9x)
+      6,223 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<(scryer_prolog::atom_table::Atom, usize), scryer_prolog::machine::machine_indices::CodeIndex>::{closure#0}> (156x)
+      6,120 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:scryer_prolog::machine::preprocessor::build_meta_predicate_clause::<scryer_prolog::machine::loader::BootstrappingLoadState> (180x)
+      6,120 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:scryer_prolog::machine::preprocessor::build_meta_predicate_clause::<scryer_prolog::machine::loader::LiveLoadAndMachineState> (180x)
+      5,431 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::instructions::IndexedChoiceInstructionTable> (93x)
+      4,998 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::read_and_enqueue_term (147x)
+      4,692 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<alloc::vec::Vec<scryer_prolog::parser::ast::Term>> (138x)
+      4,420 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::forms::ChunkedTerms>'2 (130x)
+      4,177 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::loader::BootstrappingLoadState as scryer_prolog::machine::loader::LoadState>::evacuate (6x)
+      3,706 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<scryer_prolog::types::HeapCellValue, ()>::{closure#0}> (109x)
+      3,515 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<usize, ()>::{closure#0}> (101x)
+      3,128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::collections::btree::map::BTreeMap<regex_automata::util::primitives::StateID, alloc::collections::btree::set_val::SetValZST> as core::ops::drop::Drop>::drop (92x)
+      2,992 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::instructions::StaticIndexedChoiceInstruction as scryer_prolog::indexing::Indexer>::switch_on::<scryer_prolog::types::HeapCellValue, <scryer_prolog::indexing::CodeOffsets<scryer_prolog::instructions::StaticIndexedChoiceInstruction>>::compute_indices::{closure#2}> (88x)
+      2,822 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<(scryer_prolog::atom_table::Atom, usize), alloc::vec::Vec<scryer_prolog::forms::MetaSpec>>::{closure#0}> (83x)
+      2,775 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::arena::alloc::Arena> (2x)
+      2,665 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::codegen::CodeGenerator>::compile_fact (76x)
+      2,244 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::char_code_list_token (66x)
+      2,218 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<(usize, usize), ()>::{closure#0}> (47x)
+      1,904 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::BootstrappingLoadState>>::load'2 (56x)
+      1,904 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<scryer_prolog::atom_table::Atom, alloc::vec::Vec<usize>>::{closure#0}> (56x)
+      1,871 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::sync::Arc<scryer_prolog::atom_table::InnerAtomTable>>::drop_slow (2x)
+      1,501 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::machine::loader::BootstrappingLoadState> (25x)
+      1,190 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<usize, bitvec::vec::BitVec>::{closure#0}> (35x)
+      1,070 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::term_stream::LoadStatePayload<scryer_prolog::machine::term_stream::LiveTermStream> as scryer_prolog::arena::alloc::ArenaAllocated>::dealloc (29x)
+      1,056 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::offset_table::OffsetTableImpl<scryer_prolog::machine::machine_indices::IndexPtr> as scryer_prolog::offset_table::OffsetTable<scryer_prolog::machine::machine_indices::IndexPtr>>::build_with (1x)
+      1,020 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::variable_records::TempVarData> (30x)
+      1,017 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::heap::Heap as core::ops::drop::Drop>::drop (1x)
+        918 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::Vec<scryer_prolog::parser::ast::Term> as alloc::vec::spec_extend::SpecExtend<scryer_prolog::parser::ast::Term, alloc::vec::into_iter::IntoIter<scryer_prolog::parser::ast::Term>>>::spec_extend (27x)
+        884 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<(scryer_prolog::atom_table::Atom, scryer_prolog::parser::ast::Fixity), scryer_prolog::parser::ast::OpDesc>::{closure#0}> (26x)
+        884 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<indexmap::map::IndexMap<scryer_prolog::forms::ModuleExport, ()> as core::iter::traits::collect::FromIterator<(scryer_prolog::forms::ModuleExport, ())>>::from_iter::<core::iter::adapters::map::Map<alloc::vec::into_iter::IntoIter<scryer_prolog::forms::ModuleExport>, <indexmap::set::IndexSet<scryer_prolog::forms::ModuleExport> as core::iter::traits::collect::FromIterator<scryer_prolog::forms::ModuleExport>>::from_iter<alloc::vec::into_iter::IntoIter<scryer_prolog::forms::ModuleExport>>::{closure#0}>> (26x)
+        850 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<(scryer_prolog::types::HeapCellValue, scryer_prolog::instructions::SecondLevelTable<scryer_prolog::instructions::StaticIndexedChoiceInstruction>)>>::reserve_rehash::<<scryer_prolog::indexing::CodeOffsets<scryer_prolog::instructions::StaticIndexedChoiceInstruction>>::index_constant<<scryer_prolog::codegen::CodeGenerator>::compile_pred_subseq<scryer_prolog::instructions::StaticIndexedChoiceInstruction>::{closure#1}>::{closure#1}> (25x)
+        850 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<(scryer_prolog::types::HeapCellValue, scryer_prolog::instructions::IndexingCodePtr)>>::reserve_rehash::<<scryer_prolog::indexing_iter::IndexingLineIter>::promote_in_map<scryer_prolog::types::HeapCellValue, scryer_prolog::indexing_iter::add_clause_index::{closure#1}, scryer_prolog::indexing_iter::add_clause_index::{closure#2}>::{closure#1}> (25x)
+        782 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::arena::stream_insts::StaticStringStream as scryer_prolog::arena::alloc::ArenaAllocated>::dealloc (23x)
+        748 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::import_qualified_module (22x)
+        714 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::heap_iter::EagerStackfulPreOrderHeapIter> (21x)
+        612 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<scryer_prolog::forms::BranchNumber, ()>::{closure#0}> (18x)
+        612 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:scryer_prolog::machine::current_dir (18x)
+        544 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::instructions::StaticIndexedChoiceInstruction as scryer_prolog::indexing::Indexer>::switch_on::<(scryer_prolog::atom_table::Atom, usize), <scryer_prolog::indexing::CodeOffsets<scryer_prolog::instructions::StaticIndexedChoiceInstruction>>::compute_indices::{closure#1}> (16x)
+        510 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<((scryer_prolog::atom_table::Atom, usize), scryer_prolog::instructions::IndexingCodePtr)>>::reserve_rehash::<<scryer_prolog::indexing_iter::IndexingLineIter>::promote_in_map<(scryer_prolog::atom_table::Atom, usize), scryer_prolog::indexing_iter::add_clause_index::{closure#3}, scryer_prolog::indexing_iter::add_clause_index::{closure#4}>::{closure#1}> (15x)
+        510 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::Machine>::declare_module (15x)
+        510 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::reset_in_situ_module (15x)
+        510 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<((scryer_prolog::atom_table::Atom, usize), scryer_prolog::instructions::SecondLevelTable<scryer_prolog::instructions::StaticIndexedChoiceInstruction>)>>::reserve_rehash::<<scryer_prolog::indexing::CodeOffsets<scryer_prolog::instructions::StaticIndexedChoiceInstruction>>::index_structure<<scryer_prolog::codegen::CodeGenerator>::compile_pred_subseq<scryer_prolog::instructions::StaticIndexedChoiceInstruction>::{closure#1}>::{closure#1}> (15x)
+        510 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:scryer_prolog::machine::load_state::import_module_exports::<scryer_prolog::machine::loader::LiveLoadAndMachineState> (15x)
+        421 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:scryer_prolog::machine::compile::append_compiled_clause::<scryer_prolog::machine::loader::LiveLoadAndMachineState> (10x)
+        340 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:scryer_prolog::machine::preprocessor::setup_use_module_decl (10x)
+        340 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::collections::vec_deque::VecDeque<scryer_prolog::forms::ClauseIndex> as alloc::collections::vec_deque::spec_extend::SpecExtend<scryer_prolog::forms::ClauseIndex, alloc::collections::vec_deque::into_iter::IntoIter<scryer_prolog::forms::ClauseIndex>>>::spec_extend (10x)
+        340 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:scryer_prolog::indexing_iter::add_clause_index (10x)
+        291 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<core::io::cursor::Cursor<alloc::vec::Vec<u8>>> (1x)
+        272 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::rc::Rc<alloc::vec::Vec<scryer_prolog::forms::IndexingSpec>>>::drop_slow (8x)
+        204 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:mork_metta::main (6x)
+        204 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::heap::HeapWriter>::write_with::<usize, scryer_prolog::machine::machine_state::push_var_eq_functors<core::iter::adapters::filter::Filter<indexmap::map::iter::Iter<scryer_prolog::machine::machine_indices::VarKey, scryer_prolog::types::HeapCellValue>, <scryer_prolog::machine::machine_state::MachineState>::read_term_body::{closure#0}>>::{closure#0}> (6x)
+        204 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<indexmap::map::IndexMap<(scryer_prolog::atom_table::Atom, usize), scryer_prolog::forms::PredicateSkeleton, core::hash::BuildHasherDefault<fxhash::FxHasher>>> (6x)
+        170 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<&str, &str>::{closure#0}> (5x)
+        170 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:scryer_prolog::machine::preprocessor::setup_module_decl (5x)
+        149 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<indexmap::map::IndexMap<scryer_prolog::atom_table::Atom, scryer_prolog::forms::Module, core::hash::BuildHasherDefault<fxhash::FxHasher>>> (2x)
+        136 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::parser::parser::Parser<scryer_prolog::arena::stream_insts::ByteStream>> (4x)
+        136 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::args::MachineArgs>::new (4x)
+        136 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::arena::stream_insts::ByteStream as scryer_prolog::arena::alloc::ArenaAllocated>::dealloc (4x)
+        102 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<alloc::vec::Vec<indexmap::Bucket<(scryer_prolog::atom_table::Atom, usize), alloc::rc::Rc<alloc::vec::Vec<scryer_prolog::forms::IndexingSpec>>>>> (3x)
+        102 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<scryer_prolog::atom_table::Atom, scryer_prolog::forms::Module>::{closure#0}> (3x)
+         68 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<(scryer_prolog::types::HeapCellValue, scryer_prolog::types::HeapCellValue), ()>::{closure#0}> (2x)
+         68 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::config::MachineBuilder>::build (2x)
+         68 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::loader::Loader<scryer_prolog::machine::loader::LiveLoadAndMachineState>>::load_decl (2x)
+         68 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<(scryer_prolog::machine::loader::CompilationTarget, (scryer_prolog::atom_table::Atom, usize)), scryer_prolog::forms::LocalPredicateSkeleton>::{closure#0}> (2x)
+         68 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::Vec<indexmap::Bucket<usize, alloc::vec::Vec<scryer_prolog::forms::OptArgIndexKey>>> as core::ops::drop::Drop>::drop (2x)
+         68 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:scryer_prolog::machine::preprocessor::setup_indexing (2x)
+         68 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::inner::get_hash<(scryer_prolog::atom_table::Atom, usize), scryer_prolog::forms::PredicateSkeleton>::{closure#0}> (2x)
+         68 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:scryer_prolog::machine::copier::copy_term::<scryer_prolog::machine::machine_state::CopyBallTerm> (2x)
+         68 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::Machine>::load_special_forms (2x)
+         34 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:core::ptr::drop_glue::<scryer_prolog::machine::loader::RetractionRecord> (1x)
+         34 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::Machine>::push_load_context (1x)
+         34 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::Machine>::load_top_level (1x)
+         34 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:scryer_prolog::machine::load_state::import_module_exports_into_module::<scryer_prolog::machine::loader::BootstrappingLoadState> (1x)
+         34 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::parser::lexer::Lexer<scryer_prolog::arena::stream_layout::Stream>>::get_hexadecimal_escape_sequence (1x)
+         34 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::Vec<alloc::string::String> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<alloc::string::String, std::env::Args>>::from_iter (1x)
+         34 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<scryer_prolog::machine::heap::Heap>::store_resource_error (1x)
+         34 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:std::sys::pal::unix::stack_overflow::imp::drop_handler (1x)
+         34 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<scryer_prolog::functor_macro::FunctorElement> (1x) [/hist/mork-metta-historical-compatible]
+         34 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::collections::btree::map::BTreeMap<scryer_prolog::arena::stream_layout::Stream, alloc::collections::btree::set_val::SetValZST> as core::ops::drop::Drop>::drop (1x)
+ 18,566,322 ( 2.18%)  *  /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tikv-jemallocator-0.6.1/src/lib.rs:__rustc::__rust_dealloc [/hist/mork-metta-historical-compatible]
+ 15,117,498 ( 1.78%)  >   /build/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_sdallocx (431,103x) [/hist/mork-metta-historical-compatible]
+
+ 18,058,814 ( 2.12%)  *  /work/vendor/scryer-prolog/src/machine/machine_state.rs:<scryer_prolog::machine::Machine>::dispatch_loop
+    104,522 ( 0.01%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:<<scryer_prolog::machine::machine_state::MachineState>::new::{closure#0} as core::ops::function::FnOnce<(&mut scryer_prolog::machine::Machine,)>>::call_once (52,261x) [/hist/mork-metta-historical-compatible]
+
+ 17,295,451 ( 2.03%)  *  /build/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/jemalloc_internal_inlines_c.h:do_rallocx
+ 16,650,481 ( 1.96%)  >   /build/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/arena.c:_rjem_je_arena_ralloc (42,998x) [/hist/mork-metta-historical-compatible]
+
+ 17,278,115 ( 2.03%)  < /work/vendor/scryer-prolog/src/machine/machine_state_impl.rs:<scryer_prolog::machine::Machine>::dispatch_loop (155,478x)
+ 17,278,115 ( 2.03%)  *  /work/vendor/scryer-prolog/src/machine/stack.rs:<scryer_prolog::machine::stack::Stack>::allocate_and_frame [/hist/mork-metta-historical-compatible]
+
+ 16,235,797 ( 1.91%)  < /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::dispatch_loop (184,316x)
+    642,297 ( 0.08%)  < /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::next_inner_applicable_clause (9,912x) [/hist/mork-metta-historical-compatible]
+ 16,878,094 ( 1.98%)  *  /work/vendor/scryer-prolog/src/machine/mod.rs:<scryer_prolog::machine::Machine>::next_clause_applicable [/hist/mork-metta-historical-compatible]
+

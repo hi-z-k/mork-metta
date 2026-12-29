@@ -1,0 +1,3 @@
+case	backend	exit	seconds	peak_rss_kib	check	stdout	sha256
+matespace-add-sequence	vm	0	0.012	25280	OBSERVED	true|(Z)|true|((M Z) Z)|true|((M Z) Z (W Z))|true|((C Z) Z (W Z) (M Z))	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+matespace-add-sequence	wam	0	0.328	37252	OBSERVED	()|(Z)|()|((M Z) Z)|()|((M Z) (W Z) Z)|()|((C Z) (M Z) (W Z) Z)	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808

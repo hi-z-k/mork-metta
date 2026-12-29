@@ -1,0 +1,114 @@
+{
+  "facts_only_20000": {
+    "category": "facts_only_20k",
+    "n_warmups": 1,
+    "n_measured_blocks": 12,
+    "oracle_pass_all": true,
+    "post_sample_load_flagged_count": 2,
+    "roles": {
+      "vm": {
+        "n_measured": 12,
+        "oracle_pass": true,
+        "median_wall_s": 0.043388408,
+        "min_wall_s": 0.039487335,
+        "max_wall_s": 0.057724609,
+        "iqr_wall_s": 0.00611748275,
+        "median_user_s": 0.032839,
+        "median_sys_s": 0.010827,
+        "median_rss_kb": 31096.0,
+        "position_counts": {
+          "pos0": 4,
+          "pos1": 4,
+          "pos2": 4
+        }
+      },
+      "stackfix_wam": {
+        "n_measured": 12,
+        "oracle_pass": true,
+        "median_wall_s": 1.049793787,
+        "min_wall_s": 0.977310193,
+        "max_wall_s": 1.186792986,
+        "iqr_wall_s": 0.04099863649999991,
+        "median_user_s": 1.0242765,
+        "median_sys_s": 0.0178195,
+        "median_rss_kb": 67004.0,
+        "position_counts": {
+          "pos0": 4,
+          "pos1": 4,
+          "pos2": 4
+        }
+      },
+      "direct_wam": {
+        "n_measured": 12,
+        "oracle_pass": true,
+        "median_wall_s": 0.4414851475,
+        "min_wall_s": 0.397349719,
+        "max_wall_s": 0.539923137,
+        "iqr_wall_s": 0.032376294999999944,
+        "median_user_s": 0.41686999999999996,
+        "median_sys_s": 0.014668,
+        "median_rss_kb": 42330.0,
+        "position_counts": {
+          "pos0": 4,
+          "pos1": 4,
+          "pos2": 4
+        }
+      }
+    },
+    "semantic_equivalence": {
+      "stackfix_wam_vs_direct_wam": {
+        "roles": [
+          "stackfix_wam",
+          "direct_wam"
+        ],
+        "equivalent": true,
+        "mismatches": []
+      },
+      "vm_vs_direct_wam": {
+        "roles": [
+          "vm",
+          "direct_wam"
+        ],
+        "equivalent": true,
+        "mismatches": []
+      },
+      "vm_vs_stackfix_wam": {
+        "roles": [
+          "vm",
+          "stackfix_wam"
+        ],
+        "equivalent": true,
+        "mismatches": []
+      }
+    },
+    "comparisons": {
+      "stackfix_wam_over_direct_wam": {
+        "numerator": "stackfix_wam",
+        "denominator": "direct_wam",
+        "comparable": true,
+        "skipped_reason": null,
+        "median_ratio": 2.377868865905619,
+        "ci95_low": 2.308586605414234,
+        "ci95_high": 2.4953171374141325
+      },
+      "vm_over_direct_wam": {
+        "numerator": "vm",
+        "denominator": "direct_wam",
+        "comparable": true,
+        "skipped_reason": null,
+        "median_ratio": 0.09827829598729593,
+        "ci95_low": 0.09468974760815066,
+        "ci95_high": 0.10979173845608717
+      },
+      "vm_over_stackfix_wam": {
+        "numerator": "vm",
+        "denominator": "stackfix_wam",
+        "comparable": true,
+        "skipped_reason": null,
+        "median_ratio": 0.04133041035039008,
+        "ci95_low": 0.03991578956295256,
+        "ci95_high": 0.04642244153317231
+      }
+    }
+  }
+}

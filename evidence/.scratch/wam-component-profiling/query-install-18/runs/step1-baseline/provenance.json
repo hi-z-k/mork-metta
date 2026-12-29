@@ -1,0 +1,11 @@
+{
+  "utc": "2026-12-14T07:44:23Z",
+  "baseline_bin": ".scratch/wam-component-profiling/query-install-18/bin/baseline-mork-metta",
+  "baseline_sha256": "8a3efebe3a5eb1c7ff9d261d0a0ea57d8fc50c45c4f84168fb2420c24e5549d6",
+  "candidate_bin": null,
+  "candidate_sha256": null,
+  "blocks": 10,
+  "warmups": 1,
+  "affinity": 0,
+  "governor": "powersave"
+}

@@ -1,0 +1,13 @@
+# 16 — Instrument WAM phases and run the profile matrix
+Status: superseded
+
+Remaining work moved to [Design complete component probes and cost attribution](../../wam-component-profiling/issues/08-component-measurement-design.md) and [Run and verify the three-configuration benchmark](../../wam-component-profiling/issues/09-collect-benchmark-evidence.md). The [completed phase report](../diagnostics/full-profile/REPORT.md) remains available as prior evidence.
+
+The first spec made the matrix depend on ticket 15's unfinished runner. Ticket 17 demonstrated that GNU timeout and Linux wait4 work inside the parity container. Use that capture path to start this ticket now.
+
+1. Build plain and instrumented release binaries in isolated checkouts of app cc8207d and WAM-Core 82d2901. Save binary hashes, the app and Core instrumentation patches, build commands, image ID and flags under diagnostics/full-profile. Keep the existing active checkout intact.
+2. Save a matrix manifest under diagnostics/full-profile with fixture ID, input path, cap in seconds and pair count. Use all five fixture groups in [the design](../FULL-PROFILE-DESIGN.md). Instrument MORK hook input and output and MORK space operations, then WAM query, scheduler, and callable phases as listed there. Give counters stable names and write partial checkpoints to stderr. Keep program outputs on stdout.
+3. Use ticket 15's runner if verified. Otherwise add diagnostics/full-profile/run-matrix.py using the process capture helper from [the evaluated ticket 17 runner](../callable-prototype/eval.py). Accept explicit plain/instrumented binaries, manifest and fresh output directory. Preserve raw stdout/stderr, exact argv and exit codes, wall/user/system time and peak RSS. Run one warmup per role and three alternating pairs under herdr-heavy. Record provenance per binary. Treat GNU timeout exit 124 as a capped observation and retain the last counter checkpoint. The alternate runner belongs to ticket 16.
+4. Validate one reduced probe end to end first. Require equal stdout and actual phase counters before starting the matrix. Keep the 10 s golden gate. Run diagnostic inputs with the separate 120 s cap and record any incomplete samples. Save the exact commands that reproduce both the first probe and full matrix.
+
+Acceptance: publish diagnostics/full-profile/REPORT.md with all five groups, links to raw runs and patches, ordered output comparisons, timing overhead and any missing counters. Relate measured removable work to the timeout gap and give a prototype or defer decision per original ticket. Explain any metric that remains unavailable.

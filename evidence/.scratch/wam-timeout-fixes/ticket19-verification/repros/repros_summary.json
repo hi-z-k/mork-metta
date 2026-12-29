@@ -1,0 +1,233 @@
+[
+  {
+    "name": "01_bind_self_new_space",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[(1)]\n",
+        "stderr": ""
+      },
+      "candidate_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[()]\n",
+        "stderr": ""
+      },
+      "candidate_vm": {
+        "exit_code": 0,
+        "stdout": "true\ntrue\n(1)\n",
+        "stderr": ""
+      }
+    },
+    "wam_parity": false
+  },
+  {
+    "name": "02_bind_self_alias_other",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[()]\n[()]\n[(42)]\n",
+        "stderr": ""
+      },
+      "candidate_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[()]\n[()]\n[()]\n",
+        "stderr": ""
+      },
+      "candidate_vm": {
+        "exit_code": 0,
+        "stdout": "true\ntrue\ntrue\n()\n(42)\n",
+        "stderr": ""
+      }
+    },
+    "wam_parity": false
+  },
+  {
+    "name": "03_bind_self_invalid_space",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Error: expected space reference, got 123\n"
+      },
+      "candidate_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n",
+        "stderr": ""
+      },
+      "candidate_vm": {
+        "exit_code": 0,
+        "stdout": "true\ntrue\n",
+        "stderr": ""
+      }
+    },
+    "wam_parity": false
+  },
+  {
+    "name": "04_bind_self_mixed_rule_and_data",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[()]\n[((item 1) (= (dyn $_) (+ $_ 10)))]\n[(dyn 5)]\n",
+        "stderr": ""
+      },
+      "candidate_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[()]\n[((= (dyn $_) (+ $_ 10)))]\n[(dyn 5)]\n",
+        "stderr": ""
+      },
+      "candidate_vm": {
+        "exit_code": 0,
+        "stdout": "true\ntrue\ntrue\n((dyn (dyn $a)) (implies false false) (implies false true) (implies true false) (implies true true) (xor false false) (xor false true) (xor true false) (xor true true) (and false false) (and false true) (and true false) (and true true) (or false false) (or false true) (or true false) (or true true) (= (implies false false) true) (= (implies false true) true) (= (implies true false) false) (= (implies true true) true) (= (xor false false) false) (= (xor false true) true) (= (xor true false) true) (= (xor true true) false) (= (and false false) false) (= (and false true) false) (= (and true false) false) (= (and true true) true) (= (or false false) false) (= (or false true) true) (= (or true false) true) (= (or true true) true) (= (not false) true) (= (not true) false) (= (dyn (= (dyn $a) (+ $a 10))) (+ (= (dyn $a) (+ $a 10)) 10)) (item 1) (not false) (not true))\n15\n",
+        "stderr": ""
+      }
+    },
+    "wam_parity": false
+  },
+  {
+    "name": "05_quoted_cons_improper_lists",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[()]\n[()]\n[()]\n[()]\n[()]\n[()]\n[((+ 1 2))]\n[(eq2)]\n[(eq4)]\n[((. (a $_)) (. (a b)))]\n[(110)]\n[(210)]\n[(not-rule 10)]\n",
+        "stderr": ""
+      },
+      "candidate_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[()]\n[()]\n[()]\n[()]\n[()]\n[()]\n[((+ 1 2))]\n[(eq2)]\n[(eq4)]\n[((. (a $_)) (. (a b)))]\n[(110)]\n[(210)]\n[(not-rule 10)]\n",
+        "stderr": ""
+      },
+      "candidate_vm": {
+        "exit_code": 0,
+        "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n((+ 1 2))\n(eq2)\n(eq4)\n(((quote =) ((not-rule $a) $a)) (a b) (a $a) (partial = ((cons (dyn2 $a) (cons (+ $a 2) ())))) (partial = (((dyn1 $a) (+ $a 1)))))\n(110)\n(210)\n(not-rule 10)\n",
+        "stderr": ""
+      }
+    },
+    "wam_parity": true
+  },
+  {
+    "name": "06_output_constraints_and_order",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 0,
+        "stdout": "[False]\n[False]\n[()]\n[True]\n[(1)]\n",
+        "stderr": ""
+      },
+      "candidate_wam": {
+        "exit_code": 0,
+        "stdout": "[False]\n[False]\n[()]\n[True]\n[(1)]\n",
+        "stderr": ""
+      },
+      "candidate_vm": {
+        "exit_code": 0,
+        "stdout": "(succeedsPredicate (put-fact 1))\n(succeedsPredicate (wrap-put (Pair 1 ok)))\n()\n(succeedsPredicate (put-fact ()))\n()\n",
+        "stderr": ""
+      }
+    },
+    "wam_parity": true
+  },
+  {
+    "name": "06b_bind_self_invalid_output_constraint",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Error: expected space reference, got 123\n"
+      },
+      "candidate_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[False]\n[True]\n",
+        "stderr": ""
+      },
+      "candidate_vm": {
+        "exit_code": 0,
+        "stdout": "true\n(succeedsPredicate (put-fact 1))\n(succeedsPredicate (put-fact ()))\n",
+        "stderr": ""
+      }
+    },
+    "wam_parity": false
+  },
+  {
+    "name": "07a_var_binding_and_seq",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 0,
+        "stdout": "[77]\n[(77)]\n[(() () (1 2))]\n[()]\n[((99999999999999999999999999 1.5 \"ok\"))]\n",
+        "stderr": ""
+      },
+      "candidate_wam": {
+        "exit_code": 0,
+        "stdout": "[77]\n[(77)]\n[(() () (1 2))]\n[()]\n[((99999999999999999999999999 1.5 \"ok\"))]\n",
+        "stderr": ""
+      },
+      "candidate_vm": {
+        "exit_code": 0,
+        "stdout": "77\n(77)\n(true true (1 2))\ntrue\n((99999999999999999999999999 1.5 \"ok\"))\n",
+        "stderr": ""
+      }
+    },
+    "wam_parity": true
+  },
+  {
+    "name": "07b_error_effect_order",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Error: expected space reference, got bogus\n"
+      },
+      "candidate_wam": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Error: expected space reference, got bogus\n"
+      },
+      "candidate_vm": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Error: expected space reference, got bogus (in '/verif/repros/07b_error_effect_order.metta' near line 1)\n"
+      }
+    },
+    "wam_parity": true
+  },
+  {
+    "name": "08_dynamic_rules_all_shapes",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 0,
+        "stdout": "[15]\n[(dyn-lit 5)]\n[12]\n[7]\n[10]\n[29]\n",
+        "stderr": ""
+      },
+      "candidate_wam": {
+        "exit_code": 0,
+        "stdout": "[15]\n[(dyn-lit 5)]\n[12]\n[7]\n[10]\n[29]\n",
+        "stderr": ""
+      },
+      "candidate_vm": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Error: +: expected number, got () (in '/verif/repros/08_dynamic_rules_all_shapes.metta' near line 3)\n"
+      }
+    },
+    "wam_parity": true
+  },
+  {
+    "name": "09_remove_and_duplicates",
+    "runs": {
+      "baseline_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[((1 a))]\n[()]\n[()]\n[((2 b))]\n[()]\n[((1 a) (2 b))]\n",
+        "stderr": ""
+      },
+      "candidate_wam": {
+        "exit_code": 0,
+        "stdout": "[()]\n[()]\n[((1 a))]\n[()]\n[()]\n[((2 b))]\n[()]\n[((1 a) (2 b))]\n",
+        "stderr": ""
+      },
+      "candidate_vm": {
+        "exit_code": 0,
+        "stdout": "true\ntrue\n((1 a))\ntrue\ntrue\n((2 b))\ntrue\n((1 a) (2 b))\n",
+        "stderr": ""
+      }
+    },
+    "wam_parity": true
+  }
+]

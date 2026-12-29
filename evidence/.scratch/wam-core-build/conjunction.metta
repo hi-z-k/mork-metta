@@ -1,0 +1,5 @@
+(link 1)
+(link 2)
+(enabled 1)
+(enabled 2)
+!(collapse (match &self (, (link $n) (enabled $n)) (let $_ (remove-atom &self (enabled 2)) $n)))

@@ -1,0 +1,105 @@
+{
+  "cgroup": {
+    "cgroup_self": "0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-t3code.slice/app-t3code-agents.slice/app-t3code-agents-7d7991a4d941.slice/t3code-opencode-fd596efb.scope",
+    "cpu_max": null,
+    "cpuset_effective": "0-7",
+    "memory_max": null
+  },
+  "cpu": {
+    "governor_cpu0": "powersave",
+    "logical_cpus": 8,
+    "model": "11th Gen Intel(R) Core(TM) i5-1145G7 @ 2.60GHz"
+  },
+  "ended": "2026-12-13T20:04:18Z",
+  "execution_mode": "host",
+  "git_rev": "eec065fe5f473517fd6dd8c9466b2ebdcd11fac1",
+  "goldens": {
+    "vm::def_only_10": {
+      "exit_code": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    "vm::empty": {
+      "exit_code": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    "vm::one_runnable_const": {
+      "exit_code": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2",
+      "timed_out": false
+    },
+    "vm::ten_distinct_runnables": {
+      "exit_code": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "bf794518e35d7f1ce3a50b3058c4191bb9401e568fc645d77e10b0f404cf1f22",
+      "timed_out": false
+    },
+    "wam::def_only_10": {
+      "exit_code": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    "wam::empty": {
+      "exit_code": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    "wam::one_runnable_const": {
+      "exit_code": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "b130d086e945005dccde9902a4f20b8c7c70a680a2d019523a5102dd7d031dfa",
+      "timed_out": false
+    },
+    "wam::ten_distinct_runnables": {
+      "exit_code": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "0fbfb7eddba933ec642cf1735ea20fecfbaaaede4eef074ba3ffa0f270c2d5fb",
+      "timed_out": false
+    }
+  },
+  "image": null,
+  "image_execution_claimed": false,
+  "image_note": "image ref recorded for provenance only; binaries executed on host, not inside this container image",
+  "image_ref": "localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f",
+  "instrumented_bin": ".scratch/wam-component-profiling/phase-instrumentation/target-instrumented-host/release/mork-metta",
+  "instrumented_bin_sha256": "6a878c9cc0d80c9376eddce0547431a2c43a7a9cf3e4789a7000a1d115c7e013",
+  "instrumented_source_tree": ".scratch/wam-component-profiling/phase-instrumentation/src-eec065f-instrumented",
+  "iterations": 1,
+  "loadavg_end": {
+    "load1": 1.59375,
+    "load15": 2.6279296875,
+    "load5": 3.009765625
+  },
+  "loadavg_start": {
+    "load1": 1.6455078125,
+    "load15": 2.63720703125,
+    "load5": 3.0439453125
+  },
+  "meminfo_end": {
+    "MemAvailable": "5583172 kB",
+    "MemTotal": "15844324 kB",
+    "SwapFree": "23727352 kB"
+  },
+  "meminfo_start": {
+    "MemAvailable": "5630848 kB",
+    "MemTotal": "15844324 kB",
+    "SwapFree": "23727112 kB"
+  },
+  "patch_file": ".scratch/wam-component-profiling/phase-instrumentation/patches/eec065f-app-phase.20261213T200344Z.patch",
+  "patch_sha256": "cba1140987ab600b32d8f451aa6f58950823c59b94334404ae9a2f6b7e4737d2",
+  "plain_bin": ".scratch/wam-component-profiling/phase-instrumentation/target-plain-host/release/mork-metta",
+  "plain_bin_sha256": "031ecfa3ad9fc5bdff6e74b839db2ffc6d8641bdb25820865fd9f6bb0d0f61b8",
+  "plain_source_tree": ".scratch/wam-component-profiling/phase-instrumentation/src-eec065f-plain",
+  "run_id": "20261213T200411Z",
+  "smoke": true,
+  "started": "2026-12-13T20:04:11Z",
+  "taskset_cpu": "0",
+  "timeout_cap_s": 30.0,
+  "warmups": 1
+}

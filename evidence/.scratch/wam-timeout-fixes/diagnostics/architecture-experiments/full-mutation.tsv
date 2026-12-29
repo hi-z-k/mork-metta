@@ -1,0 +1,5 @@
+fixture	cap_s	exit	wall_s	cpu_s	rss_kib	verdict
+scale-control-full	10	0	3.026	2.988	362540	PASS
+scale-write-full	10	124	10.042	9.933	355184	TIMEOUT
+matespacefast-control-full	10	124	10.012	9.919	99688	TIMEOUT
+matespacefast-write-full	10	124	10.016	9.951	171496	TIMEOUT

@@ -1,0 +1,71 @@
+STEP 1/4: FROM localhost/mork-golden:latest
+STEP 2/4: RUN apt-get update && apt-get install -y --no-install-recommends swi-prolog-nox && rm -rf /var/lib/apt/lists/*
+Hit:1 http://deb.debian.org/debian bookworm InRelease
+Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [34.8 kB]
+Get:4 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages [386 kB]
+Fetched 476 kB in 2s (312 kB/s)
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  libossp-uuid16 libtcmalloc-minimal4 swi-prolog-core swi-prolog-core-packages
+Suggested packages:
+  uuid elpa-ediprolog swi-prolog-doc swi-prolog-java swi-prolog-odbc
+  swi-prolog-bdb
+Recommended packages:
+  debhelper libjs-jquery
+The following NEW packages will be installed:
+  libossp-uuid16 libtcmalloc-minimal4 swi-prolog-core swi-prolog-core-packages
+  swi-prolog-nox
+0 upgraded, 5 newly installed, 0 to remove and 29 not upgraded.
+Need to get 3081 kB of archives.
+After this operation, 15.4 MB of additional disk space will be used.
+Get:1 http://deb.debian.org/debian bookworm/main amd64 libossp-uuid16 amd64 1.6.2-1.5+b11 [37.1 kB]
+Get:2 http://deb.debian.org/debian bookworm/main amd64 libtcmalloc-minimal4 amd64 2.10-1 [93.4 kB]
+Get:3 http://deb.debian.org/debian bookworm/main amd64 swi-prolog-core amd64 9.0.4+dfsg-2 [1448 kB]
+Get:4 http://deb.debian.org/debian bookworm/main amd64 swi-prolog-core-packages amd64 9.0.4+dfsg-2 [1336 kB]
+Get:5 http://deb.debian.org/debian bookworm/main amd64 swi-prolog-nox amd64 9.0.4+dfsg-2 [167 kB]
+debconf: delaying package configuration, since apt-utils is not installed
+Fetched 3081 kB in 3s (936 kB/s)
+Selecting previously unselected package libossp-uuid16:amd64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27246 files and directories currently installed.)
+Preparing to unpack .../libossp-uuid16_1.6.2-1.5+b11_amd64.deb ...
+Unpacking libossp-uuid16:amd64 (1.6.2-1.5+b11) ...
+Selecting previously unselected package libtcmalloc-minimal4:amd64.
+Preparing to unpack .../libtcmalloc-minimal4_2.10-1_amd64.deb ...
+Unpacking libtcmalloc-minimal4:amd64 (2.10-1) ...
+Selecting previously unselected package swi-prolog-core.
+Preparing to unpack .../swi-prolog-core_9.0.4+dfsg-2_amd64.deb ...
+Unpacking swi-prolog-core (9.0.4+dfsg-2) ...
+Selecting previously unselected package swi-prolog-core-packages.
+Preparing to unpack .../swi-prolog-core-packages_9.0.4+dfsg-2_amd64.deb ...
+Unpacking swi-prolog-core-packages (9.0.4+dfsg-2) ...
+Selecting previously unselected package swi-prolog-nox.
+Preparing to unpack .../swi-prolog-nox_9.0.4+dfsg-2_amd64.deb ...
+Unpacking swi-prolog-nox (9.0.4+dfsg-2) ...
+Setting up libtcmalloc-minimal4:amd64 (2.10-1) ...
+Setting up libossp-uuid16:amd64 (1.6.2-1.5+b11) ...
+Setting up swi-prolog-core (9.0.4+dfsg-2) ...
+update-alternatives: using /usr/bin/swipl to provide /usr/bin/prolog (prolog) in auto mode
+Setting up swi-prolog-core-packages (9.0.4+dfsg-2) ...
+Setting up swi-prolog-nox (9.0.4+dfsg-2) ...
+Processing triggers for libc-bin (2.36-9+deb12u14) ...
+--> 1c73b253f8b4
+STEP 3/4: RUN /opt/venv/bin/pip install numpy
+Collecting numpy
+  Downloading numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Downloading numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 589.8 kB/s  0:00:26
+Installing collected packages: numpy
+Successfully installed numpy-2.5.5
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /opt/venv/bin/python -m pip install --upgrade pip
+--> 214930055bf5
+STEP 4/4: ENV PYO3_PYTHON=/opt/venv/bin/python PYTHONPATH=/opt/venv/lib/python3.13/site-packages
+COMMIT localhost/mork-parity:local
+--> bd7e7bc9ead0
+Successfully tagged localhost/mork-parity:local
+bd7e7bc9ead05606fc0b066684904e836f6b963ac2fce7ecb4bbb7a5b5e020b7

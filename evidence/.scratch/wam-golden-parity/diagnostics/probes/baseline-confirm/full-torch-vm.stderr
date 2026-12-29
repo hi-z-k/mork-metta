@@ -1,0 +1,1 @@
+Error: py-call: python-bridge feature not enabled. Rebuild with --features python-bridge (in '/home/hi-z-k/Projects/mork-metta-wam-integration/examples/torch.metta' near line 20)

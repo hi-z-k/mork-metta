@@ -1,0 +1,51 @@
+==11== Callgrind, a call-graph generating cache profiler
+==11== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==11== Using Valgrind-3.19.0 and LibVEX; rerun with -h for copyright info
+==11== Command: /bench/bin/mork-metta --wam /bench/inputs/comp_c1_startup_empty.metta
+==11== 
+==11== For interactive control, run 'callgrind_control -h'.
+vex amd64->IR: unhandled instruction bytes: 0x62 0xD2 0x7D 0x8 0x7A 0xC2 0x31 0xD2 0xC5 0xF1
+vex amd64->IR:   REX=0 REX.W=0 REX.R=0 REX.X=0 REX.B=0
+vex amd64->IR:   VEX=0 VEX.L=0 VEX.nVVVV=0x0 ESC=NONE
+vex amd64->IR:   PFX.66=0 PFX.F2=0 PFX.F3=0
+==11== valgrind: Unrecognised instruction at address 0x9002da.
+==11==    at 0x9002DA: <indexmap::map::IndexMap<(wam_core::atom_table::Atom, wam_core::parser::ast::Fixity), wam_core::parser::ast::OpDesc, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full (src/control/tag.rs:47)
+==11==    by 0x86A9CF: wam_core::parser::ast::default_op_dir (src/map.rs:451)
+==11==    by 0x9FF43B: <wam_core::machine::config::MachineBuilder>::build (machine_indices.rs:605)
+==11==    by 0x67D06E: <mork_metta::wam::Wam>::new (mod.rs:58)
+==11==    by 0x6804D2: mork_metta::wam::run_source (mod.rs:639)
+==11==    by 0x57927D: mork_metta::main (main.rs:26)
+==11==    by 0x578CD2: std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> (library/core/src/ops/function.rs:250)
+==11==    by 0x57C038: std::rt::lang_start::<()>::{closure#0} (library/std/src/rt.rs:206)
+==11==    by 0xDC4DE6: std::rt::lang_start_internal (function.rs:287)
+==11==    by 0x57A17B: main (in /bench/bin/mork-metta)
+==11== Your program just tried to execute an instruction that Valgrind
+==11== did not recognise.  There are two possible reasons for this.
+==11== 1. Your program has a bug and erroneously jumped to a non-code
+==11==    location.  If you are running Memcheck and you just saw a
+==11==    warning about a bad jump, it's probably your program's fault.
+==11== 2. The instruction is legitimate but Valgrind doesn't handle it,
+==11==    i.e. it's Valgrind's fault.  If you think this is the case or
+==11==    you are not sure, please let us know and we'll try to fix it.
+==11== Either way, Valgrind will now raise a SIGILL signal which will
+==11== probably kill your program.
+==11== 
+==11== Process terminating with default action of signal 4 (SIGILL): dumping core
+==11==  Illegal opcode at address 0x9002DA
+==11==    at 0x9002DA: <indexmap::map::IndexMap<(wam_core::atom_table::Atom, wam_core::parser::ast::Fixity), wam_core::parser::ast::OpDesc, core::hash::BuildHasherDefault<fxhash::FxHasher>>>::insert_full (src/control/tag.rs:47)
+==11==    by 0x86A9CF: wam_core::parser::ast::default_op_dir (src/map.rs:451)
+==11==    by 0x9FF43B: <wam_core::machine::config::MachineBuilder>::build (machine_indices.rs:605)
+==11==    by 0x67D06E: <mork_metta::wam::Wam>::new (mod.rs:58)
+==11==    by 0x6804D2: mork_metta::wam::run_source (mod.rs:639)
+==11==    by 0x57927D: mork_metta::main (main.rs:26)
+==11==    by 0x578CD2: std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> (library/core/src/ops/function.rs:250)
+==11==    by 0x57C038: std::rt::lang_start::<()>::{closure#0} (library/std/src/rt.rs:206)
+==11==    by 0xDC4DE6: std::rt::lang_start_internal (function.rs:287)
+==11==    by 0x57A17B: main (in /bench/bin/mork-metta)
+==11== 
+==11== Events    : Ir
+==11== Collected : 5229647
+==11== 
+==11== I   refs:      5,229,647
+timeout: the monitored command dumped core
+Illegal instruction

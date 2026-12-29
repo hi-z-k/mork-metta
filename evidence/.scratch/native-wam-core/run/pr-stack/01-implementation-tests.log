@@ -1,0 +1,373 @@
+   Compiling proc-macro2 v1.0.106
+   Compiling quote v1.0.46
+   Compiling unicode-ident v1.0.24
+   Compiling libc v0.2.186
+   Compiling cfg-if v1.0.4
+   Compiling rustversion v1.0.22
+   Compiling smallvec v1.15.2
+   Compiling version_check v0.9.5
+   Compiling zerocopy v0.8.52
+   Compiling siphasher v1.0.4
+   Compiling phf_shared v0.11.3
+   Compiling rand_core v0.6.4
+   Compiling rand v0.8.6
+   Compiling syn v2.0.118
+   Compiling memchr v2.8.2
+   Compiling phf_generator v0.11.3
+   Compiling autocfg v1.5.1
+   Compiling find-msvc-tools v0.1.9
+   Compiling shlex v2.0.1
+   Compiling num-traits v0.2.19
+   Compiling cc v1.2.65
+   Compiling generic-array v0.14.7
+   Compiling parking_lot_core v0.9.12
+   Compiling static_assertions v1.1.0
+   Compiling num-modular v0.6.4
+   Compiling crossbeam-utils v0.8.21
+   Compiling typenum v1.20.1
+   Compiling scopeguard v1.2.0
+   Compiling once_cell v1.21.4
+   Compiling serde_core v1.0.228
+   Compiling lock_api v0.4.14
+   Compiling aho-corasick v1.1.4
+   Compiling phf_codegen v0.11.3
+   Compiling getrandom v0.2.17
+   Compiling gxhash v3.5.0 (https://github.com/luketpeterson/gxhash/#55bde471)
+   Compiling pin-project-lite v0.2.17
+   Compiling log v0.4.33
+   Compiling allocator-api2 v0.2.21
+   Compiling regex-syntax v0.8.11
+   Compiling ppv-lite86 v0.2.21
+   Compiling new_debug_unreachable v1.0.6
+   Compiling fast-slice-utils v0.1.2
+   Compiling serde v1.0.228
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling phf_macros v0.11.3
+   Compiling regex-automata v0.4.14
+   Compiling serde_derive v1.0.228
+   Compiling cmake v0.1.58
+   Compiling subtle v2.6.1
+   Compiling xxhash-rust v0.8.15
+   Compiling lexical-util v1.0.7
+   Compiling heck v0.5.0
+   Compiling dashu-int v0.4.3
+   Compiling mork-expr v0.1.0 (https://github.com/iCog-Labs-Dev/MORK?branch=chore%2Fcleanup#47694d1a)
+   Compiling digest v0.10.7
+   Compiling libz-ng-sys v1.1.29
+   Compiling phf v0.11.3
+   Compiling rand_chacha v0.3.1
+   Compiling parking_lot v0.12.5
+   Compiling string_cache_codegen v0.5.4
+   Compiling gxhash v3.5.0
+   Compiling futures-sink v0.3.32
+   Compiling getrandom v0.3.4
+   Compiling futures-core v0.3.32
+   Compiling equivalent v1.0.2
+   Compiling mac v0.1.1
+   Compiling itoa v1.0.19
+   Compiling foldhash v0.2.0
+   Compiling utf8parse v0.2.2
+   Compiling dashu-base v0.4.3
+   Compiling precomputed-hash v0.1.1
+   Compiling anstyle-parse v1.0.0
+   Compiling hashbrown v0.17.1
+   Compiling futf v0.1.5
+   Compiling futures-channel v0.3.32
+   Compiling markup5ever v0.14.1
+   Compiling regex v1.12.4
+   Compiling futures-macro v0.3.32
+   Compiling crossbeam-epoch v0.9.18
+   Compiling tracing-core v0.1.36
+   Compiling num-order v1.2.0
+   Compiling ahash v0.8.12
+   Compiling crc32fast v1.5.0
+   Compiling anstyle v1.0.14
+   Compiling utf-8 v0.7.6
+   Compiling colorchoice v1.0.5
+   Compiling anstyle-query v1.1.5
+   Compiling dtoa v1.0.11
+   Compiling rayon-core v1.13.0
+   Compiling zmij v1.0.23
+   Compiling futures-io v0.3.32
+   Compiling futures-task v0.3.32
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling thiserror v2.0.18
+   Compiling slab v0.4.12
+   Compiling anstream v1.0.0
+   Compiling futures-util v0.3.32
+   Compiling dtoa-short v0.3.5
+   Compiling tendril v0.4.3
+   Compiling crossbeam-deque v0.8.6
+   Compiling indexmap v2.14.0
+   Compiling string_cache v0.8.9
+   Compiling lexical-write-integer v1.0.6
+   Compiling lexical-parse-integer v1.0.6
+   Compiling thiserror-impl v2.0.18
+   Compiling cssparser-macros v0.6.1
+   Compiling pathmap-derive v0.2.1 (https://github.com/DagmawiKK/PathMap#4f16b177)
+   Compiling to-syn-value_derive v0.1.1
+   Compiling selectors v0.26.0
+   Compiling memmap2 v0.9.11
+   Compiling reusing-vec v0.2.0
+   Compiling zip v2.4.2
+   Compiling local-or-heap v0.1.0
+   Compiling radium v0.7.0
+   Compiling byteorder v1.5.0
+   Compiling convert_case v0.4.0
+   Compiling stable_deref_trait v1.2.1
+   Compiling arrayvec v0.7.7
+   Compiling either v1.16.0
+   Compiling maybe-dangling v0.1.2
+   Compiling dyn-clone v1.0.20
+   Compiling same-file v1.0.6
+   Compiling derive_more v0.99.20
+   Compiling fxhash v0.2.1
+   Compiling walkdir v2.5.1
+   Compiling servo_arc v0.4.3
+   Compiling to-syn-value v0.1.1
+   Compiling cssparser v0.34.0
+   Compiling lexical-parse-float v1.0.6
+   Compiling futures-executor v0.3.32
+   Compiling lexical-write-float v1.0.6
+   Compiling dashu-float v0.4.5
+   Compiling rand_core v0.9.5
+   Compiling dashu-ratio v0.4.3
+   Compiling tracing-subscriber v0.3.23
+   Compiling tracing v0.1.44
+   Compiling bstr v1.14.0
+   Compiling eval-ffi v0.1.0 (https://github.com/iCog-Labs-Dev/MORK?branch=chore%2Fcleanup#47694d1a)
+   Compiling strum_macros v0.26.4
+   Compiling displaydoc v0.2.6
+   Compiling match_token v0.1.0
+   Compiling num-complex v0.4.6
+   Compiling errno v0.3.15
+   Compiling syn v3.0.10
+   Compiling keccak v0.1.6
+   Compiling serde_json v1.0.154
+   Compiling tap v1.0.1
+   Compiling bitflags v2.13.0
+   Compiling strsim v0.11.1
+   Compiling strum v0.26.3
+   Compiling pastey v0.2.3
+   Compiling clap_lex v1.1.0
+   Compiling cpufeatures v0.2.17
+   Compiling typed-arena v2.0.2
+   Compiling dashu-macros v0.4.2
+   Compiling sha2 v0.10.9
+   Compiling clap_builder v4.6.0
+   Compiling wam-core v0.10.0 (https://github.com/hi-z-k/WAM-Core.git?rev=36974932a0918a55357917d7b70326918d509667#36974932)
+   Compiling tokio-macros v2.7.2
+   Compiling wyz v0.5.1
+   Compiling sha3 v0.10.9
+   Compiling signal-hook-registry v1.4.8
+   Compiling lambert_w v1.2.34
+   Compiling html5ever v0.29.1
+   Compiling eval-examples v0.1.0 (https://github.com/iCog-Labs-Dev/MORK?branch=chore%2Fcleanup#47694d1a)
+   Compiling tracking-allocator v0.4.0 (https://github.com/tobz/tracking-allocator.git#8d1e79b0)
+   Compiling rayon v1.12.0
+   Compiling hashbrown v0.14.5
+   Compiling rand_chacha v0.9.0
+   Compiling lexical-core v1.0.6
+   Compiling futures v0.3.32
+   Compiling env_filter v2.0.0
+   Compiling clap_derive v4.6.1
+   Compiling git-version-macro v0.3.9
+   Compiling modular-bitfield-impl v0.13.1
+   Compiling dirs-sys-next v0.1.2
+   Compiling mio v1.2.4
+   Compiling socket2 v0.6.5
+   Compiling castaway v0.2.4
+   Compiling libloading v0.9.0
+   Compiling bit-vec v0.8.0
+   Compiling funty v2.0.0
+   Compiling glob v0.3.3
+   Compiling iana-time-zone v0.1.65
+   Compiling bytes v1.12.2
+   Compiling ego-tree v0.10.0
+   Compiling jiff v0.2.29
+   Compiling base64 v0.22.1
+   Compiling scraper v0.23.1
+   Compiling tokio v1.54.1
+   Compiling bitvec v1.1.1
+   Compiling chrono v0.4.45
+   Compiling bit-set v0.8.0
+   Compiling eval v0.1.0 (https://github.com/iCog-Labs-Dev/MORK?branch=chore%2Fcleanup#47694d1a)
+   Compiling env_logger v0.11.11
+   Compiling compact_str v0.10.0
+   Compiling clap v4.6.1
+   Compiling modular-bitfield v0.13.1
+   Compiling dirs-next v2.0.0
+   Compiling git-version v0.3.9
+   Compiling dashu v0.4.4
+   Compiling lexical v7.0.5
+   Compiling rand v0.9.4
+   Compiling dashmap v6.2.1
+   Compiling puruspe v0.4.4
+   Compiling crrl v0.9.0
+   Compiling itertools v0.14.0
+   Compiling blake2 v0.10.6
+   Compiling ripemd v0.1.3
+   Compiling ordered-float v5.5.1
+   Compiling subprocess v0.2.15
+   Compiling cpu-time v1.0.0
+   Compiling libloading v0.8.9
+   Compiling ryu v1.0.23
+   Compiling arcu v0.1.3
+   Compiling divrem v1.0.0
+   Compiling hex v0.4.3
+   Compiling roxmltree v0.20.0
+   Compiling lasso v0.7.3
+   Compiling rustc-hash v2.1.2
+error[E0425]: cannot find type `Editor` in this scope
+  --> /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/3697493/src/arena/read_line.rs:29:9
+   |
+29 |     rl: Editor<Helper, DefaultHistory>,
+   |         ^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `Helper` in this scope
+  --> /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/3697493/src/arena/read_line.rs:29:16
+   |
+29 |     rl: Editor<Helper, DefaultHistory>,
+   |                ^^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+28 | pub(crate) struct ReadlineStream<Helper> {
+   |                                 ++++++++
+
+error[E0425]: cannot find type `DefaultHistory` in this scope
+  --> /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/3697493/src/arena/read_line.rs:29:24
+   |
+29 |     rl: Editor<Helper, DefaultHistory>,
+   |                        ^^^^^^^^^^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+28 | pub(crate) struct ReadlineStream<DefaultHistory> {
+   |                                 ++++++++++++++++
+
+error[E0425]: cannot find type `NamedTlsStreamTemplate` in this scope
+   --> /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/3697493/src/arena/stream_insts.rs:323:32
+    |
+323 | impl<S: Read + Write> Read for NamedTlsStreamTemplate<S> {
+    |                                ^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `HttpWriteStream` in this scope
+   --> /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/3697493/src/arena/stream_insts.rs:415:23
+    |
+415 | impl GraphemeRead for HttpWriteStream {
+    |                       ^^^^^^^^^^^^^^^
+...
+486 | pub struct PipeWriterStream {
+    | --------------------------- similarly named struct `PipeWriterStream` defined here
+    |
+help: there is an enum variant `crate::machine::streams::ArenaHeaderTag::HttpWriteStream`; try using the variant's enum
+    |
+415 - impl GraphemeRead for HttpWriteStream {
+415 + impl GraphemeRead for crate::machine::streams::ArenaHeaderTag {
+    |
+help: a struct with a similar name exists
+    |
+415 - impl GraphemeRead for HttpWriteStream {
+415 + impl GraphemeRead for PipeWriterStream {
+    |
+
+error[E0425]: cannot find type `NamedTlsStreamTemplate` in this scope
+   --> /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/3697493/src/arena/stream_layout.rs:215:34
+    |
+215 | pub(crate) type NamedTlsStream = NamedTlsStreamTemplate<Stream>;
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0277]: the trait bound `read_line::ReadlineStream: std::io::Write` is not satisfied
+   --> /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/3697493/src/arena/read_line.rs:271:23
+    |
+271 | impl PrologStream for ReadlineStream {
+    |                       ^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `std::io::Write` is not implemented for `read_line::ReadlineStream`
+   --> /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/3697493/src/arena/read_line.rs:28:1
+    |
+ 28 | pub(crate) struct ReadlineStream {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `stream_layout::PrologStream`
+   --> /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/3697493/src/arena/stream_layout.rs:236:47
+    |
+236 | pub(crate) trait PrologStream: GraphemeRead + Write {
+    |                                               ^^^^^ required by this bound in `PrologStream`
+
+error[E0277]: the trait bound `read_line::ReadlineStream: opt_in_buf_reader::GraphemeRead` is not satisfied
+   --> /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/3697493/src/arena/read_line.rs:271:23
+    |
+271 | impl PrologStream for ReadlineStream {
+    |                       ^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `opt_in_buf_reader::GraphemeRead` is not implemented for `read_line::ReadlineStream`
+   --> /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/3697493/src/arena/read_line.rs:28:1
+    |
+ 28 | pub(crate) struct ReadlineStream {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: the following other types implement trait `opt_in_buf_reader::GraphemeRead`:
+              opt_in_buf_reader::OptInBufReader<R>
+              std::io::Cursor<T>
+              stream_insts::BorrowedByteStream<'_>
+              stream_insts::ByteStream
+              stream_insts::CallbackStream
+              stream_insts::InputChannelStream
+              stream_insts::InputFileStream
+              stream_insts::OutputFileStream
+            and 6 others
+note: required by a bound in `stream_layout::PrologStream`
+   --> /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/3697493/src/arena/stream_layout.rs:236:32
+    |
+236 | pub(crate) trait PrologStream: GraphemeRead + Write {
+    |                                ^^^^^^^^^^^^ required by this bound in `PrologStream`
+
+error[E0308]: mismatched types
+  --> /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/3697493/src/arena/read_line.rs:96:44
+   |
+96 |                 pending_input: Cursor::new(pending_input.to_owned()),
+   |                                ----------- ^^^^^^^^^^^^^^^^^^^^^^^^ expected `Vec<u8>`, found `String`
+   |                                |
+   |                                arguments to this function are incorrect
+   |
+   = note: expected struct `Vec<u8>`
+              found struct `String`
+note: associated function defined here
+  --> /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/io/cursor.rs:98:18
+   |
+98 |     pub const fn new(inner: T) -> Cursor<T> {
+   |                  ^^^
+help: call `Into::into` on this expression to convert `String` into `Vec<u8>`
+   |
+96 |                 pending_input: Cursor::new(pending_input.to_owned().into()),
+   |                                                                    +++++++
+
+error[E0063]: missing field `rl` in initializer of `read_line::ReadlineStream`
+  --> /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/3697493/src/arena/read_line.rs:95:13
+   |
+95 |             ReadlineStream {
+   |             ^^^^^^^^^^^^^^ missing `rl`
+
+error[E0599]: no method named `unify_char` found for struct `machine_state::MachineState` in the current scope
+    --> /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/3697493/src/machine/system_calls.rs:3689:25
+     |
+3689 |         self.machine_st.unify_char(c, a1);
+     |                         ^^^^^^^^^^
+     |
+    ::: /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/3697493/src/machine/machine_state.rs:118:1
+     |
+ 118 | pub struct MachineState {
+     | ----------------------- method `unify_char` not found for this struct
+     |
+help: there is a method `unify` with a similar name, but with different arguments
+    --> /home/hi-z-k/.cargo/git/checkouts/wam-core-03516ece8f005bd6/3697493/src/machine/machine_state_impl.rs:264:5
+     |
+ 264 |     pub fn unify(&mut self) {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^
+
+Some errors have detailed explanations: E0063, E0277, E0308, E0425, E0599.
+For more information about an error, try `rustc --explain E0063`.
+error: could not compile `wam-core` (lib) due to 11 previous errors
+warning: build failed, waiting for other jobs to finish...

@@ -1,0 +1,16 @@
+ec98aee5f4b281b45b412eb61f51988ed8be2c7e64e0aeffa6c542cdeba57d27  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/repros/01_bind_self_new_space.metta
+2c51611190a4fc90101607e5c56b1e4b4ac8bc4980a22b74da875f4b6f155d10  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/repros/02_bind_self_alias_other.metta
+e4fad964eed089d96cfdbb6f4112cbc28b9c5eed91d74c19475fcfe974abbcb0  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/repros/03_bind_self_invalid_space.metta
+541f24c23c8ce6efa3665acc060bc6852fb47cae09c9745d0586c0a504f66574  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/repros/04_bind_self_mixed_rule_and_data.metta
+4420582d704a66c0dfdff2bcfc137cfdbe36188cf43516542c2539b0cf7959ab  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/repros/05_quoted_cons_improper_lists.metta
+2f411bf4da202f1e507c21a46bde6ffa07de24c9cc7f876b4ea9031fa465e8b6  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/repros/06b_bind_self_invalid_output_constraint.metta
+50bed751dbae06b305a3cb4a85017b4d5f64d8c84a023633ab50fa7c36f2ee17  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/repros/06_output_constraints_and_order.metta
+3aff9e7d94dbe288bd666fd695f9c6fb5cb2d82be8998e8aebbd558ae5145212  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/repros/07a_var_binding_and_seq.metta
+0e93e2068b8132402d7ef2b4280d92cb77e7cd0b5859231303dc232da9d4ccb4  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/repros/07b_error_effect_order.metta
+cc5e9af398976c6dd1976a9c87735e6a354ca42a43a8d8bb79c00899fd3a0566  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/repros/08_dynamic_rules_all_shapes.metta
+c50bbda0df01a7ee161d5dd98ee61a41ed44d03a7d22802ee3dc614e5a26cda3  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/repros/09_remove_and_duplicates.metta
+5f9247de36e65db1424cc97a7da31acf1616a6272282017af48f36b3734d9882  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/bench/fixtures/scale.expected
+0dd3eb4503a887818e5763528577de0a7b60be10bb64ea5ed1a1e99b103bd242  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/bench/fixtures/scale-original.metta
+cf2376d2d4447a74210fa2593583e019f14c18d3400fc5e783f962f4ff4d4aa7  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/bench/fixtures/scale-write-100k.metta
+ef72d45682d7a5a6a37e0b35f0f0cd0164c5bb9ae63b84b9f0ee880055f2e9b2  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/bench/fixtures/scale-write-1m.metta
+11188da5a4cac9209bca37040ec4b244936f6d9759741d6667b744a9a27ab28d  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket19-verification-corrected/bench/fixtures/warmup-math.metta

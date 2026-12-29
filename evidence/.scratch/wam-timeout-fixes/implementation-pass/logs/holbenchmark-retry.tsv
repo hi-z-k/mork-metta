@@ -1,0 +1,5 @@
+fixture	exit	wall_ns	verdict
+holbenchmark-map-full	0	7046740562	pass
+holbenchmark-fold-full	0	5822726004	pass
+holbenchmark-apply-full	0	945812687	pass
+holbenchmark-poly-full	0	7778577714	pass

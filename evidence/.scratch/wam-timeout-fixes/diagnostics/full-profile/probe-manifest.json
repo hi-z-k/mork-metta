@@ -1,0 +1,62 @@
+{
+  "warmup_fixture": "inputs/startup-probe.metta",
+  "warmup_cap_s": 10,
+  "fixtures": [
+    {
+      "id": "startup-probe",
+      "group": "startup",
+      "path": "inputs/startup-probe.metta",
+      "cap_s": 10,
+      "pairs": 1,
+      "cwd": "checkouts/app-plain"
+    },
+    {
+      "id": "peano-ground-hit",
+      "group": "ticket-10",
+      "path": "inputs/peano-ground-hit.metta",
+      "cap_s": 20,
+      "pairs": 1,
+      "cwd": "checkouts/app-plain"
+    },
+    {
+      "id": "peano-var-snapshot",
+      "group": "ticket-10",
+      "path": "inputs/peano-var-snapshot.metta",
+      "cap_s": 20,
+      "pairs": 1,
+      "cwd": "checkouts/app-plain"
+    },
+    {
+      "id": "permutations-k6-first",
+      "group": "ticket-11",
+      "path": "inputs/permutations-k6-first.metta",
+      "cap_s": 20,
+      "pairs": 1,
+      "cwd": "checkouts/app-plain"
+    },
+    {
+      "id": "hyperpose-mixed-once",
+      "group": "ticket-12",
+      "path": "inputs/hyperpose-mixed-once.metta",
+      "cap_s": 20,
+      "pairs": 1,
+      "cwd": "checkouts/app-plain"
+    },
+    {
+      "id": "scale-write-100k",
+      "group": "ticket-13",
+      "path": "inputs/scale-write.metta",
+      "cap_s": 20,
+      "pairs": 1,
+      "cwd": "checkouts/app-plain"
+    },
+    {
+      "id": "map-generic",
+      "group": "ticket-14",
+      "path": "inputs/map-generic.metta",
+      "cap_s": 20,
+      "pairs": 1,
+      "cwd": "checkouts/app-plain"
+    }
+  ]
+}

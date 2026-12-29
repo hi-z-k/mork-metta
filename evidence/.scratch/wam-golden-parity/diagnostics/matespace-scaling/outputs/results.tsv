@@ -1,0 +1,29 @@
+case	backend	exit	elapsed_ms	peak_rss_kb	stdout	stderr	verdict
+matespace_K4	vm	0	25	0	690 	 	COUNT=690
+matespace_K4	wam	0	377	0	[585] 	 	COUNT=585
+matespace_K5	vm	0	43	0	2914 	 	COUNT=2914
+matespace_K5	wam	0	414	0	[2449] 	 	COUNT=2449
+matespace_K6	vm	0	126	0	11970 	 	COUNT=11970
+matespace_K6	wam	0	578	0	[10017] 	 	COUNT=10017
+matespace_K7	vm	0	440	0	48514 	 	COUNT=48514
+matespace_K7	wam	0	1237	0	[40513] 	 	COUNT=40513
+matespace_K8	vm	0	1794	0	195330 	 	COUNT=195330
+matespace_K8	wam	0	4183	0	[162945] 	 	COUNT=162945
+matespace_K9	vm	0	7829	0	783874 	 	COUNT=783874
+matespace_K9	wam	124	10023	0	 	 	TIMEOUT
+matespace2_K1	vm	124	10054	0	 	 	TIMEOUT
+matespace2_K1	wam	0	378	0	[11] 	 	COUNT=11
+matespace2_K2	vm	124	10089	0	 	 	TIMEOUT
+matespace2_K2	wam	0	731	0	[46] 	 	COUNT=46
+matespace2_K3	vm	124	10062	0	 	 	TIMEOUT
+matespace2_K3	wam	0	418	0	[105] 	 	COUNT=105
+matespace2_K4	vm	124	10063	0	 	 	TIMEOUT
+matespace2_K4	wam	0	623	0	[188] 	 	COUNT=188
+matespace2_K5	vm	124	10070	0	 	 	TIMEOUT
+matespace2_K5	wam	0	709	0	[295] 	 	COUNT=295
+matespace2_K6	vm	124	10068	0	 	 	TIMEOUT
+matespace2_K6	wam	0	781	0	[426] 	 	COUNT=426
+matespace2_K7	vm	124	10069	0	 	 	TIMEOUT
+matespace2_K7	wam	0	779	0	[581] 	 	COUNT=581
+matespace2_K8	vm	124	10062	0	 	 	TIMEOUT
+matespace2_K8	wam	0	1044	0	[760] 	 	COUNT=760

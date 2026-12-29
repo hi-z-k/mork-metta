@@ -1,0 +1,9 @@
+herdr-heavy: another heavy job holds the lock - waiting...
+     Locking 1 package to latest Rust 1.98.0 compatible version
+      Adding wam-core v0.10.0 (/home/hi-z-k/Projects/WAM-Core)
+   Compiling wam-core v0.10.0 (/home/hi-z-k/Projects/WAM-Core)
+   Compiling mork-metta v0.1.0 (/tmp/mork-startup-15.SD3yD8)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2m 51s
+     Running tests/wam_metta.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_metta-195b71c89da0545a)
+     Running tests/wam_smoke.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_smoke-e4f88a4e6b599696)
+     Running tests/wam_startup_correctness.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_startup_correctness-39bfd7b1ae275cc6)

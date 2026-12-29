@@ -1,0 +1,11 @@
+# Tasks
+
+1. **Complete:** Baseline (`.scratch/wam-golden-parity/issues/01-baseline.md`): all 22 VM/WAM cases recorded with stdout, stderr, exit, elapsed and peak RSS.
+2. **Complete (diagnosis):** Space behavior (`issues/02-matespace.md`): all three larger timeouts are explained by measured result growth and full-result materialization, with WAM/VM evaluation-order/count differences recorded separately; no semantics or golden changes were made.
+3. **Complete (measurement phase):** Space-heavy performance (`issues/03-space-performance.md`): direct-match streaming is implemented; reduced permutations scaling identifies result-generation/collection as the timeout blocker, and Peano's host-hook phases leave a measured 4.13-second WAM/Scryer execution residual at K=150. No semantics or timeout changes were made.
+4. **Complete (measurement phase):** Compute/hyperpose performance (`issues/04-compute-performance.md`): scale's 1M direct-match runtime and 10s timeout, the combined holbenchmark cap, and the shared expensive hyperpose timeout are reproducible; no safe isolated optimization target was found, and semantics/limits remain unchanged.
+5. **Complete:** Python support (`issues/05-python-bridge.md`): published WAM-Core host hooks, integration pin, Python and torch examples pass on VM/WAM, focused feature-on/off tests pass.
+6. **Complete:** Validation with targeted parity tests and the full WAM release golden ratchet. Current WAM result is 94/103 (1 fail, 8 timeouts, 0 crashes), above the 92-case baseline; Python and torch are passes.
+7. **Complete:** Container test environment (`issues/06-container-test-environment.md`): Python 3.13, CPU torch, NumPy and SWI-Prolog verified in the Podman image.
+8. **Complete:** WAM Prolog parity (Ticket 055): predicate calls, success checks, assert/retract, generic `translatePredicate`, literal and dynamic `import_prolog_function`, `add-translator-rule!`, Prolog file consultation and argv compatibility are implemented and focused-tested. `prolog_lib_zar.metta` now succeeds on VM and WAM.
+9. **Complete:** WAM MeTTa imports (`issues/07-wam-metta-import.md`): literal `library NAME` and direct `.metta` imports load definitions before callers, deduplicate repeated/cyclic imports, and evaluate to `True`.

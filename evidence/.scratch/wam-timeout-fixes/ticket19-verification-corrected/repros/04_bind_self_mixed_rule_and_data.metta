@@ -1,0 +1,5 @@
+!(bind! &self (new-space))
+!(add-atom &self (item 1))
+!(add-atom &self (= (dyn $x) (+ $x 10)))
+!(collapse (match &self $a $a))
+!(dyn 5)

@@ -1,0 +1,6 @@
+Parity container, herdr-heavy, three alternating pairs; each run competes with hyperpose_primes, peano and scale; 20 s cap. Both binaries returned four [true] lines and empty stderr.
+baseline wall seconds: 9.908, 10.460, 9.701
+candidate wall seconds: 9.886, 9.511, 10.597
+Standalone warmup-free paired wall seconds, wam-only baseline vs bridge-enabled candidate: baseline 7.377, 7.808, 7.440; candidate 7.883, 7.777, 7.838. Both returned four [true] lines and empty stderr.
+Note: concurrent workload is a stress probe, not a replay of the golden harness schedule. A 10-second golden cap would time out one run of each role. Binary paths are recorded in hol-contention.py; target/release/mork-metta was the baseline binary at measurement time and may be overwritten by later builds.
+Binary SHA-256 at measurement: baseline bcc7a7dc35d13ce56a2668bdc547f5bf9c424bbea6e5a6d352b7d0045b209542; candidate cf9a9468e6d142548e18fd896f6296b41862c75f8da6784fa7ca4f2bc56777d2.

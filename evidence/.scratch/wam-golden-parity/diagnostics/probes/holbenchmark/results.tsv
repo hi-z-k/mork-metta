@@ -1,0 +1,17 @@
+case	backend	exit	seconds	peak_rss_kib	check	stdout	sha256
+holbenchmark-map-full	vm	124	10.320	2414892	TIMEOUT		31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+holbenchmark-map-full	wam	0	7.801	327172	PASS	true	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+holbenchmark-map-small	vm	124	10.621	4842336	TIMEOUT		31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+holbenchmark-map-small	wam	0	0.813	30772	PASS	true	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+holbenchmark-fold-full	vm	124	10.006	79792	TIMEOUT		31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+holbenchmark-fold-full	wam	0	5.963	106648	PASS	true	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+holbenchmark-fold-small	vm	0	0.167	58092	PASS	true	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+holbenchmark-fold-small	wam	0	0.395	30780	PASS	true	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+holbenchmark-apply-full	vm	0	0.992	90220	PASS	true	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+holbenchmark-apply-full	wam	0	0.977	44964	PASS	true	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+holbenchmark-apply-small	vm	0	0.174	41660	PASS	true	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+holbenchmark-apply-small	wam	0	0.469	30784	PASS	true	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+holbenchmark-poly-full	vm	124	10.286	1785348	TIMEOUT		31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+holbenchmark-poly-full	wam	0	7.391	422976	PASS	true	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+holbenchmark-poly-small	vm	0	0.147	49556	PASS	true	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+holbenchmark-poly-small	wam	0	0.471	28780	PASS	true	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808

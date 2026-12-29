@@ -1,0 +1,545 @@
+   Compiling mork-metta v0.1.0 (/tmp/mork-finish-15.nSNUPy)
+warning: unused import: `threaded_combinations`
+  --> src/eval/machine/vm/run.rs:15:73
+   |
+15 |         budget::{ResultSet, calculate_cost, calculate_expr_cost, plain, threaded_combinations},
+   |                                                                         ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `expr_to_atom`
+  --> src/eval/machine/vm/run.rs:30:41
+   |
+30 | use crate::parser::{Expr, atom_to_expr, expr_to_atom};
+   |                                         ^^^^^^^^^^^^
+
+warning: unused imports: `Atom` and `Grounded`
+ --> src/eval/python.rs:9:19
+  |
+9 | use crate::atom::{Atom, Grounded, Numeric};
+  |                   ^^^^  ^^^^^^^^
+
+warning: unused import: `crate::eval::machine::step::run_rs`
+  --> src/eval/python.rs:10:5
+   |
+10 | use crate::eval::machine::step::run_rs;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `Dec` and `Int`
+  --> src/eval/python.rs:11:36
+   |
+11 | use crate::eval::python::Numeric::{Dec, Int};
+   |                                    ^^^  ^^^
+
+warning: unused import: `std::path::Path`
+  --> src/eval/python.rs:14:5
+   |
+14 | use std::path::Path;
+   |     ^^^^^^^^^^^^^^^
+
+warning: unused imports: `Arc` and `OnceLock`
+  --> src/eval/python.rs:15:17
+   |
+15 | use std::sync::{Arc, OnceLock};
+   |                 ^^^  ^^^^^^^^
+
+warning: unnecessary parentheses around function argument
+   --> src/space/core.rs:416:34
+    |
+416 |             Ok::<(bool), String>((removed))
+    |                                  ^       ^
+    |
+    = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default
+help: remove these parentheses
+    |
+416 -             Ok::<(bool), String>((removed))
+416 +             Ok::<(bool), String>(removed)
+    |
+
+warning: unnecessary parentheses around type
+   --> src/space/core.rs:416:18
+    |
+416 |             Ok::<(bool), String>((removed))
+    |                  ^    ^
+    |
+help: remove these parentheses
+    |
+416 -             Ok::<(bool), String>((removed))
+416 +             Ok::<bool, String>((removed))
+    |
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:29:7
+   |
+29 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, `wam`, and `wam-markup`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:46:7
+   |
+46 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, `wam`, and `wam-markup`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:52:7
+   |
+52 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, `wam`, and `wam-markup`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:58:7
+   |
+58 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, `wam`, and `wam-markup`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `trace`
+  --> src/trace.rs:66:7
+   |
+66 | #[cfg(feature = "trace")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `plugins`, `profile`, `prolog-bridge`, `python-bridge`, `wam`, and `wam-markup`
+   = help: consider adding `trace` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: irrefutable `if let` pattern
+   --> src/builtins/collections.rs:566:24
+    |
+566 |                     if let FunctionKind::Native { func } = &function.kind {
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this pattern will always match, so the `if let` is useless
+    = help: consider replacing the `if let` with a `let`
+    = note: `#[warn(irrefutable_let_patterns)]` on by default
+
+warning: irrefutable `if let` pattern
+   --> src/builtins/collections.rs:696:24
+    |
+696 |                     if let FunctionKind::Native { func } = &function.kind {
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this pattern will always match, so the `if let` is useless
+    = help: consider replacing the `if let` with a `let`
+
+warning: variable does not need to be mutable
+   --> src/builtins/collections.rs:607:25
+    |
+607 |                     let mut old_arg_exprs: Vec<Expr> = old_args
+    |                         ----^^^^^^^^^^^^^
+    |                         |
+    |                         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/builtins/collections.rs:731:25
+    |
+731 |                     let mut old_arg_exprs: Vec<Expr> = old_args
+    |                         ----^^^^^^^^^^^^^
+    |                         |
+    |                         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/eval/machine/vm/run.rs:792:41
+    |
+792 | ...                   let mut sub_locals = state.locals.clone();
+    |                           ----^^^^^^^^^^
+    |                           |
+    |                           help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/eval/machine/vm/run.rs:1147:33
+     |
+1147 | ...                   let mut results = Vec::new();
+     |                           ----^^^^^^^
+     |                           |
+     |                           help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/eval/machine/vm/run.rs:2002:33
+     |
+2002 | ...                   let mut r = *r;
+     |                           ----^
+     |                           |
+     |                           help: remove this `mut`
+
+warning: unused variable: `head`
+    --> src/eval/machine/vm/run.rs:2344:21
+     |
+2344 |                     head,
+     |                     ^^^^ help: try ignoring the field: `head: _`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `nargs`
+    --> src/eval/machine/vm/run.rs:2345:21
+     |
+2345 |                     nargs,
+     |                     ^^^^^ help: try ignoring the field: `nargs: _`
+
+warning: variable does not need to be mutable
+    --> src/eval/machine/vm/run.rs:3837:13
+     |
+3837 |         let mut budget_ref = budget_for_calls;
+     |             ----^^^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+
+warning: unused variable: `env`
+  --> src/eval/python.rs:25:43
+   |
+25 | pub(crate) fn eval_py_call(args: &[Expr], env: &Env, _funcs: &FnTable) -> Result<NDet, String> {
+   |                                           ^^^ help: if this is intentional, prefix it with an underscore: `_env`
+
+warning: unused variable: `code`
+  --> src/eval/python.rs:57:9
+   |
+57 |     let code = match &args[0] {
+   |         ^^^^ help: if this is intentional, prefix it with an underscore: `_code`
+
+warning: function `lookup_user_clauses_via_space` is never used
+   --> src/eval/forms/query.rs:150:15
+    |
+150 | pub(crate) fn lookup_user_clauses_via_space(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `eval_import` is never used
+  --> src/eval/io.rs:36:15
+   |
+36 | pub(crate) fn eval_import(args: &[Expr], env: &Env, funcs: &FnTable) -> Result<NDet, String> {
+   |               ^^^^^^^^^^^
+
+warning: function `eval_import_rs` is never used
+   --> src/eval/io.rs:112:15
+    |
+112 | pub(crate) fn eval_import_rs(_args: &[Expr], _env: &Env, _funcs: &FnTable) -> Result<NDet, String> {
+    |               ^^^^^^^^^^^^^^
+
+warning: struct `VmDepthGuard` is never constructed
+   --> src/eval/machine/vm/run.rs:169:8
+    |
+169 | struct VmDepthGuard;
+    |        ^^^^^^^^^^^^
+
+warning: associated function `enter` is never used
+   --> src/eval/machine/vm/run.rs:171:8
+    |
+170 | impl VmDepthGuard {
+    | ----------------- associated function in this implementation
+171 |     fn enter() -> Self {
+    |        ^^^^^
+
+warning: field `mutex_name` is never read
+    --> src/eval/machine/vm/run.rs:2155:25
+     |
+2154 |                     struct WithMutexResume {
+     |                            --------------- field in this struct
+2155 |                         mutex_name: String,
+     |                         ^^^^^^^^^^
+
+warning: function `try_match_clause` is never used
+  --> src/eval/shared/pattern.rs:16:15
+   |
+16 | pub(crate) fn try_match_clause(
+   |               ^^^^^^^^^^^^^^^^
+
+warning: function `match_clauses` is never used
+   --> src/eval/shared/pattern.rs:158:15
+    |
+158 | pub(crate) fn match_clauses<'c>(
+    |               ^^^^^^^^^^^^^
+
+warning: function `pattern_to_query_sexpr` is never used
+   --> src/space/core.rs:503:4
+    |
+503 | fn pattern_to_query_sexpr(p: &Pattern) -> String {
+    |    ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `mork-metta` (lib test) generated 35 warnings (14 duplicates) (run `cargo fix --lib -p mork-metta --tests` to apply 10 suggestions)
+warning: `mork-metta` (lib) generated 35 warnings (21 duplicates) (run `cargo fix --lib -p mork-metta` to apply 9 suggestions)
+warning: function `run_err` is never used
+  --> tests/let_tests.rs:26:4
+   |
+26 | fn run_err(rt: &mut Runtime, code: &str) -> String {
+   |    ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `mork-metta` (test "let_tests") generated 1 warning
+warning: function `run_err` is never used
+  --> tests/boolean_tests.rs:25:4
+   |
+25 | fn run_err(rt: &mut Runtime, code: &str) -> String {
+   |    ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `mork-metta` (test "boolean_tests") generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 48.53s
+     Running unittests src/lib.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/mork_metta-bbb1a279a8e76b12)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/mork_metta-1356f5f3b7ca8524)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/boolean_tests.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/boolean_tests-d67ab2cc01fc282c)
+
+running 43 tests
+test and_false_false ... ok
+test and_extra_args ... ok
+test and_non_bool_first_arg ... ok
+test and_false_true ... ok
+test and_non_bool_second_arg ... ok
+test and_not ... ok
+test and_true_false ... ok
+test and_true_true ... ok
+test and_with_equality ... ok
+test both_non_bool ... ok
+test complex_boolean_expression ... ok
+test deeply_nested_boolean ... ok
+test if_with_and_condition ... ok
+test if_with_not_condition ... ok
+test if_with_or_condition ... ok
+test implies_false_false ... ok
+test implies_false_true ... ok
+test implies_in_condition ... ok
+test implies_non_bool_args ... ok
+test implies_true_false ... ok
+test implies_true_true ... ok
+test lowercase_booleans ... ok
+test mixed_case_booleans ... ok
+test nested_and ... ok
+test not_and ... ok
+test not_equal ... ok
+test not_extra_args ... ok
+test not_false ... ok
+test not_non_bool_args ... ok
+test not_true ... ok
+test or_extra_args ... ok
+test or_false_false ... ok
+test or_false_true ... ok
+test or_non_bool_args ... ok
+test or_of_and ... ok
+test or_true_false ... ok
+test or_true_true ... ok
+test or_with_equality ... ok
+test xor_false_false ... ok
+test xor_false_true ... ok
+test xor_non_bool_args ... ok
+test xor_true_false ... ok
+test xor_true_true ... ok
+
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/decons_atom_tests.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/decons_atom_tests-1981c8de8e314e40)
+
+running 44 tests
+test contract_empty_list_is_error ... ok
+test contract_nested_list ... ok
+test contract_number_is_error ... ok
+test contract_single_element ... ok
+test contract_splits_list_into_head_and_tail ... ok
+test contract_string_is_error ... ok
+test contract_two_elements ... ok
+test contract_symbol_is_error ... ok
+test edge_decons_of_decons_result ... ok
+test edge_decons_inside_decons_nested_result ... ok
+test pattern_chained_decons_ignore_remainder ... ok
+test pattern_chained_decons_three_fields ... ok
+test pattern_decons_replace_head ... ok
+test pattern_cscore_five_field_extraction ... ok
+test pattern_decons_then_cons_preserves_identity ... ok
+test pattern_decons_with_accumulator ... ok
+test pattern_extract_from_deme ... ok
+test pattern_extract_from_expression ... ok
+test pattern_guard_decons_short_circuit ... ok
+test pattern_hamming_distance_full ... ok
+test pattern_let_destructure_head_and_tail ... ok
+test pattern_let_destructure_single ... ok
+test pattern_let_tail_is_always_expression ... ok
+test pattern_let_use_head_only ... ok
+test pattern_let_use_tail_only ... ok
+test pattern_letstar_bind_and_use ... ok
+test pattern_letstar_unboxed_pair ... ok
+test pattern_lexicographic_compare_decons_both_lists ... ok
+test pattern_nested_decons_compare_heads ... ok
+test pattern_nil_guard_empty_skips_decons ... ok
+test pattern_nested_two_lists ... ok
+test pattern_nil_guard_nonempty ... ok
+test pattern_operator_and_operands_one_arg ... ok
+test pattern_operator_and_operands_three_args ... ok
+test pattern_recursive_collect ... ok
+test pattern_recursive_member ... ok
+test pattern_recursive_length ... ok
+test pattern_row_extract_rest ... ok
+test pattern_recursive_sum ... ok
+test pattern_row_extraction ... ok
+test pattern_tree_walk_collect_atoms ... ok
+test pattern_tree_walk_decons_leaves ... ok
+test pattern_type_guard_expr_allows_decons ... ok
+test pattern_type_guard_symbol_skips_decons ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/golden_harness.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/golden_harness-5fb26a8dfa658d75)
+
+running 5 tests
+test file_empty_result_matches_vm_oracle ... ok
+test file_results_and_effects_match_vm_oracle ... ok
+test quoted_cons_matches_vm_oracle ... ok
+test stored_cons_patterns_match_vm_oracle ... ok
+test golden ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.08s
+
+     Running tests/let_tests.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/let_tests-eb87e5433fc9a151)
+
+running 32 tests
+test let_bind_quoted_expr ... ok
+test let_anonymous_underscore_silent_fail ... ok
+test let_bind_var_to_number ... ok
+test let_bind_var_to_expression ... ok
+test let_bind_var_to_symbol_list ... ok
+test let_body_uses_bound_var ... ok
+test let_consatom_destructure_silent_fail ... ok
+test let_body_uses_bound_var_twice ... ok
+test let_constructor_pattern_matches_second_field ... ok
+test let_constructor_pattern_swaps_fields_in_body ... ok
+test let_decons_then_rebuild ... ok
+test let_destructure_constructor ... ok
+test let_destructure_constructor_second ... ok
+test let_destructure_decons_head ... ok
+test let_destructure_decons_single_tail_is_empty ... ok
+test let_destructure_decons_tail ... ok
+test let_destructure_three_values ... ok
+test let_destructure_two_values ... ok
+test let_empty_pat_with_empty_value ... ok
+test let_empty_body_returns_none ... ok
+test let_empty_pat_with_nonempty_value ... ok
+test let_length_mismatch_long_list_silent_fail ... ok
+test let_in_recursive_function ... ok
+test let_length_mismatch_short_list_silent_fail ... ok
+test let_nested_inner_binding_as_value ... ok
+test let_nested_sequential ... ok
+test let_shadowing_silent_fail ... ok
+test let_triple_nested ... ok
+test let_underscore_discards_value ... ok
+test let_with_car_atom ... ok
+test let_with_if_big ... ok
+test let_with_if_empty_check ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/parser_roundtrip.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/parser_roundtrip-4d653da91fbf4d48)
+
+running 1 test
+test parser_roundtrip_examples ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/python_method_parity.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/python_method_parity-9c89a84333fd89ef)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wam_bulk_load.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_bulk_load-cfe8fe1a0c66cd22)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wam_ground_fact_install.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_ground_fact_install-f72db4df81881b9d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wam_install.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_install-97be953486e36f57)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wam_metta.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_metta-85e3fdfe5acf6ef6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wam_perf_probe.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_perf_probe-e80c074d227c94cc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wam_smoke.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_smoke-eb0f42c1d8321805)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wam_startup_correctness.rs (/home/hi-z-k/Projects/mork-metta/target/release/deps/wam_startup_correctness-2c2600c862d5acc3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests mork_metta
+warning: unnecessary parentheses around function argument
+   --> src/space/core.rs:416:34
+    |
+416 |             Ok::<(bool), String>((removed))
+    |                                  ^       ^
+    |
+    = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default
+help: remove these parentheses
+    |
+416 -             Ok::<(bool), String>((removed))
+416 +             Ok::<(bool), String>(removed)
+    |
+
+warning: unnecessary parentheses around type
+   --> src/space/core.rs:416:18
+    |
+416 |             Ok::<(bool), String>((removed))
+    |                  ^    ^
+    |
+help: remove these parentheses
+    |
+416 -             Ok::<(bool), String>((removed))
+416 +             Ok::<bool, String>((removed))
+    |
+
+warning: 2 warnings emitted
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

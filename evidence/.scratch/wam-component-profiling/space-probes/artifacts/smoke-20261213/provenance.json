@@ -1,0 +1,111 @@
+{
+  "affinity": "0",
+  "argv": [
+    "/project/.scratch/wam-component-profiling/space-probes/run_space_probes.py",
+    "--root",
+    "/project",
+    "--out",
+    "/out",
+    "--image",
+    "localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f",
+    "--iterations",
+    "2",
+    "--warmups",
+    "1",
+    "--timeout-cap",
+    "30",
+    "--affinity",
+    "0",
+    "--run-id",
+    "smoke-20261213"
+  ],
+  "binaries": {
+    "current_wam": {
+      "mode": "0o755",
+      "path": "/project/.scratch/wam-core/benchmark-63/bin/mork-metta",
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "size": 280430256
+    },
+    "historical_wam": {
+      "mode": "0o755",
+      "path": "/project/.scratch/wam-timeout-fixes/implementation-pass/logs/history-a-binary",
+      "sha256": "4f05d0d7eb260c08445ace3401fd2b0ee99fdcd18a8c2d3d99f704ee98906b5f",
+      "size": 271988848
+    },
+    "vm": {
+      "mode": "0o755",
+      "path": "/project/.scratch/wam-core/benchmark-63/bin/mork-metta",
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "size": 280430256
+    }
+  },
+  "case_ids": [
+    "load_exact_n100",
+    "load_selective_n100",
+    "load_broad_n100",
+    "load_exact_n1000",
+    "load_selective_n1000",
+    "load_broad_n1000",
+    "load_exact_n10000",
+    "load_selective_n10000",
+    "load_broad_n10000",
+    "add_exact_n100",
+    "add_broad_n100"
+  ],
+  "cgroup": {
+    "cgroup_self": "0::/",
+    "cpu_max": "max 100000",
+    "cpuset_effective": null,
+    "memory_max": "max"
+  },
+  "cpu": {
+    "governor_cpu0": "powersave",
+    "logical_cpus": 8,
+    "model": "11th Gen Intel(R) Core(TM) i5-1145G7 @ 2.60GHz"
+  },
+  "hostname": "500b94ff8841",
+  "image": "localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f",
+  "input_hashes": {
+    "add_broad_n100": "eb549526d9a08473a5bcb19fd8953dcd0a6310c0bd7b7b62e714956db4a5f623",
+    "add_exact_n100": "ff8e12f31a316d8268de761ab5de276b2daeeb4704b9c10350e61df561999999",
+    "load_broad_n100": "02fc258e0d4e0f9eb4d2ff00613d71729c84cc19bdac7a4dcc00bfb0cb8a64bb",
+    "load_broad_n1000": "7760c1ffc92d86048d6b78d9417befe79fa663885323799618725efe5b09f87b",
+    "load_broad_n10000": "f936bbbfc410768a047246021afb6c5f426b3e418faac6109b431ba9e7931df3",
+    "load_exact_n100": "e8e4438ce70b41c0b1cd110a6c0bb9b954ba4c1f90a66dfba043fc7d68c91563",
+    "load_exact_n1000": "b96e52d6eee3481265581125980476c695ab7bbd0fc349331fdb119f6840fd3d",
+    "load_exact_n10000": "1a58f2d9b23e3968fbb1830ede534b3c208fc534dfba7afe3eb9bb12111ad4c1",
+    "load_selective_n100": "e3ddf4763c9d4b929b94b543cec436e3266f8a99cef42592583db61eaba21cd1",
+    "load_selective_n1000": "883fea5bdb8e156dc550a710ba448c0ef1ba3356d54b3e0022f00b169afc441d",
+    "load_selective_n10000": "bcd4cd399ec53799cce2a4b5b59b0d23837014a82fa2de7782bc3d856259fbde"
+  },
+  "iterations": 2,
+  "kernel": "7.2.15-1-omarchy",
+  "loadavg_start": {
+    "load1": 0.498046875,
+    "load15": 0.58154296875,
+    "load5": 0.46240234375
+  },
+  "meminfo_start": {
+    "MemAvailable": "6864988 kB",
+    "MemTotal": "15844324 kB",
+    "SwapFree": "25164980 kB"
+  },
+  "pins": {
+    "current_app_revision": "eec065fe5f473517fd6dd8c9466b2ebdcd11fac1",
+    "historical_app_revision": "f1207fcd5150d234ca38ba09b9928198e29b96cd",
+    "historical_scryer_revision": "47f2c4e7cf9232137e2d43c7190c5504eb1a0045",
+    "mork_revision": "47694d1adf9ae5d7afc87a533b35b6f8f126e7b9",
+    "wam_core_revision": "82d2901fbfd72a4cdb905237edfa822bfff82127"
+  },
+  "roles_order_base": [
+    "historical_wam",
+    "current_wam",
+    "vm"
+  ],
+  "run_dir": "/out/smoke-20261213",
+  "run_id": "smoke-20261213",
+  "schema": 1,
+  "timeout_cap_s": 30.0,
+  "timestamp_utc": "2026-12-13T14:41:55Z",
+  "warmups": 1
+}

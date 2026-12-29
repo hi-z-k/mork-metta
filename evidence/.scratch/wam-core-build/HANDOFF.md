@@ -1,0 +1,43 @@
+# WAM-Core handoff
+
+## Completed cutover
+
+Completed and published. WAM-Core `36974932a0918a55357917d7b70326918d509667` is the default `wam-core` branch of https://github.com/hi-z-k/WAM-Core. Integration `0d57d9f79fa3a27649780e55afa2f803d5b52891` is pushed to `integration/wam-core-library` in mork-metta. Both worktrees are clean. Remote master and both backup branches were verified preserved. Final full release tests passed, golden 92 pass/3 fail/8 timeout/0 crash, 31 WAM parity tests passed, all five benchmark outputs matched. See REVIEW.md and T10-benchmark.tsv. Historical notes below describe earlier states and are superseded by this section.
+
+Read this file when the user says continue. Goal: complete all WAM-Core tickets and cut over after validation. Follow `/home/hi-z-k/Projects/mork-metta/AGENTS.md`, including Herdr delegation, single bounded shell wait, Rust best practices, and no AI attribution in commits. User prefers short, simple English. Lead owns architecture and review. Workers get exact scopes and appended guardrail block from AGENTS.md.
+
+## Worktrees and state
+
+- Main `/home/hi-z-k/Projects/mork-metta`, branch `feat/wam-core` at `f1207fc`. Preserve unrelated pre-existing `M tests/golden/STATUS-vm.md`, `?? docker/`, and `?? scripts/golden-docker.sh`.
+- Standalone `/home/hi-z-k/Projects/WAM-Core`, branch `wam-core`, upstream base `47f2c4e7`. Staged changes create `wam-core` crate, embedding API, typed space hooks, and legacy compatibility. No commit yet. Check `git status` before any action. Two CI changes were reverted deliberately because their jq filter uses assignment (`=`), and works with the package name unchanged in the filter.
+- Integration `/home/hi-z-k/Projects/mork-metta-wam-integration`, branch `integration/wam-core-library` at `f1207fc`, with uncommitted Cargo.toml/lock, src/wam/{lower.rs,mod.rs,prelude.pl,mork_space.rs}, tests/wam_metta.rs changes. Uses temporary `../WAM-Core` path dependency. No commit yet.
+- Backups in WAM-Core repo: `mork-hooks` at `7fd9c12f` and `mork-metta-patches` at `c56b673a`. Preserve them. `feat/wam-core` is prior host implementation reference.
+- User approved rename of GitHub fork `hi-z-k/scryer-prolog` to `WAM-Core`, publishing, and eventual default branch change after tests. `gh auth` has admin access. SSH git fails; use HTTPS with `git -c credential.helper= -c 'credential.helper=!gh auth git-credential'`. No rename, push or default-branch change performed yet.
+
+## Design and completed work
+
+WAM-Core is an independently embeddable library. Host selects and supplies store. MORK and MeTTa live in mork-metta. Match snapshots follow VM binding order, including conjunctions before template mutations. User asked to compare with old VM and preserve patched implementation until acceptance.
+
+Ticket 01 standalone was validated before typed hooks with 114 tests plus Clippy and rustdoc. Ticket 02 MORK adapter two-fact ordered comparison passes. Ticket 03 parity tests cover once, cut, removal, conjunction mutation, empty and invalid spaces, runtime rule addition and removal. Herdr implementer reports all 27 WAM tests pass. Ticket 04 WAM golden tests passed 92/103, matching historical baseline and all 92 per-case ratchet entries. Five release benchmarks report matching outputs; VM is faster on these inputs. Results and method in `.scratch/wam-core-build/REVIEW.md` and `T04-benchmark.tsv`. Golden baseline retains 3 failures and 8 timeouts.
+
+## Jobs and review
+
+Newest continuation: full pinned release integration suite and golden passed (92/103: 3 fail, 8 timeouts, 0 crashes) with matching outputs on five benchmarks in `T10-benchmark.tsv`. Independent review then identified additional parity gaps: confirmed `.scratch/wam-core-build/decimal-equality.metta` returns `hit`, `true` in VM versus `[]`, `[False]` in WAM; compound variable identity and Wam::load error handling also need fixing. Implementer is working on `T11-decimal-equality-worker.md`; after it finishes, dispatch `T11-space-errors-worker.md` and rerun all final gates on a stable revision. No integration commit or default-branch change yet.
+
+Current continuation: WAM-Core commit `36974932a0918a55357917d7b70326918d509667` passed fmt, clippy, docs, 124 tests and was pushed. Fork was renamed to `hi-z-k/WAM-Core`; backup branches and `master` were pushed/verified. Fork default remains `master` pending final gates. Integration cutover patch applied; pinned Git build passed 29 WAM tests. Decimal precision fix plus recursive decimal regression fix passed 30 WAM tests on pinned Git dependency. Helper is running full release tests/golden plus benchmark under `T10-final-check-worker.md`; implementer is independently reviewing source under `T10-review-worker.md`. Check real process and completion results before any further changes. On success review diff including untracked adapter, commit/push integration, then set WAM-Core default branch to `wam-core` and verify old `master` remains. No publication of integration yet.
+
+Latest continuation: standalone full suite reported 122 passed, 0 failed and no remaining test process; this was before the pending fixes. Lead confirmed callbacks in `src/machine/system_calls.rs` silently convert host errors to failure. Implementer is working on `.scratch/wam-core-build/T06-hook-errors-worker.md`; its one bounded 55-second wait timed out while it was still working. Inspect its actual completion and background process before proceeding. Helper is investigating decimal design via `T06-decimal-review.md`; its bounded wait also timed out while working. A real decimal parity failure is recorded in `REVIEW.md` and `decimal-parity.metta`: VM preserves 1.234567890123456789 while WAM returns 1.2345678901234567. Do not cut over or publish before fixes and validation. Earlier helper assertions about string/variable parity were code inspection only, not executable tests.
+
+Herdr implementer was running `CARGO_TARGET_DIR=/home/hi-z-k/Projects/scryer-prolog/target herdr-heavy cargo test --locked --offline` in WAM-Core; last report says CLI tests still running. Read actual completion result before proceeding, including any background task. Helper completed read-only review and claimed no conversion/errors mismatch; independently assess this claim carefully, particularly stored string/decimal conversion and error propagation. The helper may have mistaken an untracked file for a tracked one. Inspect code and add targeted regression checks as warranted.
+
+`herdr-poll` returns 0 after two idle/done/blocked checks, including `missing`, and can report idle while a Herdr terminal background command is still running. Inspect completion report and real process before declaring success. User requested a single bounded shell wait for worker progress. Obey higher-level limits on blocking waits.
+
+## Next steps
+
+1. Check implementer's actual full standalone suite result, fix failures through deterministic Herdr delegation. Record exact result in REVIEW.md. Do not claim completion from an idle pane.
+2. Review full staged core diff including new files and integration diff. Verify hook error propagation and full VM parity. Use rust-best-practices. Keep user-approved boundaries and coverage.
+3. Once gates pass, commit WAM-Core staged changes with normal descriptive message and no AI/Codex/coauthor trailers. Push backup branches and `wam-core` over HTTPS. Rename GitHub repository to WAM-Core as authorized. Preserve backups remotely and verify refs.
+4. Generate cutover diff using `.scratch/wam-core-build/make-cutover.py <full-core-commit>`, inspect it thoroughly, and delegate implementation with exact scope and guardrails. It pins `https://github.com/hi-z-k/WAM-Core.git` to core commit, changes imports to `wam_core`, and retires old patch setup. Review deletion instructions and preserve patches in backup branches. `.scratch/wam-core-build/T05-check.sh` runs all release integration tests and golden. Confirm exact command, verify clean locked Git dependency fetch, and fix issues without weakening tests.
+5. Review stable diffs, verify tests and benchmark on final pinned commit, then commit and publish integration branch. Only after passing gates make WAM-Core branch default as user requested. Confirm which repository default is being changed: WAM-Core fork, not mork-metta main. Preserve old default/master ref. Record outcomes and revisions.
+
+Detailed specs, worker prompts and test output are in `.scratch/wam-core-build/`; the overarching agreement is `.scratch/wam-core-extension/spec.md`. `commit_attribution = ""` was set in `~/.codex/config.toml`. AGENTS.md is gitignored and has updated worker orchestration rules.

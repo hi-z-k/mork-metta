@@ -1,0 +1,19 @@
+{
+  "backend": "wam",
+  "case": "join_none_20000",
+  "iteration": 1,
+  "marker_count": 0,
+  "markers": [],
+  "mode": "instrumented",
+  "nonphase_stderr_sha256": "5e4daa9eceb2b0c8ce1a1ed3acd8a29f90fb6e657f0fa62c09e74c23800d7348",
+  "oracle_pass": false,
+  "phase_errors": [
+    "missing_phase_marker"
+  ],
+  "phase_profile_present": false,
+  "phase_sum_ns": null,
+  "phase_valid": false,
+  "phases": null,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "warmup": false
+}

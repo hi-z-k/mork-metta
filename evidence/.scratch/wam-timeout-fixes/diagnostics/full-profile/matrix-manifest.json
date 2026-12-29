@@ -1,0 +1,429 @@
+{
+  "warmup_fixture": "inputs/startup-probe.metta",
+  "warmup_cap_s": 10,
+  "fixtures": [
+    {
+      "id": "startup-probe",
+      "group": "startup",
+      "path": "inputs/startup-probe.metta",
+      "cap_s": 10,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Minimal cold startup probe"
+    },
+    {
+      "id": "peano-k300-10s",
+      "group": "ticket-10",
+      "path": "checkouts/app-plain/examples/peano.metta",
+      "cap_s": 10,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Unchanged Peano K=300 under 10s golden gate"
+    },
+    {
+      "id": "peano-k300-120s",
+      "group": "ticket-10",
+      "path": "checkouts/app-plain/examples/peano.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Unchanged Peano K=300 under 120s diagnostic cap"
+    },
+    {
+      "id": "peano-k150",
+      "group": "ticket-10",
+      "path": "inputs/peano-k150.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Peano K=150 diagnostic profile"
+    },
+    {
+      "id": "peano-ground-hit",
+      "group": "ticket-10",
+      "path": "inputs/peano-ground-hit.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Isolated 5000x ground hit probe over 151 num atoms"
+    },
+    {
+      "id": "peano-ground-miss",
+      "group": "ticket-10",
+      "path": "inputs/peano-ground-miss.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Isolated 5000x ground miss probe over 151 num atoms"
+    },
+    {
+      "id": "peano-var-snapshot",
+      "group": "ticket-10",
+      "path": "inputs/peano-var-snapshot.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Isolated 100x variable snapshot probe over 151 num atoms"
+    },
+    {
+      "id": "permutations-k8-10s",
+      "group": "ticket-11",
+      "path": "checkouts/app-plain/examples/permutations.metta",
+      "cap_s": 10,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Unchanged Permutations K=8 under 10s golden gate"
+    },
+    {
+      "id": "permutations-k7-exhaust",
+      "group": "ticket-11",
+      "path": "inputs/permutations-k7-exhaust.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Permutations K=7 full collapse exhaustion (35,280 answers)"
+    },
+    {
+      "id": "permutations-k7-first",
+      "group": "ticket-11",
+      "path": "inputs/permutations-k7-first.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Permutations K=7 first answer (once)"
+    },
+    {
+      "id": "permutations-k6-exhaust",
+      "group": "ticket-11",
+      "path": "inputs/permutations-k6-exhaust.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Permutations K=6 full collapse exhaustion (4,320 answers)"
+    },
+    {
+      "id": "permutations-k6-first",
+      "group": "ticket-11",
+      "path": "inputs/permutations-k6-first.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Permutations K=6 first answer (once)"
+    },
+    {
+      "id": "scale-1m-10s",
+      "group": "ticket-11",
+      "path": "checkouts/app-plain/examples/scale.metta",
+      "cap_s": 10,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Unchanged Scale 1M under 10s golden gate"
+    },
+    {
+      "id": "scale-100k-split",
+      "group": "ticket-11",
+      "path": "inputs/scale-100k-split.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Within-process Scale 100k load followed by all 5 query shapes"
+    },
+    {
+      "id": "scale-100k-load",
+      "group": "ticket-11",
+      "path": "inputs/scale-100k-load.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Scale 100k load-only"
+    },
+    {
+      "id": "scale-100k-q-all",
+      "group": "ticket-11",
+      "path": "inputs/scale-100k-q-all.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Scale 100k load + q-all"
+    },
+    {
+      "id": "scale-100k-q-first",
+      "group": "ticket-11",
+      "path": "inputs/scale-100k-q-first.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Scale 100k load + q-first"
+    },
+    {
+      "id": "scale-100k-q-second",
+      "group": "ticket-11",
+      "path": "inputs/scale-100k-q-second.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Scale 100k load + q-second"
+    },
+    {
+      "id": "scale-100k-q-both",
+      "group": "ticket-11",
+      "path": "inputs/scale-100k-q-both.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Scale 100k load + q-both"
+    },
+    {
+      "id": "scale-100k-q-rel",
+      "group": "ticket-11",
+      "path": "inputs/scale-100k-q-rel.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Scale 100k load + q-rel"
+    },
+    {
+      "id": "hyperpose-primes-10s",
+      "group": "ticket-12",
+      "path": "checkouts/app-plain/examples/hyperpose_primes.metta",
+      "cap_s": 10,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Unchanged hyperpose_primes under 10s golden gate"
+    },
+    {
+      "id": "hyperpose-primes-120s",
+      "group": "ticket-12",
+      "path": "checkouts/app-plain/examples/hyperpose_primes.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Unchanged hyperpose_primes under 120s diagnostic cap"
+    },
+    {
+      "id": "hyperpose-full-search",
+      "group": "ticket-12",
+      "path": "inputs/hyperpose-full-search.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Hyperpose full search (4 cheap primes, collapse)"
+    },
+    {
+      "id": "hyperpose-mixed-once",
+      "group": "ticket-12",
+      "path": "inputs/hyperpose-mixed-once.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Hyperpose mixed once (1 cheap, 3 expensive primes)"
+    },
+    {
+      "id": "matespacefast-k19-10s",
+      "group": "ticket-13",
+      "path": "checkouts/app-plain/examples/matespacefast.metta",
+      "cap_s": 10,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Unchanged matespacefast K=19 under 10s golden gate"
+    },
+    {
+      "id": "scale-write-100k",
+      "group": "ticket-13",
+      "path": "inputs/scale-write.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Scale 100k writes"
+    },
+    {
+      "id": "scale-control-100k",
+      "group": "ticket-13",
+      "path": "inputs/scale-control.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Scale 100k no-write control"
+    },
+    {
+      "id": "scale-write-1m-10s",
+      "group": "ticket-13",
+      "path": "inputs/scale-write-full.metta",
+      "cap_s": 10,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Scale 1M writes under 10s cap"
+    },
+    {
+      "id": "scale-control-1m-10s",
+      "group": "ticket-13",
+      "path": "inputs/scale-control-full.metta",
+      "cap_s": 10,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Scale 1M no-write control under 10s cap"
+    },
+    {
+      "id": "scale-write-1m-120s",
+      "group": "ticket-13",
+      "path": "inputs/scale-write-full.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Scale 1M writes under 120s diagnostic cap"
+    },
+    {
+      "id": "scale-control-1m-120s",
+      "group": "ticket-13",
+      "path": "inputs/scale-control-full.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Scale 1M no-write control under 120s diagnostic cap"
+    },
+    {
+      "id": "matespacefast-write-k13",
+      "group": "ticket-13",
+      "path": "inputs/matespacefast-write.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Matespacefast K=13 writes"
+    },
+    {
+      "id": "matespacefast-control-k13",
+      "group": "ticket-13",
+      "path": "inputs/matespacefast-control.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Matespacefast K=13 no-write control"
+    },
+    {
+      "id": "matespacefast-write-k19-10s",
+      "group": "ticket-13",
+      "path": "inputs/matespacefast-write-full.metta",
+      "cap_s": 10,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Matespacefast K=19 writes under 10s cap"
+    },
+    {
+      "id": "matespacefast-control-k19-10s",
+      "group": "ticket-13",
+      "path": "inputs/matespacefast-control-full.metta",
+      "cap_s": 10,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Matespacefast K=19 no-write control under 10s cap"
+    },
+    {
+      "id": "matespacefast-write-k19-120s",
+      "group": "ticket-13",
+      "path": "inputs/matespacefast-write-full.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Matespacefast K=19 writes under 120s diagnostic cap"
+    },
+    {
+      "id": "matespacefast-control-k19-120s",
+      "group": "ticket-13",
+      "path": "inputs/matespacefast-control-full.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Matespacefast K=19 no-write control under 120s diagnostic cap"
+    },
+    {
+      "id": "holbenchmark-10s",
+      "group": "ticket-14",
+      "path": "checkouts/app-plain/examples/holbenchmark.metta",
+      "cap_s": 10,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Unchanged Holbenchmark under 10s golden gate"
+    },
+    {
+      "id": "holbenchmark-120s",
+      "group": "ticket-14",
+      "path": "checkouts/app-plain/examples/holbenchmark.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Unchanged Holbenchmark under 120s diagnostic cap"
+    },
+    {
+      "id": "map-generic",
+      "group": "ticket-14",
+      "path": "inputs/map-generic.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Map 250k generic callable probe"
+    },
+    {
+      "id": "map-static",
+      "group": "ticket-14",
+      "path": "inputs/map-static.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Map 250k direct (+ 1) probe"
+    },
+    {
+      "id": "fold-generic",
+      "group": "ticket-14",
+      "path": "inputs/fold-generic.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Fold 5k groups generic callable probe"
+    },
+    {
+      "id": "fold-static",
+      "group": "ticket-14",
+      "path": "inputs/fold-static.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Fold 5k groups direct + probe"
+    },
+    {
+      "id": "apply-generic",
+      "group": "ticket-14",
+      "path": "inputs/apply-generic.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Repeated apply 100k generic callable probe"
+    },
+    {
+      "id": "apply-static",
+      "group": "ticket-14",
+      "path": "inputs/apply-static.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Repeated apply 100k direct (+ 1) probe"
+    },
+    {
+      "id": "poly-generic",
+      "group": "ticket-14",
+      "path": "inputs/poly-generic.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Polynomial 250k generic callable probe"
+    },
+    {
+      "id": "poly-static",
+      "group": "ticket-14",
+      "path": "inputs/poly-static.metta",
+      "cap_s": 120,
+      "pairs": 3,
+      "cwd": "checkouts/app-plain",
+      "notes": "Polynomial 250k direct (+ 1) probe"
+    }
+  ]
+}

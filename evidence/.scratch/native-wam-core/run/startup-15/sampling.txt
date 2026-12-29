@@ -1,0 +1,271 @@
+warning: Missing auto-load script at offset 0 in section .debug_gdb_scripts
+of file /home/hi-z-k/Projects/mork-metta/.scratch/native-wam-core/run/startup-15/sample.
+Use `info auto-load python-scripts [REGEXP]' to list them.
+core_us,lists_us,prelude_us,app_us
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555558d4953 in wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>::skip_grapheme<wam_core::arena::stream_layout::Stream> (self=0x7fffffff54f0) at src/parser/lexer.rs:176
+176	                Ok(g)
+
+Program received signal SIGPROF, Profiling timer expired.
+0x0000555555a30b65 in regex_automata::util::search::Input::get_anchored (self=0x7fffffff3ee0) at /home/hi-z-k/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/util/search.rs:704
+704	        self.anchored
+
+Program received signal SIGPROF, Profiling timer expired.
+imalloc_fastpath (size=8, fallback_alloc=0x555555a42710 <_rjem_je_malloc_default>) at include/jemalloc/internal/jemalloc_internal_inlines_c.h:284
+284		sz_size2index_usize_fastpath(size, &ind, &usize);
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555558d4950 in wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>::skip_grapheme<wam_core::arena::stream_layout::Stream> (self=0x7fffffff54f0) at src/parser/lexer.rs:176
+176	                Ok(g)
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555558d486f in core::result::{impl#27}::branch<core::option::Option<compact_str::CompactString>, core::io::error::Error> (self=...) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/result.rs:2177
+2177	            Ok(v) => ControlFlow::Continue(v),
+
+Program received signal SIGPROF, Profiling timer expired.
+wam_core::parser::grapheme_classifiers::{impl#1}::matches_char_pred<wam_core::parser::grapheme_classifiers::is_uppercase_grapheme::{closure_env#0}<&str>> (self=..., f=...) at src/parser/grapheme_classifiers.rs:70
+70	        self.chars().next().is_some_and(f) && self.chars().nth(1).is_none()
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555558d4918 in wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>::skip_grapheme<wam_core::arena::stream_layout::Stream> (self=0x7fffffff54f0) at src/parser/lexer.rs:174
+174	            Some(g) => {
+
+Program received signal SIGPROF, Profiling timer expired.
+0x000055555588985b in wam_core::machine::disjuncts::VariableClassifier::probe_body_term (self=0x7fffffff3d38, arg_c=1, arity=1, term=<optimized out>) at src/machine/disjuncts.rs:288
+288	        for term_ref in breadth_first_iter(term, RootIterationPolicy::Iterated) {
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555559bb191 in wam_core::codegen::CodeGenerator::compile_target<wam_core::targets::QueryInstruction, wam_core::iterators::QueryIterator> (self=0x7fffffff3fc0, iter=..., context=...) at src/codegen.rs:416
+416	        for term in iter {
+
+Program received signal SIGPROF, Profiling timer expired.
+imalloc_fastpath (size=52, fallback_alloc=0x555555a42710 <_rjem_je_malloc_default>) at include/jemalloc/internal/jemalloc_internal_inlines_c.h:284
+284		sz_size2index_usize_fastpath(size, &ind, &usize);
+
+Program received signal SIGPROF, Profiling timer expired.
+compact_str::repr::Repr::push_str (self=0x7fffffff3f80, s=...) at /home/hi-z-k/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/compact_str-0.10.0/src/repr/mod.rs:348
+348	    pub(crate) fn push_str(&mut self, s: &str) {
+
+Program received signal SIGPROF, Profiling timer expired.
+0x0000555555881c49 in alloc::sync::{impl#42}::drop<wam_core::forms::BranchNumberInner, alloc::alloc::Global> (self=0x7ffff78d5820) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/sync.rs:2877
+2877	            self.drop_slow();
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555558fac6f in wam_core::debray_allocator::DebrayAllocator::argument_to_value<wam_core::targets::QueryInstruction> (self=0x7fffffff3760, var_num=2, r=..., arg_c=1) at src/debray_allocator.rs:598
+598	                    || self
+
+Program received signal SIGPROF, Profiling timer expired.
+0x0000555555a30b65 in regex_automata::util::search::Input::get_anchored (self=0x7fffffff3680) at /home/hi-z-k/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/util/search.rs:704
+704	        self.anchored
+
+Program received signal SIGPROF, Profiling timer expired.
+0x000055555599c4c7 in wam_core::parser::parser::Parser<wam_core::arena::stream_layout::Stream>::shift_token<wam_core::arena::stream_layout::Stream> (self=0x7fffffff54a8, token=..., op_dir=0x7fffffff4640) at src/parser/parser.rs:995
+995	        match token {
+
+Program received signal SIGPROF, Profiling timer expired.
+0x0000555555a32b42 in regex_automata::dfa::sparse::Transitions<&[u8]>::state<&[u8]> (self=0x7ffff7937160, id=...) at /home/hi-z-k/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/sparse.rs:1517
+1517	        ntrans &= !(1 << 15);
+
+Program received signal SIGPROF, Profiling timer expired.
+0x0000555555a31105 in regex_automata::dfa::automaton::{impl#0}::next_state_unchecked<regex_automata::dfa::sparse::DFA<&[u8]>> (current=..., self=<optimized out>, input=<optimized out>) at /home/hi-z-k/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/automaton.rs:1841
+1841	        (**self).next_state_unchecked(current, input)
+
+Program received signal SIGPROF, Profiling timer expired.
+rtree_leaf_elm_lookup (tsdn=0x7ffff7e24788, rtree=0x555555b55420 <_rjem_je_arena_emap_global>, rtree_ctx=0x7ffff7e24938, key=140737347253248, dependent=true, init_missing=false) at include/jemalloc/internal/rtree.h:370
+370			uintptr_t subkey = rtree_subkey(key, RTREE_HEIGHT-1);
+
+Program received signal SIGPROF, Profiling timer expired.
+0x0000555555a47bb2 in te_ctx_get (tsd=0x7ffff7e24788, ctx=0x7fffffff39c0, is_alloc=false) at include/jemalloc/internal/thread_event.h:206
+206		ctx->is_alloc = is_alloc;
+
+Program received signal SIGPROF, Profiling timer expired.
+regex_automata::dfa::sparse::{impl#5}::next_state_unchecked<&[u8]> (self=0x7ffff7937000, current=..., input=46) at /home/hi-z-k/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/sparse.rs:1159
+1159	    unsafe fn next_state_unchecked(
+
+Program received signal SIGPROF, Profiling timer expired.
+wam_core::variable_records::VariableRecords::populate_restricting_sets (self=<optimized out>) at src/variable_records.rs:234
+234	                temp_var_data.populate_conflict_set();
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555558ea982 in wam_core::variable_records::VariableRecords::populate_restricting_sets (self=<optimized out>) at /home/hi-z-k/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bit-vec-0.8.0/src/lib.rs:681
+681	        self.storage[w] = val;
+
+Program received signal SIGPROF, Profiling timer expired.
+core::ptr::drop_glue<wam_core::parser::ast::Term> () at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+823	pub(crate) const unsafe fn drop_glue<T: PointeeSized>(_: &mut T)
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00007ffff7d86649 in ?? () from /usr/lib/libc.so.6
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00007ffff7d86649 in ?? () from /usr/lib/libc.so.6
+
+Program received signal SIGPROF, Profiling timer expired.
+wam_core::machine::disjuncts::VariableClassifier::merge_branches (self=<error reading variable: Cannot access memory at address 0x0>) at src/machine/disjuncts.rs:257
+257	                branches.push(merge_branch_seq(iter));
+
+Program received signal SIGPROF, Profiling timer expired.
+indexmap::inner::Core<(wam_core::atom_table::Atom, usize), ()>::insert_full<(wam_core::atom_table::Atom, usize), ()> (self=<optimized out>, hash=..., key=..., value=<optimized out>) at /home/hi-z-k/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.0/src/inner.rs:340
+340	                self.push_entry(hash, key, value);
+
+Program received signal SIGPROF, Profiling timer expired.
+_rjem_je_arena_ralloc (tsdn=tsdn@entry=0x7ffff7e24788, arena=arena@entry=0x0, ptr=ptr@entry=0x7ffff780a400, oldsize=oldsize@entry=640, size=size@entry=1120, alignment=<optimized out>, zero=false, tcache=0x7ffff7e24ae0, hook_args=0x7fffffff3330) at src/arena.c:1506
+1506		isdalloct(tsdn, ptr, oldsize, tcache, NULL, true);
+
+Program received signal SIGPROF, Profiling timer expired.
+te_ctx_get (tsd=0x7ffff7e24788, ctx=0x7fffffff3080, is_alloc=true) at include/jemalloc/internal/thread_event.h:210
+210			ctx->next_event = tsd_thread_allocated_next_eventp_get(tsd);
+
+Program received signal SIGPROF, Profiling timer expired.
+0x0000555555a4cb8f in rtree_leaf_elm_bits_decode (bits=<optimized out>) at include/jemalloc/internal/rtree.h:229
+229		contents.edata = (edata_t *)((uintptr_t)((intptr_t)(bits << RTREE_NHIB)
+
+Program received signal SIGPROF, Profiling timer expired.
+0x0000555555a8009f in _rjem_je_pa_dalloc (tsdn=0x7ffff7e24788, shard=0x7ffff7a03a58, edata=0x7ffff7a17600, deferred_work_generated=0x7fffffff3337) at src/pa.c:209
+209		if (edata_slab_get(edata)) {
+
+Program received signal SIGPROF, Profiling timer expired.
+0x0000555555889727 in core::ptr::write<wam_core::machine::disjuncts::VarInfo> (dst=0x7ffff795c000, src=...) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:1939
+1939	        intrinsics::write_via_move(dst, src)
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555557f9ee7 in wam_core::machine::Machine::dispatch_loop (self=<optimized out>) at src/machine/dispatch.rs:1414
+1414	                match inst {
+
+Program received signal SIGPROF, Profiling timer expired.
+wam_core::machine::Machine::dispatch_loop (self=<optimized out>) at src/machine/dispatch.rs:1523
+1523	                        self.machine_st.get_constant_instr(c, reg)
+
+Program received signal SIGPROF, Profiling timer expired.
+wam_core::indexing::{impl#1}::switch_on_lists (lists=0x7fffffff35f0, prelude=0x7fffffff33c8) at src/indexing.rs:159
+159	    fn switch_on_lists(
+
+Program received signal SIGPROF, Profiling timer expired.
+wam_core::machine::Machine::dispatch_loop (self=<optimized out>) at src/machine/dispatch.rs:1409
+1409	                let Some(inst) = self.code.get(self.machine_st.p) else {
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555557f9ee7 in wam_core::machine::Machine::dispatch_loop (self=<optimized out>) at src/machine/dispatch.rs:1414
+1414	                match inst {
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555557f1a8a in wam_core::machine::Machine::deref_register (self=0x7fffffff5f10) at src/machine/system_calls.rs:1219
+1219	            .store(self.machine_st.deref(self.machine_st.registers[i]))
+
+Program received signal SIGPROF, Profiling timer expired.
+0x000055555581dee4 in core::cmp::impls::{impl#58}::lt (self=<optimized out>, other=<optimized out>) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/cmp.rs:1916
+1916	            fn lt(&self, other: &Self) -> bool { *self <  *other }
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555557f9ee7 in wam_core::machine::Machine::dispatch_loop (self=<optimized out>) at src/machine/dispatch.rs:1414
+1414	                match inst {
+
+Program received signal SIGPROF, Profiling timer expired.
+0x0000555555a311f0 in regex_automata::dfa::automaton::{impl#0}::match_pattern<regex_automata::dfa::sparse::DFA<&[u8]>> (id=..., index=0, self=<optimized out>) at /home/hi-z-k/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.14/src/dfa/automaton.rs:1920
+1920	        (**self).match_pattern(id, index)
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555559cffd0 in alloc::collections::vec_deque::VecDeque<wam_core::instructions::IndexedChoiceInstructionTable, alloc::alloc::Global>::get_mut<wam_core::instructions::IndexedChoiceInstructionTable, alloc::alloc::Global> (self=0x7ffff7905548, index=0) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/vec_deque/mod.rs:997
+997	        if index < self.len {
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555557f9ee7 in wam_core::machine::Machine::dispatch_loop (self=<optimized out>) at src/machine/dispatch.rs:1414
+1414	                match inst {
+
+Program received signal SIGPROF, Profiling timer expired.
+do_rallocx (ptr=0x7ffff78080d0, size=8, flags=<optimized out>, is_realloc=true) at src/jemalloc.c:3519
+3519		emap_alloc_ctx_lookup(tsd_tsdn(tsd), &arena_emap_global, ptr,
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555558baf49 in core::ptr::copy_nonoverlapping<u8> (dst=0x7fffffff37e2, count=1, src=<optimized out>) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:549
+549	    unsafe { crate::intrinsics::copy_nonoverlapping(src, dst, count) }
+
+Program received signal SIGPROF, Profiling timer expired.
+0x000055555591fe6c in wam_core::machine::machine_state::MachineState::trail (self=0x7fffffff5f10, r=...) at src/machine/machine_state_impl.rs:104
+104	        match r {
+
+Program received signal SIGPROF, Profiling timer expired.
+alloc::alloc::Global::alloc_impl_runtime (layout=..., zeroed=<optimized out>) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/alloc.rs:210
+210	                let raw_ptr = if zeroed { alloc_zeroed(layout) } else { alloc(layout) };
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555558d587c in core::result::{impl#27}::branch<compact_str::CompactString, wam_core::parser::ast::ParserError> (self=...) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/result.rs:2176
+2176	        match self {
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00007ffff7d86385 in ?? () from /usr/lib/libc.so.6
+
+Program received signal SIGPROF, Profiling timer expired.
+0x0000555555804bd0 in wam_core::machine::Machine::dispatch_loop (self=<optimized out>) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:823
+823	pub(crate) const unsafe fn drop_glue<T: PointeeSized>(_: &mut T)
+
+Program received signal SIGPROF, Profiling timer expired.
+alloc::vec::spec_from_iter_nested::{impl#1}::from_iter<wam_core::parser::ast::Term, alloc::vec::drain::Drain<wam_core::parser::ast::Term, alloc::alloc::Global>> (iterator=...) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/spec_from_iter_nested.rs:50
+50	    fn from_iter(iterator: I) -> Self {
+
+Program received signal SIGPROF, Profiling timer expired.
+0x000055555598bf0e in wam_core::iterators::{impl#4}::next (self=0x7fffffff3c30) at src/iterators.rs:289
+289	        while let Some(state) = self.state_queue.pop_front() {
+
+Program received signal SIGPROF, Profiling timer expired.
+alloc::alloc::alloc (layout=...) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/alloc.rs:101
+101	        __rust_alloc(layout.size(), layout.alignment())
+
+Program received signal SIGPROF, Profiling timer expired.
+wam_core::parser::lexer::Lexer<wam_core::arena::stream_layout::Stream>::skip_grapheme<wam_core::arena::stream_layout::Stream> (self=0x7fffffff3d00) at src/parser/lexer.rs:172
+172	        match self.reader.read_grapheme()? {
+
+Program received signal SIGPROF, Profiling timer expired.
+0x0000555555817ec0 in wam_core::machine::machine_state::MachineState::put_list_instr (self=<error reading variable: Cannot access memory at address 0x0>, r=<error reading variable: Cannot access memory at address 0x0>) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/const_ptr.rs:872
+872	        unsafe { intrinsics::offset(self, count) }
+
+Program received signal SIGPROF, Profiling timer expired.
+wam_core::raw_block::RawBlock<wam_core::machine::stack::Stack, wam_core::raw_block::RawBlockSerial>::get_unchecked<wam_core::machine::stack::Stack, wam_core::raw_block::RawBlockSerial> (self=<optimized out>, offset=<optimized out>) at src/raw_block.rs:356
+356	        unsafe { self.base.add(offset) }
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555559555b2 in wam_core::heap_iter::StackfulPreOrderHeapIter<wam_core::heap_iter::NonListElider>::follow<wam_core::heap_iter::NonListElider> (self=0x7fffffff3da0) at src/macros.rs:244
+244	        match cell_id.get_tag() {
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555558084a1 in wam_core::machine::Machine::dispatch_loop (self=<optimized out>) at src/macros.rs:215
+215	    }};
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555558fe90d in core::slice::cmp::{impl#5}::equal_same_length<u8, u8> (lhs=<optimized out>, rhs=<optimized out>, len=<optimized out>) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/cmp.rs:157
+157	            compare_bytes(lhs as _, rhs as _, size) == 0
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555557f9f02 in wam_core::machine::Machine::dispatch_loop (self=<optimized out>) at src/machine/dispatch.rs:1414
+1414	                match inst {
+
+Program received signal SIGPROF, Profiling timer expired.
+0x0000555555a302fd in bstr::unicode::grapheme::decode_grapheme (bs=...) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/macros/mod.rs:430
+430	        match $expression {
+
+Program received signal SIGPROF, Profiling timer expired.
+0x00005555559627f6 in alloc::collections::vec_deque::{impl#1}::drop<wam_core::instructions::IndexedChoiceInstructionTable, alloc::alloc::Global> (self=<optimized out>) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/vec_deque/mod.rs:158
+158	    }
+
+Program received signal SIGPROF, Profiling timer expired.
+wam_core::machine::Machine::dispatch_loop (self=<optimized out>) at src/machine/dispatch.rs:1540
+1540	                    &Instruction::UnifyVariable(reg) => self.machine_st.unify_variable_instr(reg),
+
+Program received signal SIGPROF, Profiling timer expired.
+wam_core::machine::Machine::dispatch_loop (self=<optimized out>) at src/machine/dispatch.rs:1525
+1525	                    &Instruction::GetList(_, reg) => self.machine_st.get_list_instr(reg),
+
+Program received signal SIGPROF, Profiling timer expired.
+std::sys::sync::rwlock::futex::RwLock::read_unlock (self=<optimized out>) at /home/hi-z-k/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/sync/rwlock/futex.rs:111
+111	        let state = self.state.fetch_sub(READ_LOCKED, Release) - READ_LOCKED;
+
+Program received signal SIGPROF, Profiling timer expired.
+wam_core::machine::Machine::dispatch_loop (self=<optimized out>) at src/machine/dispatch.rs:3558
+3558	                                        }
+
+Program received signal SIGPROF, Profiling timer expired.
+wam_core::machine::machine_state::MachineState::read_s (self=0x7fffffffaec0) at src/machine/machine_state_impl.rs:348
+348	    pub(crate) fn read_s(&mut self) -> (HeapCellValue, usize) {
+
+Program received signal SIGPROF, Profiling timer expired.

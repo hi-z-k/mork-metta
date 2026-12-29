@@ -1,0 +1,674 @@
+{
+  "affinity_requested": "0",
+  "binary_verification": {
+    "current_wam": {
+      "exists": true,
+      "path": "/project/.scratch/wam-core/benchmark-63/bin/mork-metta",
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "size_bytes": 280430256
+    },
+    "historical_wam": {
+      "exists": true,
+      "path": "/project/.scratch/wam-timeout-fixes/implementation-pass/logs/history-a-binary",
+      "sha256": "4f05d0d7eb260c08445ace3401fd2b0ee99fdcd18a8c2d3d99f704ee98906b5f",
+      "size_bytes": 271988848
+    },
+    "vm": {
+      "exists": true,
+      "path": "/project/.scratch/wam-core/benchmark-63/bin/mork-metta",
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "size_bytes": 280430256
+    }
+  },
+  "conditions": {
+    "batch_n": "1 fresh process running one file containing N distinct queries in order (1 startup + N queries + 1 teardown).",
+    "cold_single": "N fresh processes, each runs one file containing one distinct query; block sum is N process costs (N startups + N queries + N teardowns)."
+  },
+  "created_at_utc": "2026-12-13T14:06:46Z",
+  "failures": [],
+  "image": "localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f",
+  "interpretation_guard": "Do NOT claim (cold_sum - batch) / (N-1) is a measured initialization phase. It is a descriptive algebraic residual under a linear model. Whole-process measurements include startup, parse/load, evaluation, output, and teardown; direct phase instrumentation is not comparable across the frozen binaries.",
+  "iterations_total": 7,
+  "loadavg_end": {
+    "load1": 0.9619140625,
+    "load15": 0.98388671875,
+    "load5": 0.86279296875
+  },
+  "measured_iterations": 6,
+  "meminfo_end": {
+    "MemAvailable": "6904352 kB",
+    "MemTotal": "15844324 kB",
+    "SwapFree": "25202584 kB"
+  },
+  "memoization_guard": "Each query is a distinct expression with a distinct expected answer; no repeated identical query.",
+  "n_queries": 10,
+  "overall": {
+    "blocks_all_ok": 36,
+    "blocks_measured": 36,
+    "blocks_total": 42,
+    "samples_measured": 198,
+    "samples_ok": 198,
+    "samples_total": 231
+  },
+  "queries": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "roles": {
+    "current_wam": {
+      "batch_n": {
+        "block_summary": {
+          "cpu_total_s": {
+            "max": 0.382389,
+            "mean": 0.3620958333333333,
+            "median": 0.359739,
+            "min": 0.346116,
+            "n": 6
+          },
+          "n": 6,
+          "n_all_ok": 6,
+          "peak_rss_kb_max": {
+            "max": 29112,
+            "mean": 27322.666666666668,
+            "median": 27014.0,
+            "min": 26816,
+            "n": 6
+          },
+          "wall_s": {
+            "max": 0.4474759989825543,
+            "mean": 0.4291633054963313,
+            "median": 0.43044192099478096,
+            "min": 0.41058302400051616,
+            "n": 6
+          }
+        },
+        "per_process_sample_summary": {
+          "cpu_system_s": {
+            "max": 0.015771,
+            "mean": 0.013472999999999999,
+            "median": 0.0138365,
+            "min": 0.010888,
+            "n": 6
+          },
+          "cpu_total_s": {
+            "max": 0.382389,
+            "mean": 0.3620958333333333,
+            "median": 0.359739,
+            "min": 0.346116,
+            "n": 6
+          },
+          "cpu_user_s": {
+            "max": 0.370475,
+            "mean": 0.34862283333333327,
+            "median": 0.34455749999999996,
+            "min": 0.33227399999999996,
+            "n": 6
+          },
+          "n": 6,
+          "n_ok": 6,
+          "peak_rss_kb": {
+            "max": 29112,
+            "mean": 27322.666666666668,
+            "median": 27014.0,
+            "min": 26816,
+            "n": 6
+          },
+          "statuses": {
+            "ok": 6
+          },
+          "wall_s": {
+            "max": 0.4474759989825543,
+            "mean": 0.4291633054963313,
+            "median": 0.43044192099478096,
+            "min": 0.41058302400051616,
+            "n": 6
+          }
+        }
+      },
+      "cold_single": {
+        "block_summary": {
+          "cpu_total_s": {
+            "max": 3.6521269999999997,
+            "mean": 3.605682,
+            "median": 3.6033099999999996,
+            "min": 3.5488239999999998,
+            "n": 6
+          },
+          "n": 6,
+          "n_all_ok": 6,
+          "peak_rss_kb_max": {
+            "max": 29288,
+            "mean": 28007.333333333332,
+            "median": 27866.0,
+            "min": 27016,
+            "n": 6
+          },
+          "wall_s": {
+            "max": 4.299177384003997,
+            "mean": 4.253816426503666,
+            "median": 4.255533673989703,
+            "min": 4.19287283605081,
+            "n": 6
+          }
+        },
+        "per_process_sample_summary": {
+          "cpu_system_s": {
+            "max": 0.02078,
+            "mean": 0.013852016666666666,
+            "median": 0.013881499999999998,
+            "min": 0.008895,
+            "n": 60
+          },
+          "cpu_total_s": {
+            "max": 0.410592,
+            "mean": 0.3605682,
+            "median": 0.355676,
+            "min": 0.34548399999999996,
+            "n": 60
+          },
+          "cpu_user_s": {
+            "max": 0.393768,
+            "mean": 0.3467161833333333,
+            "median": 0.3423305,
+            "min": 0.329733,
+            "n": 60
+          },
+          "n": 60,
+          "n_ok": 60,
+          "peak_rss_kb": {
+            "max": 29288,
+            "mean": 27401.733333333334,
+            "median": 26948.0,
+            "min": 26492,
+            "n": 60
+          },
+          "statuses": {
+            "ok": 60
+          },
+          "wall_s": {
+            "max": 0.47600607300410047,
+            "mean": 0.4253816426503666,
+            "median": 0.42002391449932475,
+            "min": 0.4094350669765845,
+            "n": 60
+          }
+        }
+      },
+      "descriptive_linear_residual": {
+        "marginal_per_query_s_max": 0.0026754767317066163,
+        "marginal_per_query_s_median": 0.0003702626217596455,
+        "marginal_per_query_s_min": -0.0020250935993519513,
+        "n_pairs": 6,
+        "note": "Algebraic residual under fixed-overhead + equal-marginal linear model. NOT a measured initialization or query phase. Whole-process measurements include startup/parse/load/eval/output/teardown; memoization guarded by distinct queries but no internal phase timer exists comparably across binaries.",
+        "pairs": [
+          {
+            "algebraic_marginal_per_query_s": 0.0026754767317066163,
+            "algebraic_per_process_overhead_s": 0.42072123166548814,
+            "batch_wall_s": 0.4474759989825543,
+            "cold_sum_wall_s": 4.233967083971947,
+            "iteration": 1,
+            "note": "descriptive linear residual only; not a measured phase"
+          },
+          {
+            "algebraic_marginal_per_query_s": -0.0009671399560627625,
+            "algebraic_per_process_overhead_s": 0.4202544235611438,
+            "batch_wall_s": 0.41058302400051616,
+            "cold_sum_wall_s": 4.19287283605081,
+            "iteration": 2,
+            "note": "descriptive linear residual only; not a measured phase"
+          },
+          {
+            "algebraic_marginal_per_query_s": 0.002097340144165272,
+            "algebraic_per_process_overhead_s": 0.4233716705574706,
+            "batch_wall_s": 0.4443450719991233,
+            "cold_sum_wall_s": 4.2546901070163585,
+            "iteration": 3,
+            "note": "descriptive linear residual only; not a measured phase"
+          },
+          {
+            "algebraic_marginal_per_query_s": -0.0006350284561954633,
+            "algebraic_per_process_overhead_s": 0.4262727525525002,
+            "batch_wall_s": 0.41992246799054556,
+            "cold_sum_wall_s": 4.256377240963047,
+            "iteration": 4,
+            "note": "descriptive linear residual only; not a measured phase"
+          },
+          {
+            "algebraic_marginal_per_query_s": -0.0020250935993519513,
+            "algebraic_per_process_overhead_s": 0.43194283199975164,
+            "batch_wall_s": 0.4116918960062321,
+            "cold_sum_wall_s": 4.299177384003997,
+            "iteration": 5,
+            "note": "descriptive linear residual only; not a measured phase"
+          },
+          {
+            "algebraic_marginal_per_query_s": 0.0013755536997147543,
+            "algebraic_per_process_overhead_s": 0.4272058370018688,
+            "batch_wall_s": 0.44096137399901636,
+            "cold_sum_wall_s": 4.285813907015836,
+            "iteration": 6,
+            "note": "descriptive linear residual only; not a measured phase"
+          }
+        ],
+        "per_process_overhead_s_max": 0.43194283199975164,
+        "per_process_overhead_s_median": 0.4248222115549854,
+        "per_process_overhead_s_min": 0.4202544235611438
+      },
+      "role": "current_wam"
+    },
+    "historical_wam": {
+      "batch_n": {
+        "block_summary": {
+          "cpu_total_s": {
+            "max": 0.328466,
+            "mean": 0.32098683333333333,
+            "median": 0.3204885,
+            "min": 0.316525,
+            "n": 6
+          },
+          "n": 6,
+          "n_all_ok": 6,
+          "peak_rss_kb_max": {
+            "max": 26132,
+            "mean": 24308.0,
+            "median": 23990.0,
+            "min": 23700,
+            "n": 6
+          },
+          "wall_s": {
+            "max": 0.3925934160070028,
+            "mean": 0.38504232467190985,
+            "median": 0.38451789401005954,
+            "min": 0.3804552090005018,
+            "n": 6
+          }
+        },
+        "per_process_sample_summary": {
+          "cpu_system_s": {
+            "max": 0.012865,
+            "mean": 0.010715333333333334,
+            "median": 0.010869,
+            "min": 0.007970999999999999,
+            "n": 6
+          },
+          "cpu_total_s": {
+            "max": 0.328466,
+            "mean": 0.32098683333333333,
+            "median": 0.3204885,
+            "min": 0.316525,
+            "n": 6
+          },
+          "cpu_user_s": {
+            "max": 0.318586,
+            "mean": 0.3102715,
+            "median": 0.30989049999999996,
+            "min": 0.30366,
+            "n": 6
+          },
+          "n": 6,
+          "n_ok": 6,
+          "peak_rss_kb": {
+            "max": 26132,
+            "mean": 24308.0,
+            "median": 23990.0,
+            "min": 23700,
+            "n": 6
+          },
+          "statuses": {
+            "ok": 6
+          },
+          "wall_s": {
+            "max": 0.3925934160070028,
+            "mean": 0.38504232467190985,
+            "median": 0.38451789401005954,
+            "min": 0.3804552090005018,
+            "n": 6
+          }
+        }
+      },
+      "cold_single": {
+        "block_summary": {
+          "cpu_total_s": {
+            "max": 3.4455899999999997,
+            "mean": 3.3404255,
+            "median": 3.3213424999999996,
+            "min": 3.2890989999999998,
+            "n": 6
+          },
+          "n": 6,
+          "n_all_ok": 6,
+          "peak_rss_kb_max": {
+            "max": 28180,
+            "mean": 24853.333333333332,
+            "median": 24184.0,
+            "min": 24092,
+            "n": 6
+          },
+          "wall_s": {
+            "max": 4.102129971055547,
+            "mean": 3.986268355870076,
+            "median": 3.965427402043133,
+            "min": 3.9321937750210054,
+            "n": 6
+          }
+        },
+        "per_process_sample_summary": {
+          "cpu_system_s": {
+            "max": 0.018801,
+            "mean": 0.011987049999999999,
+            "median": 0.011362,
+            "min": 0.0059299999999999995,
+            "n": 60
+          },
+          "cpu_total_s": {
+            "max": 0.485363,
+            "mean": 0.33404255,
+            "median": 0.326704,
+            "min": 0.31003400000000003,
+            "n": 60
+          },
+          "cpu_user_s": {
+            "max": 0.466562,
+            "mean": 0.3220555,
+            "median": 0.31644799999999995,
+            "min": 0.293165,
+            "n": 60
+          },
+          "n": 60,
+          "n_ok": 60,
+          "peak_rss_kb": {
+            "max": 28180,
+            "mean": 24292.333333333332,
+            "median": 23986.0,
+            "min": 21636,
+            "n": 60
+          },
+          "statuses": {
+            "ok": 60
+          },
+          "wall_s": {
+            "max": 0.5524664300028235,
+            "mean": 0.3986268355870076,
+            "median": 0.3912585430080071,
+            "min": 0.37376116699306294,
+            "n": 60
+          }
+        }
+      },
+      "descriptive_linear_residual": {
+        "marginal_per_query_s_max": -0.00014977685512146955,
+        "marginal_per_query_s_median": -0.0015155388055265785,
+        "marginal_per_query_s_min": -0.0028338030119711144,
+        "n_pairs": 6,
+        "note": "Algebraic residual under fixed-overhead + equal-marginal linear model. NOT a measured initialization or query phase. Whole-process measurements include startup/parse/load/eval/output/teardown; memoization guarded by distinct queries but no internal phase timer exists comparably across binaries.",
+        "pairs": [
+          {
+            "algebraic_marginal_per_query_s": -0.0016463394092473493,
+            "algebraic_per_process_overhead_s": 0.4007904121147779,
+            "batch_wall_s": 0.3843270180223044,
+            "cold_sum_wall_s": 3.9914407270553056,
+            "iteration": 1,
+            "note": "descriptive linear residual only; not a measured phase"
+          },
+          {
+            "algebraic_marginal_per_query_s": -0.0028338030119711144,
+            "algebraic_per_process_overhead_s": 0.4130468001175258,
+            "batch_wall_s": 0.38470876999781467,
+            "cold_sum_wall_s": 4.102129971055547,
+            "iteration": 2,
+            "note": "descriptive linear residual only; not a measured phase"
+          },
+          {
+            "algebraic_marginal_per_query_s": -0.0016031531995395198,
+            "algebraic_per_process_overhead_s": 0.4035397830011789,
+            "batch_wall_s": 0.3875082510057837,
+            "cold_sum_wall_s": 4.019366298016394,
+            "iteration": 3,
+            "note": "descriptive linear residual only; not a measured phase"
+          },
+          {
+            "algebraic_marginal_per_query_s": -0.0013953437226720989,
+            "algebraic_per_process_overhead_s": 0.39461472122477265,
+            "batch_wall_s": 0.38066128399805166,
+            "cold_sum_wall_s": 3.9321937750210054,
+            "iteration": 4,
+            "note": "descriptive linear residual only; not a measured phase"
+          },
+          {
+            "algebraic_marginal_per_query_s": -0.00014977685512146955,
+            "algebraic_per_process_overhead_s": 0.3940911845582175,
+            "batch_wall_s": 0.3925934160070028,
+            "cold_sum_wall_s": 3.9394140770309605,
+            "iteration": 5,
+            "note": "descriptive linear residual only; not a measured phase"
+          },
+          {
+            "algebraic_marginal_per_query_s": -0.0014279244115136369,
+            "algebraic_per_process_overhead_s": 0.39473445311563815,
+            "batch_wall_s": 0.3804552090005018,
+            "cold_sum_wall_s": 3.933065287041245,
+            "iteration": 6,
+            "note": "descriptive linear residual only; not a measured phase"
+          }
+        ],
+        "per_process_overhead_s_max": 0.4130468001175258,
+        "per_process_overhead_s_median": 0.39776243261520805,
+        "per_process_overhead_s_min": 0.3940911845582175
+      },
+      "role": "historical_wam"
+    },
+    "vm": {
+      "batch_n": {
+        "block_summary": {
+          "cpu_total_s": {
+            "max": 0.009545,
+            "mean": 0.008950999999999999,
+            "median": 0.008818,
+            "min": 0.008617999999999999,
+            "n": 6
+          },
+          "n": 6,
+          "n_all_ok": 6,
+          "peak_rss_kb_max": {
+            "max": 20440,
+            "mean": 20440.0,
+            "median": 20440.0,
+            "min": 20440,
+            "n": 6
+          },
+          "wall_s": {
+            "max": 0.07091015798505396,
+            "mean": 0.06021970866519647,
+            "median": 0.07005111148464493,
+            "min": 0.010197515017352998,
+            "n": 6
+          }
+        },
+        "per_process_sample_summary": {
+          "cpu_system_s": {
+            "max": 0.006889999999999999,
+            "mean": 0.006245666666666667,
+            "median": 0.006488,
+            "min": 0.0047929999999999995,
+            "n": 6
+          },
+          "cpu_total_s": {
+            "max": 0.009545,
+            "mean": 0.008950999999999999,
+            "median": 0.008818,
+            "min": 0.008617999999999999,
+            "n": 6
+          },
+          "cpu_user_s": {
+            "max": 0.003825,
+            "mean": 0.0027053333333333335,
+            "median": 0.0026889999999999996,
+            "min": 0.001981,
+            "n": 6
+          },
+          "n": 6,
+          "n_ok": 6,
+          "peak_rss_kb": {
+            "max": 20440,
+            "mean": 20440.0,
+            "median": 20440.0,
+            "min": 20440,
+            "n": 6
+          },
+          "statuses": {
+            "ok": 6
+          },
+          "wall_s": {
+            "max": 0.07091015798505396,
+            "mean": 0.06021970866519647,
+            "median": 0.07005111148464493,
+            "min": 0.010197515017352998,
+            "n": 6
+          }
+        }
+      },
+      "cold_single": {
+        "block_summary": {
+          "cpu_total_s": {
+            "max": 0.09739199999999999,
+            "mean": 0.09153683333333333,
+            "median": 0.09034049999999999,
+            "min": 0.08763699999999999,
+            "n": 6
+          },
+          "n": 6,
+          "n_all_ok": 6,
+          "peak_rss_kb_max": {
+            "max": 20440,
+            "mean": 20440.0,
+            "median": 20440.0,
+            "min": 20440,
+            "n": 6
+          },
+          "wall_s": {
+            "max": 0.7086797549854964,
+            "mean": 0.6845252506706553,
+            "median": 0.7024461299879476,
+            "min": 0.5906179779558443,
+            "n": 6
+          }
+        },
+        "per_process_sample_summary": {
+          "cpu_system_s": {
+            "max": 0.008565,
+            "mean": 0.005876716666666667,
+            "median": 0.0059415,
+            "min": 0.002998,
+            "n": 60
+          },
+          "cpu_total_s": {
+            "max": 0.01372,
+            "mean": 0.009153683333333332,
+            "median": 0.008947,
+            "min": 0.008025,
+            "n": 60
+          },
+          "cpu_user_s": {
+            "max": 0.006409,
+            "mean": 0.0032769666666666664,
+            "median": 0.0030089999999999995,
+            "min": 0.0009639999999999999,
+            "n": 60
+          },
+          "n": 60,
+          "n_ok": 60,
+          "peak_rss_kb": {
+            "max": 20440,
+            "mean": 20440.0,
+            "median": 20440.0,
+            "min": 20440,
+            "n": 60
+          },
+          "statuses": {
+            "ok": 60
+          },
+          "wall_s": {
+            "max": 0.07546324300346896,
+            "mean": 0.06845252506706553,
+            "median": 0.07020524500694592,
+            "min": 0.012134902994148433,
+            "n": 60
+          }
+        }
+      },
+      "descriptive_linear_residual": {
+        "marginal_per_query_s_max": 0.0013164844654966145,
+        "marginal_per_query_s_median": -2.437007852778214e-05,
+        "marginal_per_query_s_min": -0.006665551165092943,
+        "n_pairs": 6,
+        "note": "Algebraic residual under fixed-overhead + equal-marginal linear model. NOT a measured initialization or query phase. Whole-process measurements include startup/parse/load/eval/output/teardown; memoization guarded by distinct queries but no internal phase timer exists comparably across binaries.",
+        "pairs": [
+          {
+            "algebraic_marginal_per_query_s": -0.00011059772093883757,
+            "algebraic_per_process_overhead_s": 0.07097857321948847,
+            "batch_wall_s": 0.0698725960101001,
+            "cold_sum_wall_s": 0.7086797549854964,
+            "iteration": 1,
+            "note": "descriptive linear residual only; not a measured phase"
+          },
+          {
+            "algebraic_marginal_per_query_s": 1.986030967802699e-05,
+            "algebraic_per_process_overhead_s": 0.06994369589827126,
+            "batch_wall_s": 0.07014229899505153,
+            "cold_sum_wall_s": 0.699635562079493,
+            "iteration": 2,
+            "note": "descriptive linear residual only; not a measured phase"
+          },
+          {
+            "algebraic_marginal_per_query_s": -1.0759432593153429e-05,
+            "algebraic_per_process_overhead_s": 0.07034335433531345,
+            "batch_wall_s": 0.07023576000938192,
+            "cold_sum_wall_s": 0.703325949027203,
+            "iteration": 3,
+            "note": "descriptive linear residual only; not a measured phase"
+          },
+          {
+            "algebraic_marginal_per_query_s": 0.0013164844654966145,
+            "algebraic_per_process_overhead_s": 0.05774531333008781,
+            "batch_wall_s": 0.07091015798505396,
+            "cold_sum_wall_s": 0.5906179779558443,
+            "iteration": 4,
+            "note": "descriptive linear residual only; not a measured phase"
+          },
+          {
+            "algebraic_marginal_per_query_s": -0.006665551165092943,
+            "algebraic_per_process_overhead_s": 0.07685302666828243,
+            "batch_wall_s": 0.010197515017352998,
+            "cold_sum_wall_s": 0.7018747550318949,
+            "iteration": 5,
+            "note": "descriptive linear residual only; not a measured phase"
+          },
+          {
+            "algebraic_marginal_per_query_s": -3.798072446241085e-05,
+            "algebraic_per_process_overhead_s": 0.07033973121886244,
+            "batch_wall_s": 0.06995992397423834,
+            "cold_sum_wall_s": 0.7030175049440004,
+            "iteration": 6,
+            "note": "descriptive linear residual only; not a measured phase"
+          }
+        ],
+        "per_process_overhead_s_max": 0.07685302666828243,
+        "per_process_overhead_s_median": 0.07034154277708796,
+        "per_process_overhead_s_min": 0.05774531333008781
+      },
+      "role": "vm"
+    }
+  },
+  "run_id": "20261213T140536Z",
+  "schema": 1,
+  "timeout_cap_s": 30.0,
+  "warmups": 1
+}

@@ -1,0 +1,94 @@
+{
+  "schema": 2,
+  "run_id": "20261210T045527Z",
+  "created_at_utc": "2026-12-10T04:56:29Z",
+  "finished_at_utc": "2026-12-10T04:56:29Z",
+  "elapsed_s": 58.26574912900105,
+  "iterations": 7,
+  "cases": 10,
+  "timeout_cap_s": 30.0,
+  "oracle": "strict-duplicate-order",
+  "semantics": {
+    "cold": "Each query runs in a fresh process. Wall time includes process startup, parse/compile setup and one query; the cold block is the sum of ten independent processes.",
+    "batch": "All ten queries run in one process. Wall time includes one startup plus ten queries; comparing it with the cold block separates fixed per-process cost from amortised query cost.",
+    "warning": "Batch and cold are different experimental units: batch has one startup, cold has ten. Do not compare a single cold sample with the batch total; compare the cold block sum with the batch block."
+  },
+  "medians_excluding_warmup": {
+    "historical_wam_batch": {
+      "wall_s": 0.3428292275057174,
+      "cpu_total_s": 0.336429,
+      "peak_rss_kb": 21504.0,
+      "n_blocks": 6
+    },
+    "historical_wam_cold": {
+      "wall_s": 3.509299083962105,
+      "cpu_total_s": 3.461081,
+      "peak_rss_kb": 21748.0,
+      "n_blocks": 6
+    },
+    "current_wam_batch": {
+      "wall_s": 0.37873064949235413,
+      "cpu_total_s": 0.37164600000000003,
+      "peak_rss_kb": 25046.0,
+      "n_blocks": 6
+    },
+    "current_wam_cold": {
+      "wall_s": 3.8274017950316193,
+      "cpu_total_s": 3.7724579999999994,
+      "peak_rss_kb": 25380.0,
+      "n_blocks": 6
+    },
+    "vm_batch": {
+      "wall_s": 0.009609517510398291,
+      "cpu_total_s": 0.0085115,
+      "peak_rss_kb": 21312.0,
+      "n_blocks": 6
+    },
+    "vm_cold": {
+      "wall_s": 0.09459869151760358,
+      "cpu_total_s": 0.082605,
+      "peak_rss_kb": 21312.0,
+      "n_blocks": 6
+    }
+  },
+  "derived": {
+    "historical_wam": {
+      "batch_block_wall_s": 0.3428292275057174,
+      "cold_block_wall_s": 3.509299083962105,
+      "batch_minus_cold_s": -3.166469856456388,
+      "estimated_per_process_startup_s": 0.35182998405070975,
+      "estimated_marginal_per_query_s": -0.0009000756544992328,
+      "note": "rough linear model: cold = N startups + N queries; batch = 1 startup + N queries"
+    },
+    "current_wam": {
+      "batch_block_wall_s": 0.37873064949235413,
+      "cold_block_wall_s": 3.8274017950316193,
+      "batch_minus_cold_s": -3.448671145539265,
+      "estimated_per_process_startup_s": 0.3831856828376961,
+      "estimated_marginal_per_query_s": -0.0004455033345341974,
+      "note": "rough linear model: cold = N startups + N queries; batch = 1 startup + N queries"
+    },
+    "vm": {
+      "batch_block_wall_s": 0.009609517510398291,
+      "cold_block_wall_s": 0.09459869151760358,
+      "batch_minus_cold_s": -0.08498917400720529,
+      "estimated_per_process_startup_s": 0.009443241556356143,
+      "estimated_marginal_per_query_s": 1.662759540421478e-05,
+      "note": "rough linear model: cold = N startups + N queries; batch = 1 startup + N queries"
+    }
+  },
+  "status_counts": {
+    "ok": 231
+  },
+  "sample_count": 231,
+  "blocks_total": 42,
+  "blocks_correct": 42,
+  "blocks_failed": 0,
+  "measured_blocks_correct": 36,
+  "measured_blocks_total": 36,
+  "failures": [],
+  "provenance_path": "provenance.json",
+  "oracle_path": "oracle.json",
+  "samples_path": "samples.jsonl",
+  "blocks_path": "blocks.jsonl"
+}

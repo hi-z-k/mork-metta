@@ -1,0 +1,8 @@
+{
+  "case": "matespace_small",
+  "backend": "wam",
+  "exit_status": 0,
+  "elapsed_sec": 0.3671,
+  "max_rss_kb": 57660,
+  "verdict": "FAIL"
+}

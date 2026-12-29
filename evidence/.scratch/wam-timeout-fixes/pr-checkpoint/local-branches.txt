@@ -1,0 +1,4 @@
+stack/wam-01-golden badadc8
+stack/wam-02-mork-core 89ad7f8
+stack/wam-03-bridges-imports 141bb67
+stack/wam-04-golden-evidence cc8207d

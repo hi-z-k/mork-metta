@@ -1,0 +1,1 @@
+(all: 200000 first: 1 second: 20000 rel: 1 both: 1)

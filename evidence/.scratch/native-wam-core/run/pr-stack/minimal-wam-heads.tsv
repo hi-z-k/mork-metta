@@ -1,0 +1,7 @@
+1	feat/wam-mork-backend	055aeb3aa82e3d74d8b00b90964037c4c466615d	884250a3d514187b0c5f6bac2608e07d92e265ad	/tmp/mork-wam-pr-stack.TGsLpH
+2	feat/wam-prolog-bridge	4e2442aadaf28622ccd8b38f9f8a022a6e8ff90d	1fbb0b80fa3fdca9b3dbf2db73d9ff9f712e0be6	/tmp/mork-wam-02-prolog-bridge.GrBV38
+3	feat/wam-python-bridge	f505d91042f35a9ed8570c4f4263b04078d5b220	512375530774fdd65283a61db4658508f00d154a	/tmp/mork-wam-03-python-bridge.aExn6i
+4	feat/wam-query-execution	a29784b2ba775703b75a32d196ba00023f446695	e3dc61eb4a66363dcd17746d705df49cd241bbd0	/tmp/mork-wam-04-query-execution.Ji65YK
+5	feat/wam-startup-and-loading	72ce267c0569797db22dfa7cf9093dd9a4df6c8e	2cc6381383408ef9402a1f9dc84d4b35793bfcbd	/tmp/mork-wam-05-startup-and-loading.zGUcR2
+6	feat/wam-golden-regressions	2f947973871ebc6e7be303089655ceb16cbeaaf5	59dd22915c7b29f0cb2c0dfe0549223cebece6f5	/tmp/mork-wam-06-golden.vROk8h
+integration	feat/wam-integration	af7dabf248afd30dd35822cd27f61da102bcaad1	b9c82d2c8adcc9bf5a51eb92c9c338caba0e6e6e	/home/hi-z-k/Projects/mork-metta

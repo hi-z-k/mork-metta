@@ -1,0 +1,539 @@
+{
+  "schema": 2,
+  "created_at_utc": "2026-12-10T04:55:28Z",
+  "elapsed_s": 0.5854375589988194,
+  "all_ok": true,
+  "checks": [
+    {
+      "name": "ok",
+      "ok": true,
+      "checks": [
+        {
+          "check": "status",
+          "ok": true
+        },
+        {
+          "check": "oracle_ok",
+          "ok": true
+        },
+        {
+          "check": "utf8_ok",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "wrong_answer",
+      "ok": true,
+      "checks": [
+        {
+          "check": "status",
+          "ok": true
+        },
+        {
+          "check": "oracle_ok",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "timeout_partial",
+      "ok": true,
+      "checks": [
+        {
+          "check": "status",
+          "ok": true
+        },
+        {
+          "check": "timed_out",
+          "ok": true
+        },
+        {
+          "check": "stdout_contains",
+          "ok": true
+        },
+        {
+          "check": "timeout_is_bounded",
+          "ok": true
+        },
+        {
+          "check": "timeout_has_rusage",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "nonzero_with_partial",
+      "ok": true,
+      "checks": [
+        {
+          "check": "status",
+          "ok": true
+        },
+        {
+          "check": "returncode",
+          "ok": true
+        },
+        {
+          "check": "stdout_contains",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "non_utf8",
+      "ok": true,
+      "checks": [
+        {
+          "check": "status",
+          "ok": true
+        },
+        {
+          "check": "oracle_ok",
+          "ok": true
+        },
+        {
+          "check": "utf8_ok",
+          "ok": true
+        },
+        {
+          "check": "stdout_bytes_min",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "launch_error",
+      "ok": true,
+      "checks": [
+        {
+          "check": "status",
+          "ok": true
+        },
+        {
+          "check": "launch_error_present",
+          "ok": true
+        },
+        {
+          "check": "stdout_lines_empty",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "signal_death",
+      "ok": true,
+      "checks": [
+        {
+          "check": "status",
+          "ok": true
+        },
+        {
+          "check": "returncode",
+          "ok": true
+        },
+        {
+          "check": "signal",
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "argv_requested": [
+        "/usr/local/bin/python3",
+        "/out/selftest-20261210T045528Z/scripts/ok.py"
+      ],
+      "argv": [
+        "/usr/local/bin/python3",
+        "/out/selftest-20261210T045528Z/scripts/ok.py"
+      ],
+      "cwd": null,
+      "affinity": "none",
+      "affinity_applied": false,
+      "timeout_cap_s": 5.0,
+      "started_at_utc": "2026-12-10T04:55:28Z",
+      "loadavg_1m_pre": [
+        2.79736328125,
+        3.03662109375,
+        3.63720703125
+      ],
+      "wall_s": 0.0372441979998257,
+      "returncode": 0,
+      "signal": null,
+      "status": "ok",
+      "timed_out": false,
+      "killed_with": null,
+      "reap_timeout": false,
+      "output_drain_timeout": false,
+      "launch_error": null,
+      "stdout_bytes": 12,
+      "stderr_bytes": 0,
+      "stdout_sha256": "87070d24fe93057e547f8727bc9d4644f34acb8e052b5464cd2f0ff92f5cf488",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "utf8_ok": true,
+      "stdout_replacements": 0,
+      "stderr_replacements": 0,
+      "cpu_user_s": 0.025796,
+      "cpu_system_s": 0.005901,
+      "cpu_total_s": 0.031697,
+      "cpu_percent_of_wall": 85.10587340382075,
+      "peak_rss_kb": 21052,
+      "peak_rss_mib": 20.55859375,
+      "stdout_lines": [
+        "[(1 2 2 3)]"
+      ],
+      "loadavg_1m_post": [
+        2.79736328125,
+        3.03662109375,
+        3.63720703125
+      ],
+      "oracle_ok": true,
+      "name": "ok",
+      "expect": {
+        "status": "ok",
+        "oracle_ok": true,
+        "utf8_ok": true
+      }
+    },
+    {
+      "argv_requested": [
+        "/usr/local/bin/python3",
+        "/out/selftest-20261210T045528Z/scripts/wrong.py"
+      ],
+      "argv": [
+        "/usr/local/bin/python3",
+        "/out/selftest-20261210T045528Z/scripts/wrong.py"
+      ],
+      "cwd": null,
+      "affinity": "none",
+      "affinity_applied": false,
+      "timeout_cap_s": 5.0,
+      "started_at_utc": "2026-12-10T04:55:28Z",
+      "loadavg_1m_pre": [
+        2.79736328125,
+        3.03662109375,
+        3.63720703125
+      ],
+      "wall_s": 0.03699382100603543,
+      "returncode": 0,
+      "signal": null,
+      "status": "wrong_answer",
+      "timed_out": false,
+      "killed_with": null,
+      "reap_timeout": false,
+      "output_drain_timeout": false,
+      "launch_error": null,
+      "stdout_bytes": 10,
+      "stderr_bytes": 0,
+      "stdout_sha256": "5076ec22b20dbeae5769fce4dc6e163ed7f1aedef3c57f4514f4a616de352932",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "utf8_ok": true,
+      "stdout_replacements": 0,
+      "stderr_replacements": 0,
+      "cpu_user_s": 0.024662999999999997,
+      "cpu_system_s": 0.00808,
+      "cpu_total_s": 0.032742999999999994,
+      "cpu_percent_of_wall": 88.5093756458898,
+      "peak_rss_kb": 21360,
+      "peak_rss_mib": 20.859375,
+      "stdout_lines": [
+        "[(1 2 3)]"
+      ],
+      "loadavg_1m_post": [
+        2.79736328125,
+        3.03662109375,
+        3.63720703125
+      ],
+      "oracle_ok": false,
+      "name": "wrong_answer",
+      "expect": {
+        "status": "wrong_answer",
+        "oracle_ok": false
+      }
+    },
+    {
+      "argv_requested": [
+        "/usr/local/bin/python3",
+        "/out/selftest-20261210T045528Z/scripts/slow.py"
+      ],
+      "argv": [
+        "/usr/local/bin/python3",
+        "/out/selftest-20261210T045528Z/scripts/slow.py"
+      ],
+      "cwd": null,
+      "affinity": "none",
+      "affinity_applied": false,
+      "timeout_cap_s": 0.4,
+      "started_at_utc": "2026-12-10T04:55:28Z",
+      "loadavg_1m_pre": [
+        2.79736328125,
+        3.03662109375,
+        3.63720703125
+      ],
+      "wall_s": 0.402608753007371,
+      "returncode": -15,
+      "signal": 15,
+      "status": "timeout",
+      "timed_out": true,
+      "killed_with": "SIGTERM",
+      "reap_timeout": false,
+      "output_drain_timeout": false,
+      "launch_error": null,
+      "stdout_bytes": 23,
+      "stderr_bytes": 0,
+      "stdout_sha256": "e6ca470d8ae7dd61fbbe1b6f18ed423e69bfa8220ff5e1259aede2f5490199e4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "utf8_ok": true,
+      "stdout_replacements": 0,
+      "stderr_replacements": 0,
+      "cpu_user_s": 0.024939,
+      "cpu_system_s": 0.003623,
+      "cpu_total_s": 0.028562,
+      "cpu_percent_of_wall": 7.094232250702479,
+      "peak_rss_kb": 21360,
+      "peak_rss_mib": 20.859375,
+      "stdout_lines": [
+        "partial-before-timeout"
+      ],
+      "loadavg_1m_post": [
+        2.79736328125,
+        3.03662109375,
+        3.63720703125
+      ],
+      "oracle_ok": false,
+      "name": "timeout_partial",
+      "expect": {
+        "status": "timeout",
+        "timed_out": true,
+        "stdout_contains": "partial-before-timeout"
+      }
+    },
+    {
+      "argv_requested": [
+        "/usr/local/bin/python3",
+        "/out/selftest-20261210T045528Z/scripts/fail.py"
+      ],
+      "argv": [
+        "/usr/local/bin/python3",
+        "/out/selftest-20261210T045528Z/scripts/fail.py"
+      ],
+      "cwd": null,
+      "affinity": "none",
+      "affinity_applied": false,
+      "timeout_cap_s": 5.0,
+      "started_at_utc": "2026-12-10T04:55:28Z",
+      "loadavg_1m_pre": [
+        2.79736328125,
+        3.03662109375,
+        3.63720703125
+      ],
+      "wall_s": 0.030881262006005272,
+      "returncode": 7,
+      "signal": null,
+      "status": "nonzero_exit",
+      "timed_out": false,
+      "killed_with": null,
+      "reap_timeout": false,
+      "output_drain_timeout": false,
+      "launch_error": null,
+      "stdout_bytes": 20,
+      "stderr_bytes": 0,
+      "stdout_sha256": "99f1e6f3ba5f7c86fabe83f5e3b3e579c08077adbf6a14b0dbb8ae13fbae4079",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "utf8_ok": true,
+      "stdout_replacements": 0,
+      "stderr_replacements": 0,
+      "cpu_user_s": 0.023757,
+      "cpu_system_s": 0.004902,
+      "cpu_total_s": 0.028659,
+      "cpu_percent_of_wall": 92.80384977280681,
+      "peak_rss_kb": 21360,
+      "peak_rss_mib": 20.859375,
+      "stdout_lines": [
+        "partial-before-exit"
+      ],
+      "loadavg_1m_post": [
+        2.79736328125,
+        3.03662109375,
+        3.63720703125
+      ],
+      "oracle_ok": false,
+      "name": "nonzero_with_partial",
+      "expect": {
+        "status": "nonzero_exit",
+        "returncode": 7,
+        "stdout_contains": "partial-before-exit"
+      }
+    },
+    {
+      "argv_requested": [
+        "/usr/local/bin/python3",
+        "/out/selftest-20261210T045528Z/scripts/nonutf8.py"
+      ],
+      "argv": [
+        "/usr/local/bin/python3",
+        "/out/selftest-20261210T045528Z/scripts/nonutf8.py"
+      ],
+      "cwd": null,
+      "affinity": "none",
+      "affinity_applied": false,
+      "timeout_cap_s": 5.0,
+      "started_at_utc": "2026-12-10T04:55:28Z",
+      "loadavg_1m_pre": [
+        2.79736328125,
+        3.03662109375,
+        3.63720703125
+      ],
+      "wall_s": 0.030160949972923845,
+      "returncode": 0,
+      "signal": null,
+      "status": "non_utf8",
+      "timed_out": false,
+      "killed_with": null,
+      "reap_timeout": false,
+      "output_drain_timeout": false,
+      "launch_error": null,
+      "stdout_bytes": 14,
+      "stderr_bytes": 0,
+      "stdout_sha256": "a130a8ce5df74b3187f09b2d3753d68e5d3031f99499816b3289a8de97ac2e9d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "utf8_ok": false,
+      "stdout_replacements": 2,
+      "stderr_replacements": 0,
+      "cpu_user_s": 0.023701,
+      "cpu_system_s": 0.004788,
+      "cpu_total_s": 0.028489,
+      "cpu_percent_of_wall": 94.45657389961261,
+      "peak_rss_kb": 21360,
+      "peak_rss_mib": 20.859375,
+      "stdout_lines": [
+        "\ufffd\ufffd[(1 2 2 3)]"
+      ],
+      "loadavg_1m_post": [
+        2.79736328125,
+        3.03662109375,
+        3.63720703125
+      ],
+      "oracle_ok": false,
+      "name": "non_utf8",
+      "expect": {
+        "status": "non_utf8",
+        "utf8_ok": false,
+        "oracle_ok": false,
+        "stdout_bytes_min": 1
+      }
+    },
+    {
+      "argv_requested": [
+        "/out/selftest-20261210T045528Z/does-not-exist",
+        "x"
+      ],
+      "argv": [
+        "/out/selftest-20261210T045528Z/does-not-exist",
+        "x"
+      ],
+      "cwd": null,
+      "affinity": "none",
+      "affinity_applied": false,
+      "timeout_cap_s": 5.0,
+      "started_at_utc": "2026-12-10T04:55:28Z",
+      "loadavg_1m_pre": [
+        2.79736328125,
+        3.03662109375,
+        3.63720703125
+      ],
+      "wall_s": 0.0004533920146059245,
+      "returncode": null,
+      "signal": null,
+      "status": "launch_error",
+      "timed_out": false,
+      "killed_with": null,
+      "reap_timeout": false,
+      "output_drain_timeout": false,
+      "launch_error": "FileNotFoundError: [Errno 2] No such file or directory: '/out/selftest-20261210T045528Z/does-not-exist'",
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "stdout_sha256": null,
+      "stderr_sha256": null,
+      "utf8_ok": false,
+      "stdout_replacements": 0,
+      "stderr_replacements": 0,
+      "cpu_user_s": null,
+      "cpu_system_s": null,
+      "cpu_total_s": null,
+      "cpu_percent_of_wall": null,
+      "peak_rss_kb": null,
+      "peak_rss_mib": null,
+      "stdout_lines": [],
+      "loadavg_1m_post": [
+        2.79736328125,
+        3.03662109375,
+        3.63720703125
+      ],
+      "oracle_ok": false,
+      "name": "launch_error",
+      "expect": {
+        "status": "launch_error",
+        "launch_error_present": true,
+        "stdout_lines_empty": true
+      }
+    },
+    {
+      "argv_requested": [
+        "/usr/local/bin/python3",
+        "/out/selftest-20261210T045528Z/scripts/selfkill.py"
+      ],
+      "argv": [
+        "/usr/local/bin/python3",
+        "/out/selftest-20261210T045528Z/scripts/selfkill.py"
+      ],
+      "cwd": null,
+      "affinity": "none",
+      "affinity_applied": false,
+      "timeout_cap_s": 5.0,
+      "started_at_utc": "2026-12-10T04:55:28Z",
+      "loadavg_1m_pre": [
+        2.79736328125,
+        3.03662109375,
+        3.63720703125
+      ],
+      "wall_s": 0.040682482009287924,
+      "returncode": -9,
+      "signal": 9,
+      "status": "nonzero_exit",
+      "timed_out": false,
+      "killed_with": null,
+      "reap_timeout": false,
+      "output_drain_timeout": false,
+      "launch_error": null,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "utf8_ok": true,
+      "stdout_replacements": 0,
+      "stderr_replacements": 0,
+      "cpu_user_s": 0.032476,
+      "cpu_system_s": 0.004364,
+      "cpu_total_s": 0.03684,
+      "cpu_percent_of_wall": 90.55494694642604,
+      "peak_rss_kb": 21360,
+      "peak_rss_mib": 20.859375,
+      "stdout_lines": [],
+      "loadavg_1m_post": [
+        2.79736328125,
+        3.03662109375,
+        3.63720703125
+      ],
+      "oracle_ok": false,
+      "name": "signal_death",
+      "expect": {
+        "status": "nonzero_exit",
+        "signal": 9,
+        "returncode": -9
+      }
+    }
+  ]
+}

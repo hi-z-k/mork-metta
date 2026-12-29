@@ -1,0 +1,4 @@
+CORE_PHASE calls=5151 input_ns=291178477 hook_ns=1016277070 ast_ns=224352044 heap_drop_ns=788732096
+CORE_PHASE calls=11476 input_ns=509941317 hook_ns=1339848869 ast_ns=270597179 heap_drop_ns=967472547
+MORK_STATS_TOTAL matches=11476 input_ns=326934552 match_atoms_ns=477094894 output_ns=493540529 hook_returned=22651 candidates=11476 decoded=11476 returned=11476
+wall_ns=5268618220 exit=0

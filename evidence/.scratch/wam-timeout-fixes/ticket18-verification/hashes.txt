@@ -1,0 +1,4 @@
+a0738dadbf5eb77b00b9fa4a018367087b7f5711b39c13757d377959ce15d775  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification/bin/baseline-mork-metta
+8bb7a33cd524e89f22e49464b1c5ec9f7a0741b2a04c31a7f15ebd16873d5452  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification/bin/candidate-mork-metta
+400004c43bdb109f8a27374654e70135b021b5e8a3238a41e981f6eedc903643  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/active/target/release/mork-metta
+3803dd9aa406189dc2cfcd36f7cdf2d23f14b914a49e8ff9b3788645032d0f23  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/active/examples/holbenchmark.metta

@@ -1,0 +1,23 @@
+diff -ruN /tmp/t21-bench-work/_cc8207d_clean/Cargo.lock /tmp/t21-bench-work/baseline/app/Cargo.lock
+--- /tmp/t21-bench-work/_cc8207d_clean/Cargo.lock	2026-12-05 14:10:39.000000000 +0300
++++ /tmp/t21-bench-work/baseline/app/Cargo.lock	2026-12-07 19:48:48.685394914 +0300
+@@ -3632,7 +3632,6 @@
+ [[package]]
+ name = "wam-core"
+ version = "0.10.0"
+-source = "git+https://github.com/hi-z-k/WAM-Core.git?rev=82d2901fbfd72a4cdb905237edfa822bfff82127#82d2901fbfd72a4cdb905237edfa822bfff82127"
+ dependencies = [
+  "arcu",
+  "base64 0.22.1",
+diff -ruN /tmp/t21-bench-work/_cc8207d_clean/Cargo.toml /tmp/t21-bench-work/baseline/app/Cargo.toml
+--- /tmp/t21-bench-work/_cc8207d_clean/Cargo.toml	2026-12-05 14:10:39.000000000 +0300
++++ /tmp/t21-bench-work/baseline/app/Cargo.toml	2026-12-07 19:48:48.684734919 +0300
+@@ -20,7 +20,7 @@
+     pyo3 = { version = "0.23", optional = true, features = ["auto-initialize"] }
+     libloading = { version = "0.8", optional = true }
+     dlopen2 = { version = "0.8", optional = true }
+-    wam-core = { git = "https://github.com/hi-z-k/WAM-Core.git", rev = "82d2901fbfd72a4cdb905237edfa822bfff82127", optional = true }
++    wam-core = { path = "../peano-core", optional = true }
+     thiserror = "2"
+     rayon = "1"
+     dashu = "0.4"

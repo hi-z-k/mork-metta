@@ -1,0 +1,107 @@
+{
+  "facts_only_20000": {
+    "n_blocks": 10,
+    "oracle_pass": true,
+    "load_flagged_count": 0,
+    "stackfix_median_wall_s": 0.9246437360125128,
+    "direct_median_wall_s": 0.3852056655159686,
+    "vm_median_wall_s": 0.038066902503487654,
+    "stackfix_over_direct_wall": [
+      2.4003897626323516,
+      2.336803391499699,
+      2.466053029508166
+    ],
+    "vm_over_direct_wall": [
+      0.09882228095606659,
+      0.0967109304369878,
+      0.09966319478847684
+    ],
+    "stackfix_median_rss_kb": 66564.0,
+    "direct_median_rss_kb": 42426.0,
+    "vm_median_rss_kb": 20576.0
+  },
+  "join_none_20000": {
+    "n_blocks": 10,
+    "oracle_pass": true,
+    "load_flagged_count": 0,
+    "stackfix_median_wall_s": 1.9365417185035767,
+    "direct_median_wall_s": 1.3177108194940956,
+    "vm_median_wall_s": 0.12476424049236812,
+    "stackfix_over_direct_wall": [
+      1.4696257250487377,
+      1.4311815034644095,
+      1.5000404306318227
+    ],
+    "vm_over_direct_wall": [
+      0.09468256513236223,
+      0.0919837000167835,
+      0.09709560472676315
+    ],
+    "stackfix_median_rss_kb": 68904.0,
+    "direct_median_rss_kb": 49702.0,
+    "vm_median_rss_kb": 47832.0
+  },
+  "broad_match_20000": {
+    "n_blocks": 10,
+    "oracle_pass": true,
+    "load_flagged_count": 0,
+    "stackfix_median_wall_s": 1.0537479959893972,
+    "direct_median_wall_s": 0.43328990250302013,
+    "vm_median_wall_s": 0.07483079748635646,
+    "stackfix_over_direct_wall": [
+      2.4319698887560675,
+      2.3842484406944124,
+      2.490303851250779
+    ],
+    "vm_over_direct_wall": [
+      0.17270376497138626,
+      0.16858742858878858,
+      0.1784477387200564
+    ],
+    "stackfix_median_rss_kb": 82714.0,
+    "direct_median_rss_kb": 46482.0,
+    "vm_median_rss_kb": 26412.0
+  },
+  "inc_rule_20000": {
+    "n_blocks": 10,
+    "oracle_pass": true,
+    "load_flagged_count": 0,
+    "stackfix_median_wall_s": 0.9442964009940624,
+    "direct_median_wall_s": 0.9379574044869514,
+    "vm_median_wall_s": 0.2154386379988864,
+    "stackfix_over_direct_wall": [
+      1.0067582989129218,
+      0.8858992079692868,
+      1.015479823360931
+    ],
+    "vm_over_direct_wall": [
+      0.22968914896165044,
+      0.21968915523079705,
+      0.24492327364048538
+    ],
+    "stackfix_median_rss_kb": 46550.0,
+    "direct_median_rss_kb": 46536.0,
+    "vm_median_rss_kb": 22322.0
+  },
+  "mixed_control_5000": {
+    "n_blocks": 10,
+    "oracle_pass": true,
+    "load_flagged_count": 0,
+    "stackfix_median_wall_s": 0.5228056580090197,
+    "direct_median_wall_s": 0.3834109679883113,
+    "vm_median_wall_s": 0.020601452502887696,
+    "stackfix_over_direct_wall": [
+      1.363564690786201,
+      1.3076784990668597,
+      1.3825133551391509
+    ],
+    "vm_over_direct_wall": [
+      0.05373203748181704,
+      0.051974346790002235,
+      0.054358229371940334
+    ],
+    "stackfix_median_rss_kb": 32802.0,
+    "direct_median_rss_kb": 25150.0,
+    "vm_median_rss_kb": 19428.0
+  }
+}

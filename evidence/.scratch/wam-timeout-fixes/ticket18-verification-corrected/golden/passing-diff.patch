@@ -1,0 +1,10 @@
+--- /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification-corrected/golden/baseline-passing-wam.txt	2026-12-07 12:32:57.434567274 +0300
++++ /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification-corrected/golden/candidate-passing-wam.txt	2026-12-07 13:02:07.529381603 +0300
+@@ -30,6 +30,7 @@
+ functionremovalspec
+ functiontypes
+ he_math
++holbenchmark
+ holfunctions_intrinsicop
+ identity
+ if

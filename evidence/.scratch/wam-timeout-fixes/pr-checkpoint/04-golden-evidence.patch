@@ -1,0 +1,50 @@
+diff --git c/tests/golden/STATUS-wam.md i/tests/golden/STATUS-wam.md
+index 56f98c2dbd9afddfe31aff1df4a334c072177311..4e5702f3f2d7a5d06a9e23e939395f46951fac67 100644
+--- c/tests/golden/STATUS-wam.md
++++ i/tests/golden/STATUS-wam.md
+@@ -1,6 +1,6 @@
+ # Golden status: wam
+ 
+-Total 103 | PASS 92 | FAIL 3 | TIMEOUT 8 | CRASH 0
++Total 103 | PASS 94 | FAIL 1 | TIMEOUT 8 | CRASH 0
+ 
+ and_or: PASS
+ atomops: PASS
+@@ -79,7 +79,7 @@ peano: TIMEOUT
+ permutations: TIMEOUT
+ plntest: PASS
+ plntestdirect: PASS
+-python: FAIL exp `[true]` act `[false]`
++python: PASS
+ recursive_types: PASS
+ recursive_types2: PASS
+ repr: PASS
+@@ -101,7 +101,7 @@ superpose_primes: PASS
+ test_alpha_unique_atom: PASS
+ test_string_comments: PASS
+ tests: PASS
+-torch: FAIL exp `[true]` act `[false]`
++torch: PASS
+ translatepredicate: PASS
+ twostage: PASS
+ xor: PASS
+diff --git c/tests/golden/passing-wam.txt i/tests/golden/passing-wam.txt
+index 0942c148e5cdec48c56b2b4e3348b0f4755f8653..11a2a77590ad5fa95197d2a22c21eb535d109c83 100644
+--- c/tests/golden/passing-wam.txt
++++ i/tests/golden/passing-wam.txt
+@@ -67,6 +67,7 @@ parse
+ partialdef
+ plntest
+ plntestdirect
++python
+ recursive_types
+ recursive_types2
+ repr
+@@ -87,6 +88,7 @@ superpose_primes
+ test_alpha_unique_atom
+ test_string_comments
+ tests
++torch
+ translatepredicate
+ twostage
+ xor

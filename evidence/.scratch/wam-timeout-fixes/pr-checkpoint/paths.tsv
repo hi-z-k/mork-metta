@@ -1,0 +1,11 @@
+M	Cargo.lock
+M	Cargo.toml
+M	lib/lib_zar.pl
+M	src/eval/python.rs
+M	src/wam/lower.rs
+M	src/wam/mod.rs
+M	src/wam/prelude.pl
+A	src/wam/python.rs
+M	tests/golden/STATUS-wam.md
+M	tests/golden/passing-wam.txt
+A	tests/python_method_parity.rs

@@ -1,0 +1,19 @@
+67f2e9d7afb6dfa6d1273d14c1f7112b52e945ad
+a750ca805eaef35482a526c058bad58bb9eb648d
+1100c0624459f949e3433b52fd0d8b26f40dd869
+rustc 1.98.0 (88d9e12ae 2026-08-18)
+binary: rustc
+commit-hash: 88d9e12ae178fab0fb5cc050a94da85685d449ea
+commit-date: 2026-08-18
+host: x86_64-unknown-linux-gnu
+release: 1.98.0
+LLVM version: 22.1.8
+28d90c1c74917c09a6b98b6a86b22c57661d4b7b5148c732681adf96d6fb8f91  Cargo.lock
+eb123ecae88afc176253b20a4403935c4cb625b6ac0749733a31593b43bbad26  ../WAM-Core/Cargo.lock
+73f6539ca32f0780c712c16035c957321677780fdd4c78b6f6d296d8c3821781  ../WAM-Core/src/machine/boot_builtins.bin
+b11b7b859d377687a33a88b378db312db7c252f289c167ef4c265d8ec33c58b3  /home/hi-z-k/Projects/mork-metta/.scratch/native-wam-core/run/finish-15/candidate-cli
+afb93a07b9bb3f0808fea0457560d4fe63ce4ac81a03d55267a2b3f9536b4abd  /home/hi-z-k/Projects/mork-metta/.scratch/native-wam-core/run/finish-15/phases-candidate
+final app af7dabf248afd30dd35822cd27f61da102bcaad1
+cbff7397f4206bbf57ab61443790c9846c69f863735832bbb7febcc2dcafcb50  Cargo.lock
+b11b7b859d377687a33a88b378db312db7c252f289c167ef4c265d8ec33c58b3  .scratch/native-wam-core/run/finish-15/candidate-cli
+powersave

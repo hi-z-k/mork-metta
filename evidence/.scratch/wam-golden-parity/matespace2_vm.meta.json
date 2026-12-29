@@ -1,0 +1,8 @@
+{
+  "case": "matespace2",
+  "backend": "vm",
+  "exit_status": 124,
+  "elapsed_sec": 10.0788,
+  "max_rss_kb": 406052,
+  "verdict": "TIMEOUT"
+}

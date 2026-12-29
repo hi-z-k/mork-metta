@@ -1,0 +1,5 @@
+(: rec (-> Atom Number Atom))
+(= (rec $a $f) (if (== $a stop) ($f 10) (if (== $a go) (rec ($f 1) $f) $a)))
+!(rec go (+ 1))
+!(rec stop (+ 1))
+!(rec other (+ 1))

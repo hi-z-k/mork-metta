@@ -1,0 +1,24 @@
+{
+  "kind": "plain",
+  "backend": "wam",
+  "probe": "load_error",
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    ".scratch/wam-component-profiling/phase-instrumentation/target-plain-host/release/mork-metta",
+    "--wam",
+    ".scratch/wam-component-profiling/phase-instrumentation/inputs/load_error.metta"
+  ],
+  "exit_code": 1,
+  "stdout": "",
+  "stderr_raw": "Error: import!: cannot find 'missing_file_that_does_not_exist_zzz.metta': No such file or directory (os error 2)\n",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "a2f4b792f668f5b0aa3d2d1a292a9b8f0e2bb935c8fd6b4544f349aecf5b6647",
+  "wall_ns": 457192331,
+  "phase": null,
+  "stderr_other": [
+    "Error: import!: cannot find 'missing_file_that_does_not_exist_zzz.metta': No such file or directory (os error 2)"
+  ],
+  "note": "load/runtime error during import"
+}

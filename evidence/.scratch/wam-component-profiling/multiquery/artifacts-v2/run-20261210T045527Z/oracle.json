@@ -1,0 +1,220 @@
+{
+  "schema": 2,
+  "kind": "strict-duplicate-order",
+  "description": "collapse(superpose(...)) must preserve duplicate multiplicity and input order. WAM prints [<list>]; VM prints <list>.",
+  "cases": [
+    {
+      "id": "case_00",
+      "query": "!(collapse (superpose (0 1 1 2)))",
+      "answer": "(0 1 1 2)",
+      "expected": {
+        "historical_wam": [
+          "[(0 1 1 2)]"
+        ],
+        "current_wam": [
+          "[(0 1 1 2)]"
+        ],
+        "vm": [
+          "(0 1 1 2)"
+        ]
+      }
+    },
+    {
+      "id": "case_01",
+      "query": "!(collapse (superpose (1 2 2 3)))",
+      "answer": "(1 2 2 3)",
+      "expected": {
+        "historical_wam": [
+          "[(1 2 2 3)]"
+        ],
+        "current_wam": [
+          "[(1 2 2 3)]"
+        ],
+        "vm": [
+          "(1 2 2 3)"
+        ]
+      }
+    },
+    {
+      "id": "case_02",
+      "query": "!(collapse (superpose (2 3 3 4)))",
+      "answer": "(2 3 3 4)",
+      "expected": {
+        "historical_wam": [
+          "[(2 3 3 4)]"
+        ],
+        "current_wam": [
+          "[(2 3 3 4)]"
+        ],
+        "vm": [
+          "(2 3 3 4)"
+        ]
+      }
+    },
+    {
+      "id": "case_03",
+      "query": "!(collapse (superpose (3 4 4 5)))",
+      "answer": "(3 4 4 5)",
+      "expected": {
+        "historical_wam": [
+          "[(3 4 4 5)]"
+        ],
+        "current_wam": [
+          "[(3 4 4 5)]"
+        ],
+        "vm": [
+          "(3 4 4 5)"
+        ]
+      }
+    },
+    {
+      "id": "case_04",
+      "query": "!(collapse (superpose (4 5 5 6)))",
+      "answer": "(4 5 5 6)",
+      "expected": {
+        "historical_wam": [
+          "[(4 5 5 6)]"
+        ],
+        "current_wam": [
+          "[(4 5 5 6)]"
+        ],
+        "vm": [
+          "(4 5 5 6)"
+        ]
+      }
+    },
+    {
+      "id": "case_05",
+      "query": "!(collapse (superpose (5 6 6 7)))",
+      "answer": "(5 6 6 7)",
+      "expected": {
+        "historical_wam": [
+          "[(5 6 6 7)]"
+        ],
+        "current_wam": [
+          "[(5 6 6 7)]"
+        ],
+        "vm": [
+          "(5 6 6 7)"
+        ]
+      }
+    },
+    {
+      "id": "case_06",
+      "query": "!(collapse (superpose (6 7 7 8)))",
+      "answer": "(6 7 7 8)",
+      "expected": {
+        "historical_wam": [
+          "[(6 7 7 8)]"
+        ],
+        "current_wam": [
+          "[(6 7 7 8)]"
+        ],
+        "vm": [
+          "(6 7 7 8)"
+        ]
+      }
+    },
+    {
+      "id": "case_07",
+      "query": "!(collapse (superpose (7 8 8 9)))",
+      "answer": "(7 8 8 9)",
+      "expected": {
+        "historical_wam": [
+          "[(7 8 8 9)]"
+        ],
+        "current_wam": [
+          "[(7 8 8 9)]"
+        ],
+        "vm": [
+          "(7 8 8 9)"
+        ]
+      }
+    },
+    {
+      "id": "case_08",
+      "query": "!(collapse (superpose (8 9 9 10)))",
+      "answer": "(8 9 9 10)",
+      "expected": {
+        "historical_wam": [
+          "[(8 9 9 10)]"
+        ],
+        "current_wam": [
+          "[(8 9 9 10)]"
+        ],
+        "vm": [
+          "(8 9 9 10)"
+        ]
+      }
+    },
+    {
+      "id": "case_09",
+      "query": "!(collapse (superpose (9 10 10 11)))",
+      "answer": "(9 10 10 11)",
+      "expected": {
+        "historical_wam": [
+          "[(9 10 10 11)]"
+        ],
+        "current_wam": [
+          "[(9 10 10 11)]"
+        ],
+        "vm": [
+          "(9 10 10 11)"
+        ]
+      }
+    }
+  ],
+  "batch": {
+    "id": "batch_all",
+    "queries": [
+      "!(collapse (superpose (0 1 1 2)))",
+      "!(collapse (superpose (1 2 2 3)))",
+      "!(collapse (superpose (2 3 3 4)))",
+      "!(collapse (superpose (3 4 4 5)))",
+      "!(collapse (superpose (4 5 5 6)))",
+      "!(collapse (superpose (5 6 6 7)))",
+      "!(collapse (superpose (6 7 7 8)))",
+      "!(collapse (superpose (7 8 8 9)))",
+      "!(collapse (superpose (8 9 9 10)))",
+      "!(collapse (superpose (9 10 10 11)))"
+    ],
+    "expected": {
+      "historical_wam": [
+        "[(0 1 1 2)]",
+        "[(1 2 2 3)]",
+        "[(2 3 3 4)]",
+        "[(3 4 4 5)]",
+        "[(4 5 5 6)]",
+        "[(5 6 6 7)]",
+        "[(6 7 7 8)]",
+        "[(7 8 8 9)]",
+        "[(8 9 9 10)]",
+        "[(9 10 10 11)]"
+      ],
+      "current_wam": [
+        "[(0 1 1 2)]",
+        "[(1 2 2 3)]",
+        "[(2 3 3 4)]",
+        "[(3 4 4 5)]",
+        "[(4 5 5 6)]",
+        "[(5 6 6 7)]",
+        "[(6 7 7 8)]",
+        "[(7 8 8 9)]",
+        "[(8 9 9 10)]",
+        "[(9 10 10 11)]"
+      ],
+      "vm": [
+        "(0 1 1 2)",
+        "(1 2 2 3)",
+        "(2 3 3 4)",
+        "(3 4 4 5)",
+        "(4 5 5 6)",
+        "(5 6 6 7)",
+        "(6 7 7 8)",
+        "(7 8 8 9)",
+        "(8 9 9 10)",
+        "(9 10 10 11)"
+      ]
+    }
+  }
+}

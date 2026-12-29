@@ -1,0 +1,100 @@
+{
+  "affinity_arg": "0",
+  "argv": [
+    "/project/.scratch/wam-component-profiling/arithmetic-probes/run_arithmetic_probes.py",
+    "--root",
+    "/project",
+    "--out",
+    "/out/smoke-20261213",
+    "--image",
+    "localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f",
+    "--iterations",
+    "2",
+    "--warmups",
+    "1",
+    "--timeout",
+    "60",
+    "--affinity",
+    "0"
+  ],
+  "binaries": {
+    "current_wam": {
+      "argv_prefix": [
+        "/project/.scratch/wam-core/benchmark-63/bin/mork-metta",
+        "--wam"
+      ],
+      "exists": true,
+      "path": "/project/.scratch/wam-core/benchmark-63/bin/mork-metta",
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "size": 280430256
+    },
+    "historical_wam": {
+      "argv_prefix": [
+        "/project/.scratch/wam-timeout-fixes/implementation-pass/logs/history-a-binary",
+        "--wam"
+      ],
+      "exists": true,
+      "path": "/project/.scratch/wam-timeout-fixes/implementation-pass/logs/history-a-binary",
+      "sha256": "4f05d0d7eb260c08445ace3401fd2b0ee99fdcd18a8c2d3d99f704ee98906b5f",
+      "size": 271988848
+    },
+    "vm": {
+      "argv_prefix": [
+        "/project/.scratch/wam-core/benchmark-63/bin/mork-metta"
+      ],
+      "exists": true,
+      "path": "/project/.scratch/wam-core/benchmark-63/bin/mork-metta",
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "size": 280430256
+    }
+  },
+  "cgroup": {
+    "cgroup_self": "0::/",
+    "cpu_max": "max 100000",
+    "cpuset_effective": null,
+    "memory_max": "max"
+  },
+  "cpuinfo": {
+    "governor_cpu0": "powersave",
+    "logical_cpus": 8,
+    "model": "11th Gen Intel(R) Core(TM) i5-1145G7 @ 2.60GHz"
+  },
+  "created_utc": "2026-12-13T15:13:10Z",
+  "cwd": "/",
+  "env_selinux": "podman",
+  "expected_binary_sha256": {
+    "current_wam": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+    "historical_wam": "4f05d0d7eb260c08445ace3401fd2b0ee99fdcd18a8c2d3d99f704ee98906b5f",
+    "vm": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177"
+  },
+  "expected_binary_size": {
+    "current_wam": 280430256,
+    "historical_wam": 271988848,
+    "vm": 280430256
+  },
+  "hostname": "e7ce255740a3",
+  "image": "localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f",
+  "iterations": 2,
+  "loadavg_start": {
+    "load1": 0.30126953125,
+    "load15": 0.46923828125,
+    "load5": 0.3916015625
+  },
+  "meminfo_start": {
+    "MemAvailable": "6795460 kB",
+    "MemTotal": "15844324 kB",
+    "SwapFree": "25152848 kB"
+  },
+  "pins": {
+    "current_app_revision": "eec065fe5f473517fd6dd8c9466b2ebdcd11fac1",
+    "historical_app_revision": "f1207fcd5150d234ca38ba09b9928198e29b96cd",
+    "historical_scryer_revision": "47f2c4e7cf9232137e2d43c7190c5504eb1a0045",
+    "mork_revision": "47694d1adf9ae5d7afc87a533b35b6f8f126e7b9",
+    "wam_core_revision": "82d2901fbfd72a4cdb905237edfa822bfff82127"
+  },
+  "python": "3.13.18 (main, Nov 24 2026, 07:53:45) [GCC 12.2.0]",
+  "schema": 1,
+  "timeout_s": 60.0,
+  "uname": "Linux e7ce255740a3 7.2.15-1-omarchy #1 SMP PREEMPT_DYNAMIC Mon, 02 Nov 2026 10:32:17 +0000 x86_64",
+  "warmups": 1
+}

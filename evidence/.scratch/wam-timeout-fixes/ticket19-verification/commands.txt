@@ -1,0 +1,52 @@
+# 1. Build candidate binary (--features wam)
+herdr-heavy podman run --rm \
+  -v "$V/work/candidate-src:/work" \
+  -v /home/hi-z-k/.cargo/registry:/cargo/registry:ro \
+  -v /home/hi-z-k/.cargo/git:/cargo/git:ro \
+  -w /work \
+  -e CARGO_HOME=/cargo \
+  -e RUSTC_BOOTSTRAP=1 \
+  -e 'RUSTFLAGS=-C target-cpu=native' \
+  localhost/mork-parity:local \
+  cargo build --release --locked --offline --features wam --bin mork-metta
+
+# 2. Focused WAM tests (--lib wam, wam_smoke, wam_install, wam_metta)
+herdr-heavy podman run --rm \
+  -v "$V/work/candidate-src:/work" \
+  -v /home/hi-z-k/.cargo/registry:/cargo/registry:ro \
+  -v /home/hi-z-k/.cargo/git:/cargo/git:ro \
+  -w /work \
+  -e CARGO_HOME=/cargo \
+  -e RUSTC_BOOTSTRAP=1 \
+  -e 'RUSTFLAGS=-C target-cpu=native' \
+  localhost/mork-parity:local \
+  bash -lc 'cargo test --release --locked --offline --features wam --lib wam && cargo test --release --locked --offline --features wam --test wam_smoke --test wam_install --test wam_metta'
+
+# 3. Full golden harness (MORK_BACKEND=wam, --features wam,python-bridge,prolog-bridge)
+herdr-heavy podman run --rm \
+  -v "$V/work/golden-src:/work" \
+  -v /home/hi-z-k/.cargo/registry:/cargo/registry:ro \
+  -v /home/hi-z-k/.cargo/git:/cargo/git:ro \
+  -w /work \
+  -e CARGO_HOME=/cargo \
+  -e RUSTC_BOOTSTRAP=1 \
+  -e 'RUSTFLAGS=-C target-cpu=native' \
+  -e MORK_BACKEND=wam \
+  -e MORK_GOLDEN_TIMEOUT_S=10 \
+  localhost/mork-parity:local \
+  cargo test --release --locked --offline --features wam,python-bridge,prolog-bridge --test golden_harness -- --nocapture
+
+# 4. Holbenchmark alternating pairs (baseline = ticket18 corrected, candidate = ticket19)
+herdr-heavy podman run --rm \
+  -v "$V:/verif" \
+  -v "$ACTIVE:/active:ro" \
+  -w /active \
+  localhost/mork-parity:local \
+  python3 /verif/run_holbenchmark_pairs.py --verif-dir /verif --active-dir /active
+
+# 5. add-atom &self 20k alternating pairs (baseline = ticket18 corrected, candidate = ticket19)
+herdr-heavy podman run --rm \
+  -v "$V:/verif" \
+  -w /verif \
+  localhost/mork-parity:local \
+  python3 /verif/bench/run_add_atom_pairs.py

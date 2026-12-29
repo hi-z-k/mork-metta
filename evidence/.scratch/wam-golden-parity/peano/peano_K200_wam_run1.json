@@ -1,0 +1,16 @@
+{
+  "input_file": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-golden-parity/peano/peano_K200.metta",
+  "backend": "wam",
+  "stdout": "",
+  "stderr": "",
+  "exit_status": 124,
+  "elapsed_sec": 10.0188,
+  "max_rss_kb": 121372,
+  "expected": null,
+  "observed": null,
+  "status": "TIMEOUT",
+  "k": 200,
+  "expected_output": "201",
+  "run": 1,
+  "expected_vs_observed": "N/A (no result)"
+}

@@ -1,0 +1,11 @@
+fixture	pair	role	cap_s	exit_code	wall_s	user_s	sys_s	cpu_s	rss_kib	verdict	exe_sha256	stdout_sha256	stdout
+warmup-math	0	baseline	10	0	0.368	0.328	0.029	0.357	21068	PASS	a0738dadbf5e	3dd4560000d0	[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]
+warmup-math	0	candidate	10	0	0.352	0.337	0.012	0.349	22072	PASS	8bb7a33cd524	3dd4560000d0	[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]
+holbenchmark-10s	1	baseline	10	124	10.032	9.633	0.359	9.992	311404	TIMEOUT	a0738dadbf5e	e3b0c44298fc	
+holbenchmark-10s	1	candidate	10	0	6.904	6.401	0.472	6.873	370600	PASS	8bb7a33cd524	296dc6d0f7b7	[true]|[true]|[true]|[true]
+holbenchmark-10s	2	candidate	10	0	6.880	6.367	0.483	6.850	370452	PASS	8bb7a33cd524	296dc6d0f7b7	[true]|[true]|[true]|[true]
+holbenchmark-10s	2	baseline	10	124	10.032	9.612	0.381	9.993	313112	TIMEOUT	a0738dadbf5e	e3b0c44298fc	
+holbenchmark-10s	3	baseline	10	124	10.034	9.615	0.378	9.993	313436	TIMEOUT	a0738dadbf5e	e3b0c44298fc	
+holbenchmark-10s	3	candidate	10	0	6.875	6.356	0.490	6.846	370236	PASS	8bb7a33cd524	296dc6d0f7b7	[true]|[true]|[true]|[true]
+holbenchmark-40s	1	baseline	40	0	19.058	18.481	0.505	18.986	450144	PASS	a0738dadbf5e	296dc6d0f7b7	[true]|[true]|[true]|[true]
+holbenchmark-40s	1	candidate	40	0	6.876	6.328	0.519	6.846	370356	PASS	8bb7a33cd524	296dc6d0f7b7	[true]|[true]|[true]|[true]

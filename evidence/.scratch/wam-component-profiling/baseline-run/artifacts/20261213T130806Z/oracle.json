@@ -1,0 +1,134 @@
+{
+  "comp_c1_parse_2000_facts": {
+    "line": {
+      "current_wam": "[0]",
+      "historical": "[0]",
+      "vm": "0"
+    },
+    "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+    "values": [
+      "0"
+    ]
+  },
+  "comp_c2_compile_50_a4": {
+    "line": {
+      "current_wam": "[59]",
+      "historical": "[59]",
+      "vm": "59"
+    },
+    "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+    "values": [
+      "59"
+    ]
+  },
+  "comp_c3_direct_loop_5000": {
+    "line": {
+      "current_wam": "[5000]",
+      "historical": "[5000]",
+      "vm": "5000"
+    },
+    "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+    "values": [
+      "5000"
+    ]
+  },
+  "comp_c5_space_mutate_1000": {
+    "line": {
+      "current_wam": "[500]",
+      "historical": "[500]",
+      "vm": "500"
+    },
+    "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+    "values": [
+      "500"
+    ]
+  },
+  "comp_c6_repr_build_1000": {
+    "line": {
+      "current_wam": "[1000]",
+      "historical": "[1000]",
+      "vm": "1000"
+    },
+    "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+    "values": [
+      "1000"
+    ]
+  },
+  "fib_15": {
+    "line": {
+      "current_wam": "[610]",
+      "historical": "[610]",
+      "vm": "610"
+    },
+    "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+    "values": [
+      "610"
+    ]
+  },
+  "fib_25": {
+    "line": {
+      "current_wam": "[75025]",
+      "historical": "[75025]",
+      "vm": "75025"
+    },
+    "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+    "values": [
+      "75025"
+    ]
+  },
+  "foldallmatch_1000_selective": {
+    "line": {
+      "current_wam": "[4580]",
+      "historical": "[4580]",
+      "vm": "4580"
+    },
+    "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+    "values": [
+      "4580"
+    ]
+  },
+  "foldallmatch_100_broad": {
+    "line": {
+      "current_wam": "[5150]",
+      "historical": "[5150]",
+      "vm": "5150"
+    },
+    "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+    "values": [
+      "5150"
+    ]
+  },
+  "foldallspacecount_1000_broad": {
+    "line": {
+      "current_wam": "[1000]",
+      "historical": "[1000]",
+      "vm": "1000"
+    },
+    "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+    "values": [
+      "1000"
+    ]
+  },
+  "peano_20": {
+    "line": {
+      "current_wam": "[21]",
+      "historical": "[21]",
+      "vm": "21"
+    },
+    "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+    "values": [
+      "21"
+    ]
+  },
+  "permutations_4": {
+    "line": {
+      "current_wam": "[120]",
+      "historical": "[120]",
+      "vm": "120"
+    },
+    "rule": "exact UTF-8 stdout, one optional trailing newline; WAM collapsed list [<value>] and bare VM <value>; rc == 0; stderr recorded but not scored",
+    "values": [
+      "120"
+    ]
+  }
+}

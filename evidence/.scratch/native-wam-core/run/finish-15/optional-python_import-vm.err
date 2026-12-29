@@ -1,0 +1,2 @@
+is "\"Hello, PeTTa User from Python!\"", should "Hello, PeTTa User from Python!". ❌ 
+is 30, should 30. ✅ 

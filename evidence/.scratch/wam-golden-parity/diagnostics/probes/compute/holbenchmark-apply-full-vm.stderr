@@ -1,0 +1,1 @@
+is (apply-many (partial + (1)) 100000 0), should 100000. ❌ 

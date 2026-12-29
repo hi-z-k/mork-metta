@@ -1,0 +1,67 @@
+edge_empty_program               vm   PASS      0.011s  empty program produced 0 lines
+edge_empty_program               wam  PASS      0.357s  empty program produced 0 lines
+edge_empty_uncollapsed           vm   PASS      0.009s  VM uncollapsed empty emitted 0 lines
+edge_empty_uncollapsed           wam  PASS      0.358s  WAM uncollapsed empty emitted []
+edge_empty_collapsed             vm   PASS      0.012s  1 collapsed list(s) matched (exact_list_ordered)
+edge_empty_collapsed             wam  PASS      0.402s  1 collapsed list(s) matched (exact_list_ordered)
+edge_singleton                   vm   PASS      0.010s  1 collapsed list(s) matched (exact_list_ordered)
+edge_singleton                   wam  PASS      0.359s  1 collapsed list(s) matched (exact_list_ordered)
+edge_duplicate_eval_clauses      vm   PASS      0.011s  1 collapsed list(s) matched (exact_multiset_unordered)
+edge_duplicate_eval_clauses      wam  PASS      0.376s  1 collapsed list(s) matched (exact_multiset_unordered)
+edge_duplicate_space_facts       vm   PASS      0.015s  1 collapsed list(s) matched (exact_multiset_unordered)
+edge_duplicate_space_facts       wam  PASS      0.363s  1 collapsed list(s) matched (exact_multiset_unordered)
+edge_no_match                    vm   PASS      0.010s  1 collapsed list(s) matched (exact_list_ordered)
+edge_no_match                    wam  PASS      0.352s  1 collapsed list(s) matched (exact_list_ordered)
+edge_many_answer_200             vm   PASS      0.011s  1 collapsed list(s) matched (exact_multiset_unordered)
+edge_many_answer_200             wam  PASS      0.363s  1 collapsed list(s) matched (exact_multiset_unordered)
+edge_ordered_superpose           vm   PASS      0.010s  1 collapsed list(s) matched (exact_list_ordered)
+edge_ordered_superpose           wam  PASS      0.367s  1 collapsed list(s) matched (exact_list_ordered)
+edge_once_first_answer           vm   PASS      0.013s  1 scalar line(s) matched
+edge_once_first_answer           wam  PASS      0.364s  1 scalar line(s) matched
+edge_expected_parse_error        vm   PASS      0.010s  expected error exit=1
+edge_expected_parse_error        wam  PASS      0.009s  expected error exit=1
+edge_expected_missing_import     vm   PASS      0.010s  expected error exit=1
+edge_expected_missing_import     wam  PASS      0.358s  expected error exit=1
+comp_c1_startup_empty            vm   PASS      0.009s  empty program produced 0 lines
+comp_c1_startup_empty            wam  PASS      0.357s  empty program produced 0 lines
+comp_c1_parse_2000_facts         vm   PASS      0.013s  1 scalar line(s) matched
+comp_c1_parse_2000_facts         wam  PASS      0.405s  1 scalar line(s) matched
+comp_c1_repeated_100q            vm   PASS      0.011s  100 scalar line(s) matched
+comp_c1_repeated_100q            wam  PASS      0.433s  100 scalar line(s) matched
+comp_c2_compile_50_a4            vm   PASS      0.011s  1 scalar line(s) matched
+comp_c2_compile_50_a4            wam  PASS      0.356s  1 scalar line(s) matched
+comp_c2_compile_400_a4           vm   PASS      0.016s  1 scalar line(s) matched
+comp_c2_compile_400_a4           wam  PASS      0.487s  1 scalar line(s) matched
+comp_c2_compile_400_a1           vm   PASS      0.014s  1 scalar line(s) matched
+comp_c2_compile_400_a1           wam  PASS      0.378s  1 scalar line(s) matched
+comp_c3_direct_loop_5000         vm   PASS      0.053s  1 scalar line(s) matched
+comp_c3_direct_loop_5000         wam  PASS      0.363s  1 scalar line(s) matched
+comp_c3_higher_order_map_200     vm   PASS      0.012s  1 collapsed list(s) matched (exact_list_ordered)
+comp_c3_higher_order_map_200     wam  PASS      0.358s  1 collapsed list(s) matched (exact_list_ordered)
+comp_c4_deep_unify_20            vm   PASS      0.010s  1 scalar line(s) matched
+comp_c4_deep_unify_20            wam  PASS      0.391s  1 scalar line(s) matched
+comp_c4_branch_search_all        vm   PASS      0.012s  1 collapsed list(s) matched (exact_multiset_unordered)
+comp_c4_branch_search_all        wam  PASS      0.359s  1 collapsed list(s) matched (exact_multiset_unordered)
+comp_c4_branch_search_once       vm   PASS      0.010s  1 scalar line(s) matched
+comp_c4_branch_search_once       wam  PASS      0.347s  1 scalar line(s) matched
+comp_c5_space_mutate_1000        vm   PASS      0.026s  1 scalar line(s) matched
+comp_c5_space_mutate_1000        wam  PASS      0.400s  1 scalar line(s) matched
+comp_c5_space_exact_5000         vm   PASS      0.021s  1 collapsed list(s) matched (exact_list_ordered)
+comp_c5_space_exact_5000         wam  PASS      0.542s  1 collapsed list(s) matched (exact_list_ordered)
+comp_c6_repr_build_1000          vm   PASS      0.036s  1 scalar line(s) matched
+comp_c6_repr_build_1000          wam  PASS      0.364s  1 scalar line(s) matched
+comp_c7_answer_1000              vm   PASS      0.014s  1 collapsed list(s) matched (exact_multiset_unordered)
+comp_c7_answer_1000              wam  PASS      0.386s  1 collapsed list(s) matched (exact_multiset_unordered)
+comp_c8_import_metta             vm   PASS      0.010s  1 scalar line(s) matched
+comp_c8_import_metta             wam  PASS      0.351s  2 scalar line(s) matched
+comp_c8_py_minimal               vm   PASS      0.031s  1 scalar line(s) matched
+comp_c8_py_minimal               wam  PASS      0.405s  1 scalar line(s) matched
+comp_c8_py_torch_golden          vm   PASS      3.254s  1 golden line(s) matched
+comp_c8_py_torch_golden          wam  PASS      3.092s  1 golden line(s) matched
+comp_c8_prolog_tp_golden         vm   PASS      0.066s  1 golden line(s) matched
+comp_c8_prolog_tp_golden         wam  PASS      0.353s  1 golden line(s) matched
+comp_c8_prolog_append_100        vm   PASS      0.078s  1 scalar line(s) matched
+comp_c8_prolog_append_100        wam  PASS      0.360s  1 scalar line(s) matched
+DELIBERATELY_WRONG_TEST(vm): ok=False verdict=FAIL detail=line 0 expected [610], got ['987']
+DELIBERATELY_WRONG_TEST(wam): ok=False verdict=FAIL detail=line 0 expected [610], got ['987']
+DELIBERATELY WRONG ANSWER REJECTION VERIFIED ON REAL BINARY

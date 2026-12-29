@@ -1,0 +1,24 @@
+{
+  "image_hash": "c7014e9166ca856706f528a7bf70ceca3d0403677a57a7935eb92d24c61f6a4e",
+  "toolchain": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+  "cpu": "wam",
+  "input_hash": "12651dcd14873144107b5c7ea18bc5e67fc0c1edca336b5013180d54443df536",
+  "git_revisions": {
+    "app_rev": "f1207fcd5150d234ca38ba09b9928198e29b96cd",
+    "core_rev": "c56b673aceb85165961efd419ebedd1d0f150e53",
+    "scryer_rev": ""
+  },
+  "command": "/home/hi-z-k/Projects/mork-metta/target/release/mork-metta --wam /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/diagnostics/divisor-smoke/divisor.metta",
+  "stdout": "[true]\n",
+  "stderr": "",
+  "exit_status": 0,
+  "timed_out": false,
+  "wall_time_ms": 358,
+  "user_time_ms": 0,
+  "sys_time_ms": 0,
+  "peak_rss_kib": 0,
+  "outputs": [
+    "[true]"
+  ],
+  "failures": []
+}

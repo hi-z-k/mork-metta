@@ -1,0 +1,10 @@
+START=2026-12-17T17:13:32+03:00
+CMD=herdr-heavy env -u PYTHONHOME -u PYTHONPATH -u MORK_BACKEND LD_LIBRARY_PATH=/opt/miniconda3/lib python3 .scratch/wam-component-profiling/ground-fact-install-17/bench.py --out .scratch/wam-core-clean-verify-20261217/bench-d0d6184-vs-old-vm --vm-bin .scratch/wam-component-profiling/phase-instrumentation/target-plain-host/release/mork-metta --stackfix-bin .scratch/wam-component-profiling/ground-fact-install-17/bin/mork-metta-stackfix --direct-bin .scratch/wam-core-clean-verify-20261217/bin/mork-metta-head-d0d6184 --warmups 1 --measured-blocks 12 --timeout-s 120 --max-load1 2.0 --load-wait-s 900 --taskset-cpu 0 --cwd /home/hi-z-k/Projects/mork-metta
+facts_only_20000: stackfix=1.0986s direct=0.2645s vm=0.0435s | sf/direct=4.154x [3.980, 4.320] | vm/direct=0.165x [0.154, 0.177]
+join_none_20000: stackfix=2.1617s direct=1.3491s vm=0.1517s | sf/direct=1.602x [1.556, 1.630] | vm/direct=0.112x [0.109, 0.117]
+broad_match_20000: stackfix=1.2178s direct=0.3222s vm=0.0859s | sf/direct=3.780x [3.628, 3.884] | vm/direct=0.267x [0.257, 0.270]
+inc_rule_20000: stackfix=1.0987s direct=0.3551s vm=0.2383s | sf/direct=3.094x [2.986, 3.314] | vm/direct=0.671x [0.652, 0.708]
+mixed_control_5000: stackfix=0.6105s direct=0.2611s vm=0.0237s | sf/direct=2.338x [2.226, 2.468] | vm/direct=SKIP(non-equiv)
+Wrote artifacts to .scratch/wam-core-clean-verify-20261217/bench-d0d6184-vs-old-vm
+EXIT=0
+END=2026-12-17T17:34:46+03:00

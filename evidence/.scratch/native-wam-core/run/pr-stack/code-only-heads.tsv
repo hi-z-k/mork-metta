@@ -1,0 +1,6 @@
+1	feat/wam-mork-backend	e0f7216d6987533c797be7ab8e274bf706a9c75b	cf24333125cf8528b7233e52b5da72117b46f935	/tmp/mork-wam-pr-stack.TGsLpH
+2	feat/wam-prolog-bridge	ff0e51b888dd6490090f022c3c02dd52e77dd359	8a88b333bc3ea682a4ddfb974ef5b6ebda07ce62	/tmp/mork-wam-02-prolog-bridge.GrBV38
+3	feat/wam-python-bridge	93e37dba5eb865e61e9cd85ecc57745c176ae1cf	11acbf33d60e3dc82b241df7e56a94d07b5f004a	/tmp/mork-wam-03-python-bridge.aExn6i
+4	feat/wam-query-execution	fc339bebe45979861b2a1065cc5aa264d006fbbb	1b3e376fe01f3cd5068eaf13dfa52596619eab64	/tmp/mork-wam-04-query-execution.Ji65YK
+5	feat/wam-startup-and-loading	8fc07675b681947fda268259a700de0c6c2eed44	a3320d9c2fe3a0bec85fd2807ca16f2a52f84566	/tmp/mork-wam-05-startup-and-loading.zGUcR2
+6	feat/wam-golden-regressions	25461abef603e9adf35cc942266229d4014a00f7	c8e176aed5d4b3e8789e545243bd44784f3ad59b	/tmp/mork-wam-06-golden.vROk8h

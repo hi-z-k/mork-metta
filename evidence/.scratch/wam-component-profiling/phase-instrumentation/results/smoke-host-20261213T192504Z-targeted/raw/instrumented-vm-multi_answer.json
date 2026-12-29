@@ -1,0 +1,73 @@
+{
+  "kind": "instrumented",
+  "backend": "vm",
+  "probe": "multi_answer",
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    ".scratch/wam-component-profiling/phase-instrumentation/target-instrumented-host/release/mork-metta",
+    ".scratch/wam-component-profiling/phase-instrumentation/inputs/multi_answer.metta"
+  ],
+  "exit_code": 0,
+  "stdout": "red\n",
+  "stderr_raw": "{\"schema\":\"wam.phase_sample.v1\",\"kind\":\"phase_sample\",\"run_id\":\"targeted-20261213T192504Z\",\"git_rev\":\"eec065fe5f473517fd6dd8c9466b2ebdcd11fac1\",\"backend\":\"vm\",\"binary\":\"instrumented\",\"probe\":\"multi_answer\",\"input_sha256\":\"dce8d8d015660763c0348205edf6adec0fb5eeea90bebf215ed40291c27ac22b\",\"exit_code\":0,\"timed_out\":false,\"partial\":false,\"phase_profile_present\":true,\"stdout_sha256\":null,\"stderr_sha256\":null,\"phases\":{\"Startup\":{\"ns\":1461802,\"calls\":1,\"segments\":1},\"SourceRead\":{\"ns\":95778,\"calls\":2,\"segments\":2},\"Parse\":{\"ns\":466417,\"calls\":5,\"segments\":5},\"LoadCompileInstall\":{\"ns\":55624,\"calls\":3,\"segments\":3},\"QueryLowerCompile\":{\"ns\":0,\"calls\":0,\"segments\":0},\"Execute\":{\"ns\":112817,\"calls\":1,\"segments\":1},\"Format\":{\"ns\":782,\"calls\":1,\"segments\":1}}}\n",
+  "stdout_sha256": "6ace33171ce0acb6891e3cc311d75a97aa429d77c05cba600d49ed9652ed49de",
+  "stderr_sha256": "0da5e017a34ea4a69c14f87cbd47ed240ebc2b37f8c88aa33947e3c2bbc3d60f",
+  "wall_ns": 11312662,
+  "phase": {
+    "schema": "wam.phase_sample.v1",
+    "kind": "phase_sample",
+    "run_id": "targeted-20261213T192504Z",
+    "git_rev": "eec065fe5f473517fd6dd8c9466b2ebdcd11fac1",
+    "backend": "vm",
+    "binary": "instrumented",
+    "probe": "multi_answer",
+    "input_sha256": "dce8d8d015660763c0348205edf6adec0fb5eeea90bebf215ed40291c27ac22b",
+    "exit_code": 0,
+    "timed_out": false,
+    "partial": false,
+    "phase_profile_present": true,
+    "stdout_sha256": null,
+    "stderr_sha256": null,
+    "phases": {
+      "Startup": {
+        "ns": 1461802,
+        "calls": 1,
+        "segments": 1
+      },
+      "SourceRead": {
+        "ns": 95778,
+        "calls": 2,
+        "segments": 2
+      },
+      "Parse": {
+        "ns": 466417,
+        "calls": 5,
+        "segments": 5
+      },
+      "LoadCompileInstall": {
+        "ns": 55624,
+        "calls": 3,
+        "segments": 3
+      },
+      "QueryLowerCompile": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "Execute": {
+        "ns": 112817,
+        "calls": 1,
+        "segments": 1
+      },
+      "Format": {
+        "ns": 782,
+        "calls": 1,
+        "segments": 1
+      }
+    }
+  },
+  "stderr_other": [],
+  "note": "successful multi-answer (WAM multi-result; VM returns first result on this rev)"
+}

@@ -1,0 +1,23 @@
+case	backend	stdout	stderr	exit_status	elapsed_sec	max_rss_kb	verdict
+matespace_small	vm			124	10.0796	455352	TIMEOUT
+matespace_small	wam	[false]\n		0	0.3671	57660	FAIL
+python	vm		Error: py-call: python-bridge feature not enabled. Rebuild with --features python-bridge (in '/home/hi-z-k/Projects/mork-metta-wam-integration/examples/python.metta' near line 9)\n	1	0.0104	860	CRASH
+python	wam	[false]\n		0	0.3454	30304	FAIL
+torch	vm		Error: py-call: python-bridge feature not enabled. Rebuild with --features python-bridge (in '/home/hi-z-k/Projects/mork-metta-wam-integration/examples/torch.metta' near line 20)\n	1	0.0103	892	CRASH
+torch	wam	[false]\n		0	0.4701	30296	FAIL
+holbenchmark	vm			124	10.3142	1671736	TIMEOUT
+holbenchmark	wam			124	10.0443	328772	TIMEOUT
+hyperpose_primes	vm		is ((hyperpose (3 1 2))), should (1 2 3). ❌ \n	124	10.0493	368872	TIMEOUT
+hyperpose_primes	wam			124	10.0125	30352	TIMEOUT
+matespace	vm			124	10.0545	386168	TIMEOUT
+matespace	wam			124	10.0322	233884	TIMEOUT
+matespace2	vm			124	10.0788	406052	TIMEOUT
+matespace2	wam			124	10.0209	152928	TIMEOUT
+matespacefast	vm			124	10.1123	448160	TIMEOUT
+matespacefast	wam			124	10.0227	178256	TIMEOUT
+peano	vm	true\n	is 301, should 301. ✅ \n	0	8.2108	55248	PASS
+peano	wam			124	10.0362	229776	TIMEOUT
+permutations	vm	true\n	is 362880, should 362880. ✅ \n	0	7.2091	1095268	PASS
+permutations	wam			124	10.0186	129752	TIMEOUT
+scale	vm			124	10.0231	115112	TIMEOUT
+scale	wam			124	10.0373	326696	TIMEOUT

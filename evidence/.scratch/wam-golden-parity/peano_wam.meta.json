@@ -1,0 +1,8 @@
+{
+  "case": "peano",
+  "backend": "wam",
+  "exit_status": 124,
+  "elapsed_sec": 10.0362,
+  "max_rss_kb": 229776,
+  "verdict": "TIMEOUT"
+}

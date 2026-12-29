@@ -1,0 +1,1 @@
+Error: +: expected number, got foo (in '/verif/repros/01_non_numeric_and_unbound.metta' near line 3)

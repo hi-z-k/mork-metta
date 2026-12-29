@@ -1,0 +1,24 @@
+    Updating crates.io index
+    Updating git repository `https://github.com/iCog-Labs-Dev/MORK`
+    Updating git repository `https://github.com/DagmawiKK/PathMap`
+error: failed to get `pathmap` as a dependency of package `mork-metta v0.1.0 (/project/.scratch/wam-component-profiling/phase-instrumentation/src-eec065f-instrumented)`
+
+Caused by:
+  failed to load source for dependency `pathmap`
+
+Caused by:
+  unable to update https://github.com/DagmawiKK/PathMap#4f16b177
+
+Caused by:
+  failed to clone into: /root/.cargo/git/db/pathmap-53a117be370f714c
+
+Caused by:
+  revision 4f16b177d0c467983bf0df4f0b115d8d31ffbf66 not found
+
+Caused by:
+  network failure seems to have happened
+  if a proxy or similar is necessary `net.git-fetch-with-cli` may help here
+  https://doc.rust-lang.org/cargo/reference/config.html#netgit-fetch-with-cli
+
+Caused by:
+  SSL error: unknown error; class=Ssl (16)

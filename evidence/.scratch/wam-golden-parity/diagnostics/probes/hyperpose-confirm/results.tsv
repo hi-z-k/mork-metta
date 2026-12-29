@@ -1,0 +1,11 @@
+case	backend	exit	seconds	peak_rss_kib	check	stdout	sha256
+hyperpose-variable	vm	0	0.014	21540	PASS	true	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+hyperpose-variable	wam	0	0.356	24556	PASS	true	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+hyperpose-reduced-all	vm	0	0.011	21192	PASS	true	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+hyperpose-reduced-all	wam	0	0.346	24452	PASS	true	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+hyperpose-reduced-once	vm	124	10.060	370988	TIMEOUT		31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+hyperpose-reduced-once	wam	0	0.390	30964	PASS	true	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+hyperpose-expensive-control	vm	124	10.044	340260	TIMEOUT		31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+hyperpose-expensive-control	wam	124	10.025	203168	TIMEOUT		31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+hyperpose-cheap-control	vm	0	0.012	37640	PASS	true	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808
+hyperpose-cheap-control	wam	0	0.343	28924	PASS	true	31d77d86a0787c76cd48c72624aea29cb168c43451dad787e21b70694ffb2808

@@ -1,0 +1,5 @@
+case	backend	exit	seconds	peak_rss_kib	check	stdout	sha256
+peano-50	wam	0	0.655	31232	PASS	true	119f5dc1954e64d9ec7d8acbc83dc5268e49a9156c654dbe2d92597e94b8d122
+peano-100	wam	0	1.979	42220	PASS	true	119f5dc1954e64d9ec7d8acbc83dc5268e49a9156c654dbe2d92597e94b8d122
+peano-125	wam	0	2.993	55460	PASS	true	119f5dc1954e64d9ec7d8acbc83dc5268e49a9156c654dbe2d92597e94b8d122
+peano-150	wam	0	4.714	74572	PASS	true	119f5dc1954e64d9ec7d8acbc83dc5268e49a9156c654dbe2d92597e94b8d122

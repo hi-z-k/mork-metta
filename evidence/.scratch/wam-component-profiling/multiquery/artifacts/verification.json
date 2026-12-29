@@ -1,0 +1,323 @@
+[
+  {
+    "probe": "01_superpose_dup.metta",
+    "role": "historical_wam",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "[(1 2 2 3)]"
+    ],
+    "actual_lines": [
+      "[(1 2 2 3)]"
+    ],
+    "wall_s": 0.346212665,
+    "semantic": "collapse(superpose(1 2 2 3)) => ordered list preserving duplicates [1,2,2,3]",
+    "equivalent_across_roles": true
+  },
+  {
+    "probe": "01_superpose_dup.metta",
+    "role": "current_wam",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "[(1 2 2 3)]"
+    ],
+    "actual_lines": [
+      "[(1 2 2 3)]"
+    ],
+    "wall_s": 0.370720765,
+    "semantic": "collapse(superpose(1 2 2 3)) => ordered list preserving duplicates [1,2,2,3]",
+    "equivalent_across_roles": true
+  },
+  {
+    "probe": "01_superpose_dup.metta",
+    "role": "vm",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "(1 2 2 3)"
+    ],
+    "actual_lines": [
+      "(1 2 2 3)"
+    ],
+    "wall_s": 0.009430223,
+    "semantic": "collapse(superpose(1 2 2 3)) => ordered list preserving duplicates [1,2,2,3]",
+    "equivalent_across_roles": true
+  },
+  {
+    "probe": "02_collapse_match.metta",
+    "role": "historical_wam",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "[(a b b c)]"
+    ],
+    "actual_lines": [
+      "[(a b b c)]"
+    ],
+    "wall_s": 0.357362053,
+    "semantic": "collapse(match &self (= (p) $x) $x) where p has a,b,b,c (duplicate b)",
+    "equivalent_across_roles": false
+  },
+  {
+    "probe": "02_collapse_match.metta",
+    "role": "current_wam",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "[(a b c)]"
+    ],
+    "actual_lines": [
+      "[(a b c)]"
+    ],
+    "wall_s": 0.440161671,
+    "semantic": "collapse(match &self (= (p) $x) $x) where p has a,b,b,c (duplicate b)",
+    "equivalent_across_roles": false
+  },
+  {
+    "probe": "02_collapse_match.metta",
+    "role": "vm",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "(a c b)"
+    ],
+    "actual_lines": [
+      "(a c b)"
+    ],
+    "wall_s": 0.009348007,
+    "semantic": "collapse(match &self (= (p) $x) $x) where p has a,b,b,c (duplicate b)",
+    "equivalent_across_roles": false
+  },
+  {
+    "probe": "03_match_multi.metta",
+    "role": "historical_wam",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "[a, b, b, c]"
+    ],
+    "actual_lines": [
+      "[a, b, b, c]"
+    ],
+    "wall_s": 0.361999896,
+    "semantic": "bare match multi-answer (no collapse) where p has a,b,b,c",
+    "equivalent_across_roles": false
+  },
+  {
+    "probe": "03_match_multi.metta",
+    "role": "current_wam",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "[a, b, c]"
+    ],
+    "actual_lines": [
+      "[a, b, c]"
+    ],
+    "wall_s": 0.383782475,
+    "semantic": "bare match multi-answer (no collapse) where p has a,b,b,c",
+    "equivalent_across_roles": false
+  },
+  {
+    "probe": "03_match_multi.metta",
+    "role": "vm",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "a"
+    ],
+    "actual_lines": [
+      "a"
+    ],
+    "wall_s": 0.009050294,
+    "semantic": "bare match multi-answer (no collapse) where p has a,b,b,c",
+    "equivalent_across_roles": false
+  },
+  {
+    "probe": "04_superpose_order.metta",
+    "role": "historical_wam",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "[(z a z m a)]"
+    ],
+    "actual_lines": [
+      "[(z a z m a)]"
+    ],
+    "wall_s": 0.346992084,
+    "semantic": "collapse(superpose(z a z m a)) => ordered duplicates preserved",
+    "equivalent_across_roles": true
+  },
+  {
+    "probe": "04_superpose_order.metta",
+    "role": "current_wam",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "[(z a z m a)]"
+    ],
+    "actual_lines": [
+      "[(z a z m a)]"
+    ],
+    "wall_s": 0.455359853,
+    "semantic": "collapse(superpose(z a z m a)) => ordered duplicates preserved",
+    "equivalent_across_roles": true
+  },
+  {
+    "probe": "04_superpose_order.metta",
+    "role": "vm",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "(z a z m a)"
+    ],
+    "actual_lines": [
+      "(z a z m a)"
+    ],
+    "wall_s": 0.00979257,
+    "semantic": "collapse(superpose(z a z m a)) => ordered duplicates preserved",
+    "equivalent_across_roles": true
+  },
+  {
+    "probe": "05_empty.metta",
+    "role": "historical_wam",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "[()]"
+    ],
+    "actual_lines": [
+      "[()]"
+    ],
+    "wall_s": 0.388907251,
+    "semantic": "collapse(superpose()) => single collapsed empty result",
+    "equivalent_across_roles": true
+  },
+  {
+    "probe": "05_empty.metta",
+    "role": "current_wam",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "[()]"
+    ],
+    "actual_lines": [
+      "[()]"
+    ],
+    "wall_s": 0.403374538,
+    "semantic": "collapse(superpose()) => single collapsed empty result",
+    "equivalent_across_roles": true
+  },
+  {
+    "probe": "05_empty.metta",
+    "role": "vm",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "()"
+    ],
+    "actual_lines": [
+      "()"
+    ],
+    "wall_s": 0.007548468,
+    "semantic": "collapse(superpose()) => single collapsed empty result",
+    "equivalent_across_roles": true
+  },
+  {
+    "probe": "06_nested.metta",
+    "role": "historical_wam",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "[((r a) (r b))]"
+    ],
+    "actual_lines": [
+      "[((r a) (r b))]"
+    ],
+    "wall_s": 0.334947193,
+    "semantic": "collapse(match) with nested values",
+    "equivalent_across_roles": true
+  },
+  {
+    "probe": "06_nested.metta",
+    "role": "current_wam",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "[((r a) (r b))]"
+    ],
+    "actual_lines": [
+      "[((r a) (r b))]"
+    ],
+    "wall_s": 0.504088271,
+    "semantic": "collapse(match) with nested values",
+    "equivalent_across_roles": true
+  },
+  {
+    "probe": "06_nested.metta",
+    "role": "vm",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "((r a) (r b))"
+    ],
+    "actual_lines": [
+      "((r a) (r b))"
+    ],
+    "wall_s": 0.010163415,
+    "semantic": "collapse(match) with nested values",
+    "equivalent_across_roles": true
+  },
+  {
+    "probe": "07_two_queries.metta",
+    "role": "historical_wam",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "[(x y)]",
+      "[(z)]"
+    ],
+    "actual_lines": [
+      "[(x y)]",
+      "[(z)]"
+    ],
+    "wall_s": 0.528948194,
+    "semantic": "two collapse queries in one file; ordering/answers per query",
+    "equivalent_across_roles": true
+  },
+  {
+    "probe": "07_two_queries.metta",
+    "role": "current_wam",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "[(x y)]",
+      "[(z)]"
+    ],
+    "actual_lines": [
+      "[(x y)]",
+      "[(z)]"
+    ],
+    "wall_s": 0.374112165,
+    "semantic": "two collapse queries in one file; ordering/answers per query",
+    "equivalent_across_roles": true
+  },
+  {
+    "probe": "07_two_queries.metta",
+    "role": "vm",
+    "ok": true,
+    "exit": 0,
+    "expected_lines": [
+      "(x y)",
+      "(z)"
+    ],
+    "actual_lines": [
+      "(x y)",
+      "(z)"
+    ],
+    "wall_s": 0.008116143,
+    "semantic": "two collapse queries in one file; ordering/answers per query",
+    "equivalent_across_roles": true
+  }
+]

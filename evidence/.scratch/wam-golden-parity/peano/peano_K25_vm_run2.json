@@ -1,0 +1,16 @@
+{
+  "input_file": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-golden-parity/peano/peano_K25.metta",
+  "backend": "vm",
+  "stdout": "true\n",
+  "stderr": "is 26, should 26. \u2705 \n",
+  "exit_status": 0,
+  "elapsed_sec": 0.0202,
+  "max_rss_kb": 10656,
+  "expected": "None",
+  "observed": "true",
+  "status": "PASS",
+  "k": 25,
+  "expected_output": "26",
+  "run": 2,
+  "expected_vs_observed": "MATCH"
+}

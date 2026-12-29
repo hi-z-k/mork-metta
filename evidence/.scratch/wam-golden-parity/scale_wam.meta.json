@@ -1,0 +1,8 @@
+{
+  "case": "scale",
+  "backend": "wam",
+  "exit_status": 124,
+  "elapsed_sec": 10.0373,
+  "max_rss_kb": 326696,
+  "verdict": "TIMEOUT"
+}

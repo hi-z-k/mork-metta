@@ -1,0 +1,22 @@
+{
+  "kind": "plain",
+  "backend": "wam",
+  "probe": "multi_answer",
+  "argv": [
+    "taskset",
+    "-c",
+    "0",
+    ".scratch/wam-component-profiling/phase-instrumentation/target-plain-host/release/mork-metta",
+    "--wam",
+    ".scratch/wam-component-profiling/phase-instrumentation/inputs/multi_answer.metta"
+  ],
+  "exit_code": 0,
+  "stdout": "[red, blue, green]\n",
+  "stderr_raw": "",
+  "stdout_sha256": "a4b24f61151ebe64001c9c56fa14e56353bb47877c56165985613de88d7dedef",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "wall_ns": 448002690,
+  "phase": null,
+  "stderr_other": [],
+  "note": "successful multi-answer (WAM multi-result; VM returns first result on this rev)"
+}

@@ -1,0 +1,7 @@
+(= (put-fact) (add-atom &self (side-effect 1)))
+(= (wrap-put) (Pair (add-atom &self (side-effect 2)) ok))
+!(succeedsPredicate (quote (put-fact 1)))
+!(succeedsPredicate (quote (wrap-put (Pair 1 ok))))
+!(collapse (match &self (side-effect $x) $x))
+!(succeedsPredicate (quote (put-fact ())))
+!(collapse (match &self (side-effect $x) $x))

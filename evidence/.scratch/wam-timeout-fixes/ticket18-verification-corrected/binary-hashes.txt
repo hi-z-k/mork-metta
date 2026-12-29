@@ -1,0 +1,2 @@
+a0738dadbf5eb77b00b9fa4a018367087b7f5711b39c13757d377959ce15d775  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification-corrected/bin/baseline-mork-metta
+594d4c3121c83feeea7626a4f6043ada6f3d6f798c6918955606c494509d31b1  /home/hi-z-k/Projects/mork-metta/.scratch/wam-timeout-fixes/ticket18-verification-corrected/bin/candidate-mork-metta

@@ -1,0 +1,5 @@
+!(bind! &other (new-space))
+!(bind! &self &other)
+!(add-atom &self (fact 42))
+!(collapse (match &other (fact $x) $x))
+!(collapse (match &self (fact $x) $x))

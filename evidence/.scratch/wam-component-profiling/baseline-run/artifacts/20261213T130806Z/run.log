@@ -1,0 +1,292 @@
+screen fib_15 historical PASS 0.357s
+screen fib_15 current_wam PASS 0.376s
+screen fib_15 vm PASS 0.012s
+screen fib_25 historical PASS 0.579s
+screen fib_25 current_wam PASS 0.595s
+screen fib_25 vm PASS 0.012s
+screen foldallmatch_100_broad historical PASS 0.330s
+screen foldallmatch_100_broad current_wam PASS 0.379s
+screen foldallmatch_100_broad vm PASS 0.012s
+screen foldallmatch_1000_selective historical PASS 0.379s
+screen foldallmatch_1000_selective current_wam PASS 0.404s
+screen foldallmatch_1000_selective vm PASS 0.014s
+screen foldallspacecount_1000_broad historical PASS 0.365s
+screen foldallspacecount_1000_broad current_wam PASS 0.414s
+screen foldallspacecount_1000_broad vm PASS 0.029s
+screen peano_20 historical PASS 0.344s
+screen peano_20 current_wam PASS 0.456s
+screen peano_20 vm PASS 0.027s
+screen permutations_4 historical PASS 0.377s
+screen permutations_4 current_wam PASS 0.375s
+screen permutations_4 vm PASS 0.014s
+screen comp_c1_parse_2000_facts historical PASS 0.385s
+screen comp_c1_parse_2000_facts current_wam PASS 0.429s
+screen comp_c1_parse_2000_facts vm PASS 0.014s
+screen comp_c2_compile_50_a4 historical PASS 0.346s
+screen comp_c2_compile_50_a4 current_wam PASS 0.403s
+screen comp_c2_compile_50_a4 vm PASS 0.012s
+screen comp_c3_direct_loop_5000 historical PASS 0.361s
+screen comp_c3_direct_loop_5000 current_wam PASS 0.376s
+screen comp_c3_direct_loop_5000 vm PASS 0.054s
+screen comp_c5_space_mutate_1000 historical PASS 0.719s
+screen comp_c5_space_mutate_1000 current_wam PASS 0.425s
+screen comp_c5_space_mutate_1000 vm PASS 0.027s
+screen comp_c6_repr_build_1000 historical PASS 0.346s
+screen comp_c6_repr_build_1000 current_wam PASS 0.373s
+screen comp_c6_repr_build_1000 vm PASS 0.031s
+warmup fib_15 historical PASS 0.324s
+warmup fib_15 current_wam PASS 0.355s
+warmup fib_15 vm PASS 0.012s
+measure fib_15 rep=1 historical PASS 0.328s load1=1.37
+measure fib_15 rep=1 current_wam PASS 0.358s load1=1.37
+measure fib_15 rep=1 vm PASS 0.012s load1=1.37
+measure fib_15 rep=2 historical PASS 0.345s load1=1.37
+measure fib_15 rep=2 vm PASS 0.010s load1=1.37
+measure fib_15 rep=2 current_wam PASS 0.365s load1=1.37
+measure fib_15 rep=3 current_wam PASS 0.367s load1=1.37
+measure fib_15 rep=3 historical PASS 0.344s load1=1.37
+measure fib_15 rep=3 vm PASS 0.012s load1=1.37
+measure fib_15 rep=4 current_wam PASS 0.369s load1=1.37
+measure fib_15 rep=4 vm PASS 0.012s load1=1.37
+measure fib_15 rep=4 historical PASS 0.324s load1=1.37
+measure fib_15 rep=5 vm PASS 0.012s load1=1.37
+measure fib_15 rep=5 historical PASS 0.354s load1=1.37
+measure fib_15 rep=5 current_wam PASS 0.361s load1=1.37
+measure fib_15 rep=6 vm PASS 0.012s load1=1.37
+measure fib_15 rep=6 current_wam PASS 0.370s load1=1.37
+measure fib_15 rep=6 historical PASS 0.333s load1=1.37
+warmup fib_25 historical PASS 0.474s
+warmup fib_25 current_wam PASS 0.647s
+warmup fib_25 vm PASS 0.012s
+measure fib_25 rep=1 historical PASS 0.466s load1=1.34
+measure fib_25 rep=1 current_wam PASS 0.600s load1=1.34
+measure fib_25 rep=1 vm PASS 0.012s load1=1.34
+measure fib_25 rep=2 historical PASS 0.456s load1=1.34
+measure fib_25 rep=2 vm PASS 0.012s load1=1.34
+measure fib_25 rep=2 current_wam PASS 0.617s load1=1.34
+measure fib_25 rep=3 current_wam PASS 0.613s load1=1.34
+measure fib_25 rep=3 historical PASS 0.456s load1=1.34
+measure fib_25 rep=3 vm PASS 0.012s load1=1.34
+measure fib_25 rep=4 current_wam PASS 0.613s load1=1.34
+measure fib_25 rep=4 vm PASS 0.012s load1=1.31
+measure fib_25 rep=4 historical PASS 0.475s load1=1.31
+measure fib_25 rep=5 vm PASS 0.012s load1=1.31
+measure fib_25 rep=5 historical PASS 0.509s load1=1.31
+measure fib_25 rep=5 current_wam PASS 0.592s load1=1.31
+measure fib_25 rep=6 vm PASS 0.012s load1=1.31
+measure fib_25 rep=6 current_wam PASS 0.595s load1=1.31
+measure fib_25 rep=6 historical PASS 0.463s load1=1.31
+warmup foldallmatch_100_broad historical PASS 0.362s
+warmup foldallmatch_100_broad current_wam PASS 0.379s
+warmup foldallmatch_100_broad vm PASS 0.012s
+measure foldallmatch_100_broad rep=1 historical PASS 0.354s load1=1.31
+measure foldallmatch_100_broad rep=1 current_wam PASS 0.445s load1=1.31
+measure foldallmatch_100_broad rep=1 vm PASS 0.014s load1=1.31
+measure foldallmatch_100_broad rep=2 historical PASS 0.328s load1=1.31
+measure foldallmatch_100_broad rep=2 vm PASS 0.012s load1=1.31
+measure foldallmatch_100_broad rep=2 current_wam PASS 0.366s load1=1.31
+measure foldallmatch_100_broad rep=3 current_wam PASS 0.363s load1=1.29
+measure foldallmatch_100_broad rep=3 historical PASS 0.330s load1=1.29
+measure foldallmatch_100_broad rep=3 vm PASS 0.015s load1=1.29
+measure foldallmatch_100_broad rep=4 current_wam PASS 0.360s load1=1.29
+measure foldallmatch_100_broad rep=4 vm PASS 0.012s load1=1.29
+measure foldallmatch_100_broad rep=4 historical PASS 0.328s load1=1.29
+measure foldallmatch_100_broad rep=5 vm PASS 0.012s load1=1.29
+measure foldallmatch_100_broad rep=5 historical PASS 0.330s load1=1.29
+measure foldallmatch_100_broad rep=5 current_wam PASS 0.366s load1=1.29
+measure foldallmatch_100_broad rep=6 vm PASS 0.012s load1=1.29
+measure foldallmatch_100_broad rep=6 current_wam PASS 0.404s load1=1.29
+measure foldallmatch_100_broad rep=6 historical PASS 0.343s load1=1.29
+warmup foldallmatch_1000_selective historical PASS 0.367s
+warmup foldallmatch_1000_selective current_wam PASS 0.412s
+warmup foldallmatch_1000_selective vm PASS 0.015s
+measure foldallmatch_1000_selective rep=1 historical PASS 0.495s load1=1.29
+measure foldallmatch_1000_selective rep=1 current_wam PASS 0.397s load1=1.29
+measure foldallmatch_1000_selective rep=1 vm PASS 0.015s load1=1.29
+measure foldallmatch_1000_selective rep=2 historical PASS 0.356s load1=1.29
+measure foldallmatch_1000_selective rep=2 vm PASS 0.014s load1=1.26
+measure foldallmatch_1000_selective rep=2 current_wam PASS 0.375s load1=1.26
+measure foldallmatch_1000_selective rep=3 current_wam PASS 0.417s load1=1.26
+measure foldallmatch_1000_selective rep=3 historical PASS 0.408s load1=1.26
+measure foldallmatch_1000_selective rep=3 vm PASS 0.014s load1=1.26
+measure foldallmatch_1000_selective rep=4 current_wam PASS 0.414s load1=1.26
+measure foldallmatch_1000_selective rep=4 vm PASS 0.014s load1=1.26
+measure foldallmatch_1000_selective rep=4 historical PASS 0.376s load1=1.26
+measure foldallmatch_1000_selective rep=5 vm PASS 0.014s load1=1.26
+measure foldallmatch_1000_selective rep=5 historical PASS 0.368s load1=1.26
+measure foldallmatch_1000_selective rep=5 current_wam PASS 0.387s load1=1.26
+measure foldallmatch_1000_selective rep=6 vm PASS 0.014s load1=1.26
+measure foldallmatch_1000_selective rep=6 current_wam PASS 0.418s load1=1.26
+measure foldallmatch_1000_selective rep=6 historical PASS 0.381s load1=1.26
+warmup foldallspacecount_1000_broad historical PASS 0.370s
+warmup foldallspacecount_1000_broad current_wam PASS 0.431s
+warmup foldallspacecount_1000_broad vm PASS 0.029s
+measure foldallspacecount_1000_broad rep=1 historical PASS 0.438s load1=1.26
+measure foldallspacecount_1000_broad rep=1 current_wam PASS 0.481s load1=1.40
+measure foldallspacecount_1000_broad rep=1 vm PASS 0.029s load1=1.40
+measure foldallspacecount_1000_broad rep=2 historical PASS 0.406s load1=1.40
+measure foldallspacecount_1000_broad rep=2 vm PASS 0.031s load1=1.40
+measure foldallspacecount_1000_broad rep=2 current_wam PASS 0.424s load1=1.40
+measure foldallspacecount_1000_broad rep=3 current_wam PASS 0.433s load1=1.40
+measure foldallspacecount_1000_broad rep=3 historical PASS 0.379s load1=1.40
+measure foldallspacecount_1000_broad rep=3 vm PASS 0.029s load1=1.40
+measure foldallspacecount_1000_broad rep=4 current_wam PASS 0.420s load1=1.40
+measure foldallspacecount_1000_broad rep=4 vm PASS 0.029s load1=1.40
+measure foldallspacecount_1000_broad rep=4 historical PASS 0.405s load1=1.40
+measure foldallspacecount_1000_broad rep=5 vm PASS 0.036s load1=1.40
+measure foldallspacecount_1000_broad rep=5 historical PASS 0.385s load1=1.40
+measure foldallspacecount_1000_broad rep=5 current_wam PASS 0.410s load1=1.40
+measure foldallspacecount_1000_broad rep=6 vm PASS 0.029s load1=1.40
+measure foldallspacecount_1000_broad rep=6 current_wam PASS 0.417s load1=1.40
+measure foldallspacecount_1000_broad rep=6 historical PASS 0.380s load1=1.40
+warmup peano_20 historical PASS 0.355s
+warmup peano_20 current_wam PASS 0.391s
+warmup peano_20 vm PASS 0.018s
+measure peano_20 rep=1 historical PASS 0.349s load1=1.37
+measure peano_20 rep=1 current_wam PASS 0.400s load1=1.37
+measure peano_20 rep=1 vm PASS 0.018s load1=1.37
+measure peano_20 rep=2 historical PASS 0.348s load1=1.37
+measure peano_20 rep=2 vm PASS 0.019s load1=1.37
+measure peano_20 rep=2 current_wam PASS 0.400s load1=1.37
+measure peano_20 rep=3 current_wam PASS 0.393s load1=1.37
+measure peano_20 rep=3 historical PASS 0.351s load1=1.37
+measure peano_20 rep=3 vm PASS 0.018s load1=1.37
+measure peano_20 rep=4 current_wam PASS 0.405s load1=1.37
+measure peano_20 rep=4 vm PASS 0.018s load1=1.37
+measure peano_20 rep=4 historical PASS 0.362s load1=1.37
+measure peano_20 rep=5 vm PASS 0.024s load1=1.37
+measure peano_20 rep=5 historical PASS 0.356s load1=1.37
+measure peano_20 rep=5 current_wam PASS 0.402s load1=1.37
+measure peano_20 rep=6 vm PASS 0.025s load1=1.37
+measure peano_20 rep=6 current_wam PASS 0.393s load1=1.37
+measure peano_20 rep=6 historical PASS 0.343s load1=1.34
+warmup permutations_4 historical PASS 0.345s
+warmup permutations_4 current_wam PASS 0.416s
+warmup permutations_4 vm PASS 0.015s
+measure permutations_4 rep=1 historical PASS 0.334s load1=1.34
+measure permutations_4 rep=1 current_wam PASS 0.370s load1=1.34
+measure permutations_4 rep=1 vm PASS 0.014s load1=1.34
+measure permutations_4 rep=2 historical PASS 0.341s load1=1.34
+measure permutations_4 rep=2 vm PASS 0.015s load1=1.34
+measure permutations_4 rep=2 current_wam PASS 0.371s load1=1.34
+measure permutations_4 rep=3 current_wam PASS 0.368s load1=1.34
+measure permutations_4 rep=3 historical PASS 0.366s load1=1.34
+measure permutations_4 rep=3 vm PASS 0.017s load1=1.34
+measure permutations_4 rep=4 current_wam PASS 0.488s load1=1.34
+measure permutations_4 rep=4 vm PASS 0.016s load1=1.34
+measure permutations_4 rep=4 historical PASS 0.349s load1=1.34
+measure permutations_4 rep=5 vm PASS 0.014s load1=1.34
+measure permutations_4 rep=5 historical PASS 0.389s load1=1.34
+measure permutations_4 rep=5 current_wam PASS 0.391s load1=1.34
+measure permutations_4 rep=6 vm PASS 0.015s load1=1.31
+measure permutations_4 rep=6 current_wam PASS 0.383s load1=1.31
+measure permutations_4 rep=6 historical PASS 0.412s load1=1.31
+warmup comp_c1_parse_2000_facts historical PASS 0.393s
+warmup comp_c1_parse_2000_facts current_wam PASS 0.406s
+warmup comp_c1_parse_2000_facts vm PASS 0.014s
+measure comp_c1_parse_2000_facts rep=1 historical PASS 0.369s load1=1.31
+measure comp_c1_parse_2000_facts rep=1 current_wam PASS 0.429s load1=1.31
+measure comp_c1_parse_2000_facts rep=1 vm PASS 0.014s load1=1.31
+measure comp_c1_parse_2000_facts rep=2 historical PASS 0.402s load1=1.31
+measure comp_c1_parse_2000_facts rep=2 vm PASS 0.017s load1=1.31
+measure comp_c1_parse_2000_facts rep=2 current_wam PASS 0.443s load1=1.31
+measure comp_c1_parse_2000_facts rep=3 current_wam PASS 0.420s load1=1.31
+measure comp_c1_parse_2000_facts rep=3 historical PASS 0.379s load1=1.31
+measure comp_c1_parse_2000_facts rep=3 vm PASS 0.015s load1=1.31
+measure comp_c1_parse_2000_facts rep=4 current_wam PASS 0.450s load1=1.31
+measure comp_c1_parse_2000_facts rep=4 vm PASS 0.014s load1=1.31
+measure comp_c1_parse_2000_facts rep=4 historical PASS 0.401s load1=1.31
+measure comp_c1_parse_2000_facts rep=5 vm PASS 0.017s load1=1.29
+measure comp_c1_parse_2000_facts rep=5 historical PASS 0.442s load1=1.29
+measure comp_c1_parse_2000_facts rep=5 current_wam PASS 0.431s load1=1.29
+measure comp_c1_parse_2000_facts rep=6 vm PASS 0.014s load1=1.29
+measure comp_c1_parse_2000_facts rep=6 current_wam PASS 0.423s load1=1.29
+measure comp_c1_parse_2000_facts rep=6 historical PASS 0.379s load1=1.29
+warmup comp_c2_compile_50_a4 historical PASS 0.333s
+warmup comp_c2_compile_50_a4 current_wam PASS 0.400s
+warmup comp_c2_compile_50_a4 vm PASS 0.012s
+measure comp_c2_compile_50_a4 rep=1 historical PASS 0.357s load1=1.29
+measure comp_c2_compile_50_a4 rep=1 current_wam PASS 0.361s load1=1.29
+measure comp_c2_compile_50_a4 rep=1 vm PASS 0.012s load1=1.29
+measure comp_c2_compile_50_a4 rep=2 historical PASS 0.355s load1=1.29
+measure comp_c2_compile_50_a4 rep=2 vm PASS 0.012s load1=1.29
+measure comp_c2_compile_50_a4 rep=2 current_wam PASS 0.405s load1=1.29
+measure comp_c2_compile_50_a4 rep=3 current_wam PASS 0.372s load1=1.29
+measure comp_c2_compile_50_a4 rep=3 historical PASS 0.358s load1=1.29
+measure comp_c2_compile_50_a4 rep=3 vm PASS 0.012s load1=1.29
+measure comp_c2_compile_50_a4 rep=4 current_wam PASS 0.387s load1=1.29
+measure comp_c2_compile_50_a4 rep=4 vm PASS 0.013s load1=1.26
+measure comp_c2_compile_50_a4 rep=4 historical PASS 0.324s load1=1.26
+measure comp_c2_compile_50_a4 rep=5 vm PASS 0.012s load1=1.26
+measure comp_c2_compile_50_a4 rep=5 historical PASS 0.322s load1=1.26
+measure comp_c2_compile_50_a4 rep=5 current_wam PASS 0.380s load1=1.26
+measure comp_c2_compile_50_a4 rep=6 vm PASS 0.012s load1=1.26
+measure comp_c2_compile_50_a4 rep=6 current_wam PASS 0.367s load1=1.26
+measure comp_c2_compile_50_a4 rep=6 historical PASS 0.340s load1=1.26
+warmup comp_c3_direct_loop_5000 historical PASS 0.356s
+warmup comp_c3_direct_loop_5000 current_wam PASS 0.370s
+warmup comp_c3_direct_loop_5000 vm PASS 0.051s
+measure comp_c3_direct_loop_5000 rep=1 historical PASS 0.336s load1=1.26
+measure comp_c3_direct_loop_5000 rep=1 current_wam PASS 0.374s load1=1.26
+measure comp_c3_direct_loop_5000 rep=1 vm PASS 0.052s load1=1.26
+measure comp_c3_direct_loop_5000 rep=2 historical PASS 0.331s load1=1.26
+measure comp_c3_direct_loop_5000 rep=2 vm PASS 0.052s load1=1.26
+measure comp_c3_direct_loop_5000 rep=2 current_wam PASS 0.371s load1=1.26
+measure comp_c3_direct_loop_5000 rep=3 current_wam PASS 0.389s load1=1.26
+measure comp_c3_direct_loop_5000 rep=3 historical PASS 0.349s load1=1.26
+measure comp_c3_direct_loop_5000 rep=3 vm PASS 0.052s load1=1.32
+measure comp_c3_direct_loop_5000 rep=4 current_wam PASS 0.423s load1=1.32
+measure comp_c3_direct_loop_5000 rep=4 vm PASS 0.069s load1=1.32
+measure comp_c3_direct_loop_5000 rep=4 historical PASS 0.355s load1=1.32
+measure comp_c3_direct_loop_5000 rep=5 vm PASS 0.055s load1=1.32
+measure comp_c3_direct_loop_5000 rep=5 historical PASS 0.336s load1=1.32
+measure comp_c3_direct_loop_5000 rep=5 current_wam PASS 0.366s load1=1.32
+measure comp_c3_direct_loop_5000 rep=6 vm PASS 0.052s load1=1.32
+measure comp_c3_direct_loop_5000 rep=6 current_wam PASS 0.364s load1=1.32
+measure comp_c3_direct_loop_5000 rep=6 historical PASS 0.332s load1=1.32
+warmup comp_c5_space_mutate_1000 historical PASS 0.715s
+warmup comp_c5_space_mutate_1000 current_wam PASS 0.408s
+warmup comp_c5_space_mutate_1000 vm PASS 0.027s
+measure comp_c5_space_mutate_1000 rep=1 historical PASS 0.726s load1=1.32
+measure comp_c5_space_mutate_1000 rep=1 current_wam PASS 0.412s load1=1.32
+measure comp_c5_space_mutate_1000 rep=1 vm PASS 0.027s load1=1.32
+measure comp_c5_space_mutate_1000 rep=2 historical PASS 0.730s load1=1.32
+measure comp_c5_space_mutate_1000 rep=2 vm PASS 0.027s load1=1.30
+measure comp_c5_space_mutate_1000 rep=2 current_wam PASS 0.424s load1=1.30
+measure comp_c5_space_mutate_1000 rep=3 current_wam PASS 0.401s load1=1.30
+measure comp_c5_space_mutate_1000 rep=3 historical PASS 0.707s load1=1.30
+measure comp_c5_space_mutate_1000 rep=3 vm PASS 0.029s load1=1.30
+measure comp_c5_space_mutate_1000 rep=4 current_wam PASS 0.431s load1=1.30
+measure comp_c5_space_mutate_1000 rep=4 vm PASS 0.027s load1=1.30
+measure comp_c5_space_mutate_1000 rep=4 historical PASS 0.727s load1=1.30
+measure comp_c5_space_mutate_1000 rep=5 vm PASS 0.027s load1=1.30
+measure comp_c5_space_mutate_1000 rep=5 historical PASS 0.760s load1=1.30
+measure comp_c5_space_mutate_1000 rep=5 current_wam PASS 0.528s load1=1.30
+measure comp_c5_space_mutate_1000 rep=6 vm PASS 0.027s load1=1.30
+measure comp_c5_space_mutate_1000 rep=6 current_wam PASS 0.456s load1=1.30
+measure comp_c5_space_mutate_1000 rep=6 historical PASS 0.725s load1=1.27
+warmup comp_c6_repr_build_1000 historical PASS 0.331s
+warmup comp_c6_repr_build_1000 current_wam PASS 0.376s
+warmup comp_c6_repr_build_1000 vm PASS 0.031s
+measure comp_c6_repr_build_1000 rep=1 historical PASS 0.356s load1=1.27
+measure comp_c6_repr_build_1000 rep=1 current_wam PASS 0.383s load1=1.27
+measure comp_c6_repr_build_1000 rep=1 vm PASS 0.036s load1=1.27
+measure comp_c6_repr_build_1000 rep=2 historical PASS 0.343s load1=1.27
+measure comp_c6_repr_build_1000 rep=2 vm PASS 0.031s load1=1.27
+measure comp_c6_repr_build_1000 rep=2 current_wam PASS 0.370s load1=1.27
+measure comp_c6_repr_build_1000 rep=3 current_wam PASS 0.376s load1=1.27
+measure comp_c6_repr_build_1000 rep=3 historical PASS 0.327s load1=1.27
+measure comp_c6_repr_build_1000 rep=3 vm PASS 0.031s load1=1.27
+measure comp_c6_repr_build_1000 rep=4 current_wam PASS 0.365s load1=1.27
+measure comp_c6_repr_build_1000 rep=4 vm PASS 0.031s load1=1.27
+measure comp_c6_repr_build_1000 rep=4 historical PASS 0.363s load1=1.27
+measure comp_c6_repr_build_1000 rep=5 vm PASS 0.031s load1=1.27
+measure comp_c6_repr_build_1000 rep=5 historical PASS 0.351s load1=1.27
+measure comp_c6_repr_build_1000 rep=5 current_wam PASS 0.360s load1=1.33
+measure comp_c6_repr_build_1000 rep=6 vm PASS 0.031s load1=1.33
+measure comp_c6_repr_build_1000 rep=6 current_wam PASS 0.362s load1=1.33
+measure comp_c6_repr_build_1000 rep=6 historical PASS 0.327s load1=1.33
+comparable cases: fib_15, fib_25, foldallmatch_100_broad, foldallmatch_1000_selective, foldallspacecount_1000_broad, peano_20, permutations_4, comp_c1_parse_2000_facts, comp_c2_compile_50_a4, comp_c3_direct_loop_5000, comp_c5_space_mutate_1000, comp_c6_repr_build_1000
+measured blocks all ok: 72/72
+status counts: {'PASS': 216}
+flagged samples: 0/216

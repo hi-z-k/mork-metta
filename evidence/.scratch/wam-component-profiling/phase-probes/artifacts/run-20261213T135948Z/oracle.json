@@ -1,0 +1,102 @@
+{
+  "batch_expected_stdout_sha256_by_role": {
+    "current_wam": "0fbfb7eddba933ec642cf1735ea20fecfbaaaede4eef074ba3ffa0f270c2d5fb",
+    "historical_wam": "0fbfb7eddba933ec642cf1735ea20fecfbaaaede4eef074ba3ffa0f270c2d5fb",
+    "vm": "bf794518e35d7f1ce3a50b3058c4191bb9401e568fc645d77e10b0f404cf1f22"
+  },
+  "n": 10,
+  "queries": [
+    {
+      "expected_by_role": {
+        "current_wam": "[1]",
+        "historical_wam": "[1]",
+        "vm": "1"
+      },
+      "expr": "!(+ 1 0)",
+      "i": 1
+    },
+    {
+      "expected_by_role": {
+        "current_wam": "[2]",
+        "historical_wam": "[2]",
+        "vm": "2"
+      },
+      "expr": "!(+ 2 0)",
+      "i": 2
+    },
+    {
+      "expected_by_role": {
+        "current_wam": "[3]",
+        "historical_wam": "[3]",
+        "vm": "3"
+      },
+      "expr": "!(+ 3 0)",
+      "i": 3
+    },
+    {
+      "expected_by_role": {
+        "current_wam": "[4]",
+        "historical_wam": "[4]",
+        "vm": "4"
+      },
+      "expr": "!(+ 4 0)",
+      "i": 4
+    },
+    {
+      "expected_by_role": {
+        "current_wam": "[5]",
+        "historical_wam": "[5]",
+        "vm": "5"
+      },
+      "expr": "!(+ 5 0)",
+      "i": 5
+    },
+    {
+      "expected_by_role": {
+        "current_wam": "[6]",
+        "historical_wam": "[6]",
+        "vm": "6"
+      },
+      "expr": "!(+ 6 0)",
+      "i": 6
+    },
+    {
+      "expected_by_role": {
+        "current_wam": "[7]",
+        "historical_wam": "[7]",
+        "vm": "7"
+      },
+      "expr": "!(+ 7 0)",
+      "i": 7
+    },
+    {
+      "expected_by_role": {
+        "current_wam": "[8]",
+        "historical_wam": "[8]",
+        "vm": "8"
+      },
+      "expr": "!(+ 8 0)",
+      "i": 8
+    },
+    {
+      "expected_by_role": {
+        "current_wam": "[9]",
+        "historical_wam": "[9]",
+        "vm": "9"
+      },
+      "expr": "!(+ 9 0)",
+      "i": 9
+    },
+    {
+      "expected_by_role": {
+        "current_wam": "[10]",
+        "historical_wam": "[10]",
+        "vm": "10"
+      },
+      "expr": "!(+ 10 0)",
+      "i": 10
+    }
+  ],
+  "rule": "exact UTF-8 stdout; per-line WAM='[i]' VM='i'; rc==0; N distinct queries in order",
+  "schema": 1
+}

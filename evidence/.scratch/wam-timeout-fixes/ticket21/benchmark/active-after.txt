@@ -1,0 +1,12 @@
+HEAD: cc8207d99963e7df27ca7601e67c9ee8a59efa97
+status:
+ M src/space/core.rs
+ M src/wam/lower.rs
+ M src/wam/mod.rs
+ M src/wam/mork_space.rs
+ M src/wam/prelude.pl
+ M tests/golden/STATUS-vm.md
+ M tests/golden/STATUS-wam.md
+ M tests/golden_harness.rs
+
+diff_sha256: d200b15688b4116912d44502111dc50031a22ad6f2e2d3cd845ecde26ecdac8d

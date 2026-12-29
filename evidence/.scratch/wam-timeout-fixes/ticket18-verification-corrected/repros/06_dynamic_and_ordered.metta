@@ -1,0 +1,7 @@
+(= (d $g $x $y) ($g $x $y))
+!(add-atom &self (= (d $g $x $y) 999))
+!(collapse (d + 1 5))
+(= (app $f $x) ($f $x))
+!(collapse (app (+ 1) (superpose (10 20 30))))
+!(app (+ 1) (let $_ (add-atom &self (log 1)) (let $_ (add-atom &self (log 2)) 40)))
+!(collapse (match &self (log $v) $v))

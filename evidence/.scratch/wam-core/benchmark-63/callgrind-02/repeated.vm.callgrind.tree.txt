@@ -1,0 +1,747 @@
+--------------------------------------------------------------------------------
+Profile data file '/bench/callgrind-02/repeated.vm.callgrind' (creator: callgrind-3.19.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 1610419
+Trigger: Program termination
+Profiled target:  /bench/target-callgrind/release/mork-metta /bench/inputs/comp_c1_repeated_100q.metta (PID 8, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       98
+Include dirs:     
+User annotated:   
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir                 
+--------------------------------------------------------------------------------
+8,448,159 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                  file:function
+--------------------------------------------------------------------------------
+
+5,183,931 (61.36%)  *  ???:0x000000000001aba0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+4,880,374 (57.77%)  >   ./elf/./elf/rtld.c:_dl_start (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  259,651 ( 3.07%)  >   ???:(below main) (1x) [/bench/target-callgrind/release/mork-metta]
+   43,891 ( 0.52%)  >   ./elf/./elf/dl-init.c:_dl_init (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+
+4,880,374 (57.77%)  < ???:0x000000000001aba0 (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+4,880,374 (57.77%)  *  ./elf/./elf/rtld.c:_dl_start [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+4,879,699 (57.76%)  >   ./elf/../sysdeps/unix/sysv/linux/dl-sysdep.c:_dl_sysdep_start (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+       26 ( 0.00%)  >   ./elf/./elf/dl-setup_hash.c:_dl_setup_hash (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        9 ( 0.00%)  >   ./elf/./elf/dl-minimal.c:__rtld_malloc_init_stubs (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+
+4,879,699 (57.76%)  < ./elf/./elf/rtld.c:_dl_start (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+4,879,699 (57.76%)  *  ./elf/../sysdeps/unix/sysv/linux/dl-sysdep.c:_dl_sysdep_start [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+4,863,743 (57.57%)  >   ./elf/./elf/rtld.c:dl_main (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+    8,550 ( 0.10%)  >   ./elf/./elf/dl-tunables.c:__GI___tunables_init (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+      338 ( 0.00%)  >   ./elf/../sysdeps/unix/sysv/linux/dl-sysdep.c:_dl_sysdep_parse_arguments (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+       30 ( 0.00%)  >   ./elf/./elf/dl-sort-maps.c:_dl_sort_maps_init (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+       16 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/../multiarch/strlen-sse2.S:strlen (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+       14 ( 0.00%)  >   ./elf/../misc/sbrk.c:sbrk (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        7 ( 0.00%)  >   ./elf/../sysdeps/unix/sysv/linux/brk_call.h:brk (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+
+4,863,743 (57.57%)  < ./elf/../sysdeps/unix/sysv/linux/dl-sysdep.c:_dl_sysdep_start (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+4,863,743 (57.57%)  *  ./elf/./elf/rtld.c:dl_main [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+4,756,214 (56.30%)  >   ./elf/./elf/dl-reloc.c:_dl_relocate_object (9x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+   45,898 ( 0.54%)  >   ./elf/./elf/dl-deps.c:_dl_map_object_deps (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+   36,487 ( 0.43%)  >   ./elf/./elf/dl-error-skeleton.c:_dl_receive_error (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+    8,608 ( 0.10%)  >   ./elf/../elf/dl-tls.c:_dl_allocate_tls_init (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+    3,066 ( 0.04%)  >   ./elf/./elf/dl-minimal.c:__rtld_malloc_init_real (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+    2,762 ( 0.03%)  >   ./elf/./elf/rtld.c:handle_preload_list (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+    2,050 ( 0.02%)  >   ./elf/./elf/dl-find_object.c:_dl_find_object_init (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+    1,502 ( 0.02%)  >   ./elf/./elf/dl-call-libc-early-init.c:_dl_call_libc_early_init (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+      920 ( 0.01%)  >   ./elf/./elf/rtld.c:init_tls (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+      454 ( 0.01%)  >   ./elf/../sysdeps/nptl/dl-mutex.c:__rtld_mutex_init (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+      284 ( 0.00%)  >   ./elf/./elf/dl-object.c:_dl_new_object (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+      126 ( 0.00%)  >   ./elf/./elf/dl-environ.c:_dl_next_ld_env_entry (3x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+       81 ( 0.00%)  >   ./elf/../elf/dl-tls.c:_dl_add_to_slotinfo (3x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+       34 ( 0.00%)  >   ./elf/./elf/dl-object.c:_dl_add_to_namespace_list (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+       32 ( 0.00%)  >   ./elf/./elf/dl-debug.c:_dl_debug_initialize (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+       26 ( 0.00%)  >   ./elf/./elf/dl-setup_hash.c:_dl_setup_hash (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+       24 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/../multiarch/strcmp-sse2.S:strcmp (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+       19 ( 0.00%)  >   ./elf/./elf/dl-audit.c:_dl_audit_activity_map (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+       16 ( 0.00%)  >   ./elf/../sysdeps/nptl/dl-tls_init_tp.c:__tls_pre_init_tp (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+       16 ( 0.00%)  >   ./elf/./elf/dl-cache.c:_dl_unload_cache (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        8 ( 0.00%)  >   ./elf/./elf/dl-audit.c:_dl_audit_activity_nsid (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        8 ( 0.00%)  >   ./io/../sysdeps/unix/sysv/linux/access.c:access (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        6 ( 0.00%)  >   ./elf/./elf/dl-debug.c:_dl_debug_update (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        5 ( 0.00%)  >   ./elf/../elf/dl-tls.c:_dl_count_modids (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        2 ( 0.00%)  >   ./elf/./elf/dl-debug.c:_dl_debug_state (2x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        1 ( 0.00%)  >   ./elf/../sysdeps/unix/sysv/linux/dl-sysdep.c:_dl_sysdep_start_cleanup (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+
+4,756,214 (56.30%)  < ./elf/./elf/rtld.c:dl_main (9x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+4,756,214 (56.30%)  *  ./elf/./elf/dl-reloc.c:_dl_relocate_object [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+2,937,865 (34.78%)  >   ./elf/./elf/dl-lookup.c:_dl_lookup_symbol_x (4,814x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+      216 ( 0.00%)  >   ./elf/./elf/dl-reloc.c:_dl_protect_relro (9x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+
+3,264,165 (38.64%)  < ./misc/../sysdeps/unix/sysv/linux/x86_64/clone.S:clone (9x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+3,264,165 (38.64%)  *  ./nptl/./nptl/pthread_create.c:start_thread [/usr/lib/x86_64-linux-gnu/libc.so.6]
+3,042,893 (36.02%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/thread/unix.rs:<std::sys::thread::unix::Thread>::new::thread_start (9x) [/bench/target-callgrind/release/mork-metta]
+  214,415 ( 2.54%)  >   ./nptl/./nptl/nptl_deallocate_tsd.c:__nptl_deallocate_tsd (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+    4,403 ( 0.05%)  >   ./stdlib/./stdlib/cxa_thread_atexit_impl.c:__call_tls_dtors (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+    1,543 ( 0.02%)  >   ./malloc/./malloc/thread-freeres.c:__libc_thread_freeres (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      252 ( 0.00%)  >   ./setjmp/../sysdeps/x86_64/bsd-_setjmp.S:_setjmp (9x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      144 ( 0.00%)  >   ./ctype/./ctype/ctype-info.c:__ctype_init (9x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+3,042,893 (36.02%)  < ./nptl/./nptl/pthread_create.c:start_thread (9x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+3,042,893 (36.02%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/thread/unix.rs:<std::sys::thread::unix::Thread>::new::thread_start [/bench/target-callgrind/release/mork-metta]
+       71 ( 0.00%)  >   ./nptl/./nptl/pthread_setname.c:pthread_setname_np@@GLIBC_2.34 (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       12 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        2 ( 0.00%)  >   ./nptl/./nptl/pthread_self.c:pthread_self (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+2,979,249 (35.27%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/boxed.rs:<std::sys::thread::unix::Thread>::new::thread_start
+2,398,240 (28.39%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:<std::thread::lifecycle::spawn_unchecked<mork_metta::main::{closure#3}, core::result::Result<(), alloc::string::String>>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} (1x) [/bench/target-callgrind/release/mork-metta]
+  580,989 ( 6.88%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} (8x) [/bench/target-callgrind/release/mork-metta]
+
+2,937,865 (34.78%)  < ./elf/./elf/dl-reloc.c:_dl_relocate_object (4,814x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+   11,610 ( 0.14%)  < ./elf/./elf/dl-runtime.c:_dl_fixup (14x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+    2,795 ( 0.03%)  < ./elf/./elf/dl-minimal.c:lookup_malloc_symbol (4x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+      857 ( 0.01%)  < ./elf/./elf/dl-sym.c:do_sym (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+2,953,127 (34.96%)  *  ./elf/./elf/dl-lookup.c:_dl_lookup_symbol_x [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+1,968,289 (23.30%)  >   ./elf/./elf/dl-lookup.c:do_lookup_x (4,833x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+
+2,398,240 (28.39%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/boxed.rs:<std::sys::thread::unix::Thread>::new::thread_start (1x)
+2,398,240 (28.39%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:<std::thread::lifecycle::spawn_unchecked<mork_metta::main::{closure#3}, core::result::Result<(), alloc::string::String>>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/bench/target-callgrind/release/mork-metta]
+
+2,398,215 (28.39%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/thread/lifecycle.rs:<std::thread::lifecycle::spawn_unchecked<mork_metta::main::{closure#3}, core::result::Result<(), alloc::string::String>>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+2,397,615 (28.38%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/backtrace.rs:std::sys::backtrace::__rust_begin_short_backtrace::<mork_metta::main::{closure#3}, core::result::Result<(), alloc::string::String>> (1x) [/bench/target-callgrind/release/mork-metta]
+      579 ( 0.01%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/backtrace.rs:std::sys::backtrace::__rust_begin_short_backtrace::<std::thread::lifecycle::spawn_unchecked<mork_metta::main::{closure#3}, core::result::Result<(), alloc::string::String>>::{closure#1}::{closure#0}::{closure#0}, ()> (1x) [/bench/target-callgrind/release/mork-metta]
+
+2,397,615 (28.38%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/thread/lifecycle.rs:<std::thread::lifecycle::spawn_unchecked<mork_metta::main::{closure#3}, core::result::Result<(), alloc::string::String>>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} (1x)
+2,397,615 (28.38%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/backtrace.rs:std::sys::backtrace::__rust_begin_short_backtrace::<mork_metta::main::{closure#3}, core::result::Result<(), alloc::string::String>> [/bench/target-callgrind/release/mork-metta]
+
+2,388,348 (28.27%)  *  /repo/src/main.rs:std::sys::backtrace::__rust_begin_short_backtrace::<mork_metta::main::{closure#3}, core::result::Result<(), alloc::string::String>>
+1,681,908 (19.91%)  >   /repo/src/lib.rs:<mork_metta::Runtime>::load_file (1x) [/bench/target-callgrind/release/mork-metta]
+  511,459 ( 6.05%)  >   /repo/src/lib.rs:<mork_metta::Runtime>::with_space (1x) [/bench/target-callgrind/release/mork-metta]
+   64,088 ( 0.76%)  >   /repo/src/atom.rs:<mork_metta::atom::Atom>::to_sexpr_string (100x) [/bench/target-callgrind/release/mork-metta]
+   63,858 ( 0.76%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/io/stdio.rs:std::io::stdio::_print (100x) [/bench/target-callgrind/release/mork-metta]
+   57,146 ( 0.68%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<mork_metta::Runtime> (1x) [/bench/target-callgrind/release/mork-metta]
+    5,075 ( 0.06%)  >   /repo/src/space/core.rs:<mork_metta::space::core::MorkSpace>::new (1x) [/bench/target-callgrind/release/mork-metta]
+    2,700 ( 0.03%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<mork_metta::atom::Atom> (100x) [/bench/target-callgrind/release/mork-metta]
+
+1,968,289 (23.30%)  < ./elf/./elf/dl-lookup.c:_dl_lookup_symbol_x (4,833x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+1,968,289 (23.30%)  *  ./elf/./elf/dl-lookup.c:do_lookup_x [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  460,738 ( 5.45%)  >   ./elf/./elf/dl-lookup.c:check_match (4,838x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+
+1,681,908 (19.91%)  < /repo/src/main.rs:std::sys::backtrace::__rust_begin_short_backtrace::<mork_metta::main::{closure#3}, core::result::Result<(), alloc::string::String>> (1x)
+1,681,908 (19.91%)  *  /repo/src/lib.rs:<mork_metta::Runtime>::load_file [/bench/target-callgrind/release/mork-metta]
+1,680,046 (19.89%)  >   /repo/src/eval/io.rs:mork_metta::eval::io::load_metta_file (1x) [/bench/target-callgrind/release/mork-metta]
+      532 ( 0.01%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/path.rs:<std::path::Path>::parent (1x) [/bench/target-callgrind/release/mork-metta]
+       78 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/path.rs:<std::path::Path>::to_path_buf (1x) [/bench/target-callgrind/release/mork-metta]
+       14 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<mork_metta::atom::Atom> (1x) [/bench/target-callgrind/release/mork-metta]
+
+1,680,046 (19.89%)  < /repo/src/lib.rs:<mork_metta::Runtime>::load_file (1x) [/bench/target-callgrind/release/mork-metta]
+1,680,046 (19.89%)  *  /repo/src/eval/io.rs:mork_metta::eval::io::load_metta_file [/bench/target-callgrind/release/mork-metta]
+1,193,801 (14.13%)  >   /repo/src/eval/runtime.rs:mork_metta::eval::runtime::eval_with_state (100x) [/bench/target-callgrind/release/mork-metta]
+  168,324 ( 1.99%)  >   /repo/src/parser.rs:mork_metta::parser::parse_forms (100x) [/bench/target-callgrind/release/mork-metta]
+      536 ( 0.01%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/str/converts.rs:core::str::converts::from_utf8 (1x) [/bench/target-callgrind/release/mork-metta]
+
+1,193,801 (14.13%)  < /repo/src/eval/io.rs:mork_metta::eval::io::load_metta_file (100x) [/bench/target-callgrind/release/mork-metta]
+1,193,801 (14.13%)  *  /repo/src/eval/runtime.rs:mork_metta::eval::runtime::eval_with_state [/bench/target-callgrind/release/mork-metta]
+
+1,148,955 (13.60%)  *  /repo/src/eval/machine/step.rs:mork_metta::eval::runtime::eval_with_state
+1,147,855 (13.59%)  >   /repo/src/eval/machine/step.rs:mork_metta::eval::machine::step::run_rs (100x) [/bench/target-callgrind/release/mork-metta]
+
+1,147,855 (13.59%)  < /repo/src/eval/machine/step.rs:mork_metta::eval::runtime::eval_with_state (100x)
+1,147,855 (13.59%)  *  /repo/src/eval/machine/step.rs:mork_metta::eval::machine::step::run_rs [/bench/target-callgrind/release/mork-metta]
+  465,513 ( 5.51%)  >   /repo/src/eval/machine/vm/run.rs:mork_metta::eval::machine::vm::run::run_vm (100x) [/bench/target-callgrind/release/mork-metta]
+  170,848 ( 2.02%)  >   /repo/src/eval/machine/vm/compiler.rs:<mork_metta::eval::machine::vm::compiler::VMCompiler>::compile (100x) [/bench/target-callgrind/release/mork-metta]
+   32,797 ( 0.39%)  >   /repo/src/eval/machine/vm/state.rs:<mork_metta::eval::machine::vm::state::VMState>::new (100x) [/bench/target-callgrind/release/mork-metta]
+    3,300 ( 0.04%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/vec/mod.rs:<alloc::vec::Vec<alloc::string::String> as core::clone::Clone>::clone (100x) [/bench/target-callgrind/release/mork-metta]
+    2,900 ( 0.03%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<mork_metta::eval::machine::vm::compiler::VMCompiler> (100x) [/bench/target-callgrind/release/mork-metta]
+    2,900 ( 0.03%)  >   ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (100x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+    1,000 ( 0.01%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<mork_metta::eval::machine::vm::op::VmExit> (100x) [/bench/target-callgrind/release/mork-metta]
+
+  824,037 ( 9.75%)  *  ./elf/../sysdeps/x86_64/dl-machine.h:_dl_relocate_object
+      120 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-avx2.h:strlen (5x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      115 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-memset.h:memset (5x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      115 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-memcmp.h:bcmp (5x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      105 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-memmove.h:memcpy@@GLIBC_2.14 (5x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      105 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-memmove.h:memmove (5x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       88 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-evex.h:memchr (4x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       80 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/strncmp.c:strncmp (4x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       72 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/strcmp.c:strcmp (4x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       72 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/strchr.c:index (4x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       54 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-strncpy.h:strncpy (3x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       48 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-avx2.h:rindex (2x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       48 ( 0.00%)  >   ./wcsmbs/../sysdeps/x86_64/multiarch/ifunc-avx2.h:wcschr (2x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       48 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-strcpy.h:strcpy (3x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       48 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-avx2.h:strnlen (2x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       44 ( 0.00%)  >   ./wcsmbs/../sysdeps/x86_64/multiarch/ifunc-evex.h:wmemchr (2x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       42 ( 0.00%)  >   ./debug/../sysdeps/x86_64/multiarch/ifunc-memmove.h:__memcpy_chk (2x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       36 ( 0.00%)  >   ./wcsmbs/../sysdeps/x86_64/multiarch/ifunc-wmemset.h:wmemset (2x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       32 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-strcpy.h:strcat (2x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       27 ( 0.00%)  >   ./string/../sysdeps/x86/cacheinfo.h:__x86_cacheinfo (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       24 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-avx2.h:strchrnul (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       24 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-avx2.h:memrchr (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       24 ( 0.00%)  >   ./wcsmbs/../sysdeps/x86_64/multiarch/ifunc-avx2.h:wcscmp (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       23 ( 0.00%)  >   ./wcsmbs/../sysdeps/x86_64/multiarch/ifunc-memcmp.h:wmemcmp (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       23 ( 0.00%)  >   ./debug/../sysdeps/x86_64/multiarch/ifunc-memset.h:__memset_chk (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       22 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-evex.h:rawmemchr (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       21 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-memmove.h:mempcpy (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       20 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-strcasecmp.h:strncasecmp (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       20 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-strcasecmp.h:strncasecmp_l (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       20 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-strcasecmp.h:strcasecmp (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       20 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-strcasecmp.h:strcasecmp_l (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       18 ( 0.00%)  >   ./wcsmbs/../sysdeps/x86_64/multiarch/ifunc-wcslen.h:wcslen (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       18 ( 0.00%)  >   ./wcsmbs/../sysdeps/x86_64/multiarch/ifunc-wcslen.h:wcsnlen (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       18 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-strncpy.h:stpncpy (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       18 ( 0.00%)  >   ./time/../sysdeps/unix/sysv/linux/dl-vdso.h:gettimeofday (3x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       16 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-avx-fma4.h:sin (2x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+       16 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-strcpy.h:stpcpy (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       16 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-fma.h:log2f@@GLIBC_2.27 (2x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+       16 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-avx-fma4.h:cos (2x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+       12 ( 0.00%)  >   ./time/../sysdeps/unix/sysv/linux/dl-vdso.h:time (2x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       12 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-sse4_2.h:strpbrk (2x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       12 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-sse4_2.h:strspn (2x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       12 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/ifunc-sse4_2.h:strcspn (2x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        9 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/strstr.c:strstr (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        8 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-avx-fma4.h:atan (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        8 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-fma.h:sincosf (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        8 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-fma.h:powf@@GLIBC_2.27 (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        8 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-fma.h:expf@@GLIBC_2.27 (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        8 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-fma.h:exp2f@@GLIBC_2.27 (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        8 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-avx-fma4.h:__log_finite@GLIBC_2.15 (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        8 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-avx-fma4.h:__atan2_finite@GLIBC_2.15 (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        8 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-fma.h:logf@@GLIBC_2.27 (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        8 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-fma.h:__log1p (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        8 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-fma.h:sinf (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        8 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-fma.h:expm1 (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        8 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-fma.h:log2@@GLIBC_2.29 (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        8 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-fma.h:cosf (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        8 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-avx-fma4.h:__exp_finite@GLIBC_2.15 (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        8 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-avx-fma4.h:tan (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        7 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-fma4.h:__pow_finite@GLIBC_2.15 (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        7 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-fma4.h:__asin_finite@GLIBC_2.15 (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        7 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-fma4.h:sincos (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        7 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/ifunc-fma4.h:__acos_finite@GLIBC_2.15 (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        6 ( 0.00%)  >   ./wcsmbs/../sysdeps/x86_64/multiarch/wcscpy.c:wcscpy (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        5 ( 0.00%)  >   ./math/../sysdeps/x86_64/fpu/multiarch/s_fma.c:fma (1x) [/usr/lib/x86_64-linux-gnu/libm.so.6]
+        5 ( 0.00%)  >   ./elf/../sysdeps/x86/dl-get-cpu-features.c:__x86_cpu_features (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+
+  606,547 ( 7.18%)  *  ./elf/./elf/do-rel.h:_dl_relocate_object
+
+  580,989 ( 6.88%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/boxed.rs:<std::sys::thread::unix::Thread>::new::thread_start (8x)
+  580,989 ( 6.88%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/bench/target-callgrind/release/mork-metta]
+
+  580,637 ( 6.87%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/thread/lifecycle.rs:<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+  575,829 ( 6.82%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/backtrace.rs:std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()> (8x) [/bench/target-callgrind/release/mork-metta]
+    4,632 ( 0.05%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/backtrace.rs:std::sys::backtrace::__rust_begin_short_backtrace::<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1}::{closure#0}::{closure#0}, ()> (8x) [/bench/target-callgrind/release/mork-metta]
+
+  575,829 ( 6.82%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/thread/lifecycle.rs:<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} (8x)
+  575,829 ( 6.82%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/backtrace.rs:std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()> [/bench/target-callgrind/release/mork-metta]
+
+  575,821 ( 6.82%)  *  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/registry.rs:std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>
+  575,693 ( 6.81%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/registry.rs:<rayon_core::registry::ThreadBuilder>::run (8x) [/bench/target-callgrind/release/mork-metta]
+
+  575,693 ( 6.81%)  < /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/registry.rs:std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()> (8x)
+  575,693 ( 6.81%)  *  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/registry.rs:<rayon_core::registry::ThreadBuilder>::run [/bench/target-callgrind/release/mork-metta]
+  311,579 ( 3.69%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/registry.rs:<rayon_core::registry::WorkerThread>::wait_until_cold (8x) [/bench/target-callgrind/release/mork-metta]
+  263,306 ( 3.12%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/registry.rs:<rayon_core::registry::WorkerThread as core::convert::From<rayon_core::registry::ThreadBuilder>>::from (8x) [/bench/target-callgrind/release/mork-metta]
+      432 ( 0.01%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/latch.rs:<rayon_core::latch::LockLatch as rayon_core::latch::Latch>::set (8x) [/bench/target-callgrind/release/mork-metta]
+
+  541,090 ( 6.40%)  *  ./elf/../sysdeps/generic/dl-new-hash.h:_dl_lookup_symbol_x
+
+  511,459 ( 6.05%)  < /repo/src/main.rs:std::sys::backtrace::__rust_begin_short_backtrace::<mork_metta::main::{closure#3}, core::result::Result<(), alloc::string::String>> (1x)
+  511,459 ( 6.05%)  *  /repo/src/lib.rs:<mork_metta::Runtime>::with_space [/bench/target-callgrind/release/mork-metta]
+    4,502 ( 0.05%)  >   /repo/src/func.rs:<mork_metta::func::FnTable>::with_space (1x) [/bench/target-callgrind/release/mork-metta]
+       76 ( 0.00%)  >   ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+  499,953 ( 5.92%)  *  /repo/src/builtins/mod.rs:<mork_metta::Runtime>::with_space
+  314,275 ( 3.72%)  >   /repo/src/builtins/boolean.rs:mork_metta::builtins::boolean::register_boolean_builtins (1x) [/bench/target-callgrind/release/mork-metta]
+  102,417 ( 1.21%)  >   /repo/src/builtins/arithmetic.rs:mork_metta::builtins::arithmetic::register_arithmetic_builtins (1x) [/bench/target-callgrind/release/mork-metta]
+   66,936 ( 0.79%)  >   /repo/src/builtins/collections.rs:mork_metta::builtins::collections::register_collection_builtins (1x) [/bench/target-callgrind/release/mork-metta]
+    8,481 ( 0.10%)  >   /repo/src/builtins/io.rs:mork_metta::builtins::io::register_io_builtins (1x) [/bench/target-callgrind/release/mork-metta]
+    7,835 ( 0.09%)  >   /repo/src/builtins/types.rs:mork_metta::builtins::types::register_type_builtins (1x) [/bench/target-callgrind/release/mork-metta]
+
+  465,513 ( 5.51%)  < /repo/src/eval/machine/step.rs:mork_metta::eval::machine::step::run_rs (100x) [/bench/target-callgrind/release/mork-metta]
+  465,513 ( 5.51%)  *  /repo/src/eval/machine/vm/run.rs:mork_metta::eval::machine::vm::run::run_vm [/bench/target-callgrind/release/mork-metta]
+  436,713 ( 5.17%)  >   /repo/src/eval/machine/vm/run.rs:mork_metta::eval::machine::vm::run::run_vm_inner (100x) [/bench/target-callgrind/release/mork-metta]
+    5,800 ( 0.07%)  >   ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (200x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+   91,128 ( 1.08%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<(alloc::string::String, std::collections::hash::map::HashMap<u8, alloc::sync::Arc<mork_metta::func::Function>, rustc_hash::FxBuildHasher>)>>::reserve_rehash::<hashbrown::map::make_hasher<alloc::string::String, std::collections::hash::map::HashMap<u8, alloc::sync::Arc<mork_metta::func::Function>, rustc_hash::FxBuildHasher>, rustc_hash::FxBuildHasher>::{closure#0}> (6x)
+   45,287 ( 0.54%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<crossbeam_epoch::collector::Collector>::register (8x)
+   39,323 ( 0.47%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:std::sys::pal::unix::stack_overflow::thread_info::set_current_info (3x)
+   29,357 ( 0.35%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::raw_vec::RawVecInner>::finish_grow (413x)
+   17,397 ( 0.21%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::eval::machine::vm::state::VMState>::new (300x)
+   16,004 ( 0.19%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:mork_metta::eval::machine::vm::run::run_vm_inner (500x)
+   12,465 ( 0.15%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<crossbeam_deque::deque::Worker<rayon_core::job::JobRef>>::new_fifo (24x)
+   12,246 ( 0.14%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<(u8, alloc::sync::Arc<mork_metta::func::Function>)>>::reserve_rehash::<hashbrown::map::make_hasher<u8, alloc::sync::Arc<mork_metta::func::Function>, rustc_hash::FxBuildHasher>::{closure#0}> (101x)
+   10,532 ( 0.12%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:mork_metta::eval::machine::step::run_rs (200x)
+   10,106 ( 0.12%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<crossbeam_epoch::collector::Collector as core::default::Default>::default (2x)
+    9,612 ( 0.11%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::Vec<(mork_metta::atom::Atom, mork_metta::env::Env)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<(mork_metta::atom::Atom, mork_metta::env::Env), core::iter::adapters::map::Map<alloc::vec::into_iter::IntoIter<mork_metta::atom::Atom>, mork_metta::eval::machine::budget::plain::{closure#0}>>>::from_iter (300x)
+    9,600 ( 0.11%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:mork_metta::parser::read_token (300x)
+    9,525 ( 0.11%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<lasso::arenas::lockfree::LockfreeArena>::new (1x)
+    8,287 ( 0.10%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:std::thread::lifecycle::spawn_unchecked::<mork_metta::main::{closure#3}, core::result::Result<(), alloc::string::String>> (3x)
+    8,035 ( 0.10%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:std::thread::functions::available_parallelism (6x)
+    6,647 ( 0.08%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:mork_metta::parser::parse_sexpr_body (200x)
+    6,404 ( 0.08%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:mork_metta::eval::machine::budget::threaded_combinations (200x)
+    6,404 ( 0.08%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:mork_metta::eval::runtime::eval_with_state (200x)
+    6,400 ( 0.08%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::string::String as core::clone::Clone>::clone (200x)
+    6,176 ( 0.07%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::atom::Atom>::expr::<alloc::vec::Vec<mork_metta::atom::Atom>> (54x)
+    6,144 ( 0.07%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::sync::Arc<[mork_metta::parser::Expr]>>::from_iter_exact::<core::iter::adapters::chain::Chain<core::iter::sources::once::Once<mork_metta::parser::Expr>, core::iter::adapters::map::Map<core::slice::iter::Iter<&str>, mork_metta::builtins::boolean::register_truth_tables::{closure#0}>>> (52x)
+    5,653 ( 0.07%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<crossbeam_deque::deque::Worker<rayon_core::job::JobRef>>::new_lifo (24x)
+    5,563 ( 0.07%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::inner::RawTable<(lasso::keys::Spur, dashmap::util::SharedValue<&str>)>>::with_capacity_in (64x)
+    4,545 ( 0.05%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<pathmap::line_list_node::LineListNode<(), alloc::alloc::Global> as pathmap::trie_node::TrieNode<(), alloc::alloc::Global>>::node_set_val (21x)
+    4,539 ( 0.05%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:std::env::args_os (3x)
+    4,493 ( 0.05%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:std::sys::backtrace::__rust_begin_short_backtrace::<mork_metta::main::{closure#3}, core::result::Result<(), alloc::string::String>> (1x)
+    4,474 ( 0.05%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::Vec<alloc::string::String> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<alloc::string::String, std::env::Args>>::from_iter (1x)
+    4,371 ( 0.05%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::with_space (1x)
+    4,366 ( 0.05%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:mork_metta::main (1x)
+    4,001 ( 0.05%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::types::register_type_builtins::{closure#0}> (4x)
+    3,991 ( 0.05%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#0}> (4x)
+    3,898 ( 0.05%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<rayon_core::registry::Registry>::new::<rayon_core::registry::DefaultSpawn> (2x)
+    3,438 ( 0.04%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::Vec<mork_metta::parser::Expr> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<mork_metta::parser::Expr, core::iter::adapters::map::Map<core::slice::iter::Iter<&str>, mork_metta::builtins::boolean::register_truth_tables::{closure#1}>>>::from_iter (52x)
+    3,200 ( 0.04%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::Vec<mork_metta::atom::Atom> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<mork_metta::atom::Atom, core::iter::adapters::map::Map<core::slice::iter::Iter<(mork_metta::atom::Atom, mork_metta::env::Env)>, mork_metta::eval::machine::budget::atoms_of::{closure#0}>>>::from_iter (100x)
+    3,200 ( 0.04%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::get_lazy_mask (100x)
+    3,200 ( 0.04%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:alloc::fmt::format::format_inner (100x)
+    3,200 ( 0.04%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:mork_metta::eval::machine::vm::run::run_vm (100x)
+    2,936 ( 0.03%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:mork_metta::builtins::boolean::register_boolean_builtins (90x)
+    2,862 ( 0.03%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_interning::SharedMapping>::new (1x)
+    2,304 ( 0.03%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<std::thread::local::LocalKey<core::cell::RefCell<alloc::vec::Vec<u8>>>>::with::<<mork_metta::space::core::MorkSpace as mork_metta::space::core::Space>::add_atom::{closure#0}, core::result::Result<alloc::sync::Arc<[u8]>, alloc::string::String>> (72x)
+    1,822 ( 0.02%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#15}> (4x)
+    1,808 ( 0.02%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::cache_fn (54x)
+    1,152 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::Vec<mork_metta::atom::Atom> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<mork_metta::atom::Atom, core::iter::adapters::map::Map<core::slice::iter::Iter<mork_metta::parser::Expr>, mork_metta::parser::expr_to_atom>>>::from_iter (36x)
+    1,152 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::space::core::MorkSpace>::encode_atom_direct (36x)
+      768 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<std::thread::builder::Builder>::spawn_unchecked::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()> (24x)
+      576 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::Vec<mork_metta::atom::Atom> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<mork_metta::atom::Atom, core::iter::adapters::map::Map<core::slice::iter::Iter<mork_metta::parser::Expr>, mork_metta::parser::expr_to_atom>>>::from_iter'2 (18x)
+      480 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<pathmap::line_list_node::LineListNode<(), alloc::alloc::Global>>::split_0 (15x)
+      256 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::decons_impl> (8x)
+      165 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::Vec<crossbeam_utils::cache_padded::CachePadded<lock_api::rwlock::RwLock<dashmap::lock::RawRwLock, hashbrown::raw::inner::RawTable<(lasso::keys::Spur, dashmap::util::SharedValue<&str>)>>>> as alloc::vec::spec_from_iter::SpecFromIter<crossbeam_utils::cache_padded::CachePadded<lock_api::rwlock::RwLock<dashmap::lock::RawRwLock, hashbrown::raw::inner::RawTable<(lasso::keys::Spur, dashmap::util::SharedValue<&str>)>>>, core::iter::adapters::map::Map<core::ops::range::Range<usize>, <dashmap::DashMap<lasso::keys::Spur, &str>>::with_capacity_and_hasher_and_shard_amount::{closure#0}>>>::from_iter (1x)
+      165 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::Vec<crossbeam_utils::cache_padded::CachePadded<lock_api::rwlock::RwLock<dashmap::lock::RawRwLock, hashbrown::raw::inner::RawTable<(&str, dashmap::util::SharedValue<lasso::keys::Spur>)>>>> as alloc::vec::spec_from_iter::SpecFromIter<crossbeam_utils::cache_padded::CachePadded<lock_api::rwlock::RwLock<dashmap::lock::RawRwLock, hashbrown::raw::inner::RawTable<(&str, dashmap::util::SharedValue<lasso::keys::Spur>)>>>, core::iter::adapters::map::Map<core::ops::range::Range<usize>, <dashmap::DashMap<&str, lasso::keys::Spur>>::with_capacity_and_hasher_and_shard_amount::{closure#0}>>>::from_iter (1x)
+      160 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<(u8, mork_metta::func::Effect)>>::reserve_rehash::<hashbrown::map::make_hasher<u8, mork_metta::func::Effect, rustc_hash::FxBuildHasher>::{closure#0}> (5x)
+      160 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<(u8, alloc::vec::Vec<mork_metta::func::Clause>)>>::reserve_rehash::<hashbrown::map::make_hasher<u8, alloc::vec::Vec<mork_metta::func::Clause>, rustc_hash::FxBuildHasher>::{closure#0}> (5x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#13}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::eval::prolog::builtins::register_prolog_builtins::{closure#2}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#31}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#35}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#10}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::eval::prolog::builtins::register_prolog_builtins::{closure#6}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::eval::prolog::builtins::register_prolog_builtins::{closure#5}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#21}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#33}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#28}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#9}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#3}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::io::register_io_builtins::{closure#3}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::eval::prolog::builtins::register_prolog_builtins::{closure#3}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#11}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::boolean::register_boolean_builtins::{closure#2}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::boolean::register_boolean_builtins::{closure#1}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#20}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#1}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::eval::prolog::builtins::register_prolog_builtins::{closure#1}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#8}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#32}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#18}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#29}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#0}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#26}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::io::register_io_builtins::{closure#1}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#28}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#1}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#31}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#6}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#29}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#34}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::types::register_type_builtins::{closure#3}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::state::register_state_builtins::{closure#1}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#23}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#8}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#37}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#21}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#3}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#14}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#6}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#25}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#25}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#17}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::types::register_type_builtins::{closure#1}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#7}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#11}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#16}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::eval::prolog::builtins::register_prolog_builtins::{closure#4}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::io::register_io_builtins::{closure#2}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#17}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#22}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#32}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#30}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#18}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#34}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#4}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::types::register_type_builtins::{closure#4}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#23}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#30}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::boolean::register_boolean_builtins::{closure#0}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#2}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#12}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::eval::prolog::builtins::register_prolog_builtins::{closure#0}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#19}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::boolean::register_boolean_builtins::{closure#4}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#5}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::boolean::register_boolean_builtins::{closure#6}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#9}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#24}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::boolean::register_boolean_builtins::{closure#5}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#33}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#10}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#2}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::state::register_state_builtins::{closure#2}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#22}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#24}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#26}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#5}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::io::register_io_builtins::{closure#0}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#13}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#36}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#4}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::types::register_type_builtins::{closure#2}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#20}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#14}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#7}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#16}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#27}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#27}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#12}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::arithmetic::register_arithmetic_builtins::{closure#15}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::io::register_io_builtins::{closure#4}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::boolean::register_boolean_builtins::{closure#3}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::collections::register_collection_builtins::{closure#19}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::state::register_state_builtins::{closure#0}> (4x)
+      128 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::state::register_state_builtins::{closure#3}> (4x)
+       96 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::boxed::Box<pathmap::line_list_node::LineListNode<(), alloc::alloc::Global>>>::new_uninit_in (3x)
+       64 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<(alloc::string::String, std::collections::hash::map::HashMap<u8, alloc::vec::Vec<mork_metta::func::Clause>, rustc_hash::FxBuildHasher>)>>::reserve_rehash::<hashbrown::map::make_hasher<alloc::string::String, std::collections::hash::map::HashMap<u8, alloc::vec::Vec<mork_metta::func::Clause>, rustc_hash::FxBuildHasher>, rustc_hash::FxBuildHasher>::{closure#0}> (2x)
+       64 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<(alloc::string::String, std::collections::hash::map::HashMap<u8, mork_metta::func::Effect, rustc_hash::FxBuildHasher>)>>::reserve_rehash::<hashbrown::map::make_hasher<alloc::string::String, std::collections::hash::map::HashMap<u8, mork_metta::func::Effect, rustc_hash::FxBuildHasher>, rustc_hash::FxBuildHasher>::{closure#0}> (2x)
+       32 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<hashbrown::raw::RawTable<((alloc::string::String, u8), alloc::vec::Vec<bool>)>>::reserve_rehash::<hashbrown::map::make_hasher<(alloc::string::String, u8), alloc::vec::Vec<bool>, rustc_hash::FxBuildHasher>::{closure#0}> (1x)
+       32 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<std::thread::local::LocalKey<core::cell::RefCell<alloc::vec::Vec<(alloc::string::String, u8, core::option::Option<alloc::sync::Arc<mork_metta::func::Function>>)>>>>::with::<<mork_metta::func::FnTable>::get::{closure#3}, ()> (1x)
+       32 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<std::sync::once::Once>::call_once_force::<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::initialize<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::get_or_init<std::io::stdio::stdout::{closure#0}>::{closure#0}, !>::{closure#0}>::{closure#0} (1x)
+       32 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<mork_metta::env::EMPTY_ENV::{closure#0} as core::ops::function::FnOnce<()>>::call_once (1x)
+       32 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<std::path::Path>::to_path_buf (1x)
+       32 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<alloc::vec::Vec<rayon_core::registry::ThreadInfo> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<rayon_core::registry::ThreadInfo, core::iter::adapters::map::Map<alloc::vec::into_iter::IntoIter<crossbeam_deque::deque::Stealer<rayon_core::job::JobRef>>, <rayon_core::registry::ThreadInfo>::new>>>::from_iter (1x)
+       32 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<std::sys::thread_local::native::lazy::Storage<core::cell::RefCell<alloc::vec::Vec<(alloc::string::String, u8, core::option::Option<alloc::sync::Arc<mork_metta::func::Function>>)>>, ()>>::get_or_init_slow::<<mork_metta::func::FnTable>::get::CACHE::__rust_std_internal_init_fn> (1x)
+       32 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<pathmap::trie_map::PathMap<()>>::do_init_root (1x)
+       32 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<pathmap::dense_byte_node::ByteNode<pathmap::dense_byte_node::OrdinaryCoFree<(), alloc::alloc::Global>, alloc::alloc::Global> as pathmap::trie_node::TrieNode<(), alloc::alloc::Global>>::node_set_val (1x)
+  463,033 ( 5.48%)  *  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/tikv-jemallocator-0.6.1/src/lib.rs:__rustc::__rust_alloc [/bench/target-callgrind/release/mork-metta]
+  369,936 ( 4.38%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/jemalloc_internal_inlines_c.h:_rjem_malloc (4,399x) [/bench/target-callgrind/release/mork-metta]
+   62,004 ( 0.73%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_mallocx (30x) [/bench/target-callgrind/release/mork-metta]
+
+  460,738 ( 5.45%)  < ./elf/./elf/dl-lookup.c:do_lookup_x (4,838x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  460,738 ( 5.45%)  *  ./elf/./elf/dl-lookup.c:check_match [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  194,793 ( 2.31%)  >   ./string/../sysdeps/x86_64/multiarch/../multiarch/strcmp-sse2.S:strcmp (5,538x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+
+  436,713 ( 5.17%)  < /repo/src/eval/machine/vm/run.rs:mork_metta::eval::machine::vm::run::run_vm (100x) [/bench/target-callgrind/release/mork-metta]
+  436,713 ( 5.17%)  *  /repo/src/eval/machine/vm/run.rs:mork_metta::eval::machine::vm::run::run_vm_inner [/bench/target-callgrind/release/mork-metta]
+   61,481 ( 0.73%)  >   /repo/src/eval/machine/vm/run.rs:mork_metta::eval::machine::vm::run::dispatch_call (100x) [/bench/target-callgrind/release/mork-metta]
+   52,136 ( 0.62%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<mork_metta::eval::machine::vm::state::VMState> (100x) [/bench/target-callgrind/release/mork-metta]
+   47,204 ( 0.56%)  >   /repo/src/eval/machine/budget.rs:mork_metta::eval::machine::budget::threaded_combinations (100x) [/bench/target-callgrind/release/mork-metta]
+   16,400 ( 0.19%)  >   /repo/src/atom.rs:<mork_metta::atom::Atom as core::clone::Clone>::clone (300x) [/bench/target-callgrind/release/mork-metta]
+    3,400 ( 0.04%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/tikv-jemallocator-0.6.1/src/lib.rs:__rustc::__rust_dealloc (100x) [/bench/target-callgrind/release/mork-metta]
+
+  413,581 ( 4.90%)  *  /repo/src/env.rs:mork_metta::eval::machine::step::run_rs
+  413,381 ( 4.89%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/thread/local.rs:<std::thread::local::LocalKey<core::cell::RefCell<[core::option::Option<(usize, alloc::string::String, core::option::Option<mork_metta::atom::Atom>)>; 512]>>>::with::<mork_metta::env::clear_lookup_cache::{closure#0}, ()> (100x) [/bench/target-callgrind/release/mork-metta]
+
+  413,381 ( 4.89%)  < /repo/src/env.rs:mork_metta::eval::machine::step::run_rs (100x)
+  413,381 ( 4.89%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/thread/local.rs:<std::thread::local::LocalKey<core::cell::RefCell<[core::option::Option<(usize, alloc::string::String, core::option::Option<mork_metta::atom::Atom>)>; 512]>>>::with::<mork_metta::env::clear_lookup_cache::{closure#0}, ()> [/bench/target-callgrind/release/mork-metta]
+    1,381 ( 0.02%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:<mork_metta::env::LOOKUP_CACHE::{K#1}::{closure#0} as core::ops::function::FnOnce<(core::option::Option<&mut core::option::Option<core::cell::RefCell<[core::option::Option<(usize, alloc::string::String, core::option::Option<mork_metta::atom::Atom>)>; 512]>>>,)>>::call_once (100x) [/bench/target-callgrind/release/mork-metta]
+
+  225,904 ( 2.67%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/tcache_inlines.h:_rjem_je_malloc_default (38x)
+   64,887 ( 0.77%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/tcache_inlines.h:_rjem_calloc (9x)
+   54,037 ( 0.64%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/tcache_inlines.h:_rjem_je_arena_palloc (10x)
+   28,018 ( 0.33%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/tcache_inlines.h:_rjem_je_arena_ralloc (3x)
+  372,846 ( 4.41%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:_rjem_je_tcache_alloc_small_hard [/bench/target-callgrind/release/mork-metta]
+  370,806 ( 4.39%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/arena.c:_rjem_je_arena_cache_bin_fill_small (60x) [/bench/target-callgrind/release/mork-metta]
+
+  370,806 ( 4.39%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:_rjem_je_tcache_alloc_small_hard (60x) [/bench/target-callgrind/release/mork-metta]
+  370,806 ( 4.39%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/arena.c:_rjem_je_arena_cache_bin_fill_small [/bench/target-callgrind/release/mork-metta]
+  304,674 ( 3.61%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/arena.c:arena_slab_alloc (110x) [/bench/target-callgrind/release/mork-metta]
+    1,100 ( 0.01%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/ph.h:_rjem_je_edata_heap_remove_first (220x) [/bench/target-callgrind/release/mork-metta]
+
+  369,936 ( 4.38%)  < /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/tikv-jemallocator-0.6.1/src/lib.rs:__rustc::__rust_alloc (4,399x) [/bench/target-callgrind/release/mork-metta]
+  369,936 ( 4.38%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/jemalloc_internal_inlines_c.h:_rjem_malloc [/bench/target-callgrind/release/mork-metta]
+  259,896 ( 3.08%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_je_malloc_default (51x) [/bench/target-callgrind/release/mork-metta]
+
+  294,288 ( 3.48%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/arena.c:arena_slab_alloc (110x) [/bench/target-callgrind/release/mork-metta]
+   32,191 ( 0.38%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/arena.c:_rjem_je_arena_extent_alloc_large (11x) [/bench/target-callgrind/release/mork-metta]
+  326,479 ( 3.86%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/pa.c:_rjem_je_pa_alloc [/bench/target-callgrind/release/mork-metta]
+   10,059 ( 0.12%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/emap.c:_rjem_je_emap_remap (121x) [/bench/target-callgrind/release/mork-metta]
+    4,230 ( 0.05%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/emap.c:_rjem_je_emap_register_interior (63x) [/bench/target-callgrind/release/mork-metta]
+
+  314,275 ( 3.72%)  < /repo/src/builtins/mod.rs:<mork_metta::Runtime>::with_space (1x)
+  314,275 ( 3.72%)  *  /repo/src/builtins/boolean.rs:mork_metta::builtins::boolean::register_boolean_builtins [/bench/target-callgrind/release/mork-metta]
+  136,050 ( 1.61%)  >   /repo/src/parser.rs:mork_metta::parser::expr_to_atom (36x) [/bench/target-callgrind/release/mork-metta]
+  103,147 ( 1.22%)  >   /repo/src/space/core.rs:<mork_metta::space::core::MorkSpace as mork_metta::space::core::Space>::add_atom (36x) [/bench/target-callgrind/release/mork-metta]
+   25,255 ( 0.30%)  >   /repo/src/func.rs:<mork_metta::func::FnTable>::cache_fn (18x) [/bench/target-callgrind/release/mork-metta]
+    9,762 ( 0.12%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<mork_metta::atom::Atom> (36x) [/bench/target-callgrind/release/mork-metta]
+    1,940 ( 0.02%)  >   /repo/src/func.rs:<mork_metta::func::FnTable>::mark_pure (12x) [/bench/target-callgrind/release/mork-metta]
+      660 ( 0.01%)  >   /repo/src/func.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::boolean::register_boolean_builtins::{closure#0}> (1x) [/bench/target-callgrind/release/mork-metta]
+      634 ( 0.01%)  >   /repo/src/func.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::boolean::register_boolean_builtins::{closure#6}> (1x) [/bench/target-callgrind/release/mork-metta]
+      634 ( 0.01%)  >   /repo/src/func.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::boolean::register_boolean_builtins::{closure#1}> (1x) [/bench/target-callgrind/release/mork-metta]
+      634 ( 0.01%)  >   /repo/src/func.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::boolean::register_boolean_builtins::{closure#3}> (1x) [/bench/target-callgrind/release/mork-metta]
+      630 ( 0.01%)  >   /repo/src/func.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::boolean::register_boolean_builtins::{closure#2}> (1x) [/bench/target-callgrind/release/mork-metta]
+      621 ( 0.01%)  >   /repo/src/func.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::boolean::register_boolean_builtins::{closure#4}> (1x) [/bench/target-callgrind/release/mork-metta]
+      621 ( 0.01%)  >   /repo/src/func.rs:<mork_metta::func::FnTable>::insert_native::<mork_metta::builtins::boolean::register_boolean_builtins::{closure#5}> (1x) [/bench/target-callgrind/release/mork-metta]
+
+  311,579 ( 3.69%)  < /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/registry.rs:<rayon_core::registry::ThreadBuilder>::run (8x) [/bench/target-callgrind/release/mork-metta]
+  311,579 ( 3.69%)  *  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/registry.rs:<rayon_core::registry::WorkerThread>::wait_until_cold [/bench/target-callgrind/release/mork-metta]
+  237,560 ( 2.81%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/registry.rs:<rayon_core::registry::WorkerThread>::find_work (272x) [/bench/target-callgrind/release/mork-metta]
+   66,779 ( 0.79%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-deque-0.8.6/src/deque.rs:<crossbeam_deque::deque::Stealer<rayon_core::job::JobRef>>::steal (8x) [/bench/target-callgrind/release/mork-metta]
+      120 ( 0.00%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-deque-0.8.6/src/deque.rs:<crossbeam_deque::deque::Worker<rayon_core::job::JobRef>>::pop (8x) [/bench/target-callgrind/release/mork-metta]
+
+  304,767 ( 3.61%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/pai.h:_rjem_je_pa_alloc
+  303,920 ( 3.60%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/pac.c:pac_alloc_impl (121x) [/bench/target-callgrind/release/mork-metta]
+
+  304,674 ( 3.61%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/arena.c:_rjem_je_arena_cache_bin_fill_small (110x) [/bench/target-callgrind/release/mork-metta]
+  304,674 ( 3.61%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/arena.c:arena_slab_alloc [/bench/target-callgrind/release/mork-metta]
+  294,288 ( 3.48%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/pa.c:_rjem_je_pa_alloc (110x) [/bench/target-callgrind/release/mork-metta]
+    3,676 ( 0.04%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/bitmap.c:_rjem_je_bitmap_init (110x) [/bench/target-callgrind/release/mork-metta]
+      220 ( 0.00%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/base.c:_rjem_je_base_ehooks_get (110x) [/bench/target-callgrind/release/mork-metta]
+
+  303,920 ( 3.60%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/pai.h:_rjem_je_pa_alloc (121x)
+  303,920 ( 3.60%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/pac.c:pac_alloc_impl [/bench/target-callgrind/release/mork-metta]
+  298,475 ( 3.53%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/pac.c:pac_alloc_real (121x) [/bench/target-callgrind/release/mork-metta]
+
+  298,475 ( 3.53%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/pac.c:pac_alloc_impl (121x) [/bench/target-callgrind/release/mork-metta]
+  298,475 ( 3.53%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/pac.c:pac_alloc_real [/bench/target-callgrind/release/mork-metta]
+  262,901 ( 3.11%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/extent.c:_rjem_je_ecache_alloc_grow (121x) [/bench/target-callgrind/release/mork-metta]
+   29,766 ( 0.35%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/extent.c:_rjem_je_ecache_alloc (121x) [/bench/target-callgrind/release/mork-metta]
+
+  262,194 ( 3.10%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<rayon_core::registry::WorkerThread as core::convert::From<rayon_core::registry::ThreadBuilder>>::from (8x)
+    6,441 ( 0.08%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<rayon_core::registry::Registry>::new::<rayon_core::registry::DefaultSpawn> (1x)
+  268,635 ( 3.18%)  *  /cargo-cache/git/checkouts/pathmap-53a117be370f714c/4f16b17/src/lib.rs:__rustc::__rust_alloc_zeroed [/bench/target-callgrind/release/mork-metta]
+
+  268,572 ( 3.18%)  *  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/tikv-jemallocator-0.6.1/src/lib.rs:__rustc::__rust_alloc_zeroed
+  268,545 ( 3.18%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_calloc (9x) [/bench/target-callgrind/release/mork-metta]
+
+  268,545 ( 3.18%)  < /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/tikv-jemallocator-0.6.1/src/lib.rs:__rustc::__rust_alloc_zeroed (9x)
+  268,545 ( 3.18%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_calloc [/bench/target-callgrind/release/mork-metta]
+
+  263,306 ( 3.12%)  < /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/registry.rs:<rayon_core::registry::ThreadBuilder>::run (8x) [/bench/target-callgrind/release/mork-metta]
+  263,306 ( 3.12%)  *  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/registry.rs:<rayon_core::registry::WorkerThread as core::convert::From<rayon_core::registry::ThreadBuilder>>::from [/bench/target-callgrind/release/mork-metta]
+
+  262,901 ( 3.11%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/pac.c:pac_alloc_real (121x) [/bench/target-callgrind/release/mork-metta]
+  262,901 ( 3.11%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/extent.c:_rjem_je_ecache_alloc_grow [/bench/target-callgrind/release/mork-metta]
+  217,635 ( 2.58%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/extent.c:extent_recycle (121x) [/bench/target-callgrind/release/mork-metta]
+   11,566 ( 0.14%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/extent.c:extent_split_interior.constprop.0 (10x) [/bench/target-callgrind/release/mork-metta]
+    8,424 ( 0.10%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/edata_cache.c:_rjem_je_edata_cache_get (10x) [/bench/target-callgrind/release/mork-metta]
+    5,197 ( 0.06%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/extent.c:_rjem_je_extent_record (10x) [/bench/target-callgrind/release/mork-metta]
+    3,033 ( 0.04%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/emap.c:_rjem_je_emap_register_boundary (10x) [/bench/target-callgrind/release/mork-metta]
+
+  262,234 ( 3.10%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/alloc.rs:<rayon_core::registry::WorkerThread as core::convert::From<rayon_core::registry::ThreadBuilder>>::from
+  262,194 ( 3.10%)  >   /cargo-cache/git/checkouts/pathmap-53a117be370f714c/4f16b17/src/lib.rs:__rustc::__rust_alloc_zeroed (8x) [/bench/target-callgrind/release/mork-metta]
+        8 ( 0.00%)  >   ???:__rustc::__rust_no_alloc_shim_is_unstable_v2 (8x) [/bench/target-callgrind/release/mork-metta]
+
+  259,896 ( 3.08%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/jemalloc_internal_inlines_c.h:_rjem_malloc (51x) [/bench/target-callgrind/release/mork-metta]
+  259,896 ( 3.08%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_je_malloc_default [/bench/target-callgrind/release/mork-metta]
+
+  259,651 ( 3.07%)  < ???:0x000000000001aba0 (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  259,651 ( 3.07%)  *  ???:(below main) [/bench/target-callgrind/release/mork-metta]
+  259,640 ( 3.07%)  >   ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34 (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+  259,640 ( 3.07%)  < ???:(below main) (1x) [/bench/target-callgrind/release/mork-metta]
+  259,640 ( 3.07%)  *  ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  204,472 ( 2.42%)  >   ./csu/../sysdeps/nptl/libc_start_call_main.h:(below main) (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   53,954 ( 0.64%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:jemalloc_constructor (1x) [/bench/target-callgrind/release/mork-metta]
+    1,024 ( 0.01%)  >   ./elf/../sysdeps/x86_64/dl-trampoline.h:_dl_runtime_resolve_xsave (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+       74 ( 0.00%)  >   ./stdlib/./stdlib/cxa_atexit.c:__cxa_atexit (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       12 ( 0.00%)  >   ???:0x000000000046f0e0 (1x) [/bench/target-callgrind/release/mork-metta]
+        6 ( 0.00%)  >   ???:0x0000000000e0244c (1x) [???]
+        4 ( 0.00%)  >   ./elf/./elf/dl-audit.c:_dl_audit_preinit (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        4 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/args/unix.rs:std::sys::args::unix::imp::ARGV_INIT_ARRAY::init_wrapper (1x) [/bench/target-callgrind/release/mork-metta]
+
+  217,635 ( 2.58%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/extent.c:_rjem_je_ecache_alloc_grow (121x) [/bench/target-callgrind/release/mork-metta]
+   27,951 ( 0.33%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/extent.c:_rjem_je_ecache_alloc (121x) [/bench/target-callgrind/release/mork-metta]
+  245,586 ( 2.91%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/extent.c:extent_recycle [/bench/target-callgrind/release/mork-metta]
+  128,197 ( 1.52%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/extent.c:extent_split_interior.constprop.0 (111x) [/bench/target-callgrind/release/mork-metta]
+   33,681 ( 0.40%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/eset.c:_rjem_je_eset_fit (242x) [/bench/target-callgrind/release/mork-metta]
+   16,635 ( 0.20%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/emap.c:_rjem_je_emap_update_edata_state (222x) [/bench/target-callgrind/release/mork-metta]
+   15,762 ( 0.19%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/eset.c:_rjem_je_eset_insert (111x) [/bench/target-callgrind/release/mork-metta]
+   14,208 ( 0.17%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/eset.c:_rjem_je_eset_remove (111x) [/bench/target-callgrind/release/mork-metta]
+    1,683 ( 0.02%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/extent.c:_rjem_je_extent_commit_zero (111x) [/bench/target-callgrind/release/mork-metta]
+
+  237,560 ( 2.81%)  < /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/registry.rs:<rayon_core::registry::WorkerThread>::wait_until_cold (272x) [/bench/target-callgrind/release/mork-metta]
+  237,560 ( 2.81%)  *  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/registry.rs:<rayon_core::registry::WorkerThread>::find_work [/bench/target-callgrind/release/mork-metta]
+   17,680 ( 0.21%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-deque-0.8.6/src/deque.rs:<crossbeam_deque::deque::Stealer<rayon_core::job::JobRef>>::steal (272x) [/bench/target-callgrind/release/mork-metta]
+   10,336 ( 0.12%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-deque-0.8.6/src/deque.rs:<crossbeam_deque::deque::Injector<rayon_core::job::JobRef>>::steal (272x) [/bench/target-callgrind/release/mork-metta]
+    4,080 ( 0.05%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-deque-0.8.6/src/deque.rs:<crossbeam_deque::deque::Worker<rayon_core::job::JobRef>>::pop (272x) [/bench/target-callgrind/release/mork-metta]
+
+  201,450 ( 2.38%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/tsd.h:_rjem_calloc (8x)
+   25,068 ( 0.30%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/tsd.h:_rjem_je_malloc_default (1x)
+    8,265 ( 0.10%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/tsd.h:_rjem_je_malloc_tsd_boot0 (1x)
+    1,908 ( 0.02%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/tsd.h:_rjem_je_sdallocx_default (9x)
+  236,691 ( 2.80%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tsd.c:_rjem_je_tsd_fetch_slow [/bench/target-callgrind/release/mork-metta]
+  231,864 ( 2.74%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:_rjem_je_tsd_tcache_enabled_data_init (10x) [/bench/target-callgrind/release/mork-metta]
+    1,471 ( 0.02%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tsd.c:_rjem_je_tsd_state_set (19x) [/bench/target-callgrind/release/mork-metta]
+    1,045 ( 0.01%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/thread_event.c:_rjem_je_tsd_te_init (19x) [/bench/target-callgrind/release/mork-metta]
+      931 ( 0.01%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/rtree.c:_rjem_je_rtree_ctx_data_init (19x) [/bench/target-callgrind/release/mork-metta]
+       95 ( 0.00%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/san.c:_rjem_je_tsd_san_init (19x) [/bench/target-callgrind/release/mork-metta]
+       50 ( 0.00%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/thread_event.c:_rjem_je_te_recompute_fast_threshold (10x) [/bench/target-callgrind/release/mork-metta]
+
+  231,864 ( 2.74%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tsd.c:_rjem_je_tsd_fetch_slow (10x) [/bench/target-callgrind/release/mork-metta]
+  231,864 ( 2.74%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:_rjem_je_tsd_tcache_enabled_data_init [/bench/target-callgrind/release/mork-metta]
+  231,353 ( 2.74%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:_rjem_je_tsd_tcache_data_init (10x) [/bench/target-callgrind/release/mork-metta]
+      351 ( 0.00%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/atomic.h:_rjem_je_tsd_slow_update (10x) [/bench/target-callgrind/release/mork-metta]
+
+  231,353 ( 2.74%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:_rjem_je_tsd_tcache_enabled_data_init (10x) [/bench/target-callgrind/release/mork-metta]
+  231,353 ( 2.74%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:_rjem_je_tsd_tcache_data_init [/bench/target-callgrind/release/mork-metta]
+   16,890 ( 0.20%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:tcache_init.constprop.0 (10x) [/bench/target-callgrind/release/mork-metta]
+
+  227,766 ( 2.70%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/tcache_inlines.h:_rjem_je_malloc_default
+  225,904 ( 2.67%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:_rjem_je_tcache_alloc_small_hard (38x) [/bench/target-callgrind/release/mork-metta]
+    1,102 ( 0.01%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:_rjem_je_tcache_bin_flush_stashed (38x) [/bench/target-callgrind/release/mork-metta]
+
+  194,793 ( 2.31%)  < ./elf/./elf/dl-lookup.c:check_match (5,538x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+   15,460 ( 0.18%)  < ./elf/./elf/dl-misc.c:_dl_name_match_p (454x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+    3,544 ( 0.04%)  < ./elf/./elf/dl-version.c:_dl_check_map_versions (88x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+    2,171 ( 0.03%)  < ./elf/./elf/dl-load.c:_dl_map_object (59x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+      390 ( 0.00%)  < ./elf/../sysdeps/x86/dl-procinfo.h:search_cache (6x)
+      272 ( 0.00%)  < ./elf/./elf/dl-lookup-direct.c:check_match (6x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+      180 ( 0.00%)  < ./elf/./elf/dl-load.c:_dl_map_object_from_fd (6x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+       24 ( 0.00%)  < ./elf/./elf/rtld.c:dl_main (1x) [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  216,834 ( 2.57%)  *  ./string/../sysdeps/x86_64/multiarch/../multiarch/strcmp-sse2.S:strcmp [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+
+  214,415 ( 2.54%)  < ./nptl/./nptl/pthread_create.c:start_thread (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  214,415 ( 2.54%)  *  ./nptl/./nptl/nptl_deallocate_tsd.c:__nptl_deallocate_tsd [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  213,223 ( 2.52%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tsd.c:_rjem_je_tsd_cleanup (2x) [/bench/target-callgrind/release/mork-metta]
+       34 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/thread_local/guard/key.rs:std::sys::thread_local::guard::key::enable::run (1x) [/bench/target-callgrind/release/mork-metta]
+
+  213,223 ( 2.52%)  < ./nptl/./nptl/nptl_deallocate_tsd.c:__nptl_deallocate_tsd (2x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  213,223 ( 2.52%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tsd.c:_rjem_je_tsd_cleanup [/bench/target-callgrind/release/mork-metta]
+  212,990 ( 2.52%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/jemalloc_internal_inlines_a.h:_rjem_je_tcache_cleanup (1x) [/bench/target-callgrind/release/mork-metta]
+      112 ( 0.00%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tsd.c:_rjem_je_tsd_state_set (1x) [/bench/target-callgrind/release/mork-metta]
+       20 ( 0.00%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/tsd.h:_rjem_je_arena_cleanup (1x) [/bench/target-callgrind/release/mork-metta]
+       20 ( 0.00%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/tsd.h:_rjem_je_iarena_cleanup (1x) [/bench/target-callgrind/release/mork-metta]
+        1 ( 0.00%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/prof.c:_rjem_je_prof_tdata_cleanup (1x) [/bench/target-callgrind/release/mork-metta]
+        1 ( 0.00%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/witness.c:_rjem_je_witnesses_cleanup (1x) [/bench/target-callgrind/release/mork-metta]
+
+  212,990 ( 2.52%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tsd.c:_rjem_je_tsd_cleanup (1x) [/bench/target-callgrind/release/mork-metta]
+  212,990 ( 2.52%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/jemalloc_internal_inlines_a.h:_rjem_je_tcache_cleanup [/bench/target-callgrind/release/mork-metta]
+
+  212,987 ( 2.52%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:_rjem_je_tcache_cleanup
+  212,986 ( 2.52%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:tcache_destroy.constprop.0 (1x) [/bench/target-callgrind/release/mork-metta]
+
+  212,986 ( 2.52%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:_rjem_je_tcache_cleanup (1x)
+  212,986 ( 2.52%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:tcache_destroy.constprop.0 [/bench/target-callgrind/release/mork-metta]
+  144,107 ( 1.71%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:_rjem_je_tcache_bin_flush_small (36x) [/bench/target-callgrind/release/mork-metta]
+   66,162 ( 0.78%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/arena.c:_rjem_je_arena_decay (2x) [/bench/target-callgrind/release/mork-metta]
+    1,371 ( 0.02%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tcache.c:_rjem_je_tcache_bin_flush_large (5x) [/bench/target-callgrind/release/mork-metta]
+        3 ( 0.00%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/atomic.h:_rjem_je_arena_nthreads_get (1x) [/bench/target-callgrind/release/mork-metta]
+
+  126,040 ( 1.49%)  < /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/registry.rs:<core::iter::adapters::chain::Chain<core::ops::range::Range<usize>, core::ops::range::Range<usize>> as core::iter::traits::iterator::Iterator>::try_fold::<(), core::iter::adapters::filter::filter_try_fold<usize, (), core::ops::control_flow::ControlFlow<rayon_core::job::JobRef>, <rayon_core::registry::WorkerThread>::steal::{closure#0}, core::iter::traits::iterator::Iterator::find_map::check<usize, rayon_core::job::JobRef, <rayon_core::registry::WorkerThread>::steal::{closure#1}>::{closure#0}>::{closure#0}, core::ops::control_flow::ControlFlow<rayon_core::job::JobRef>> (1,904x)
+   66,779 ( 0.79%)  < /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/registry.rs:<rayon_core::registry::WorkerThread>::wait_until_cold (8x) [/bench/target-callgrind/release/mork-metta]
+   17,680 ( 0.21%)  < /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/registry.rs:<rayon_core::registry::WorkerThread>::find_work (272x) [/bench/target-callgrind/release/mork-metta]
+  210,499 ( 2.49%)  *  /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-deque-0.8.6/src/deque.rs:<crossbeam_deque::deque::Stealer<rayon_core::job::JobRef>>::steal [/bench/target-callgrind/release/mork-metta]
+
+  204,800 ( 2.42%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ptr/mod.rs:<std::thread::local::LocalKey<core::cell::RefCell<[core::option::Option<(usize, alloc::string::String, core::option::Option<mork_metta::atom::Atom>)>; 512]>>>::with::<mork_metta::env::clear_lookup_cache::{closure#0}, ()>
+
+  204,472 ( 2.42%)  < ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34 (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  204,472 ( 2.42%)  *  ./csu/../sysdeps/nptl/libc_start_call_main.h:(below main) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  201,258 ( 2.38%)  >   ???:main (1x) [/bench/target-callgrind/release/mork-metta]
+    3,161 ( 0.04%)  >   ./stdlib/./stdlib/exit.c:exit (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       28 ( 0.00%)  >   ./setjmp/../sysdeps/x86_64/bsd-_setjmp.S:_setjmp (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+  201,617 ( 2.39%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/tsd.h:_rjem_calloc
+  201,450 ( 2.38%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/tsd.c:_rjem_je_tsd_fetch_slow (8x) [/bench/target-callgrind/release/mork-metta]
+
+  201,258 ( 2.38%)  < ./csu/../sysdeps/nptl/libc_start_call_main.h:(below main) (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  201,258 ( 2.38%)  *  ???:main [/bench/target-callgrind/release/mork-metta]
+  201,246 ( 2.38%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/rt.rs:std::rt::lang_start_internal (1x) [/bench/target-callgrind/release/mork-metta]
+
+  201,246 ( 2.38%)  < ???:main (1x) [/bench/target-callgrind/release/mork-metta]
+  201,246 ( 2.38%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/rt.rs:std::rt::lang_start_internal [/bench/target-callgrind/release/mork-metta]
+
+  170,025 ( 2.01%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_je_arena_choose_hard (9x) [/bench/target-callgrind/release/mork-metta]
+   17,095 ( 0.20%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_je_arena_init (1x) [/bench/target-callgrind/release/mork-metta]
+  187,120 ( 2.21%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/arena.c:_rjem_je_arena_new [/bench/target-callgrind/release/mork-metta]
+  110,106 ( 1.30%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/pa.c:_rjem_je_pa_shard_init (10x) [/bench/target-callgrind/release/mork-metta]
+   50,040 ( 0.59%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/bin.c:_rjem_je_bin_init (360x) [/bench/target-callgrind/release/mork-metta]
+   15,453 ( 0.18%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/base.c:_rjem_je_base_new (9x) [/bench/target-callgrind/release/mork-metta]
+    4,217 ( 0.05%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/base.c:_rjem_je_base_alloc (10x) [/bench/target-callgrind/release/mork-metta]
+    1,150 ( 0.01%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/mutex.c:_rjem_je_malloc_mutex_init (10x) [/bench/target-callgrind/release/mork-metta]
+      540 ( 0.01%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/nstime.c:_rjem_je_nstime_init_update (20x) [/bench/target-callgrind/release/mork-metta]
+       40 ( 0.00%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/atomic.h:_rjem_je_arena_set (10x) [/bench/target-callgrind/release/mork-metta]
+       20 ( 0.00%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/atomic.h:_rjem_je_extent_dss_prec_get (10x) [/bench/target-callgrind/release/mork-metta]
+        2 ( 0.00%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/base.c:_rjem_je_b0get (1x) [/bench/target-callgrind/release/mork-metta]
+
+  184,520 ( 2.18%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/iter/adapters/filter.rs:<rayon_core::registry::WorkerThread>::find_work
+  180,440 ( 2.14%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/iter/adapters/chain.rs:<core::iter::adapters::chain::Chain<core::ops::range::Range<usize>, core::ops::range::Range<usize>> as core::iter::traits::iterator::Iterator>::try_fold::<(), core::iter::adapters::filter::filter_try_fold<usize, (), core::ops::control_flow::ControlFlow<rayon_core::job::JobRef>, <rayon_core::registry::WorkerThread>::steal::{closure#0}, core::iter::traits::iterator::Iterator::find_map::check<usize, rayon_core::job::JobRef, <rayon_core::registry::WorkerThread>::steal::{closure#1}>::{closure#0}>::{closure#0}, core::ops::control_flow::ControlFlow<rayon_core::job::JobRef>> (272x) [/bench/target-callgrind/release/mork-metta]
+
+  182,022 ( 2.15%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/jemalloc_internal_inlines_b.h:_rjem_je_tsd_tcache_data_init (9x)
+      704 ( 0.01%)  < /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/jemalloc_internal_inlines_b.h:_rjem_je_malloc_default (1x)
+  182,726 ( 2.16%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_je_arena_choose_hard [/bench/target-callgrind/release/mork-metta]
+  170,025 ( 2.01%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/arena.c:_rjem_je_arena_new (9x) [/bench/target-callgrind/release/mork-metta]
+    3,492 ( 0.04%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/background_thread.c:_rjem_je_background_thread_create (18x) [/bench/target-callgrind/release/mork-metta]
+      492 ( 0.01%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/atomic.h:_rjem_je_arena_nthreads_get (164x) [/bench/target-callgrind/release/mork-metta]
+      126 ( 0.00%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/arena.c:_rjem_je_arena_is_huge (18x) [/bench/target-callgrind/release/mork-metta]
+       60 ( 0.00%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/atomic.h:_rjem_je_arena_nthreads_inc (20x) [/bench/target-callgrind/release/mork-metta]
+
+  182,166 ( 2.16%)  *  /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/include/jemalloc/internal/jemalloc_internal_inlines_b.h:_rjem_je_tsd_tcache_data_init
+  182,022 ( 2.15%)  >   /bench/target-callgrind/release/build/tikv-jemalloc-sys-376ed708ce6dc4b1/out/build/src/jemalloc.c:_rjem_je_arena_choose_hard (9x) [/bench/target-callgrind/release/mork-metta]
+
+   67,740 ( 0.80%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/fmt/mod.rs:alloc::fmt::format::format_inner (100x)
+   59,888 ( 0.71%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/fmt/mod.rs:<mork_metta::atom::Atom>::to_sexpr_string (100x)
+   53,026 ( 0.63%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/io/mod.rs:<&std::io::stdio::Stdout as std::io::Write>::write_fmt (100x)
+  180,654 ( 2.14%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/fmt/mod.rs:core::fmt::write [/bench/target-callgrind/release/mork-metta]
+   28,000 ( 0.33%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/io/mod.rs:<std::io::default_write_fmt::Adapter<std::io::stdio::StdoutLock> as core::fmt::Write>::write_str (100x) [/bench/target-callgrind/release/mork-metta]
+    4,300 ( 0.05%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/string.rs:<alloc::string::String as core::fmt::Write>::write_str (100x) [/bench/target-callgrind/release/mork-metta]
+
+  180,440 ( 2.14%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/iter/adapters/filter.rs:<rayon_core::registry::WorkerThread>::find_work (272x)
+  180,440 ( 2.14%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/iter/adapters/chain.rs:<core::iter::adapters::chain::Chain<core::ops::range::Range<usize>, core::ops::range::Range<usize>> as core::iter::traits::iterator::Iterator>::try_fold::<(), core::iter::adapters::filter::filter_try_fold<usize, (), core::ops::control_flow::ControlFlow<rayon_core::job::JobRef>, <rayon_core::registry::WorkerThread>::steal::{closure#0}, core::iter::traits::iterator::Iterator::find_map::check<usize, rayon_core::job::JobRef, <rayon_core::registry::WorkerThread>::steal::{closure#1}>::{closure#0}>::{closure#0}, core::ops::control_flow::ControlFlow<rayon_core::job::JobRef>> [/bench/target-callgrind/release/mork-metta]
+
+  103,176 ( 1.22%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global> (306x) [/bench/target-callgrind/release/mork-metta]
+   27,371 ( 0.32%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<mork_metta::atom::Atom>>::grow_one (6x) [/bench/target-callgrind/release/mork-metta]
+   19,564 ( 0.23%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<(f64, mork_metta::atom::Atom)>>::grow_one (200x) [/bench/target-callgrind/release/mork-metta]
+   10,976 ( 0.13%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<mork_metta::eval::machine::vm::op::Opcode>>::grow_one (100x) [/bench/target-callgrind/release/mork-metta]
+    6,314 ( 0.07%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<(alloc::string::String, usize)>>::grow_one (6x) [/bench/target-callgrind/release/mork-metta]
+    4,351 ( 0.05%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<mork_metta::func::Clause>>::grow_one (5x) [/bench/target-callgrind/release/mork-metta]
+    2,481 ( 0.03%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<usize>>::grow_one (6x) [/bench/target-callgrind/release/mork-metta]
+      459 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<pathmap::dense_byte_node::OrdinaryCoFree<(), alloc::alloc::Global>>>::grow_one (1x) [/bench/target-callgrind/release/mork-metta]
+      387 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::ffi::c_str::CString>::_from_vec_unchecked (1x)
+  175,079 ( 2.07%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVecInner>::finish_grow [/bench/target-callgrind/release/mork-metta]
+
+  153,168 ( 1.81%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/pal/unix/stack_overflow.rs:std::rt::lang_start_internal (1x)
+   20,318 ( 0.24%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/pal/unix/stack_overflow.rs:std::sys::pal::unix::stack_overflow::imp::make_handler (9x) [/bench/target-callgrind/release/mork-metta]
+  173,486 ( 2.05%)  *  ./nptl/./nptl/pthread_getattr_np.c:pthread_getattr_np@@GLIBC_2.32 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  134,484 ( 1.59%)  >   ./stdio-common/./stdio-common/isoc99_sscanf.c:__isoc99_sscanf (70x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   13,545 ( 0.16%)  >   ./malloc/./malloc/malloc.c:realloc (10x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   12,526 ( 0.15%)  >   ./stdio-common/./stdio-common/getline.c:getline (70x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+    6,115 ( 0.07%)  >   ./nptl/./nptl/pthread_attr_setaffinity.c:pthread_attr_setaffinity_np@@GLIBC_2.32 (10x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+    2,168 ( 0.03%)  >   ./libio/./libio/iofopen.c:fopen@@GLIBC_2.2.5 (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+    1,051 ( 0.01%)  >   ???:0x0000000005412360 (11x) [???]
+      449 ( 0.01%)  >   ./libio/./libio/iofclose.c:fclose@@GLIBC_2.2.5 (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      300 ( 0.00%)  >   ./nptl/./nptl/pthread_getaffinity.c:pthread_getaffinity_np@@GLIBC_2.32 (10x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      180 ( 0.00%)  >   ./nptl/./nptl/pthread_attr_init.c:pthread_attr_init@@GLIBC_2.2.5 (10x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        9 ( 0.00%)  >   ./resource/../sysdeps/unix/sysv/linux/getrlimit64.c:getrlimit (1x) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+  170,848 ( 2.02%)  < /repo/src/eval/machine/step.rs:mork_metta::eval::machine::step::run_rs (100x) [/bench/target-callgrind/release/mork-metta]
+  170,848 ( 2.02%)  *  /repo/src/eval/machine/vm/compiler.rs:<mork_metta::eval::machine::vm::compiler::VMCompiler>::compile [/bench/target-callgrind/release/mork-metta]
+   96,269 ( 1.14%)  >   /repo/src/eval/machine/vm/compiler.rs:<mork_metta::eval::machine::vm::compiler::VMCompiler>::compile'2 (300x) [/bench/target-callgrind/release/mork-metta]
+   25,379 ( 0.30%)  >   /repo/src/func.rs:<mork_metta::func::FnTable>::get_lazy_mask (100x) [/bench/target-callgrind/release/mork-metta]
+    9,300 ( 0.11%)  >   /repo/src/eval/forms/query.rs:mork_metta::eval::forms::query::lookup_user_clauses (100x) [/bench/target-callgrind/release/mork-metta]
+    8,100 ( 0.10%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/string.rs:<alloc::string::String as core::clone::Clone>::clone (100x) [/bench/target-callgrind/release/mork-metta]
+    3,400 ( 0.04%)  >   /cargo-cache/registry/src/index.crates.io-1949cf8c6b5b557f/tikv-jemallocator-0.6.1/src/lib.rs:__rustc::__rust_dealloc (100x) [/bench/target-callgrind/release/mork-metta]
+    1,900 ( 0.02%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/thread/local.rs:<std::thread::local::LocalKey<core::cell::RefCell<core::option::Option<*const mork_metta::func::FnTable>>>>::with::<mork_metta::eval::machine::vm::compiler::current_funcs::{closure#0}, core::option::Option<&mork_metta::func::FnTable>> (100x) [/bench/target-callgrind/release/mork-metta]
+
+  121,970 ( 1.44%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sync/once.rs:rayon_core::registry::global_registry (1x)
+   36,844 ( 0.44%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sync/once.rs:<mork_metta::symbol::Symbol>::intern (1x)
+   10,327 ( 0.12%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sync/once.rs:<crossbeam_epoch::sync::once_lock::OnceLock<crossbeam_epoch::collector::Collector>>::initialize::<<crossbeam_epoch::collector::Collector>::new> (1x)
+      636 ( 0.01%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sync/once.rs:std::rt::lang_start_internal (1x)
+      116 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sync/once.rs:<mork_metta::Runtime>::load_file (1x)
+      108 ( 0.00%)  < /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sync/once.rs:<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::initialize::<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::get_or_init<std::io::stdio::stdout::{closure#0}>::{closure#0}, !> (1x)
+  170,001 ( 2.01%)  *  /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sys/sync/once/futex.rs:<std::sys::sync::once::futex::Once>::call [/bench/target-callgrind/release/mork-metta]
+  121,923 ( 1.44%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sync/once.rs:<std::sync::once::Once>::call_once::<rayon_core::registry::set_global_registry<rayon_core::registry::default_global_registry>::{closure#0}>::{closure#0} (1x) [/bench/target-callgrind/release/mork-metta]
+   36,795 ( 0.44%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sync/once.rs:<std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<lasso::threaded_rodeo::ThreadedRodeo>>::force::{closure#0}>::{closure#0} (1x) [/bench/target-callgrind/release/mork-metta]
+   10,280 ( 0.12%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sync/once.rs:<std::sync::once::Once>::call_once::<<crossbeam_epoch::sync::once_lock::OnceLock<crossbeam_epoch::collector::Collector>>::initialize<<crossbeam_epoch::collector::Collector>::new>::{closure#0}>::{closure#0} (1x) [/bench/target-callgrind/release/mork-metta]
+      589 ( 0.01%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sync/once.rs:<std::sync::once::Once>::call_once::<std::rt::cleanup::{closure#0}>::{closure#0} (1x) [/bench/target-callgrind/release/mork-metta]
+       67 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sync/once.rs:<std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<mork_metta::env::Env>>::force::{closure#0}>::{closure#0} (1x) [/bench/target-callgrind/release/mork-metta]
+       59 ( 0.00%)  >   /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/sync/once.rs:<std::sync::once::Once>::call_once_force::<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::initialize<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<std::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::get_or_init<std::io::stdio::stdout::{closure#0}>::{closure#0}, !>::{closure#0}>::{closure#0} (1x) [/bench/target-callgrind/release/mork-metta]
+
+  168,324 ( 1.99%)  < /repo/src/eval/io.rs:mork_metta::eval::io::load_metta_file (100x) [/bench/target-callgrind/release/mork-metta]
+  168,324 ( 1.99%)  *  /repo/src/parser.rs:mork_metta::parser::parse_forms [/bench/target-callgrind/release/mork-metta]
+  137,964 ( 1.63%)  >   /repo/src/parser.rs:mork_metta::parser::parse_sexpr_body (100x) [/bench/target-callgrind/release/mork-metta]
+    4,900 ( 0.06%)  >   /repo/src/parser.rs:mork_metta::parser::skip_whitespace_and_comments (200x) [/bench/target-callgrind/release/mork-metta]
+

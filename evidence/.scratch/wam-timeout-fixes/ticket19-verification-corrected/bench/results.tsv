@@ -1,0 +1,27 @@
+fixture	pair	role	cap_s	exit_code	wall_s	user_s	sys_s	cpu_s	rss_kib	verdict	exe_sha256	fixture_sha256	stdout_sha256	stderr_sha256	stdout
+warmup-math	0	baseline	10	0	0.389	0.358	0.022	0.380	21212	PASS	594d4c3121c8	11188da5a4ca	3dd4560000d0	e3b0c44298fc	[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]
+warmup-math	0	candidate	10	0	0.358	0.342	0.013	0.355	21784	PASS	55c879b6b29f	11188da5a4ca	3dd4560000d0	e3b0c44298fc	[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]|[true]
+scale-write-100k	1	baseline	120	0	3.336	3.175	0.144	3.319	114904	PASS	594d4c3121c8	cf2376d2d444	1b81a92d0525	e3b0c44298fc	[done]|[true]
+scale-write-100k	1	candidate	120	0	1.067	0.995	0.066	1.061	76316	PASS	55c879b6b29f	cf2376d2d444	1b81a92d0525	e3b0c44298fc	[done]|[true]
+scale-write-100k	2	candidate	120	0	1.077	1.008	0.063	1.071	75944	PASS	55c879b6b29f	cf2376d2d444	1b81a92d0525	e3b0c44298fc	[done]|[true]
+scale-write-100k	2	baseline	120	0	3.291	3.137	0.138	3.275	114412	PASS	594d4c3121c8	cf2376d2d444	1b81a92d0525	e3b0c44298fc	[done]|[true]
+scale-write-100k	3	baseline	120	0	3.327	3.166	0.144	3.310	115296	PASS	594d4c3121c8	cf2376d2d444	1b81a92d0525	e3b0c44298fc	[done]|[true]
+scale-write-100k	3	candidate	120	0	1.077	0.999	0.071	1.071	76188	PASS	55c879b6b29f	cf2376d2d444	1b81a92d0525	e3b0c44298fc	[done]|[true]
+scale-write-1m	1	baseline	120	0	30.403	28.506	1.760	30.266	1364208	PASS	594d4c3121c8	ef72d45682d7	1b81a92d0525	e3b0c44298fc	[done]|[true]
+scale-write-1m	1	candidate	120	0	7.654	6.964	0.656	7.621	446332	PASS	55c879b6b29f	ef72d45682d7	1b81a92d0525	e3b0c44298fc	[done]|[true]
+scale-write-1m	2	candidate	120	0	7.855	7.203	0.613	7.816	446664	PASS	55c879b6b29f	ef72d45682d7	1b81a92d0525	e3b0c44298fc	[done]|[true]
+scale-write-1m	2	baseline	120	0	33.784	31.646	1.872	33.518	1364112	PASS	594d4c3121c8	ef72d45682d7	1b81a92d0525	e3b0c44298fc	[done]|[true]
+scale-write-1m	3	baseline	120	0	34.108	31.894	1.897	33.791	1364400	PASS	594d4c3121c8	ef72d45682d7	1b81a92d0525	e3b0c44298fc	[done]|[true]
+scale-write-1m	3	candidate	120	0	8.777	7.976	0.722	8.698	446540	PASS	55c879b6b29f	ef72d45682d7	1b81a92d0525	e3b0c44298fc	[done]|[true]
+scale-original-10s	1	baseline	10	124	10.036	9.534	0.410	9.944	309072	TIMEOUT	594d4c3121c8	0dd3eb4503a8	e3b0c44298fc	e3b0c44298fc	
+scale-original-10s	1	candidate	10	124	10.197	11.402	1.398	12.800	1283436	TIMEOUT	55c879b6b29f	0dd3eb4503a8	e3b0c44298fc	e3b0c44298fc	
+scale-original-10s	2	candidate	10	124	10.211	11.379	1.483	12.862	1370248	TIMEOUT	55c879b6b29f	0dd3eb4503a8	e3b0c44298fc	e3b0c44298fc	
+scale-original-10s	2	baseline	10	124	10.035	9.519	0.424	9.943	309796	TIMEOUT	594d4c3121c8	0dd3eb4503a8	e3b0c44298fc	e3b0c44298fc	
+scale-original-10s	3	baseline	10	124	10.033	9.543	0.409	9.951	309552	TIMEOUT	594d4c3121c8	0dd3eb4503a8	e3b0c44298fc	e3b0c44298fc	
+scale-original-10s	3	candidate	10	124	10.182	11.353	1.361	12.714	1162912	TIMEOUT	55c879b6b29f	0dd3eb4503a8	e3b0c44298fc	e3b0c44298fc	
+scale-original-60s	1	baseline	60	0	38.147	40.538	2.834	43.372	1946712	PASS	594d4c3121c8	0dd3eb4503a8	3f0d1cd20974	e3b0c44298fc	[true]
+scale-original-60s	1	candidate	60	0	13.578	17.292	1.721	19.012	1346780	PASS	55c879b6b29f	0dd3eb4503a8	3f0d1cd20974	e3b0c44298fc	[true]
+scale-original-60s	2	candidate	60	0	13.606	17.189	1.777	18.967	1368452	PASS	55c879b6b29f	0dd3eb4503a8	3f0d1cd20974	e3b0c44298fc	[true]
+scale-original-60s	2	baseline	60	0	36.596	39.197	2.833	42.031	1988084	PASS	594d4c3121c8	0dd3eb4503a8	3f0d1cd20974	e3b0c44298fc	[true]
+scale-original-60s	3	baseline	60	0	36.133	38.732	2.827	41.558	1980412	PASS	594d4c3121c8	0dd3eb4503a8	3f0d1cd20974	e3b0c44298fc	[true]
+scale-original-60s	3	candidate	60	0	13.563	16.704	1.762	18.466	1391844	PASS	55c879b6b29f	0dd3eb4503a8	3f0d1cd20974	e3b0c44298fc	[true]

@@ -1,0 +1,59 @@
+{
+  "affinity": "0",
+  "artifact_hashes": {
+    "measured/summary.json": "0da7e49a686d03d6c069ae7073201abe9effbd81a000e29c1e151a92411070f2",
+    "oracle.json": "10f4f1b5fdac69178f79689885a4c290b194f0478be4729eed9bc3f3c01853f5",
+    "provenance.json": "86767e1ebd4d8e388a0f4a1ada1da4a0efc0fef157ecc0a26352cafc289157a4",
+    "screen/summary.json": "056245d0e17499681ab13d384f145783fa217c26577b0f051af87d4bd80eb187",
+    "summary.json": "a41d614adc77c3a82475a854e522cf88699200fa48c0cedf760ce626cb55504b"
+  },
+  "collected_at_utc": "2026-12-13T13:09:35Z",
+  "command": "herdr-heavy podman run --rm --memory=8g --memory-swap=8g -v <repo>/.scratch/wam-component-profiling/baseline-run:/runner:ro -v <repo>/.scratch/wam-core/benchmark-63:/bench:ro -v <repo>/.scratch/wam-timeout-fixes/implementation-pass/logs/history-a-binary:/historical:ro -v <repo>/.scratch/wam-component-profiling/baseline-run/artifacts/20261213T130806Z:/out:rw -w /bench -e PYTHONUNBUFFERED=1 localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f python3 /runner/run_v2.py --mode both --out /out --run-id 20261213T130806Z --image localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f",
+  "container_out_dir": "/out",
+  "herdr_heavy": {
+    "lock": "/run/user/1000/herdr-heavy.lock",
+    "observed_lock_wait": false
+  },
+  "host": {
+    "cgroup_memory_max_bytes": 8589934592,
+    "cpu": "11th Gen Intel(R) Core(TM) i5-1145G7 @ 2.60GHz",
+    "governor_cpu0": "powersave",
+    "kernel": "7.2.15-1-omarchy",
+    "logical_cpus": 8
+  },
+  "host_artifact_dir": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/baseline-run/artifacts/20261213T130806Z",
+  "image": {
+    "created": "2026-12-03T17:43:23Z",
+    "id": "bd7e7bc9ead05606fc0b066684904e836f6b963ac2fce7ecb4bbb7a5b5e020b7",
+    "reference": "localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f"
+  },
+  "load_status": "clean",
+  "loadavg_pre_run_measured": {
+    "flag_rule": "load1 < 2.0",
+    "load15_max": 4.571,
+    "load15_median": 4.447,
+    "load15_min": 4.329,
+    "load1_max": 1.403,
+    "load1_median": 1.313,
+    "load1_min": 1.264,
+    "load5_max": 4.51,
+    "load5_median": 4.152,
+    "load5_min": 3.834
+  },
+  "note": "Primary clean collection; 0/216 measured samples exceeded the load1 < 2.0 flag. The just-finished Callgrind job still elevated 5m/15m averages, but no competing heavy process was observed during collection.",
+  "notes": [
+    "Container-generated provenance records the container mount path; the host run id and image inspection are here.",
+    "Whole-process wall times include startup, load/parse, evaluation and output.",
+    "Only single-answer manifest cases are measured; answer forms are exact."
+  ],
+  "provenance_run_id": "20261213T130806Z",
+  "run_id": "20261213T130806Z",
+  "runner": {
+    "current_host_sha256": "914e4a7a2f93d4c341af6da0a102d3e3ff40c3f526528c3456580ced291b855c",
+    "host_path": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/baseline-run/run_v2.py",
+    "note": "sha256_at_collection is from the container provenance; current_host_sha256 may differ after later edits.",
+    "sha256_at_collection": "914e4a7a2f93d4c341af6da0a102d3e3ff40c3f526528c3456580ced291b855c"
+  },
+  "started_at_utc": "2026-12-13T13:08:10Z",
+  "status": "completed"
+}

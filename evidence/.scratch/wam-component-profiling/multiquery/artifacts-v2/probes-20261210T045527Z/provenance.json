@@ -1,0 +1,143 @@
+{
+  "schema": 2,
+  "created_at_utc": "2026-12-10T04:56:31Z",
+  "root": "/project",
+  "out_dir": "/out/probes-20261210T045527Z",
+  "image": "localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f",
+  "roles": {
+    "historical_wam": {
+      "argv": [
+        "/project/.scratch/wam-timeout-fixes/implementation-pass/logs/history-a-binary",
+        "--wam"
+      ]
+    },
+    "current_wam": {
+      "argv": [
+        "/project/.scratch/wam-core/benchmark-63/bin/mork-metta",
+        "--wam"
+      ]
+    },
+    "vm": {
+      "argv": [
+        "/project/.scratch/wam-core/benchmark-63/bin/mork-metta"
+      ]
+    }
+  },
+  "binaries": {
+    "historical_wam": {
+      "path": "/project/.scratch/wam-timeout-fixes/implementation-pass/logs/history-a-binary",
+      "sha256": "4f05d0d7eb260c08445ace3401fd2b0ee99fdcd18a8c2d3d99f704ee98906b5f",
+      "size_bytes": 271988848,
+      "mtime_utc": "2026-12-05T11:21:57Z"
+    },
+    "current_wam": {
+      "path": "/project/.scratch/wam-core/benchmark-63/bin/mork-metta",
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "size_bytes": 280430256,
+      "mtime_utc": "2026-12-08T15:15:33Z"
+    },
+    "vm": {
+      "path": "/project/.scratch/wam-core/benchmark-63/bin/mork-metta",
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "size_bytes": 280430256,
+      "mtime_utc": "2026-12-08T15:15:33Z"
+    }
+  },
+  "inputs": {
+    "01_superpose_dup.metta": {
+      "path": "/project/.scratch/wam-component-profiling/multiquery/probes/01_superpose_dup.metta",
+      "sha256": "e912b07a8099d6ad2b2236bcca9614302810e0ba7095c799c88ecfb0c0a6ca2d"
+    },
+    "04_superpose_order.metta": {
+      "path": "/project/.scratch/wam-component-profiling/multiquery/probes/04_superpose_order.metta",
+      "sha256": "b5a1a1ac2e85557de4bf83f7c0cfc8d9e511232cb37de7e04a0b1f6a23590f83"
+    },
+    "05_empty.metta": {
+      "path": "/project/.scratch/wam-component-profiling/multiquery/probes/05_empty.metta",
+      "sha256": "7d8319fae1bb8407b6b3ef9959e2849a65cbc7628cd2942e28c8668f61f3ce0b"
+    },
+    "06_nested.metta": {
+      "path": "/project/.scratch/wam-component-profiling/multiquery/probes/06_nested.metta",
+      "sha256": "c1de8d75102e31d25861afc1fd3606f40e1e7e10e1bff38a32beeb67a0a31fbb"
+    },
+    "07_two_queries.metta": {
+      "path": "/project/.scratch/wam-component-profiling/multiquery/probes/07_two_queries.metta",
+      "sha256": "286dc047f36050d56bc3b2d5d7937fa6d60a2d3fb867b8e6093a442d43e5e435"
+    }
+  },
+  "timeout_cap_s": 30.0,
+  "affinity": "0",
+  "available_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "taskset": "/usr/bin/taskset",
+  "python": {
+    "version": "3.13.18 (main, Nov 24 2026, 07:53:45) [GCC 12.2.0]",
+    "executable": "/usr/local/bin/python3",
+    "implementation": "CPython"
+  },
+  "platform": {
+    "system": "Linux",
+    "node": "32b94e541e96",
+    "release": "7.2.15-1-omarchy",
+    "version": "#1 SMP PREEMPT_DYNAMIC Mon, 02 Nov 2026 10:32:17 +0000",
+    "machine": "x86_64",
+    "processor": ""
+  },
+  "cgroup": {
+    "cpu_max": "max 100000",
+    "memory_max": "max",
+    "cpuset_effective": null,
+    "cgroup_self": "0::/"
+  },
+  "environment": {
+    "GPG_KEY": "7169605F62C751356D054A26A821E680E5FA6305",
+    "HOME": "/root",
+    "HOSTNAME": "32b94e541e96",
+    "LANG": "C.UTF-8",
+    "NOTIFY_SOCKET": "/run/notify/notify.sock",
+    "NO_PROXY": "127.0.0.1,localhost,::1",
+    "PATH": "/root/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "PWD": "/",
+    "PYO3_PYTHON": "/opt/venv/bin/python",
+    "PYTHONPATH": "/opt/venv/lib/python3.13/site-packages",
+    "PYTHON_SHA256": "abb0102e6d4ae027509bcb82327d9dd85515b44a3ba8ad538cfc5e9847029f68",
+    "PYTHON_VERSION": "3.13.18",
+    "RUSTC_BOOTSTRAP": "1",
+    "SHLVL": "0",
+    "container": "podman",
+    "no_proxy": "127.0.0.1,localhost,::1"
+  },
+  "environment_sha256": "690ee294dec56e7ab6b39d1729263aa0092a71dd47ce0dc37e5f17ace14acf36",
+  "cwd": "/",
+  "pid": 1,
+  "argv": [
+    "/project/.scratch/wam-component-profiling/multiquery/run_probes_v2.py",
+    "--root",
+    "/project",
+    "--out",
+    "/out",
+    "--image",
+    "localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f",
+    "--run-id",
+    "20261210T045527Z",
+    "--iterations",
+    "7",
+    "--timeout-cap",
+    "30",
+    "--affinity",
+    "0"
+  ],
+  "script": {
+    "path": "/project/.scratch/wam-component-profiling/multiquery/run_probes_v2.py",
+    "sha256": "effe07b638ac764ebe4c30056d8010f987082583750e24a1992052c336890905"
+  },
+  "oracle_sha256": "dd3bcfb5c44df6ff6d9614e32d4526d1a63bf4d371a95a3f938e9640bb4c25ae"
+}

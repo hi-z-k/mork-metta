@@ -1,0 +1,23 @@
+{
+  "excluded_case_ids": [],
+  "excluded_reasons": {},
+  "schema": 1,
+  "selected_case_ids": [
+    "search_zero_absent_n100",
+    "search_one_exact_n100",
+    "search_many_selective_n100",
+    "search_join_last_n100",
+    "search_join_none_n100",
+    "search_zero_absent_n1000",
+    "search_one_exact_n1000",
+    "search_many_selective_n1000",
+    "search_join_last_n1000",
+    "search_join_none_n1000",
+    "search_zero_absent_n10000",
+    "search_one_exact_n10000",
+    "search_many_selective_n10000",
+    "search_join_last_n10000",
+    "search_join_none_n10000"
+  ],
+  "timestamp_utc": "2026-12-13T16:33:26Z"
+}

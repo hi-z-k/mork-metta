@@ -1,0 +1,21 @@
+{
+  "protocol_version": "64-v2",
+  "manifest_path": "/bench/manifest.json",
+  "manifest_sha256": "2ad492fb27b0f4b8c04298802e37b5abe08b316198b4ee57572ea8ba950b2df0",
+  "binary_path": "/bench/bin/mork-metta",
+  "binary_sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+  "machine": "x86_64",
+  "scaling_governor": "powersave",
+  "cpu_affinity": [
+    0
+  ],
+  "kill_grace_s": 5.0,
+  "warmup_policy": "per_case",
+  "session_warmup_id": null,
+  "selected_case_ids": [
+    "fib_15",
+    "foldallmatch_100_broad",
+    "peano_20"
+  ],
+  "started_at_utc": "2026-12-08T17:00:26.607421+00:00"
+}

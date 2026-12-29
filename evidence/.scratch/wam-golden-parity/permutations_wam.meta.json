@@ -1,0 +1,8 @@
+{
+  "case": "permutations",
+  "backend": "wam",
+  "exit_status": 124,
+  "elapsed_sec": 10.0186,
+  "max_rss_kb": 129752,
+  "verdict": "TIMEOUT"
+}

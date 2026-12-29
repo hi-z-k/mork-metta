@@ -1,0 +1,168 @@
+{
+  "schema": 2,
+  "created_at_utc": "2026-12-10T04:51:49Z",
+  "root": "/project",
+  "out_dir": "/out/run-20261210T045146Z",
+  "image": "localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f",
+  "roles": {
+    "historical_wam": {
+      "argv": [
+        "/project/.scratch/wam-timeout-fixes/implementation-pass/logs/history-a-binary",
+        "--wam"
+      ]
+    },
+    "current_wam": {
+      "argv": [
+        "/project/.scratch/wam-core/benchmark-63/bin/mork-metta",
+        "--wam"
+      ]
+    },
+    "vm": {
+      "argv": [
+        "/project/.scratch/wam-core/benchmark-63/bin/mork-metta"
+      ]
+    }
+  },
+  "binaries": {
+    "historical_wam": {
+      "path": "/project/.scratch/wam-timeout-fixes/implementation-pass/logs/history-a-binary",
+      "sha256": "4f05d0d7eb260c08445ace3401fd2b0ee99fdcd18a8c2d3d99f704ee98906b5f",
+      "size_bytes": 271988848,
+      "mtime_utc": "2026-12-05T11:21:57Z"
+    },
+    "current_wam": {
+      "path": "/project/.scratch/wam-core/benchmark-63/bin/mork-metta",
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "size_bytes": 280430256,
+      "mtime_utc": "2026-12-08T15:15:33Z"
+    },
+    "vm": {
+      "path": "/project/.scratch/wam-core/benchmark-63/bin/mork-metta",
+      "sha256": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+      "size_bytes": 280430256,
+      "mtime_utc": "2026-12-08T15:15:33Z"
+    }
+  },
+  "inputs": {
+    "batch": {
+      "path": "/out/run-20261210T045146Z/inputs/batch.metta",
+      "sha256": "7c735201e11eabbc118f0f583dce4e75378374480ecb311987dae21afc571997"
+    },
+    "cold_00": {
+      "path": "/out/run-20261210T045146Z/inputs/cold_00.metta",
+      "sha256": "8e609058669880d7553b6f10b6a5b124b8ee6c145d0ba406cc33c0a83809d41d"
+    },
+    "cold_01": {
+      "path": "/out/run-20261210T045146Z/inputs/cold_01.metta",
+      "sha256": "e912b07a8099d6ad2b2236bcca9614302810e0ba7095c799c88ecfb0c0a6ca2d"
+    },
+    "cold_02": {
+      "path": "/out/run-20261210T045146Z/inputs/cold_02.metta",
+      "sha256": "c0d46245d00e3e31ad1d8fa3a17fa2680b04dd18fb5bd97f0bea03a742240612"
+    },
+    "cold_03": {
+      "path": "/out/run-20261210T045146Z/inputs/cold_03.metta",
+      "sha256": "e40e7a35c8f5f4a7703b3d6a6d3ef0eec81d33170bbea39029ea16773c4adde9"
+    },
+    "cold_04": {
+      "path": "/out/run-20261210T045146Z/inputs/cold_04.metta",
+      "sha256": "61e31648e7da7604f85e9c1b606cf74e6ff290039b0c2795fd5a6d516b8f9982"
+    },
+    "cold_05": {
+      "path": "/out/run-20261210T045146Z/inputs/cold_05.metta",
+      "sha256": "72a1ffa35bba1bb73df5a259b0e298641d6a4b9b8e245787d045de6ec662fd85"
+    },
+    "cold_06": {
+      "path": "/out/run-20261210T045146Z/inputs/cold_06.metta",
+      "sha256": "ea501a75e806c456f1b09150546a371f75bea4a72b707a7518e8988561575c1d"
+    },
+    "cold_07": {
+      "path": "/out/run-20261210T045146Z/inputs/cold_07.metta",
+      "sha256": "20eea14d0b48baa245045e02b0ff6d0f140280cbc4ce7e157508b794f9bde4a7"
+    },
+    "cold_08": {
+      "path": "/out/run-20261210T045146Z/inputs/cold_08.metta",
+      "sha256": "7d5646cdd7c8ebdb12f3b491b283345588d9a7c86d13fe65d8be0b2241650538"
+    },
+    "cold_09": {
+      "path": "/out/run-20261210T045146Z/inputs/cold_09.metta",
+      "sha256": "d672c3796cc7a93a08ac9454140cbc4466181b9b3bd1dfc221f1a482a6dae05c"
+    }
+  },
+  "timeout_cap_s": 30.0,
+  "affinity": "0",
+  "available_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "taskset": "/usr/bin/taskset",
+  "python": {
+    "version": "3.13.18 (main, Nov 24 2026, 07:53:45) [GCC 12.2.0]",
+    "executable": "/usr/local/bin/python3",
+    "implementation": "CPython"
+  },
+  "platform": {
+    "system": "Linux",
+    "node": "2c11f09dcba0",
+    "release": "7.2.15-1-omarchy",
+    "version": "#1 SMP PREEMPT_DYNAMIC Mon, 02 Nov 2026 10:32:17 +0000",
+    "machine": "x86_64",
+    "processor": ""
+  },
+  "cgroup": {
+    "cpu_max": "max 100000",
+    "memory_max": "max",
+    "cpuset_effective": null,
+    "cgroup_self": "0::/"
+  },
+  "environment": {
+    "GPG_KEY": "7169605F62C751356D054A26A821E680E5FA6305",
+    "HOME": "/root",
+    "HOSTNAME": "2c11f09dcba0",
+    "LANG": "C.UTF-8",
+    "NOTIFY_SOCKET": "/run/notify/notify.sock",
+    "NO_PROXY": "127.0.0.1,localhost,::1",
+    "PATH": "/root/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "PWD": "/",
+    "PYO3_PYTHON": "/opt/venv/bin/python",
+    "PYTHONPATH": "/opt/venv/lib/python3.13/site-packages",
+    "PYTHON_SHA256": "abb0102e6d4ae027509bcb82327d9dd85515b44a3ba8ad538cfc5e9847029f68",
+    "PYTHON_VERSION": "3.13.18",
+    "RUSTC_BOOTSTRAP": "1",
+    "SHLVL": "1",
+    "_": "/usr/local/bin/python3",
+    "container": "podman",
+    "no_proxy": "127.0.0.1,localhost,::1"
+  },
+  "environment_sha256": "80fc0201f36858f1f5c8fe38662a5c5bfa1660883629e9dbf1c71dc4179151aa",
+  "cwd": "/",
+  "pid": 29,
+  "argv": [
+    "/project/.scratch/wam-component-profiling/multiquery/run_v2.py",
+    "--root",
+    "/project",
+    "--out",
+    "/out",
+    "--image",
+    "localhost/mork-parity@sha256:794a6fce4f471efeafdfa5a1408b145f628fa1d5ad00b84b1b9c7c7027d9487f",
+    "--run-id",
+    "20261210T045146Z",
+    "--iterations",
+    "7",
+    "--timeout-cap",
+    "30",
+    "--affinity",
+    "0"
+  ],
+  "script": {
+    "path": "/project/.scratch/wam-component-profiling/multiquery/run_v2.py",
+    "sha256": "929a9a9d978262ed31040d1b6797f6ec4c8504ef7cabbddd5b51df7bd1c46f13"
+  },
+  "oracle_sha256": "1d08b89cb6c48671c58262a09f676f90fdbd2b01e947eaf712e52dd27d263ab1"
+}

@@ -1,0 +1,5 @@
+(= (make $n) (if (== $n 0) Z (S (make (- $n 1)))))
+(= (probe $x $n) (if (== $n 0) done (let* (($a (collapse (once (match &self (num $x) $x)))) ($b (collapse (once (match &self (num (S $x)) $x))))) (probe $x (- $n 1)))))
+!(let $x (make 12) (let $_ (add-atom &self (num $x)) (test (length (collapse (once (match &self (num $x) $x)))) 1)))
+!(let $x (make 12) (test (length (collapse (once (match &self (num (S $x)) $x)))) 0))
+!(let $x (make 12) (probe $x 2))

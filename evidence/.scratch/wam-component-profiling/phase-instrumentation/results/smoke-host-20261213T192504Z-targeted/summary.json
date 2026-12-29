@@ -1,0 +1,408 @@
+[
+  {
+    "kind": "plain",
+    "backend": "vm",
+    "probe": "multi_answer",
+    "exit_code": 0,
+    "stdout_sha256": "6ace33171ce0acb6891e3cc311d75a97aa429d77c05cba600d49ed9652ed49de",
+    "stdout": "red\n",
+    "stderr_other": [],
+    "phase_present": false
+  },
+  {
+    "kind": "instrumented",
+    "backend": "vm",
+    "probe": "multi_answer",
+    "exit_code": 0,
+    "stdout_sha256": "6ace33171ce0acb6891e3cc311d75a97aa429d77c05cba600d49ed9652ed49de",
+    "stdout": "red\n",
+    "stderr_other": [],
+    "phase_present": true,
+    "phase_backend": "vm",
+    "partial": false,
+    "phase_exit_code": 0,
+    "phases": {
+      "Startup": {
+        "ns": 1461802,
+        "calls": 1,
+        "segments": 1
+      },
+      "SourceRead": {
+        "ns": 95778,
+        "calls": 2,
+        "segments": 2
+      },
+      "Parse": {
+        "ns": 466417,
+        "calls": 5,
+        "segments": 5
+      },
+      "LoadCompileInstall": {
+        "ns": 55624,
+        "calls": 3,
+        "segments": 3
+      },
+      "QueryLowerCompile": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "Execute": {
+        "ns": 112817,
+        "calls": 1,
+        "segments": 1
+      },
+      "Format": {
+        "ns": 782,
+        "calls": 1,
+        "segments": 1
+      }
+    },
+    "phase_sum_ns": 2193220,
+    "wall_ns": 11312662,
+    "sum_gt_wall": false,
+    "residual_ns": 9119442,
+    "active_none_check": "not_in_payload"
+  },
+  {
+    "kind": "plain",
+    "backend": "wam",
+    "probe": "multi_answer",
+    "exit_code": 0,
+    "stdout_sha256": "a4b24f61151ebe64001c9c56fa14e56353bb47877c56165985613de88d7dedef",
+    "stdout": "[red, blue, green]\n",
+    "stderr_other": [],
+    "phase_present": false
+  },
+  {
+    "kind": "instrumented",
+    "backend": "wam",
+    "probe": "multi_answer",
+    "exit_code": 0,
+    "stdout_sha256": "a4b24f61151ebe64001c9c56fa14e56353bb47877c56165985613de88d7dedef",
+    "stdout": "[red, blue, green]\n",
+    "stderr_other": [],
+    "phase_present": true,
+    "phase_backend": "wam",
+    "partial": false,
+    "phase_exit_code": 0,
+    "phases": {
+      "Startup": {
+        "ns": 414567436,
+        "calls": 1,
+        "segments": 1
+      },
+      "SourceRead": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "Parse": {
+        "ns": 63501,
+        "calls": 2,
+        "segments": 2
+      },
+      "LoadCompileInstall": {
+        "ns": 110988,
+        "calls": 3,
+        "segments": 3
+      },
+      "QueryLowerCompile": {
+        "ns": 44789,
+        "calls": 1,
+        "segments": 1
+      },
+      "Execute": {
+        "ns": 1015464,
+        "calls": 2,
+        "segments": 5
+      },
+      "Format": {
+        "ns": 3309,
+        "calls": 4,
+        "segments": 4
+      }
+    },
+    "phase_sum_ns": 415805487,
+    "wall_ns": 424669945,
+    "sum_gt_wall": false,
+    "residual_ns": 8864458,
+    "active_none_check": "not_in_payload"
+  },
+  {
+    "kind": "plain",
+    "backend": "vm",
+    "probe": "parse_error",
+    "exit_code": 1,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "",
+    "stderr_other": [
+      "Error: unclosed '(' in '.scratch/wam-component-profiling/phase-instrumentation/inputs/parse_error.metta' at line 1"
+    ],
+    "phase_present": false
+  },
+  {
+    "kind": "instrumented",
+    "backend": "vm",
+    "probe": "parse_error",
+    "exit_code": 1,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "",
+    "stderr_other": [
+      "Error: unclosed '(' in '.scratch/wam-component-profiling/phase-instrumentation/inputs/parse_error.metta' at line 1"
+    ],
+    "phase_present": true,
+    "phase_backend": "vm",
+    "partial": true,
+    "phase_exit_code": 1,
+    "phases": {
+      "Startup": {
+        "ns": 1494434,
+        "calls": 1,
+        "segments": 1
+      },
+      "SourceRead": {
+        "ns": 86651,
+        "calls": 1,
+        "segments": 1
+      },
+      "Parse": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "LoadCompileInstall": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "QueryLowerCompile": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "Execute": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "Format": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      }
+    },
+    "phase_sum_ns": 1581085,
+    "wall_ns": 10015453,
+    "sum_gt_wall": false,
+    "residual_ns": 8434368,
+    "active_none_check": "not_in_payload"
+  },
+  {
+    "kind": "plain",
+    "backend": "wam",
+    "probe": "parse_error",
+    "exit_code": 1,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "",
+    "stderr_other": [
+      "Error: unexpected end of input inside S-expression"
+    ],
+    "phase_present": false
+  },
+  {
+    "kind": "instrumented",
+    "backend": "wam",
+    "probe": "parse_error",
+    "exit_code": 1,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "",
+    "stderr_other": [
+      "Error: unexpected end of input inside S-expression"
+    ],
+    "phase_present": true,
+    "phase_backend": "wam",
+    "partial": true,
+    "phase_exit_code": 1,
+    "phases": {
+      "Startup": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "SourceRead": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "Parse": {
+        "ns": 51441,
+        "calls": 1,
+        "segments": 1
+      },
+      "LoadCompileInstall": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "QueryLowerCompile": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "Execute": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "Format": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      }
+    },
+    "phase_sum_ns": 51441,
+    "wall_ns": 9211524,
+    "sum_gt_wall": false,
+    "residual_ns": 9160083,
+    "active_none_check": "not_in_payload"
+  },
+  {
+    "kind": "plain",
+    "backend": "vm",
+    "probe": "load_error",
+    "exit_code": 1,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "",
+    "stderr_other": [
+      "Error: import!: cannot find 'missing_file_that_does_not_exist_zzz.metta' (searched CWD and '.scratch/wam-component-profiling/phase-instrumentation/inputs') (in '.scratch/wam-component-profiling/phase-instrumentation/inputs/load_error.metta' near line 1)"
+    ],
+    "phase_present": false
+  },
+  {
+    "kind": "instrumented",
+    "backend": "vm",
+    "probe": "load_error",
+    "exit_code": 1,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "",
+    "stderr_other": [
+      "Error: import!: cannot find 'missing_file_that_does_not_exist_zzz.metta' (searched CWD and '.scratch/wam-component-profiling/phase-instrumentation/inputs') (in '.scratch/wam-component-profiling/phase-instrumentation/inputs/load_error.metta' near line 1)"
+    ],
+    "phase_present": true,
+    "phase_backend": "vm",
+    "partial": true,
+    "phase_exit_code": 1,
+    "phases": {
+      "Startup": {
+        "ns": 789652,
+        "calls": 1,
+        "segments": 1
+      },
+      "SourceRead": {
+        "ns": 31431,
+        "calls": 2,
+        "segments": 2
+      },
+      "Parse": {
+        "ns": 393773,
+        "calls": 2,
+        "segments": 2
+      },
+      "LoadCompileInstall": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "QueryLowerCompile": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "Execute": {
+        "ns": 99819,
+        "calls": 1,
+        "segments": 1
+      },
+      "Format": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      }
+    },
+    "phase_sum_ns": 1314675,
+    "wall_ns": 9467573,
+    "sum_gt_wall": false,
+    "residual_ns": 8152898,
+    "active_none_check": "not_in_payload"
+  },
+  {
+    "kind": "plain",
+    "backend": "wam",
+    "probe": "load_error",
+    "exit_code": 1,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "",
+    "stderr_other": [
+      "Error: import!: cannot find 'missing_file_that_does_not_exist_zzz.metta': No such file or directory (os error 2)"
+    ],
+    "phase_present": false
+  },
+  {
+    "kind": "instrumented",
+    "backend": "wam",
+    "probe": "load_error",
+    "exit_code": 1,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "",
+    "stderr_other": [
+      "Error: import!: cannot find 'missing_file_that_does_not_exist_zzz.metta': No such file or directory (os error 2)"
+    ],
+    "phase_present": true,
+    "phase_backend": "wam",
+    "partial": true,
+    "phase_exit_code": 1,
+    "phases": {
+      "Startup": {
+        "ns": 417144436,
+        "calls": 1,
+        "segments": 1
+      },
+      "SourceRead": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "Parse": {
+        "ns": 52648,
+        "calls": 2,
+        "segments": 2
+      },
+      "LoadCompileInstall": {
+        "ns": 12490,
+        "calls": 1,
+        "segments": 1
+      },
+      "QueryLowerCompile": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "Execute": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      },
+      "Format": {
+        "ns": 0,
+        "calls": 0,
+        "segments": 0
+      }
+    },
+    "phase_sum_ns": 417209574,
+    "wall_ns": 426226211,
+    "sum_gt_wall": false,
+    "residual_ns": 9016637,
+    "active_none_check": "not_in_payload"
+  }
+]

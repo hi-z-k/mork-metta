@@ -1,0 +1,13 @@
+{
+  "utc": "2026-12-14T08:21:52Z",
+  "baseline_bin": ".scratch/wam-component-profiling/query-install-18/bin/baseline-mork-metta",
+  "baseline_sha256": "8a3efebe3a5eb1c7ff9d261d0a0ea57d8fc50c45c4f84168fb2420c24e5549d6",
+  "step2_bin": ".scratch/wam-component-profiling/query-install-18/bin/step2-mork-metta",
+  "step2_sha256": "016ba8c20a9143fe9f795c4706e0dafd424217d1c5c50ac91fc69cccdc2896ab",
+  "candidate_bin": ".scratch/wam-component-profiling/query-install-18/bin/step3-mork-metta",
+  "candidate_sha256": "187244fe2b1722b640ce7fcc3df39c937bead7263a9ea004611caadd732b0c89",
+  "blocks": 10,
+  "warmups": 1,
+  "affinity": 0,
+  "governor": "powersave"
+}

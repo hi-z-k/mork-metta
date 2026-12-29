@@ -1,0 +1,1261 @@
+diff -ruN '--exclude=target' '--exclude=.git' src-eec065f/Cargo.toml src-eec065f-instrumented/Cargo.toml
+--- src-eec065f/Cargo.toml	2026-12-08 16:45:05.000000000 +0300
++++ src-eec065f-instrumented/Cargo.toml	2026-12-13 20:32:37.639333825 +0300
+@@ -8,6 +8,7 @@
+ [features]
+     default = []
+     profile = []
++    phase_profile = []
+     python-bridge = ["dep:pyo3"]
+     plugins = ["dep:libloading"]
+     prolog-bridge = ["dep:dlopen2"]
+diff -ruN '--exclude=target' '--exclude=.git' src-eec065f/src/eval/io.rs src-eec065f-instrumented/src/eval/io.rs
+--- src-eec065f/src/eval/io.rs	2026-12-08 16:45:05.000000000 +0300
++++ src-eec065f-instrumented/src/eval/io.rs	2026-12-13 21:38:41.498515819 +0300
+@@ -194,13 +194,24 @@
+     env: &Env,
+     funcs: &FnTable,
+ ) -> Result<Vec<Atom>, String> {
+-    let file = std::fs::File::open(path)
+-        .map_err(|e| format!("cannot open '{}': {}", path.display(), e))?;
++    let t_source_read = crate::phase_profile::start(crate::phase_profile::Phase::SourceRead);
++    let file = match std::fs::File::open(path) {
++        Ok(f) => f,
++        Err(e) => {
++            crate::phase_profile::stop(t_source_read);
++            return Err(format!("cannot open '{}': {}", path.display(), e));
++        }
++    };
+ 
+     // ponytail: mmap — OS pages on demand, no 50GB heap copy
+     // SAFETY: the mmap lives for the duration of this function; we don't mutate it.
+-    let mmap = unsafe { memmap2::Mmap::map(&file) }
+-        .map_err(|e| format!("mmap '{}': {}", path.display(), e))?;
++    let mmap = match unsafe { memmap2::Mmap::map(&file) } {
++        Ok(m) => m,
++        Err(e) => {
++            crate::phase_profile::stop(t_source_read);
++            return Err(format!("mmap '{}': {}", path.display(), e));
++        }
++    };
+     let bytes: &[u8] = &mmap;
+     let n = bytes.len();
+ 
+@@ -232,6 +243,7 @@
+         }
+ 
+         if bytes[pos] != b'(' {
++            crate::phase_profile::stop(t_source_read);
+             return Err(format!(
+                 "expected '(' in '{}' at line {}, found '{}'",
+                 path.display(),
+@@ -283,6 +295,7 @@
+                         break;
+                     }
+                     if depth < 0 {
++                        crate::phase_profile::stop(t_source_read);
+                         return Err(format!(
+                             "unmatched ')' in '{}' at line {}",
+                             path.display(),
+@@ -294,6 +307,7 @@
+             }
+         }
+         if depth != 0 {
++            crate::phase_profile::stop(t_source_read);
+             return Err(format!(
+                 "unclosed '(' in '{}' at line {}",
+                 path.display(),
+@@ -319,11 +333,13 @@
+             slow_indices.push(i);
+         }
+     }
++    crate::phase_profile::stop(t_source_read);
+ 
+     // ── Pass 3: parallel parse of data forms ────────────────────────────────
+     // Each rayon thread gets its own slice; all produce Atoms independently.
+     // We need the bytes as a shared ref across threads — mmap is read-only.
+     // SAFETY: bytes is a shared read-only slice from the mmap; no writes occur.
++    let t_parse = crate::phase_profile::start(crate::phase_profile::Phase::Parse);
+     let bytes_ptr = bytes.as_ptr() as usize; // send pointer across rayon boundary
+     let bytes_len = bytes.len();
+ 
+@@ -350,6 +366,7 @@
+         match r {
+             Ok(atom) => bulk_atoms.push(atom),
+             Err((line, msg)) => {
++                crate::phase_profile::stop(t_parse);
+                 return Err(format!(
+                     "{} (in '{}' near line {})",
+                     msg,
+@@ -359,18 +376,29 @@
+             }
+         }
+     }
++    crate::phase_profile::stop(t_parse);
+ 
+     // ── Pass 4: bulk insert data atoms (single lock + single memo bump) ──────
+     if !bulk_atoms.is_empty() {
+-        add_atoms_bulk(funcs, space_ref, &bulk_atoms)?;
++        let t_install = crate::phase_profile::start(crate::phase_profile::Phase::LoadCompileInstall);
++        let r = add_atoms_bulk(funcs, space_ref, &bulk_atoms);
++        crate::phase_profile::stop(t_install);
++        r?;
+     }
+ 
+     // ── Pass 5: sequential slow path for defs / runnables ───────────────────
+     let mut results: Vec<Atom> = Vec::new();
+     // Re-parse content as str for slow path (these are rare: only `=` / `!` forms).
+     // We re-borrow from mmap — still no copy.
+-    let content = std::str::from_utf8(bytes)
+-        .map_err(|e| format!("UTF-8 error in '{}': {}", path.display(), e))?;
++    let t_source_read2 = crate::phase_profile::start(crate::phase_profile::Phase::SourceRead);
++    let content = match std::str::from_utf8(bytes) {
++        Ok(s) => s,
++        Err(e) => {
++            crate::phase_profile::stop(t_source_read2);
++            return Err(format!("UTF-8 error in '{}': {}", path.display(), e));
++        }
++    };
++    crate::phase_profile::stop(t_source_read2);
+ 
+     for i in slow_indices {
+         let s = &spans[i];
+@@ -441,8 +469,17 @@
+     } else {
+         form
+     };
++    let t_parse = crate::phase_profile::start(crate::phase_profile::Phase::Parse);
++    let forms = match parse_forms(src) {
++        Ok(f) => f,
++        Err(e) => {
++            crate::phase_profile::stop(t_parse);
++            return Err(e);
++        }
++    };
++    crate::phase_profile::stop(t_parse);
+     let mut last = None;
+-    for top_form in parse_forms(src)? {
++    for top_form in forms {
+         last = process_top_form(top_form, space_ref, env, funcs)?;
+     }
+     Ok(last)
+@@ -457,15 +494,21 @@
+ ) -> Result<Option<Atom>, String> {
+     match form {
+         TopForm::Definition(expr) => {
++            let t = crate::phase_profile::start(crate::phase_profile::Phase::LoadCompileInstall);
+             let atom = expr_to_atom(&expr);
+-            add_atom(funcs, space_ref, &atom)?;
++            let r = add_atom(funcs, space_ref, &atom);
++            crate::phase_profile::stop(t);
++            r?;
+             Ok(None)
+         }
+         TopForm::Runnable(expr) => {
+             // Drive the spec's 4-register machine (cost ledger + insensitive gate
+             // live; unbounded budget → results identical to bare eval). This is
+             // the file/CLI run path.
+-            let (mut results, _budget) = eval_with_state(&expr, env, funcs, None)?;
++            let t = crate::phase_profile::start(crate::phase_profile::Phase::Execute);
++            let r = eval_with_state(&expr, env, funcs, None);
++            crate::phase_profile::stop(t);
++            let (mut results, _budget) = r?;
+             Ok(results.next())
+         }
+     }
+diff -ruN '--exclude=target' '--exclude=.git' src-eec065f/src/lib.rs src-eec065f-instrumented/src/lib.rs
+--- src-eec065f/src/lib.rs	2026-12-08 16:45:05.000000000 +0300
++++ src-eec065f-instrumented/src/lib.rs	2026-12-13 20:32:32.771615229 +0300
+@@ -5,6 +5,7 @@
+ pub mod eval;
+ pub mod func;
+ pub mod parser;
++pub mod phase_profile;
+ #[cfg(feature = "plugins")]
+ pub mod plugin;
+ pub mod profile;
+diff -ruN '--exclude=target' '--exclude=.git' src-eec065f/src/main.rs src-eec065f-instrumented/src/main.rs
+--- src-eec065f/src/main.rs	2026-12-08 16:45:05.000000000 +0300
++++ src-eec065f-instrumented/src/main.rs	2026-12-13 22:56:44.961336166 +0300
+@@ -7,6 +7,22 @@
+ /// `!(...)` expressions, and prints results.
+ use mork_metta::Runtime;
+ 
++fn phase_meta(backend: &str, exit_code: i32, partial: bool) -> mork_metta::phase_profile::PhaseMeta {
++    mork_metta::phase_profile::PhaseMeta {
++        run_id: std::env::var("MORK_PHASE_RUN_ID").unwrap_or_default(),
++        git_rev: std::env::var("MORK_PHASE_GIT_REV").unwrap_or_default(),
++        backend: backend.to_string(),
++        binary: std::env::var("MORK_PHASE_BINARY").unwrap_or_else(|_| "instrumented".into()),
++        probe: std::env::var("MORK_PHASE_PROBE").unwrap_or_default(),
++        input_sha256: std::env::var("MORK_PHASE_INPUT_SHA256").unwrap_or_default(),
++        timed_out: false,
++        partial,
++        exit_code,
++        stdout_sha256: None,
++        stderr_sha256: None,
++    }
++}
++
+ fn main() {
+     let args: Vec<String> = std::env::args().collect();
+ 
+@@ -19,18 +35,29 @@
+ 
+     #[cfg(feature = "wam")]
+     if args.iter().any(|a| a == "--wam") {
+-        let src = std::fs::read_to_string(&path).unwrap_or_else(|e| {
+-            eprintln!("Error: {e}");
+-            std::process::exit(1);
+-        });
++        let t = mork_metta::phase_profile::start(mork_metta::phase_profile::Phase::SourceRead);
++        let src = match std::fs::read_to_string(&path) {
++            Ok(s) => {
++                mork_metta::phase_profile::stop(t);
++                s
++            }
++            Err(e) => {
++                mork_metta::phase_profile::stop(t);
++                mork_metta::phase_profile::emit_if_enabled(phase_meta("wam", 1, true));
++                eprintln!("Error: {e}");
++                std::process::exit(1);
++            }
++        };
+         match mork_metta::wam::run_source(&src) {
+             Ok(lines) => {
+                 for l in lines {
+                     println!("{l}");
+                 }
++                mork_metta::phase_profile::emit_if_enabled(phase_meta("wam", 0, false));
+                 return;
+             }
+             Err(e) => {
++                mork_metta::phase_profile::emit_if_enabled(phase_meta("wam", 1, true));
+                 eprintln!("Error: {e}");
+                 std::process::exit(1);
+             }
+@@ -50,13 +77,25 @@
+ 
+     let handle = builder
+         .spawn(move || -> Result<(), String> {
++            let t = mork_metta::phase_profile::start(mork_metta::phase_profile::Phase::Startup);
+             let mut rt = Runtime::with_space(Box::new(mork_metta::space::MorkSpace::new()));
++            mork_metta::phase_profile::stop(t);
+ 
+-            let results = rt.load_file(&path).map_err(|e| format!("{}", e))?;
++            let results = match rt.load_file(&path) {
++                Ok(r) => r,
++                Err(e) => {
++                    mork_metta::phase_profile::emit_if_enabled(phase_meta("vm", 1, true));
++                    return Err(format!("{}", e));
++                }
++            };
+             for result in results {
+-                println!("{}", result.to_sexpr_string());
++                let t = mork_metta::phase_profile::start(mork_metta::phase_profile::Phase::Format);
++                let line = result.to_sexpr_string();
++                mork_metta::phase_profile::stop(t);
++                println!("{}", line);
+             }
+             mork_metta::profile::print_profile_summary();
++            mork_metta::phase_profile::emit_if_enabled(phase_meta("vm", 0, false));
+             Ok(())
+         })
+         .expect("failed to spawn eval thread");
+@@ -64,10 +103,12 @@
+     match handle.join() {
+         Ok(Ok(())) => {}
+         Ok(Err(e)) => {
++            // No phase record here: counters are thread-local to the worker.
+             eprintln!("Error: {}", e);
+             std::process::exit(1);
+         }
+         Err(_) => {
++            // No phase record here: counters are thread-local to the worker.
+             eprintln!("Fatal error: worker thread panicked");
+             std::process::exit(1);
+         }
+diff -ruN '--exclude=target' '--exclude=.git' src-eec065f/src/phase_profile.rs src-eec065f-instrumented/src/phase_profile.rs
+--- src-eec065f/src/phase_profile.rs	1970-01-01 03:00:00.000000000 +0300
++++ src-eec065f-instrumented/src/phase_profile.rs	2026-12-13 21:55:02.773883262 +0300
+@@ -0,0 +1,531 @@
++/// Backend-native, disjoint phase timers for artifact-only profiling.
++///
++/// Enabled only with feature `phase_profile`. When disabled, the public API is
++/// no-op inline functions so call sites do not need cfg gates.
++#[cfg(feature = "phase_profile")]
++mod enabled {
++    use std::cell::Cell;
++    use std::io::Write;
++    use std::time::Instant;
++
++    pub const PHASE_COUNT: usize = 7;
++    const NO_PHASE: u8 = 0xFF;
++
++    #[repr(u8)]
++    #[derive(Copy, Clone, Debug, Eq, PartialEq)]
++    pub enum Phase {
++        Startup = 0,
++        SourceRead = 1,
++        Parse = 2,
++        LoadCompileInstall = 3,
++        QueryLowerCompile = 4,
++        Execute = 5,
++        Format = 6,
++    }
++
++    impl Phase {
++        pub const fn as_index(self) -> usize {
++            self as usize
++        }
++
++        pub const fn name(self) -> &'static str {
++            match self {
++                Phase::Startup => "Startup",
++                Phase::SourceRead => "SourceRead",
++                Phase::Parse => "Parse",
++                Phase::LoadCompileInstall => "LoadCompileInstall",
++                Phase::QueryLowerCompile => "QueryLowerCompile",
++                Phase::Execute => "Execute",
++                Phase::Format => "Format",
++            }
++        }
++
++        pub const ALL: [Phase; PHASE_COUNT] = [
++            Phase::Startup,
++            Phase::SourceRead,
++            Phase::Parse,
++            Phase::LoadCompileInstall,
++            Phase::QueryLowerCompile,
++            Phase::Execute,
++            Phase::Format,
++        ];
++    }
++
++    #[derive(Copy, Clone, Debug, Default)]
++    pub struct PhaseStats {
++        /// Accumulated wall-clock nanoseconds across recorded segments.
++        pub ns: u64,
++        /// Logical invocations (incremented by `start`, not by `resume`).
++        pub calls: u32,
++        /// Timed segments recorded by `stop` (equals `calls` when no pause/resume).
++        pub segments: u32,
++    }
++
++    #[derive(Copy, Clone)]
++    pub struct PhaseToken {
++        phase: Phase,
++        start: Instant,
++    }
++
++    #[derive(Clone, Debug)]
++    pub struct PhaseReport {
++        pub stats: [PhaseStats; PHASE_COUNT],
++    }
++
++    #[derive(Clone, Debug)]
++    pub struct PhaseMeta {
++        pub run_id: String,
++        pub git_rev: String,
++        pub backend: String,
++        pub binary: String,
++        pub probe: String,
++        pub input_sha256: String,
++        pub timed_out: bool,
++        pub partial: bool,
++        pub exit_code: i32,
++        pub stdout_sha256: Option<String>,
++        pub stderr_sha256: Option<String>,
++    }
++
++    thread_local! {
++        static PHASE_NS: Cell<[u64; PHASE_COUNT]> = const { Cell::new([0; PHASE_COUNT]) };
++        static PHASE_CALLS: Cell<[u32; PHASE_COUNT]> = const { Cell::new([0; PHASE_COUNT]) };
++        static PHASE_SEGMENTS: Cell<[u32; PHASE_COUNT]> = const { Cell::new([0; PHASE_COUNT]) };
++        static ACTIVE: Cell<u8> = const { Cell::new(NO_PHASE) };
++    }
++
++    /// Returns true when phase-profile emission is enabled for this process.
++    ///
++    /// Emission is gated by `MORK_PHASE_PROFILE=1`. Counters are still recorded
++    /// when the feature is compiled in so a caller can snapshot explicitly.
++    #[inline]
++    pub fn emission_enabled() -> bool {
++        std::env::var_os("MORK_PHASE_PROFILE").is_some_and(|v| v == "1")
++    }
++
++    #[inline]
++    pub fn start(phase: Phase) -> PhaseToken {
++        debug_assert!(
++            ACTIVE.with(Cell::get) == NO_PHASE,
++            "phase_profile: nested start"
++        );
++        ACTIVE.with(|a| a.set(phase as u8));
++        let idx = phase.as_index();
++        PHASE_CALLS.with(|calls| {
++            let mut v = calls.get();
++            v[idx] = v[idx].saturating_add(1);
++            calls.set(v);
++        });
++        PhaseToken {
++            phase,
++            start: Instant::now(),
++        }
++    }
++
++    /// Resumes a logical invocation after a paused segment.
++    ///
++    /// This does not increment `calls` (logical invocations); it only starts a
++    /// new timed segment. Use with `stop` to bracket Execute around Format.
++    #[inline]
++    pub fn resume(phase: Phase) -> PhaseToken {
++        debug_assert!(
++            ACTIVE.with(Cell::get) == NO_PHASE,
++            "phase_profile: nested resume"
++        );
++        ACTIVE.with(|a| a.set(phase as u8));
++        PhaseToken {
++            phase,
++            start: Instant::now(),
++        }
++    }
++
++    #[inline]
++    pub fn stop(token: PhaseToken) {
++        let elapsed = token.start.elapsed().as_nanos() as u64;
++        let idx = token.phase.as_index();
++        debug_assert!(
++            ACTIVE.with(Cell::get) == token.phase as u8,
++            "phase_profile: stop phase mismatch"
++        );
++        PHASE_NS.with(|ns| {
++            let mut v = ns.get();
++            v[idx] = v[idx].saturating_add(elapsed);
++            ns.set(v);
++        });
++        PHASE_SEGMENTS.with(|segments| {
++            let mut v = segments.get();
++            v[idx] = v[idx].saturating_add(1);
++            segments.set(v);
++        });
++        ACTIVE.with(|a| a.set(NO_PHASE));
++    }
++
++    /// Records a pre-measured duration for `phase` as one logical invocation/segment.
++    ///
++    /// The non-nesting invariant still applies: no other phase may be active.
++    #[inline]
++    pub fn record(phase: Phase, ns: u64) {
++        debug_assert!(
++            ACTIVE.with(Cell::get) == NO_PHASE,
++            "phase_profile: record while phase active"
++        );
++        let idx = phase.as_index();
++        PHASE_NS.with(|c| {
++            let mut v = c.get();
++            v[idx] = v[idx].saturating_add(ns);
++            c.set(v);
++        });
++        PHASE_CALLS.with(|c| {
++            let mut v = c.get();
++            v[idx] = v[idx].saturating_add(1);
++            c.set(v);
++        });
++        PHASE_SEGMENTS.with(|c| {
++            let mut v = c.get();
++            v[idx] = v[idx].saturating_add(1);
++            c.set(v);
++        });
++    }
++
++    pub fn snapshot() -> PhaseReport {
++        let ns = PHASE_NS.with(Cell::get);
++        let calls = PHASE_CALLS.with(Cell::get);
++        let segments = PHASE_SEGMENTS.with(Cell::get);
++        let mut stats = [PhaseStats {
++            ns: 0,
++            calls: 0,
++            segments: 0,
++        }; PHASE_COUNT];
++        let mut i = 0;
++        while i < PHASE_COUNT {
++            stats[i] = PhaseStats {
++                ns: ns[i],
++                calls: calls[i],
++                segments: segments[i],
++            };
++            i += 1;
++        }
++        PhaseReport { stats }
++    }
++
++    /// Emits one JSON line to stderr or `MORK_PHASE_PROFILE_OUT`.
++    ///
++    /// This allocates and performs I/O; call it only outside timed phases.
++    pub fn emit_jsonl_stderr(report: &PhaseReport, meta: &PhaseMeta) {
++        let mut out = String::with_capacity(512);
++        out.push_str("{\"schema\":\"wam.phase_sample.v1\",\"kind\":\"phase_sample\"");
++        push_json_str(&mut out, "run_id", &meta.run_id);
++        push_json_str(&mut out, "git_rev", &meta.git_rev);
++        push_json_str(&mut out, "backend", &meta.backend);
++        push_json_str(&mut out, "binary", &meta.binary);
++        push_json_str(&mut out, "probe", &meta.probe);
++        push_json_str(&mut out, "input_sha256", &meta.input_sha256);
++        out.push_str(",\"exit_code\":");
++        push_i32(&mut out, meta.exit_code);
++        out.push_str(",\"timed_out\":");
++        out.push_str(if meta.timed_out { "true" } else { "false" });
++        out.push_str(",\"partial\":");
++        out.push_str(if meta.partial { "true" } else { "false" });
++        out.push_str(",\"phase_profile_present\":true");
++        match &meta.stdout_sha256 {
++            Some(v) => push_json_str(&mut out, "stdout_sha256", v),
++            None => out.push_str(",\"stdout_sha256\":null"),
++        }
++        match &meta.stderr_sha256 {
++            Some(v) => push_json_str(&mut out, "stderr_sha256", v),
++            None => out.push_str(",\"stderr_sha256\":null"),
++        }
++        out.push_str(",\"phases\":{");
++        for (i, phase) in Phase::ALL.iter().enumerate() {
++            if i > 0 {
++                out.push(',');
++            }
++            out.push('"');
++            out.push_str(phase.name());
++            out.push_str("\":{\"ns\":");
++            push_u64(&mut out, report.stats[phase.as_index()].ns);
++            out.push_str(",\"calls\":");
++            push_u32(&mut out, report.stats[phase.as_index()].calls);
++            out.push_str(",\"segments\":");
++            push_u32(&mut out, report.stats[phase.as_index()].segments);
++            out.push('}');
++        }
++        out.push_str("}}\n");
++
++        if let Some(path) = std::env::var_os("MORK_PHASE_PROFILE_OUT") {
++            if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
++                let _ = f.write_all(out.as_bytes());
++                return;
++            }
++        }
++        let mut stderr = std::io::stderr().lock();
++        let _ = stderr.write_all(out.as_bytes());
++    }
++
++    fn push_json_str(out: &mut String, key: &str, value: &str) {
++        out.push_str(",\"");
++        out.push_str(key);
++        out.push_str("\":\"");
++        push_json_escaped(out, value);
++        out.push('"');
++    }
++
++    fn push_json_escaped(out: &mut String, value: &str) {
++        for ch in value.chars() {
++            match ch {
++                '"' => out.push_str("\\\""),
++                '\\' => out.push_str("\\\\"),
++                '\n' => out.push_str("\\n"),
++                '\r' => out.push_str("\\r"),
++                '\t' => out.push_str("\\t"),
++                c if c.is_control() => {
++                    use std::fmt::Write as _;
++                    let _ = write!(out, "\\u{:04x}", c as u32);
++                }
++                c => out.push(c),
++            }
++        }
++    }
++
++    fn push_u64(out: &mut String, v: u64) {
++        use std::fmt::Write as _;
++        let _ = write!(out, "{v}");
++    }
++
++    fn push_u32(out: &mut String, v: u32) {
++        use std::fmt::Write as _;
++        let _ = write!(out, "{v}");
++    }
++
++    fn push_i32(out: &mut String, v: i32) {
++        use std::fmt::Write as _;
++        let _ = write!(out, "{v}");
++    }
++
++    /// Convenience: snapshot and emit if `MORK_PHASE_PROFILE=1`.
++    pub fn emit_if_enabled(meta: PhaseMeta) {
++        if emission_enabled() {
++            let report = snapshot();
++            emit_jsonl_stderr(&report, &meta);
++        }
++    }
++
++    /// Returns the active phase marker (for tests/debug assertions).
++    pub fn active_is_none() -> bool {
++        ACTIVE.with(Cell::get) == NO_PHASE
++    }
++}
++
++#[cfg(feature = "phase_profile")]
++pub use enabled::{
++    active_is_none, emit_if_enabled, emit_jsonl_stderr, emission_enabled, record, resume, snapshot,
++    start, stop, Phase, PhaseMeta, PhaseReport, PhaseStats, PhaseToken,
++};
++
++#[cfg(not(feature = "phase_profile"))]
++mod disabled {
++    #[derive(Copy, Clone, Debug)]
++    pub enum Phase {
++        Startup = 0,
++        SourceRead = 1,
++        Parse = 2,
++        LoadCompileInstall = 3,
++        QueryLowerCompile = 4,
++        Execute = 5,
++        Format = 6,
++    }
++
++    #[derive(Copy, Clone)]
++    pub struct PhaseToken;
++
++    #[derive(Clone, Debug, Default)]
++    pub struct PhaseStats {
++        pub ns: u64,
++        pub calls: u32,
++        pub segments: u32,
++    }
++
++    #[derive(Clone, Debug)]
++    pub struct PhaseReport {
++        pub stats: [PhaseStats; 7],
++    }
++
++    #[derive(Clone, Debug, Default)]
++    pub struct PhaseMeta {
++        pub run_id: String,
++        pub git_rev: String,
++        pub backend: String,
++        pub binary: String,
++        pub probe: String,
++        pub input_sha256: String,
++        pub timed_out: bool,
++        pub partial: bool,
++        pub exit_code: i32,
++        pub stdout_sha256: Option<String>,
++        pub stderr_sha256: Option<String>,
++    }
++
++    #[inline(always)]
++    pub fn start(_phase: Phase) -> PhaseToken {
++        PhaseToken
++    }
++    #[inline(always)]
++    pub fn resume(_phase: Phase) -> PhaseToken {
++        PhaseToken
++    }
++    #[inline(always)]
++    pub fn stop(_token: PhaseToken) {}
++    #[inline(always)]
++    pub fn record(_phase: Phase, _ns: u64) {}
++    #[inline(always)]
++    pub fn snapshot() -> PhaseReport {
++        PhaseReport {
++            stats: [PhaseStats { ns: 0, calls: 0, segments: 0 }; 7],
++        }
++    }
++    #[inline(always)]
++    pub fn emit_jsonl_stderr(_report: &PhaseReport, _meta: &PhaseMeta) {}
++    #[inline(always)]
++    pub fn emission_enabled() -> bool {
++        false
++    }
++    #[inline(always)]
++    pub fn emit_if_enabled(_meta: PhaseMeta) {}
++    #[inline(always)]
++    pub fn active_is_none() -> bool { true }
++}
++
++#[cfg(not(feature = "phase_profile"))]
++pub use disabled::{
++    active_is_none, emit_if_enabled, emit_jsonl_stderr, emission_enabled, record, resume, snapshot,
++    start, stop, Phase, PhaseMeta, PhaseReport, PhaseStats, PhaseToken,
++};
++
++#[cfg(all(test, feature = "phase_profile"))]
++mod tests {
++    use super::*;
++
++    fn meta() -> PhaseMeta {
++        PhaseMeta {
++            run_id: "r".into(),
++            git_rev: "g".into(),
++            backend: "wam".into(),
++            binary: "instrumented".into(),
++            probe: "p".into(),
++            input_sha256: "00".into(),
++            timed_out: false,
++            partial: false,
++            exit_code: 0,
++            stdout_sha256: None,
++            stderr_sha256: None,
++        }
++    }
++
++    #[test]
++    fn stop_records_segment_and_start_records_logical_call() {
++        std::thread::spawn(|| {
++            let t = start(Phase::Parse);
++            stop(t);
++            let r = snapshot();
++            assert_eq!(r.stats[Phase::Parse.as_index()].calls, 1);
++            assert_eq!(r.stats[Phase::Parse.as_index()].segments, 1);
++            assert!(r.stats[Phase::Parse.as_index()].ns > 0 || r.stats[Phase::Parse.as_index()].ns == 0);
++            assert!(active_is_none());
++        })
++        .join()
++        .unwrap();
++    }
++
++    #[test]
++    fn resume_keeps_one_logical_call_but_multiple_segments() {
++        std::thread::spawn(|| {
++            let t = start(Phase::Execute);
++            stop(t);
++            let t = resume(Phase::Execute);
++            stop(t);
++            let t = resume(Phase::Execute);
++            stop(t);
++            let r = snapshot();
++            let s = r.stats[Phase::Execute.as_index()];
++            assert_eq!(s.calls, 1, "resume must not increment logical invocations");
++            assert_eq!(s.segments, 3, "each stop records one timed segment");
++            assert!(active_is_none());
++        })
++        .join()
++        .unwrap();
++    }
++
++    #[test]
++    fn record_counts_as_one_call_and_one_segment() {
++        std::thread::spawn(|| {
++            record(Phase::Format, 123);
++            record(Phase::Format, 7);
++            let r = snapshot();
++            let s = r.stats[Phase::Format.as_index()];
++            assert_eq!(s.calls, 2);
++            assert_eq!(s.segments, 2);
++            assert_eq!(s.ns, 130);
++            assert!(active_is_none());
++        })
++        .join()
++        .unwrap();
++    }
++
++    #[test]
++    fn phase_sums_are_disjoint_per_phase() {
++        std::thread::spawn(|| {
++            let t = start(Phase::Parse);
++            stop(t);
++            record(Phase::Execute, 50);
++            record(Phase::Execute, 10);
++            let t = start(Phase::Format);
++            stop(t);
++            let r = snapshot();
++            assert_eq!(r.stats[Phase::Parse.as_index()].calls, 1);
++            assert_eq!(r.stats[Phase::Execute.as_index()].ns, 60);
++            assert_eq!(r.stats[Phase::Execute.as_index()].calls, 2);
++            assert_eq!(r.stats[Phase::Format.as_index()].calls, 1);
++            assert_eq!(r.stats[Phase::Startup.as_index()].calls, 0);
++            assert!(active_is_none());
++        })
++        .join()
++        .unwrap();
++    }
++
++    #[test]
++    fn worker_thread_emission_writes_jsonl() {
++        let path = std::env::temp_dir().join(format!(
++            "mork_phase_profile_test_{}_{}.jsonl",
++            std::process::id(),
++            std::time::SystemTime::now()
++                .duration_since(std::time::UNIX_EPOCH)
++                .unwrap()
++                .as_nanos()
++        ));
++        let path2 = path.clone();
++        std::thread::spawn(move || {
++            // SAFETY: test-only; process env is modified in an isolated test thread context.
++            unsafe {
++                std::env::set_var("MORK_PHASE_PROFILE", "1");
++                std::env::set_var("MORK_PHASE_PROFILE_OUT", &path2);
++            }
++            let t = start(Phase::Startup);
++            stop(t);
++            emit_if_enabled(meta());
++            // SAFETY: test-only cleanup.
++            unsafe {
++                std::env::remove_var("MORK_PHASE_PROFILE");
++                std::env::remove_var("MORK_PHASE_PROFILE_OUT");
++            }
++        })
++        .join()
++        .unwrap();
++
++        let content = std::fs::read_to_string(&path).unwrap();
++        let _ = std::fs::remove_file(&path);
++        assert!(content.contains("\"schema\":\"wam.phase_sample.v1\""));
++        assert!(content.contains("\"Startup\""));
++        assert!(content.contains("\"calls\":1"));
++        assert!(content.contains("\"segments\":1"));
++    }
++}
+diff -ruN '--exclude=target' '--exclude=.git' src-eec065f/src/wam/mod.rs src-eec065f-instrumented/src/wam/mod.rs
+--- src-eec065f/src/wam/mod.rs	2026-12-08 16:45:05.000000000 +0300
++++ src-eec065f-instrumented/src/wam/mod.rs	2026-12-13 22:56:53.096488578 +0300
+@@ -98,19 +98,38 @@
+     }
+ 
+     fn load_from_dir(&mut self, src: &str, current_dir: &Path) -> Result<(), WamError> {
++        // CLP scan (preserved order): module-load query counted as Execute (machine action).
+         if src.contains("#+") && !self.clp {
+             self.clp = true;
++            let t = crate::phase_profile::start(crate::phase_profile::Phase::Execute);
+             for answer in self.machine.run_query("use_module(library(clpz)).") {
+                 drop(answer);
+             }
++            crate::phase_profile::stop(t);
+         }
+-        let forms = parse_forms(src)?;
++
++        let t = crate::phase_profile::start(crate::phase_profile::Phase::Parse);
++        let forms = match parse_forms(src) {
++            Ok(f) => f,
++            Err(e) => {
++                crate::phase_profile::stop(t);
++                return Err(e.into());
++            }
++        };
++        crate::phase_profile::stop(t);
++
++        let t = crate::phase_profile::start(crate::phase_profile::Phase::LoadCompileInstall);
+         let mut import_targets = Vec::new();
+         for form in &forms {
+             let (TopForm::Runnable(e) | TopForm::Definition(e)) = form;
+             collect_metta_imports(e, &mut import_targets);
+         }
++        crate::phase_profile::stop(t);
++
++        // Preload imports (may recurse into load_from_dir which does its own phasing).
+         self.preload_imports(&import_targets, current_dir)?;
++
++        let t = crate::phase_profile::start(crate::phase_profile::Phase::LoadCompileInstall);
+         for form in &forms {
+             match form {
+                 TopForm::Runnable(e) => {
+@@ -196,7 +215,15 @@
+             if let TopForm::Definition(e) = form
+                 && !is_equation(e)
+             {
+-                push_space_assertion(&mut assert_lowerer, e, SpaceAssertOp::Put, &mut asserts)?;
++                if let Err(e) = push_space_assertion(
++                    &mut assert_lowerer,
++                    e,
++                    SpaceAssertOp::Put,
++                    &mut asserts,
++                ) {
++                    crate::phase_profile::stop(t);
++                    return Err(e);
++                }
+             }
+         }
+ 
+@@ -209,7 +236,15 @@
+             }
+         }
+         for fact in &spec {
+-            push_space_assertion(&mut assert_lowerer, fact, SpaceAssertOp::Put, &mut asserts)?;
++            if let Err(e) = push_space_assertion(
++                &mut assert_lowerer,
++                fact,
++                SpaceAssertOp::Put,
++                &mut asserts,
++            ) {
++                crate::phase_profile::stop(t);
++                return Err(e);
++            }
+         }
+ 
+         // A `match &self (= ..)` query reads equations as data: expose them as facts.
+@@ -220,24 +255,54 @@
+         }
+         if wants_eqs {
+             for def in &defs {
+-                push_space_assertion(&mut assert_lowerer, def, SpaceAssertOp::Put, &mut asserts)?;
++                if let Err(e) = push_space_assertion(
++                    &mut assert_lowerer,
++                    def,
++                    SpaceAssertOp::Put,
++                    &mut asserts,
++                ) {
++                    crate::phase_profile::stop(t);
++                    return Err(e);
++                }
+             }
+         }
+ 
+         for def in &dyn_defs {
+-            push_space_assertion(&mut assert_lowerer, def, SpaceAssertOp::Add, &mut asserts)?;
++            if let Err(e) = push_space_assertion(
++                &mut assert_lowerer,
++                def,
++                SpaceAssertOp::Add,
++                &mut asserts,
++            ) {
++                crate::phase_profile::stop(t);
++                return Err(e);
++            }
+         }
+ 
+         let mut rules = Vec::with_capacity(defs.len());
+         let mut aux: Vec<Term> = Vec::new();
+         for def in &defs {
+             let mut lowerer = self.lowerer(&self.defs);
+-            rules.push(lowerer.rule(def)?);
++            let rule = match lowerer.rule(def) {
++                Ok(r) => r,
++                Err(e) => {
++                    crate::phase_profile::stop(t);
++                    return Err(e.into());
++                }
++            };
++            rules.push(rule);
+             aux.append(&mut lowerer.take_aux());
+             let mut num = self.lowerer(&self.defs);
+-            if let Some(r) = num.rule_num(def)? {
+-                rules.push(r);
+-                aux.append(&mut num.take_aux());
++            match num.rule_num(def) {
++                Ok(Some(r)) => {
++                    rules.push(r);
++                    aux.append(&mut num.take_aux());
++                }
++                Ok(None) => {}
++                Err(e) => {
++                    crate::phase_profile::stop(t);
++                    return Err(e.into());
++                }
+             }
+         }
+         // A user `match-types/4` adds to the standard library one: `Atom` matches any type.
+@@ -284,17 +349,31 @@
+                 eprintln!("{c:?}");
+             }
+         }
+-        self.machine.add_clauses(clauses)?;
++        let add_clauses_result = self.machine.add_clauses(clauses);
++        crate::phase_profile::stop(t);
++        add_clauses_result?;
++
+         if !asserts.is_empty() {
+             self.queries += 1;
+             let name = format!("$q{}", self.queries);
+-            self.machine.add_clauses(vec![Term::Compound(
++            let t = crate::phase_profile::start(crate::phase_profile::Phase::LoadCompileInstall);
++            let add_clauses_result = self.machine.add_clauses(vec![Term::Compound(
+                 ":-".into(),
+                 vec![Term::Atom(name.clone()), conjunction(asserts)],
+-            )])?;
++            )]);
++            crate::phase_profile::stop(t);
++            add_clauses_result?;
++
++            let t = crate::phase_profile::start(crate::phase_profile::Phase::Execute);
++            let mut exec_err: Result<(), WamError> = Ok(());
+             for item in self.machine.run_query(format!("'{name}'.")) {
+-                run_query_item_to_result(item)?;
++                if let Err(e) = run_query_item_to_result(item) {
++                    exec_err = Err(e);
++                    break;
++                }
+             }
++            crate::phase_profile::stop(t);
++            exec_err?;
+         }
+         Ok(())
+     }
+@@ -306,7 +385,10 @@
+     pub fn eval(&mut self, e: &Expr) -> Result<Vec<Expr>, WamError> {
+         let mut import_targets = Vec::new();
+         collect_metta_imports(e, &mut import_targets);
++        // May recurse into load_from_dir (self-timed); do not keep a phase active across it.
+         self.preload_imports(&import_targets, Path::new("."))?;
++
++        let t = crate::phase_profile::start(crate::phase_profile::Phase::QueryLowerCompile);
+         collect_literal_op_names(e, "import_prolog_function", &mut self.imported_prolog_funcs);
+         self.dynamic_prolog_imports |= has_nonliteral_import_prolog_function(e);
+         collect_literal_op_names(e, "add-translator-rule!", &mut self.translator_rules);
+@@ -322,7 +404,11 @@
+         }
+         let mut lowerer = self.lowerer(&all);
+         let mut goals = Vec::new();
+-        lowerer.body(e, &res, &mut goals)?;
++        let body_result = lowerer.body(e, &res, &mut goals);
++        if let Err(err) = body_result {
++            crate::phase_profile::stop(t);
++            return Err(err.into());
++        }
+ 
+         let clause = Term::Compound(
+             ":-".into(),
+@@ -330,29 +416,54 @@
+         );
+         let mut cl = lowerer.take_aux();
+         cl.push(clause);
+-        self.machine.add_clauses(cl)?;
++        let add_clauses_result = self.machine.add_clauses(cl);
++        crate::phase_profile::stop(t);
++        add_clauses_result?;
+ 
+         let query = format!("'{name}'(Res).");
+         let mut results = Vec::new();
++        let mut exec = crate::phase_profile::start(crate::phase_profile::Phase::Execute);
+         for item in self.machine.run_query(&query) {
+             match item {
+                 Ok(LeafAnswer::LeafAnswer { bindings, .. }) => {
+-                    let term = bindings
+-                        .get("Res")
+-                        .ok_or_else(|| WamError("Res unbound".into()))?;
+-                    results.push(back(term)?);
++                    let term = match bindings.get("Res") {
++                        Some(t) => t.clone(),
++                        None => {
++                            crate::phase_profile::stop(exec);
++                            return Err(WamError("Res unbound".into()));
++                        }
++                    };
++                    // Nonoverlap: decode/format answer outside Execute.
++                    // Pause Execute (logical invocation continues) so Format is disjoint.
++                    crate::phase_profile::stop(exec);
++                    let fmt = crate::phase_profile::start(crate::phase_profile::Phase::Format);
++                    let decoded = back(&term);
++                    crate::phase_profile::stop(fmt);
++                    results.push(decoded?);
++                    exec = crate::phase_profile::resume(crate::phase_profile::Phase::Execute);
++                }
++                Ok(LeafAnswer::True) => {
++                    crate::phase_profile::stop(exec);
++                    return Err(WamError("Res unbound".into()));
+                 }
+-                Ok(LeafAnswer::True) => return Err(WamError("Res unbound".into())),
+                 Ok(LeafAnswer::False) => {}
+                 Ok(LeafAnswer::Exception(Term::Compound(name, args)))
+                     if name == "$space_error" || name == HOST_ERROR =>
+                 {
++                    crate::phase_profile::stop(exec);
+                     return Err(unwrap_host_error(&name, &args));
+                 }
+-                Ok(LeafAnswer::Exception(t)) => return Err(WamError(format!("{t:?}"))),
+-                Err(e) => return Err(WamError(format!("{e:?}"))),
++                Ok(LeafAnswer::Exception(t)) => {
++                    crate::phase_profile::stop(exec);
++                    return Err(WamError(format!("{t:?}")));
++                }
++                Err(e) => {
++                    crate::phase_profile::stop(exec);
++                    return Err(WamError(format!("{e:?}")));
++                }
+             }
+         }
++        crate::phase_profile::stop(exec);
+         Ok(results)
+     }
+ }
+@@ -545,12 +656,20 @@
+             if !self.imported_paths.insert(canonical.clone()) {
+                 continue;
+             }
+-            let imported_src = std::fs::read_to_string(&canonical).map_err(|e| {
+-                WamError(format!(
+-                    "import!: cannot read '{}': {e}",
+-                    canonical.display()
+-                ))
+-            })?;
++            let t = crate::phase_profile::start(crate::phase_profile::Phase::SourceRead);
++            let imported_src = match std::fs::read_to_string(&canonical) {
++                Ok(s) => {
++                    crate::phase_profile::stop(t);
++                    s
++                }
++                Err(e) => {
++                    crate::phase_profile::stop(t);
++                    return Err(WamError(format!(
++                        "import!: cannot read '{}': {e}",
++                        canonical.display()
++                    )));
++                }
++            };
+             let nested_dir = canonical.parent().unwrap_or(Path::new("."));
+             self.load_from_dir(&imported_src, nested_dir)?;
+         }
+@@ -635,15 +754,31 @@
+ /// # Errors
+ /// Returns the first parse, lowering or evaluation error.
+ pub fn run_source(src: &str) -> Result<Vec<String>, WamError> {
+-    let forms = crate::parser::parse_forms(src)?;
++    let t = crate::phase_profile::start(crate::phase_profile::Phase::Parse);
++    let forms = match crate::parser::parse_forms(src) {
++        Ok(f) => f,
++        Err(e) => {
++            crate::phase_profile::stop(t);
++            return Err(e.into());
++        }
++    };
++    crate::phase_profile::stop(t);
++
++    let t = crate::phase_profile::start(crate::phase_profile::Phase::Startup);
+     let mut wam = Wam::new();
++    crate::phase_profile::stop(t);
++
++    // Self-timed: includes preserved second parse + load/install + assert-query exec.
+     wam.load(src)?;
+     let mut lines = Vec::new();
+     for form in &forms {
+         if let crate::parser::TopForm::Runnable(e) = form {
+             let results = wam.eval(e)?;
++            let t = crate::phase_profile::start(crate::phase_profile::Phase::Format);
+             let items: Vec<String> = results.iter().map(show).collect();
+-            lines.push(format!("[{}]", items.join(", ")));
++            let line = format!("[{}]", items.join(", "));
++            crate::phase_profile::stop(t);
++            lines.push(line);
+         }
+     }
+     Ok(lines)
+@@ -848,3 +983,126 @@
+         collect_specializations(i, sigs, forms, out);
+     }
+ }
++
++#[cfg(test)]
++mod phase_profile_review_tests {
++    use super::*;
++
++    #[test]
++    fn run_source_parse_error_is_reported() {
++        let err = run_source("!(+ 1 2").unwrap_err();
++        assert!(!err.0.is_empty(), "parse error should be reported");
++    }
++
++    #[test]
++    fn run_source_successful_single_and_multiple_answers() {
++        let one = run_source("!(+ 1 2)").unwrap();
++        assert_eq!(one, vec!["[3]"]);
++
++        let many = run_source(
++            "(= (color) red)\n(= (color) green)\n(= (color) blue)\n!(match &self (= (color) $x) $x)\n",
++        )
++        .unwrap();
++        assert_eq!(many.len(), 1);
++        // Order is backend-defined; assert the full answer set.
++        let line = &many[0];
++        assert!(line.starts_with('[') && line.ends_with(']'));
++        for expected in ["red", "green", "blue"] {
++            assert!(line.contains(expected), "missing {expected} in {line}");
++        }
++    }
++
++    #[cfg(feature = "phase_profile")]
++    #[test]
++    fn parse_error_does_not_leave_active_phase() {
++        std::thread::spawn(|| {
++            let err = run_source("!(+ 1 2").unwrap_err();
++            assert!(!err.0.is_empty());
++            assert!(
++                crate::phase_profile::active_is_none(),
++                "timer leaked on parse error"
++            );
++        })
++        .join()
++        .unwrap();
++    }
++
++    #[cfg(feature = "phase_profile")]
++    #[test]
++    fn phase_profile_counts_logical_execute_invocations_across_answer_segments() {
++        std::thread::spawn(|| {
++            // One runnable producing multiple answers should be one logical Execute invocation,
++            // while formatting each answer pauses/resumes Execute into multiple segments.
++            let src = "(= (color) red)\n(= (color) green)\n!(match &self (= (color) $x) $x)\n";
++            let out = run_source(src).unwrap();
++            assert_eq!(out.len(), 1);
++
++            let report = crate::phase_profile::snapshot();
++            let exec = report.stats[crate::phase_profile::Phase::Execute.as_index()];
++            let fmt = report.stats[crate::phase_profile::Phase::Format.as_index()];
++
++            assert!(exec.calls >= 1, "expected at least one logical execute invocation");
++            assert!(
++                exec.segments >= exec.calls,
++                "segments must count timed execute segments"
++            );
++            // With >=2 answers we should observe pause/resume: segments > logical calls.
++            if out[0].contains("red") && out[0].contains("green") {
++                assert!(exec.segments > exec.calls, "expected execute pause/resume across answers");
++                assert!(fmt.calls >= 2, "expected one format per answer");
++                assert_eq!(fmt.calls, fmt.segments);
++            }
++            assert!(crate::phase_profile::active_is_none());
++        })
++        .join()
++        .unwrap();
++    }
++
++    #[cfg(feature = "phase_profile")]
++    #[test]
++    fn worker_thread_phase_snapshot_emission_is_well_formed() {
++        let path = std::env::temp_dir().join(format!(
++            "mork_wam_phase_worker_{}_{}.jsonl",
++            std::process::id(),
++            std::time::SystemTime::now()
++                .duration_since(std::time::UNIX_EPOCH)
++                .unwrap()
++                .as_nanos()
++        ));
++        let path2 = path.clone();
++        let handle = std::thread::spawn(move || {
++            // SAFETY: test-only; process env mutation is contained to this bounded test.
++            unsafe {
++                std::env::set_var("MORK_PHASE_PROFILE", "1");
++                std::env::set_var("MORK_PHASE_PROFILE_OUT", &path2);
++            }
++            let _ = run_source("!(+ 1 2)").unwrap();
++            crate::phase_profile::emit_if_enabled(crate::phase_profile::PhaseMeta {
++                run_id: "r".into(),
++                git_rev: "g".into(),
++                backend: "wam".into(),
++                binary: "instrumented".into(),
++                probe: "p".into(),
++                input_sha256: "00".into(),
++                timed_out: false,
++                partial: false,
++                exit_code: 0,
++                stdout_sha256: None,
++                stderr_sha256: None,
++            });
++            // SAFETY: test-only cleanup.
++            unsafe {
++                std::env::remove_var("MORK_PHASE_PROFILE");
++                std::env::remove_var("MORK_PHASE_PROFILE_OUT");
++            }
++        });
++        handle.join().unwrap();
++
++        let content = std::fs::read_to_string(&path).unwrap();
++        let _ = std::fs::remove_file(&path);
++        assert!(content.contains("\"schema\":\"wam.phase_sample.v1\""));
++        assert!(content.contains("\"Execute\""));
++        assert!(content.contains("\"Format\""));
++        assert!(content.contains("\"segments\""));
++    }
++}

@@ -1,0 +1,22 @@
+=== File-backed stdout factorial check ===
+factorial_25000      vm   rc=  1 wall=0.0112s cpu=0.0097s rss=13492KiB bytes=0
+factorial_25000      wam  rc=  1 wall=0.0103s cpu=0.0093s rss=13660KiB bytes=0
+factorial_50000      vm   rc=  1 wall=0.0117s cpu=0.0102s rss=13660KiB bytes=0
+factorial_50000      wam  rc=  1 wall=0.0100s cpu=0.0092s rss=13660KiB bytes=0
+
+=== Pilot Variability (5 alternating pairs, file-backed) ===
+fibsmart_50000       vm_s    med=0.9904 sd=0.0213 cv=2.17% vals=[1.0011, 0.9519, 0.9904, 1.0024, 0.9732]
+fibsmart_50000       wam_s   med=0.7123 sd=0.0611 cv=8.34% vals=[0.7123, 0.7351, 0.6793, 0.6989, 0.8352]
+fibsmart_50000       vm/wam  med=1.4054 sd=0.1214 cv=8.98% vals=[1.4054, 1.2948, 1.458, 1.4342, 1.1653]
+factorial_12000      vm_s    med=0.3624 sd=0.0047 cv=1.29% vals=[0.3636, 0.3523, 0.3624, 0.363, 0.3608]
+factorial_12000      wam_s   med=0.6048 sd=0.0684 cv=10.99% vals=[0.6048, 0.5707, 0.7326, 0.5651, 0.6401]
+factorial_12000      vm/wam  med=0.6012 sd=0.0574 cv=9.83% vals=[0.6012, 0.6173, 0.4948, 0.6423, 0.5636]
+foldallmatch_10000   vm_s    med=0.1233 sd=0.0110 cv=8.65% vals=[0.1444, 0.1294, 0.1233, 0.1179, 0.1183]
+foldallmatch_10000   wam_s   med=0.9591 sd=0.0554 cv=5.67% vals=[0.9533, 0.9591, 0.9607, 0.9369, 1.0746]
+foldallmatch_10000   vm/wam  med=0.1284 sd=0.0150 cv=11.53% vals=[0.1515, 0.1349, 0.1284, 0.1258, 0.1101]
+peano_50             vm_s    med=0.0716 sd=0.0052 cv=7.08% vals=[0.0825, 0.071, 0.0697, 0.0716, 0.072]
+peano_50             wam_s   med=0.6840 sd=0.0625 cv=8.96% vals=[0.684, 0.7408, 0.679, 0.7737, 0.6112]
+peano_50             vm/wam  med=0.1027 sd=0.0127 cv=12.03% vals=[0.1206, 0.0959, 0.1027, 0.0925, 0.1178]
+scale_10000          vm_s    med=0.2190 sd=0.0077 cv=3.51% vals=[0.219, 0.214, 0.2197, 0.211, 0.2311]
+scale_10000          wam_s   med=0.8031 sd=0.0105 cv=1.30% vals=[0.7985, 0.8031, 0.8074, 0.8229, 0.7966]
+scale_10000          vm/wam  med=0.2720 sd=0.0123 cv=4.53% vals=[0.2742, 0.2664, 0.272, 0.2564, 0.2901]

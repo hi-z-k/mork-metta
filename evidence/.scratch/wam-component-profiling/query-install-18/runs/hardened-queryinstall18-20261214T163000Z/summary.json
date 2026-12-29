@@ -1,0 +1,125 @@
+{
+  "provenance": {
+    "utc": "2026-12-14T13:22:23Z",
+    "baseline_bin": ".scratch/wam-component-profiling/query-install-18/bin/baseline-mork-metta",
+    "baseline_sha256": "8a3efebe3a5eb1c7ff9d261d0a0ea57d8fc50c45c4f84168fb2420c24e5549d6",
+    "step2_bin": null,
+    "step2_sha256": null,
+    "candidate_bin": ".scratch/wam-component-profiling/query-install-18/runs/candidate-current-vs-baseline-20261214T125231Z/candidate-mork-metta",
+    "candidate_sha256": "3a30ab62302af7ab637bfe640290423f5f6ecca16f4e348bca2f8d0ddf2d0d2d",
+    "blocks": 12,
+    "warmups": 1,
+    "affinity": 0,
+    "load_threshold": 2.0,
+    "governor": "powersave",
+    "role_order": {
+      "policy": "warmup uses offset 0; measured blocks rotate by measured-block index (it - warmups) mod role_count",
+      "balanced_when": "blocks % role_count == 0; otherwise offsets are distributed as evenly as possible but one or more leading offsets appear one extra time",
+      "bootstrap_note": "ratios use paired bootstrap over same-block samples (median ratio), so block pairing is preserved; residual role-order imbalance remains when block count is not divisible by role count"
+    },
+    "identity": {
+      "runner_script": "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/query-install-18/bench.py",
+      "runner_script_sha256": "a7d2bd25aab48df3e0580d2c7c3333bd5bcf87735da2c64229808f56dcfdd01a",
+      "argv": [
+        ".scratch/wam-component-profiling/query-install-18/bench.py",
+        "--out",
+        ".scratch/wam-component-profiling/query-install-18/runs/hardened-queryinstall18-20261214T163000Z",
+        "--baseline-bin",
+        ".scratch/wam-component-profiling/query-install-18/bin/baseline-mork-metta",
+        "--candidate-bin",
+        ".scratch/wam-component-profiling/query-install-18/runs/candidate-current-vs-baseline-20261214T125231Z/candidate-mork-metta",
+        "--blocks",
+        "12",
+        "--warmups",
+        "1",
+        "--affinity",
+        "0"
+      ],
+      "cwd": "/home/hi-z-k/Projects/mork-metta",
+      "git_head": "4714d6d2122cd71db9c4d567776128e0e43a4e32",
+      "git_dirty": true,
+      "git_toplevel": "/home/hi-z-k/Projects/mork-metta",
+      "scryer_patches": [
+        {
+          "name": "0001-feat-metta-install-hand-built-unit-fact-code.patch",
+          "sha256": "c932c2eb38b4648dfc4c4bf7df78ba18506c576c23263fa6f86dcc39fc12bafa"
+        },
+        {
+          "name": "0002-feat-metta-compile-clause-terms-via-the-loader-add_c.patch",
+          "sha256": "75550fe9b66f8223d1ffe6631befbfe89cd3f067848af3bcf2fd75d9626157e9"
+        },
+        {
+          "name": "0003-test-add_clauses-reject-float-two-predicates-list-te.patch",
+          "sha256": "5ead2fe4316ddb32b5bef1b3b63d6ce46e37ca73ba6970188312fb42f6ea015d"
+        },
+        {
+          "name": "0004-feat-metta_install-map-H-T-to-a-list-cell.patch",
+          "sha256": "7964c8c09c5bc91d1be8bda0ca26479dd22f636a37eee6e45039aa01c3f45253"
+        },
+        {
+          "name": "0005-feat-native-MeTTa-space-store-builtins.patch",
+          "sha256": "c81a4a16ff0651e3e77dbbe55d1bba0c21a886ece2f50b5d6d39339e1c7adc09"
+        },
+        {
+          "name": "0006-feat-metta_install-bigint-literals-in-to_ast.patch",
+          "sha256": "979bd6b7da3b2fa00b67290250264c62c72ed490c4843ee94a94c15f419a5b15"
+        },
+        {
+          "name": "0007-feat-SpaceHooks-host-callbacks-and-sp_hadd-sp_hmatch.patch",
+          "sha256": "4473073da0bce5afbc4deba3f59b04327c139f448107af3924e3b1546305acc8"
+        },
+        {
+          "name": "0008-feat-direct-predicate-invocation-and-query-reclaim.patch",
+          "sha256": "014a131b47219abf4ac1ea2787cd73c195593e16fb9562b73e398b370764cfc7"
+        },
+        {
+          "name": "0009-fix-harden-query-region-compaction-guards-and-add-br.patch",
+          "sha256": "0e7766a6981a6eae4b88fd381d5a5e5a6fd94c5fde972fa6d2b7c770de1ac1e2"
+        },
+        {
+          "name": "0010-fix-roll-back-failed-compile_query_region-and-add_cl.patch",
+          "sha256": "6285c2c3bd18799deb4b1d7cfbe33938173cec5846c99ffc48338e822e16210a"
+        }
+      ]
+    }
+  },
+  "stop_reason": {
+    "reason": "load_too_high_before_block",
+    "load1": 12.52587890625,
+    "threshold": 2.0,
+    "case": "cold_const",
+    "iteration": 0,
+    "warmup": true
+  },
+  "cases": {
+    "cold_const": {
+      "roles": {},
+      "ratios": {}
+    },
+    "identical_inc_20000": {
+      "roles": {},
+      "ratios": {}
+    },
+    "inc_rule_20000": {
+      "roles": {},
+      "ratios": {}
+    },
+    "arith_small_add_10000": {
+      "roles": {},
+      "ratios": {}
+    },
+    "match_kv_2000": {
+      "roles": {},
+      "ratios": {}
+    },
+    "unrelated_rules_1000": {
+      "roles": {},
+      "ratios": {}
+    },
+    "unrelated_shapes_1500": {
+      "roles": {},
+      "ratios": {}
+    }
+  },
+  "oracle_failures": 0
+}

@@ -1,0 +1,1 @@
+Error: Compound("error", [Compound("existence_error", [Atom("procedure"), Compound("/", [Atom("unknown_arith_arg_goal"), Integer(0)])]), Compound("/", [Atom("unknown_arith_arg_goal"), Integer(0)])])

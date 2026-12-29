@@ -1,0 +1,64 @@
+{
+  "backend": "vm",
+  "case": "broad_match_20000",
+  "iteration": 1,
+  "kind": "phase_sample",
+  "marker_count": 1,
+  "markers": [
+    {
+      "errors": [],
+      "index": 0,
+      "parse_error": null,
+      "phase_sum_ns": 68088809,
+      "valid": true
+    }
+  ],
+  "mode": "instrumented",
+  "nonphase_stderr_len": 0,
+  "nonphase_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "oracle_pass": true,
+  "phase_errors": [],
+  "phase_profile_present": true,
+  "phase_sum_ns": 68088809,
+  "phase_valid": true,
+  "phases": {
+    "Execute": {
+      "calls": 1,
+      "ns": 20863924,
+      "segments": 1
+    },
+    "Format": {
+      "calls": 1,
+      "ns": 414972,
+      "segments": 1
+    },
+    "LoadCompileInstall": {
+      "calls": 1,
+      "ns": 29540987,
+      "segments": 1
+    },
+    "Parse": {
+      "calls": 2,
+      "ns": 14978018,
+      "segments": 2
+    },
+    "QueryLowerCompile": {
+      "calls": 0,
+      "ns": 0,
+      "segments": 0
+    },
+    "SourceRead": {
+      "calls": 2,
+      "ns": 1598543,
+      "segments": 2
+    },
+    "Startup": {
+      "calls": 1,
+      "ns": 692365,
+      "segments": 1
+    }
+  },
+  "schema": "wam.phase_sample.v1",
+  "stdout_sha256": "9650e19680062dba7ad672d544b3867ffd7213fc0d5a19eb8debc300737a1314",
+  "warmup": false
+}

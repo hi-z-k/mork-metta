@@ -1,0 +1,314 @@
+{
+  "binaries": {
+    "historical_wam": "4f05d0d7eb260c08445ace3401fd2b0ee99fdcd18a8c2d3d99f704ee98906b5f",
+    "current_wam": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+    "vm": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177"
+  },
+  "probes": {
+    "01_superpose_dup.metta": "e912b07a8099d6ad2b2236bcca9614302810e0ba7095c799c88ecfb0c0a6ca2d",
+    "02_collapse_match.metta": "002abeb7f9b958a8f4240ef9efee09817206466da31cc381cf46a3c8513e3915",
+    "03_match_multi.metta": "b5616e2ec8683ee55ca1ad5ff63626ce4d3293a11cc9c02796ec45af4aaea019",
+    "04_superpose_order.metta": "b5a1a1ac2e85557de4bf83f7c0cfc8d9e511232cb37de7e04a0b1f6a23590f83",
+    "05_empty.metta": "7d8319fae1bb8407b6b3ef9959e2849a65cbc7628cd2942e28c8668f61f3ce0b",
+    "06_nested.metta": "c1de8d75102e31d25861afc1fd3606f40e1e7e10e1bff38a32beeb67a0a31fbb",
+    "07_two_queries.metta": "286dc047f36050d56bc3b2d5d7937fa6d60a2d3fb867b8e6093a442d43e5e435"
+  },
+  "results": [
+    {
+      "probe": "01_superpose_dup.metta",
+      "role": "historical_wam",
+      "exit": 0,
+      "wall_s": 0.346212665,
+      "lines": [
+        "[(1 2 2 3)]"
+      ],
+      "stdout_sha256": "87070d24fe93057e547f8727bc9d4644f34acb8e052b5464cd2f0ff92f5cf488",
+      "stderr": ""
+    },
+    {
+      "probe": "01_superpose_dup.metta",
+      "role": "current_wam",
+      "exit": 0,
+      "wall_s": 0.370720765,
+      "lines": [
+        "[(1 2 2 3)]"
+      ],
+      "stdout_sha256": "87070d24fe93057e547f8727bc9d4644f34acb8e052b5464cd2f0ff92f5cf488",
+      "stderr": ""
+    },
+    {
+      "probe": "01_superpose_dup.metta",
+      "role": "vm",
+      "exit": 0,
+      "wall_s": 0.009430223,
+      "lines": [
+        "(1 2 2 3)"
+      ],
+      "stdout_sha256": "01635af7546a55e9a733c00f5c7db0cc15ef59eb472fc6ac6c6462f9e25d8651",
+      "stderr": ""
+    },
+    {
+      "probe": "02_collapse_match.metta",
+      "role": "historical_wam",
+      "exit": 0,
+      "wall_s": 0.357362053,
+      "lines": [
+        "[(a b b c)]"
+      ],
+      "stdout_sha256": "03026007907029bdc5c9baf2d67be9fcb14c9a7bf9bb3a326c86a7cb8125b868",
+      "stderr": ""
+    },
+    {
+      "probe": "02_collapse_match.metta",
+      "role": "current_wam",
+      "exit": 0,
+      "wall_s": 0.440161671,
+      "lines": [
+        "[(a b c)]"
+      ],
+      "stdout_sha256": "07237cbadc67637627a80f64c9f41398a279a259eab68d529e440761f6189c7e",
+      "stderr": ""
+    },
+    {
+      "probe": "02_collapse_match.metta",
+      "role": "vm",
+      "exit": 0,
+      "wall_s": 0.009348007,
+      "lines": [
+        "(a c b)"
+      ],
+      "stdout_sha256": "2be7ad9dd5fbdf40d3d89b64ac76f22c670e610e2051a8e593bc91115326258b",
+      "stderr": ""
+    },
+    {
+      "probe": "03_match_multi.metta",
+      "role": "historical_wam",
+      "exit": 0,
+      "wall_s": 0.361999896,
+      "lines": [
+        "[a, b, b, c]"
+      ],
+      "stdout_sha256": "55dbd846c59681b8bb108f948b8b172f3728c57980e00f9379143a7b6244858c",
+      "stderr": ""
+    },
+    {
+      "probe": "03_match_multi.metta",
+      "role": "current_wam",
+      "exit": 0,
+      "wall_s": 0.383782475,
+      "lines": [
+        "[a, b, c]"
+      ],
+      "stdout_sha256": "72c2b4e4cb4e70688d7343643cd267eba58e9a526a7b9f15b6af088863996e73",
+      "stderr": ""
+    },
+    {
+      "probe": "03_match_multi.metta",
+      "role": "vm",
+      "exit": 0,
+      "wall_s": 0.009050294,
+      "lines": [
+        "a"
+      ],
+      "stdout_sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
+      "stderr": ""
+    },
+    {
+      "probe": "04_superpose_order.metta",
+      "role": "historical_wam",
+      "exit": 0,
+      "wall_s": 0.346992084,
+      "lines": [
+        "[(z a z m a)]"
+      ],
+      "stdout_sha256": "fbd85cca3e0d66ca6751d50850c7dc8ce133df0fee26e079eda0c66222c537f6",
+      "stderr": ""
+    },
+    {
+      "probe": "04_superpose_order.metta",
+      "role": "current_wam",
+      "exit": 0,
+      "wall_s": 0.455359853,
+      "lines": [
+        "[(z a z m a)]"
+      ],
+      "stdout_sha256": "fbd85cca3e0d66ca6751d50850c7dc8ce133df0fee26e079eda0c66222c537f6",
+      "stderr": ""
+    },
+    {
+      "probe": "04_superpose_order.metta",
+      "role": "vm",
+      "exit": 0,
+      "wall_s": 0.00979257,
+      "lines": [
+        "(z a z m a)"
+      ],
+      "stdout_sha256": "148900f7ea16416abca67b5e1a17e7d1a5823ce2fd175acfbde08f55b545e91d",
+      "stderr": ""
+    },
+    {
+      "probe": "05_empty.metta",
+      "role": "historical_wam",
+      "exit": 0,
+      "wall_s": 0.388907251,
+      "lines": [
+        "[()]"
+      ],
+      "stdout_sha256": "9ff6c9823226845c5397ad7e3fc42a1914c2b05336ea870319da18a7272754f4",
+      "stderr": ""
+    },
+    {
+      "probe": "05_empty.metta",
+      "role": "current_wam",
+      "exit": 0,
+      "wall_s": 0.403374538,
+      "lines": [
+        "[()]"
+      ],
+      "stdout_sha256": "9ff6c9823226845c5397ad7e3fc42a1914c2b05336ea870319da18a7272754f4",
+      "stderr": ""
+    },
+    {
+      "probe": "05_empty.metta",
+      "role": "vm",
+      "exit": 0,
+      "wall_s": 0.007548468,
+      "lines": [
+        "()"
+      ],
+      "stdout_sha256": "71d200d8ffab1b98ab940769da680c27d48873242f3f141a4910e6e10766e84b",
+      "stderr": ""
+    },
+    {
+      "probe": "06_nested.metta",
+      "role": "historical_wam",
+      "exit": 0,
+      "wall_s": 0.334947193,
+      "lines": [
+        "[((r a) (r b))]"
+      ],
+      "stdout_sha256": "4897ef9f1e16e92a9dfb51d1e2f3865a1f82199f554c52f4a30a14bdffcf735c",
+      "stderr": ""
+    },
+    {
+      "probe": "06_nested.metta",
+      "role": "current_wam",
+      "exit": 0,
+      "wall_s": 0.504088271,
+      "lines": [
+        "[((r a) (r b))]"
+      ],
+      "stdout_sha256": "4897ef9f1e16e92a9dfb51d1e2f3865a1f82199f554c52f4a30a14bdffcf735c",
+      "stderr": ""
+    },
+    {
+      "probe": "06_nested.metta",
+      "role": "vm",
+      "exit": 0,
+      "wall_s": 0.010163415,
+      "lines": [
+        "((r a) (r b))"
+      ],
+      "stdout_sha256": "4456404ad8ef13a2caaf9cf0a66fb2dc5983fb639fddc889e45281b66b4ff920",
+      "stderr": ""
+    },
+    {
+      "probe": "07_two_queries.metta",
+      "role": "historical_wam",
+      "exit": 0,
+      "wall_s": 0.528948194,
+      "lines": [
+        "[(x y)]",
+        "[(z)]"
+      ],
+      "stdout_sha256": "01686a6d8973d262abe3c03cf3f73e192794dff330eaff1e50f3f779d5071baf",
+      "stderr": ""
+    },
+    {
+      "probe": "07_two_queries.metta",
+      "role": "current_wam",
+      "exit": 0,
+      "wall_s": 0.374112165,
+      "lines": [
+        "[(x y)]",
+        "[(z)]"
+      ],
+      "stdout_sha256": "01686a6d8973d262abe3c03cf3f73e192794dff330eaff1e50f3f779d5071baf",
+      "stderr": ""
+    },
+    {
+      "probe": "07_two_queries.metta",
+      "role": "vm",
+      "exit": 0,
+      "wall_s": 0.008116143,
+      "lines": [
+        "(x y)",
+        "(z)"
+      ],
+      "stdout_sha256": "583ea536f0b58a65243159fd707c5b8519dc434fd81aaf7f89d09b33a12c0f66",
+      "stderr": ""
+    }
+  ],
+  "extra_nodup_probes": [
+    {
+      "probe": "02b_collapse_match_nodup.metta",
+      "role": "historical_wam",
+      "exit": 0,
+      "lines": [
+        "[(a b c)]"
+      ],
+      "wall_s": null,
+      "note": "manual container run"
+    },
+    {
+      "probe": "02b_collapse_match_nodup.metta",
+      "role": "current_wam",
+      "exit": 0,
+      "lines": [
+        "[(a b c)]"
+      ],
+      "wall_s": null,
+      "note": "manual container run"
+    },
+    {
+      "probe": "02b_collapse_match_nodup.metta",
+      "role": "vm",
+      "exit": 0,
+      "lines": [
+        "(a c b)"
+      ],
+      "wall_s": null,
+      "note": "manual container run"
+    },
+    {
+      "probe": "03b_match_multi_nodup.metta",
+      "role": "historical_wam",
+      "exit": 0,
+      "lines": [
+        "[a, b, c]"
+      ],
+      "wall_s": null,
+      "note": "manual container run"
+    },
+    {
+      "probe": "03b_match_multi_nodup.metta",
+      "role": "current_wam",
+      "exit": 0,
+      "lines": [
+        "[a, b, c]"
+      ],
+      "wall_s": null,
+      "note": "manual container run"
+    },
+    {
+      "probe": "03b_match_multi_nodup.metta",
+      "role": "vm",
+      "exit": 0,
+      "lines": [
+        "a"
+      ],
+      "wall_s": null,
+      "note": "manual container run"
+    }
+  ]
+}

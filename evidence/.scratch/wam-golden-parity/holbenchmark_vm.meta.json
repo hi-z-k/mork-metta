@@ -1,0 +1,8 @@
+{
+  "case": "holbenchmark",
+  "backend": "vm",
+  "exit_status": 124,
+  "elapsed_sec": 10.3142,
+  "max_rss_kb": 1671736,
+  "verdict": "TIMEOUT"
+}

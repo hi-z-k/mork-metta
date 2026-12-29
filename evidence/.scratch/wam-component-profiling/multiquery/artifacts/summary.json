@@ -1,0 +1,49 @@
+{
+  "all_expected_match": true,
+  "total_checks": 21,
+  "passed": 21,
+  "failed": [],
+  "probe_03_normalized_answers": {
+    "historical_wam": [
+      "a",
+      "b",
+      "b",
+      "c"
+    ],
+    "current_wam": [
+      "a",
+      "b",
+      "c"
+    ],
+    "vm": [
+      "a"
+    ]
+  },
+  "probe_03_note": "Historical preserves duplicates/order [a,b,b,c]. Current WAM drops duplicate -> [a,b,c]. VM returns only first answer [a] for bare match multi-answer. NOT semantically equivalent across roles.",
+  "probe_02_note": "Historical preserves duplicates/order [(a b b c)]. Current WAM drops duplicate [(a b c)]. VM drops duplicate and reorders [(a c b)]. NOT semantically equivalent across roles.",
+  "equivalent_probes_for_cross_role_timing": [
+    "01_superpose_dup.metta",
+    "04_superpose_order.metta",
+    "05_empty.metta",
+    "06_nested.metta",
+    "07_two_queries.metta"
+  ],
+  "non_equivalent_probes": [
+    "02_collapse_match.metta",
+    "03_match_multi.metta"
+  ],
+  "binaries": {
+    "historical_wam": "4f05d0d7eb260c08445ace3401fd2b0ee99fdcd18a8c2d3d99f704ee98906b5f",
+    "current_wam": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177",
+    "vm": "4d67e7a8b7d95d1c40c0403fc3cb7292bfbab3d8c3c94c6e2fd10f59ab8d2177"
+  },
+  "probes": {
+    "01_superpose_dup.metta": "e912b07a8099d6ad2b2236bcca9614302810e0ba7095c799c88ecfb0c0a6ca2d",
+    "02_collapse_match.metta": "002abeb7f9b958a8f4240ef9efee09817206466da31cc381cf46a3c8513e3915",
+    "03_match_multi.metta": "b5616e2ec8683ee55ca1ad5ff63626ce4d3293a11cc9c02796ec45af4aaea019",
+    "04_superpose_order.metta": "b5a1a1ac2e85557de4bf83f7c0cfc8d9e511232cb37de7e04a0b1f6a23590f83",
+    "05_empty.metta": "7d8319fae1bb8407b6b3ef9959e2849a65cbc7628cd2942e28c8668f61f3ce0b",
+    "06_nested.metta": "c1de8d75102e31d25861afc1fd3606f40e1e7e10e1bff38a32beeb67a0a31fbb",
+    "07_two_queries.metta": "286dc047f36050d56bc3b2d5d7937fa6d60a2d3fb867b8e6093a442d43e5e435"
+  }
+}

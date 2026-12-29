@@ -1,0 +1,4 @@
+f97da13a78afbe1cfdbcda30fb426294238cfe93e437dfddc82b3f7ba2cc0e47  /bench/bin/mork-metta-a_only
+219a40168d853605e768d4d39995a3d30d6615e9910a44b2e97229832a4eea48  /bench/bin/mork-metta-a_plus_b
+c5e62907f8e3099d1c648b82db4e8d6497d76e763ef910fa76f17163bc184e38  /bench/bin/mork-metta-b_only
+74876701e60bacd45efceae80e55e364d0b42ab3e24fd47c7f0192f2468ae77c  /bench/bin/mork-metta-baseline

@@ -1,0 +1,8 @@
+{
+  "case": "python",
+  "backend": "vm",
+  "exit_status": 1,
+  "elapsed_sec": 0.0104,
+  "max_rss_kb": 860,
+  "verdict": "CRASH"
+}

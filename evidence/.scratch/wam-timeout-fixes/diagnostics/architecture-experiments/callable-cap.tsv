@@ -1,0 +1,4 @@
+fixture	cap_s	exit	wall_ns	verdict
+static-1	10	0	8723288150	PASS
+original-1	10	124	10041056610	TIMEOUT
+static-2	10	124	10055977364	TIMEOUT

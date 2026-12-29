@@ -1,0 +1,72 @@
+{
+  "started_utc": "2026-12-18T11:06:28.829583+00:00",
+  "host": {
+    "system": "Linux",
+    "node": "hi-z-k",
+    "release": "7.2.15-1-omarchy",
+    "version": "#1 SMP PREEMPT_DYNAMIC Mon, 02 Nov 2026 10:32:17 +0000",
+    "machine": "x86_64",
+    "processor": ""
+  },
+  "python": "3.14.8",
+  "environment": {
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "RUSTFLAGS": "-C target-cpu=native",
+    "CARGO_ENCODED_RUSTFLAGS": null,
+    "RUSTC_BOOTSTRAP": "1",
+    "RUSTUP_TOOLCHAIN": null,
+    "RAYON_NUM_THREADS": null
+  },
+  "cpu": 0,
+  "original_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "governor": "powersave",
+  "blocks": 12,
+  "warmups": 1,
+  "seed": 17,
+  "timeout_s": 120,
+  "cwd": "/home/hi-z-k/Projects/mork-metta/.scratch/native-wam-core/run/cold-final/inputs",
+  "commands": {
+    "vm": [
+      "/home/hi-z-k/Projects/mork-metta/.scratch/wam-component-profiling/phase-instrumentation/target-plain-host/release/mork-metta"
+    ],
+    "base": [
+      "/home/hi-z-k/Projects/mork-metta/.scratch/native-wam-core/run/bin/base",
+      "--wam"
+    ],
+    "candidate": [
+      "/home/hi-z-k/Projects/mork-metta/.scratch/native-wam-core/run/bin/final",
+      "--wam"
+    ]
+  },
+  "binary_sha256": {
+    "vm": "031ecfa3ad9fc5bdff6e74b839db2ffc6d8641bdb25820865fd9f6bb0d0f61b8",
+    "base": "f4566cdaa94d1ad151ce1b9d3a1f2bd4b4fbd0cf149c1d8cb691dff023d9284f",
+    "candidate": "d9de01c3fb8917c0eda3e21a4e57200feeb43b6f11c962a5b034c4fd823531ff"
+  },
+  "archived_vm_sha256": "031ecfa3ad9fc5bdff6e74b839db2ffc6d8641bdb25820865fd9f6bb0d0f61b8",
+  "archived_vm_digest_matches": true,
+  "inputs_sha256": {
+    "arithmetic.metta": "c6ab565469c3224dc7284895f5e010635a7c46b21d3e2d816785e956c2c7f79b",
+    "bench-support.metta": "3773f39b92e45dcd1038481e4673684e171024507dfe788ded513f85b8742755",
+    "broad_match_20000.metta": "823c22cbc31059cc67522874c53c9fda3262b2e943ea6dc019aadc1c05a9e030",
+    "facts_only_20000.metta": "256a5c11c6fec7472a167f3cd99315cc5abb806f0ee4290fca01726b6384fa59",
+    "import.metta": "822c61bc509662920172c54f3d8f66d7bef6c2e85e27082681766fea4b70ac76",
+    "inc_rule_20000.metta": "d1be8b6b351e282d8e7e9a615ecc268c9ee6cd3145bd00ab5ff37e5fa8a02c84",
+    "join_none_20000.metta": "05c3314f0c4ce88780605cfc13df1324922d1d88cc00c0eabfc00177d033d7f7",
+    "mixed_control_5000.metta": "f81c6f72af15dc2f4f65ee3f3bdaa5b01f1da9544fa4c0ce2a011ab6430809e6",
+    "query_hit.metta": "8896a90ca5c2f5085679cf95ef7b751895c6907b41ab66fcec54dc83f73c912a",
+    "query_miss.metta": "cb16d3a89c763963c33a4df50838a17dbed3392099cd22328c4a41d76163184f",
+    "recursion_search.metta": "9f658b8dc086c9513b8393f7a8c8507558d3936d700bc62f5d1d9741b450be65",
+    "startup.metta": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

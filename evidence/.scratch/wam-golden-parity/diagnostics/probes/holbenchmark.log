@@ -1,0 +1,17 @@
+herdr-heavy: another heavy job holds the lock - waiting...
+holbenchmark-map-full/vm: TIMEOUT 10.320 s
+holbenchmark-map-full/wam: PASS 7.801 s
+holbenchmark-map-small/vm: TIMEOUT 10.621 s
+holbenchmark-map-small/wam: PASS 0.813 s
+holbenchmark-fold-full/vm: TIMEOUT 10.006 s
+holbenchmark-fold-full/wam: PASS 5.963 s
+holbenchmark-fold-small/vm: PASS 0.167 s
+holbenchmark-fold-small/wam: PASS 0.395 s
+holbenchmark-apply-full/vm: PASS 0.992 s
+holbenchmark-apply-full/wam: PASS 0.977 s
+holbenchmark-apply-small/vm: PASS 0.174 s
+holbenchmark-apply-small/wam: PASS 0.469 s
+holbenchmark-poly-full/vm: TIMEOUT 10.286 s
+holbenchmark-poly-full/wam: PASS 7.391 s
+holbenchmark-poly-small/vm: PASS 0.147 s
+holbenchmark-poly-small/wam: PASS 0.471 s
